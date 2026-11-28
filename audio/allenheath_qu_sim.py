@@ -60,7 +60,8 @@ class AllenHeathQuSimulator(TCPSimulator):
             "current_scene": 0,
             "channel_count": 32,
             "lr_mute": False,
-            "lr_fader": 0.75,
+            # 0 dB, fader byte 0x62, as the sync reply sends it.
+            "lr_fader": 0.7717,
             "lr_fader_db": 0.0,
             "lr_pan": 0.0,
         },
@@ -264,7 +265,7 @@ class AllenHeathQuSimulator(TCPSimulator):
         # A little initial state so children populate on connect.
         out += self._note_pair(0x20, 0x7F)             # Input 1 mute on
         out += self._nrpn_msg(0x20, ID_FADER, 0x62, 0x07)   # Input 1 at 0 dB
-        out += self._nrpn_msg(0x67, ID_FADER, 0x7F, 0x07)   # LR at +10 dB
+        out += self._nrpn_msg(0x67, ID_FADER, 0x62, 0x07)   # LR at 0 dB, as initial_state shows it
         out += self._sysex(bytes([SX_END_SYNC]))
         return bytes(out)
 

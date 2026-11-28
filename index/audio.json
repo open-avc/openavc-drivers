@@ -421,7 +421,7 @@
       "format": "python",
       "files": {
         "audio/allenheath_qu.py": "fbfc9240788284671950c4513af892a3ef7e25ef66cd446520ad955efb88c427",
-        "audio/allenheath_qu_sim.py": "0c341cf5bc561a0e39ce1cba1d32858a656ac07ca3dd9b6af5770364e682175b"
+        "audio/allenheath_qu_sim.py": "ab6fe0c7909daa58764b868024226b15a71df8318c1013559211fc1489dfc131"
       },
       "ports": [
         51325

@@ -124,6 +124,8 @@ simulator:
     command_response: 0.02   # 20ms delay before responding (seconds)
 ```
 
+`command_response` is how many seconds the device waits before each reply; 0 answers at once. A simulator that leaves it out waits 0.05 seconds, a Python simulator's `SIMULATOR_INFO` included. The device answers one message at a time, so for a device that answers faster, set it to how fast the device answers, or a driver that sends many lines at once falls behind. The driver's `inter_command_delay` spaces what the driver sends and does not change it. An MQTT or SNMP simulator answers at once and reads no delay.
+
 ### Command Handlers
 
 Define handlers for commands the auto-gen can't infer. These are merged with auto-generated handlers. If a pattern matches both an explicit handler and an auto-generated one, the explicit handler wins.

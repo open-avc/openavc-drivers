@@ -528,7 +528,7 @@
       "format": "python",
       "files": {
         "utility/luminex_gigacore_gen2.py": "16b553ec47d837673946e67484c891d90e6919fc5920fd12246f5daac6ae6890",
-        "utility/luminex_gigacore_gen2_sim.py": "7921f8608c1dd79042cc277ca31fe9d494cb243d0166d1d514a5bd65978aef07"
+        "utility/luminex_gigacore_gen2_sim.py": "259191eb435c278bfdd6be5f838295a03e0f31e0e5cf7a10e4b4217ce4137c0e"
       },
       "ports": [
         80

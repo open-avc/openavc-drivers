@@ -175,6 +175,8 @@ class LuminexGigaCoreGen2Simulator(HTTPSimulator):
         super().set_state(key, value)
         if not hasattr(self, '_data'):
             return
+        # The value as held: a number within the driver's declared range.
+        value = self.get_state(key, value)
         if key in CONTROL_PATHS:
             self._change(CONTROL_PATHS[key], value)
         elif key == 'port_3_present':

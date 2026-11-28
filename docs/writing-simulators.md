@@ -770,7 +770,7 @@ Inside `handle_command` or `handle_request`, you have access to:
 | Helper | Description |
 |--------|-------------|
 | `self.state` | Dict of current state values (read-only copy) |
-| `self.set_state(key, value)` | Update a state value (triggers UI refresh). In releases after OpenAVC 0.41.0, a number is held to the `min` and `max` your driver declares for that state variable (a child's `<type>.<id>.<variable>` to its type's), as a YAML driver's simulator holds it: `set_state("volume", 500)` on a 0 to 100 volume stores 100. Write state through `set_state`, not into `self._state`, or the value is neither held nor shown in the Simulator; a seed written in `__init__` is the device as it starts and is not held |
+| `self.set_state(key, value)` | Update a state value (triggers UI refresh). In releases after OpenAVC 0.41.0, a number is held to the `min` and `max` your driver declares for that state variable (a child's `<type>.<id>.<variable>` to its type's), as a YAML driver's simulator holds it: `set_state("volume", 500)` on a 0 to 100 volume stores 100. Write state through `set_state`, not into `self._state`, or the value is neither held nor shown in the Simulator; a seed written in `__init__` is the device as it starts and is not held. An override of `set_state` that hands the value on to a model of its own reads it back with `self.get_state(key)` after `super().set_state(key, value)`, so the model holds what the Simulator shows |
 | `self.get_state(key, default)` | Get a state value with default |
 | `self.active_errors` | Set of currently active error mode names |
 | `self.has_error_behavior(name)` | Check if any active error uses the given behavior |

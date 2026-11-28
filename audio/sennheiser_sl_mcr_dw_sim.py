@@ -532,6 +532,8 @@ class SennheiserSlMcrDwSimulator(UDPSimulator):
     def set_state(self, key: str, value) -> None:
         old = self.state.get(key)
         super().set_state(key, value)
+        # The value as held: a number within the driver's declared range.
+        value = self.get_state(key, value)
         # The base class seeds initial_state before this subclass has set up.
         if getattr(self, "_handling", True) or old == value:
             return

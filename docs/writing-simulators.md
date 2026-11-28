@@ -770,7 +770,7 @@ Inside `handle_command` or `handle_request`, you have access to:
 | Helper | Description |
 |--------|-------------|
 | `self.state` | Dict of current state values (read-only copy) |
-| `self.set_state(key, value)` | Update a state value (triggers UI refresh) |
+| `self.set_state(key, value)` | Update a state value (triggers UI refresh). In releases after OpenAVC 0.41.0, a number is held to the `min` and `max` your driver declares for that state variable (a child's `<type>.<id>.<variable>` to its type's), as a YAML driver's simulator holds it: `set_state("volume", 500)` on a 0 to 100 volume stores 100. Write state through `set_state`, not into `self._state`, or the value is neither held nor shown in the Simulator; a seed written in `__init__` is the device as it starts and is not held |
 | `self.get_state(key, default)` | Get a state value with default |
 | `self.active_errors` | Set of currently active error mode names |
 | `self.has_error_behavior(name)` | Check if any active error uses the given behavior |
@@ -1295,6 +1295,7 @@ python -m openavc.simulator.validate ../openavc-drivers/ --summary
 | **State coverage** | A simulator that seeds no `initial_state` at all while the driver declares state variables. Otherwise an INFO stating how many keys the simulator seeds against how many state variables the driver has -- the names are not expected to match (see below) |
 | **driver_id match** | Mismatched IDs between driver and simulator |
 | **Type consistency** | Wrong types in initial_state values |
+| **State writes** | A write straight into `self._state` outside `__init__` of a key the driver declares a `min` or `max` for, and a `set_state` override that never calls `super().set_state`: either skips the range `set_state` holds a number to. A write whose key is built in code, or a driver whose `state_variables` are, is named as not checked |
 | **Transport match** | Driver and simulator using different transports |
 
 ### Reading the Output

@@ -671,8 +671,8 @@ class NetioSimulator(HTTPSimulator):
         for n in range(1, MAX_OUTPUTS + 1):
             if self.get_state(f"out{n}_on") and self._output_metered(n):
                 wh = float(self.get_state(f"out{n}_load_w", 0.0)) * hours
-                self._state[f"out{n}_energy_wh"] = float(self.get_state(f"out{n}_energy_wh", 0.0)) + wh
-                self._state[f"out{n}_energy_nr_wh"] = float(self.get_state(f"out{n}_energy_nr_wh", 0.0)) + wh
+                self.set_state(f"out{n}_energy_wh", float(self.get_state(f"out{n}_energy_wh", 0.0)) + wh)
+                self.set_state(f"out{n}_energy_nr_wh", float(self.get_state(f"out{n}_energy_nr_wh", 0.0)) + wh)
 
     def _load(self, n):
         if not self.get_state(f"out{n}_on"):

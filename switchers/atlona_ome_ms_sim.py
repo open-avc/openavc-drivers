@@ -163,7 +163,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
         m = re.match(r"^display:matrix:mode:set\s+([012])$", method_key)
         if m:
             mode = int(m.group(1))
-            self._state["matrix_mode"] = mode != 0
+            self.set_state("matrix_mode", mode != 0)
             return self._ok(original)
 
         # ── Display:Matrix:Set / Get ──
@@ -173,7 +173,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
             if not self._state.get("matrix_mode"):
                 return b"Command Failure\r\n"
             if 0 <= inp <= 4 and 0 <= out <= 1:
-                self._state[f"route_{out}"] = inp
+                self.set_state(f"route_{out}", inp)
                 return self._ok(original)
             return self._unknown()
         m = re.match(r"^display:matrix:get\s+(\d+)$", method_key)
@@ -195,7 +195,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
         m = re.match(r"^display:input:set\s+(\d+)$", method_key)
         if m:
             inp = int(m.group(1))
-            self._state["active_input"] = inp
+            self.set_state("active_input", inp)
             return self._result(original, {"activeinput": inp})
 
         # ── Display:Minimal (display power via CEC) ──
@@ -205,7 +205,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
             )
         m = re.match(r"^display:minimal:set\s+([01])$", method_key)
         if m:
-            self._state["display_power"] = m.group(1) == "1"
+            self.set_state("display_power", m.group(1) == "1")
             return self._ok(original)
 
         # ── Display:InputState:Get ──
@@ -231,14 +231,14 @@ class AtlonaOmeMsSimulator(TCPSimulator):
         m = re.match(r"^audio:volume:set\s+(-?\d+)$", method_key)
         if m:
             level = max(-80, min(0, int(m.group(1))))
-            self._state["volume"] = level
+            self.set_state("volume", level)
             return self._ok(original)
         m = re.match(r"^audio:volume:(increase|decrease)\s+(\d+)$", method_key)
         if m:
             sign = 1 if m.group(1) == "increase" else -1
             cur = int(self._state.get("volume", 0))
             new = max(-80, min(0, cur + sign * int(m.group(2))))
-            self._state["volume"] = new
+            self.set_state("volume", new)
             return self._result(original, {"volume": new, "success": True})
 
         # ── Audio:Mute ──
@@ -256,7 +256,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
         if m:
             ch = m.group(1)
             val = m.group(2) == "true"
-            self._state[f"mute_{ch}"] = val
+            self.set_state(f"mute_{ch}", val)
             return self._ok(original)
 
         # ── Audio source ──
@@ -267,7 +267,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
             )
         m = re.match(r"^audio:setsource\s+(digital|analog)$", method_key)
         if m:
-            self._state["audio_source"] = m.group(1)
+            self.set_state("audio_source", m.group(1))
             return self._ok(original)
 
         # ── USB routing ──
@@ -277,7 +277,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
             )
         m = re.match(r"^usbrouting:mode:set\s+(follow|manual)$", method_key)
         if m:
-            self._state["usb_mode"] = m.group(1)
+            self.set_state("usb_mode", m.group(1))
             return self._ok(original)
         if method_key == "usbrouting:input:get":
             return self._result(
@@ -287,7 +287,7 @@ class AtlonaOmeMsSimulator(TCPSimulator):
         if m:
             inp = int(m.group(1))
             if 0 <= inp <= 4:
-                self._state["usb_route"] = inp
+                self.set_state("usb_route", inp)
                 return self._ok(original)
             return self._unknown()
 

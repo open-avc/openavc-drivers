@@ -60,7 +60,7 @@ id: lightware_lw3
 name: Lightware LW3
 manufacturer: Lightware
 category: switcher
-version: 1.6.5
+version: 1.6.6
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -399,7 +399,7 @@ commands:
       state:
         type: enum
         required: true
-        values: [On, Auto, Off]
+        values: ["On", "Auto", "Off"]
         label: 5V Mode
 
   set_input_hdcp:

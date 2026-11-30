@@ -43,7 +43,7 @@ id: atlona_omnistream
 name: Atlona OmniStream
 manufacturer: Atlona
 category: switcher
-version: 1.7.0
+version: 1.7.1
 author: OpenAVC
 min_platform_version: "0.24.0"
 description: >
@@ -360,7 +360,7 @@ commands:
       state:
         type: enum
         required: true
-        values: [on, off]
+        values: ["on", "off"]
         label: State
 
   # ── Audio (Pro-only, no-op on R-Type) ──
@@ -380,7 +380,7 @@ commands:
       state:
         type: enum
         required: true
-        values: [on, off]
+        values: ["on", "off"]
         label: Mute State
 
   set_audio_volume:
@@ -453,7 +453,7 @@ commands:
       state:
         type: enum
         required: true
-        values: [on, off]
+        values: ["on", "off"]
         label: State
 
   audio_to_backup:
@@ -527,7 +527,7 @@ commands:
       state:
         type: enum
         required: true
-        values: [on, off]
+        values: ["on", "off"]
         label: Power
 
   set_hdcp:
@@ -562,7 +562,7 @@ commands:
       action:
         type: enum
         required: true
-        values: [on, off, toggle]
+        values: ["on", "off", "toggle"]
         label: Action
 
   press_input_button:
@@ -603,7 +603,7 @@ commands:
       command:
         type: enum
         required: true
-        values: [on, off, "vol+", "vol-"]
+        values: ["on", "off", "vol+", "vol-"]
         label: CEC Command
 
   trigger_rs232:
@@ -621,7 +621,7 @@ commands:
       command:
         type: enum
         required: true
-        values: [on, off, "vol+", "vol-"]
+        values: ["on", "off", "vol+", "vol-"]
         label: RS-232 Command
 
 # Quick actions — promote the high-use decoder controls (route a source,

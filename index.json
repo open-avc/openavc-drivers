@@ -1588,7 +1588,7 @@
       "name": "Atlona OmniStream",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.7.0",
+      "version": "1.7.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Atlona OmniStream Pro, R-Type, and Wallplate AV-over-IP encoders and decoders via the Telnet CLI (port 23). Each HDMI output is a child entity tracking its active video/audio source and status, audio mute/volume, analog speaker power, and HDCP version. Supports source routing, video enable, and CEC/RS-232 display triggers. The AT-OMNI-121 and AT-OMNI-122 can also connect a display's own serial driver through rear RS-232 port 1 for two-way control.\n",
@@ -1596,7 +1596,7 @@
       "file": "switchers/atlona_omnistream.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/atlona_omnistream.avcdriver": "c2141fa37fe307a22826b2a8b94bd52cf2b7d938497ccbd05d24ec86591838af"
+        "switchers/atlona_omnistream.avcdriver": "35f4149561d104f7090c5ddeab332ed3b6ebbcb8dc6ce16efb58d320aef58084"
       },
       "ports": [
         23,
@@ -8365,7 +8365,7 @@
       "name": "Lightware LW3",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.6.5",
+      "version": "1.6.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Lightware switchers and matrix routers via Protocol #3 (LW3) over TCP port 6107. Covers UCX, Taurus UCX, MMX2, MMX, and MX2M products. Each configured output and input is a child entity tracking its routed source, mute, lock, HDCP, 5V and signal-type state per port, updated in real time via change-notification subscriptions with a keep-alive watchdog guarding the link. Provides video and audio crosspoint switching, EDID switching, analog audio level/mute/balance, and CEC command sending. For a UCX-4x3-HC40, MMX2-4x1-H20 or MMX2-4x3-H20, choose the matching model driver for its physical port layout and two-way serial bridges.\n",
@@ -8373,7 +8373,7 @@
       "file": "switchers/lightware_lw3.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/lightware_lw3.avcdriver": "09f48b1769cc347d76d99783d1b27a4dfa08b4dcffa5db36452fc38801053854"
+        "switchers/lightware_lw3.avcdriver": "b52a620ecc83a1c7afe3866b3f5b536ce0bdb26eef1a299f8d5931c7d5a93dee"
       },
       "ports": [
         6107

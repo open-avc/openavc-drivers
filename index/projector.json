@@ -388,7 +388,7 @@
       "name": "PJLink Class 1 Projector",
       "manufacturer": "Generic",
       "category": "projector",
-      "version": "2.6.5",
+      "version": "2.6.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls any PJLink Class 1 compatible projector.",
@@ -396,7 +396,7 @@
       "file": "projectors/pjlink_class1.py",
       "format": "python",
       "files": {
-        "projectors/pjlink_class1.py": "2e7067812d64770a63ea2489d00a8a68a66e63b1dcd4b735753f94d8dd3f7b13",
+        "projectors/pjlink_class1.py": "e3a639a638c489f03755f59001bb871d4dae32085dc162de2de36bb420865f48",
         "projectors/pjlink_class1_discovery.py": "7b15f6239b8c7cec2b313076237e2eff66f951d24998473b1fee397a13732a35",
         "projectors/pjlink_class1_sim.py": "6adb58362f8a4d72f9301784697598d81a0b73d4922314ea30f7945ef83dcc5e"
       },

@@ -29,6 +29,11 @@ from typing import Any
 from openavc.drivers.base import BaseDriver, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
+try:
+    from openavc.drivers.base import CommandRefusedError
+except ImportError:  # a server before 0.37.1
+    CommandRefusedError = RuntimeError
+
 log = get_logger(__name__)
 
 # What the device card says when the projector refuses the password. PJLink's
@@ -47,7 +52,7 @@ class PJLinkDriver(BaseDriver):
         "name": "PJLink Class 1 Projector",
         "manufacturer": "Generic",
         "category": "projector",
-        "version": "2.6.5",
+        "version": "2.6.6",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -682,8 +687,10 @@ class PJLinkDriver(BaseDriver):
                 if len(input_code) == 2 and input_code.isdigit():
                     await self._send_pjlink(f"%1INPT {input_code}")
                 else:
-                    log.warning(
-                        f"[{self.device_id}] Unknown input: {input_name}"
+                    # Nothing goes out, so the command must not read as sent.
+                    raise CommandRefusedError(
+                        f"'{input_name}' is not an input this projector knows. Use an "
+                        f"input name such as hdmi1, or its two-digit PJLink code."
                     )
             case "mute_video":
                 await self._send_pjlink("%1AVMT 11")

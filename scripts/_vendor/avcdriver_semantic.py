@@ -82,6 +82,7 @@ from .declared_names import (
 )
 from .driver_warnings import (
     credential_name_warnings,
+    ir_code_set_warnings,
     masked_default_warnings,
     poll_length_warnings,
     port_open_warnings,
@@ -754,6 +755,7 @@ class _WarningWalk:
         return [
             (self.masked_defaults, "config_schema"),
             (self.port_open, "discovery"),
+            (self.ir_code_set, "ir_codes"),
             (self.unlabeled_params, "commands"),
             (self.credential_names, "commands"),
             (self.poll_length, "polling.queries"),
@@ -768,6 +770,9 @@ class _WarningWalk:
 
     def port_open(self) -> None:
         self.warnings.extend(port_open_warnings(self.driver_def))
+
+    def ir_code_set(self) -> None:
+        self.warnings.extend(ir_code_set_warnings(self.driver_def))
 
     def unlabeled_params(self) -> None:
         warnings = self.warnings

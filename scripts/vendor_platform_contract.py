@@ -574,6 +574,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .framing_checks import",
             ),
             (
+                "from openavc.drivers.ir_code import",
+                "from .ir_code import",
+            ),
+            (
                 "from openavc.drivers.pattern_fill import",
                 "from .pattern_fill import",
             ),
@@ -603,6 +607,19 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "scripts/_vendor/restart_window.py",
         (
             ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.usable_number import", "from .usable_number import"),
+        ),
+    ),
+    (
+        "openavc/drivers/ir_code.py",
+        "scripts/_vendor/ir_code.py",
+        (
+            ("from openavc.drivers.command_form import", "from .command_form import"),
+            ("from openavc.drivers.spec import", "from .spec import"),
+            (
+                "from openavc.drivers.transport_choice import",
+                "from .transport_choice import",
+            ),
             ("from openavc.drivers.usable_number import", "from .usable_number import"),
         ),
     ),

@@ -58,9 +58,12 @@ What it holds so far:
   (``yaml_text``), a regex rule's pattern that compiles as written and not
   once the driver's declared defaults are filled in, each as literal text
   (``pattern_fill``), and an enum ``values:`` entry naming an option an
-  earlier entry names (``enum_options``), and a command's
+  earlier entry names (``enum_options``), a command's
   ``restarts_device_for`` that is not a whole number of seconds from 1 to
-  600 (``restart_window``).
+  600 (``restart_window``), an IR code (a command's ``ir:`` block or one a
+  driver ships) that is empty or whose repeat is not a whole number from 1
+  to 50, and a command or poll a driver riding a bridge declares that needs
+  a connection of its own (``ir_code``).
 
 The rules worth knowing before changing anything here:
 
@@ -98,6 +101,7 @@ from .framing_checks import push_frame_field_issues
 from .pattern_fill import effective_config, unfillable_pattern
 from .query_entry import OSC_MESSAGE, QueryEntry, read_query_entry
 from .reply_rule import REGEX, ReplyRule, read_reply_rule, rule_form
+from .ir_code import BRIDGE_ROUTED, IR_CODE_SHAPE, bridge_problems, ir_code_problems
 from .restart_window import RESTART_RANGE, restart_problems
 from .spec import is_placeholder_name
 from .yaml_text import reply_map_problems, text_field_problems
@@ -251,6 +255,8 @@ def _problems(definition: Mapping[str, Any], queries: tuple[QueryLine, ...]) -> 
         (PATTERN_FILL, _unfillable_patterns(definition)),
         (REPEATED_OPTION, repeated_option_problems(definition)),
         (RESTART_RANGE, restart_problems(definition.get("commands"))),
+        (IR_CODE_SHAPE, ir_code_problems(definition)),
+        (BRIDGE_ROUTED, bridge_problems(definition)),
     )
     for code, issues in sources:
         found += [ModelProblem(place, code, words) for place, words in issues]

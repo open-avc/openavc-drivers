@@ -111,6 +111,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         (
             ("from openavc.drivers.discovery_hint import", "from .discovery_hint import"),
             ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.utils.version_rule import", "from .version_rule import"),
         ),
     ),
     (

@@ -119,6 +119,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "hostname": [
           "^ParleVBC2800-"
         ],
@@ -179,6 +180,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "d4:20:00:a"
         ],
@@ -333,6 +335,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "00:0c:8a",
           "04:52:c7",

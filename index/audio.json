@@ -4037,6 +4037,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "send_ascii": "get type\r\n",
@@ -4105,6 +4106,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 8000,
           "send_ascii": "help\r\n",

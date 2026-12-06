@@ -3247,6 +3247,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "hostname": [
           "^ParleVBC2800-"
         ],
@@ -3378,6 +3379,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "d4:20:00:a"
         ],
@@ -3448,6 +3450,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "d4:20:00:a"
         ],
@@ -4241,6 +4244,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "00:0c:8a",
           "04:52:c7",
@@ -5410,6 +5414,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "58:95:d8:7"
         ],
@@ -5479,6 +5484,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "58:95:d8:7"
         ],
@@ -8873,6 +8879,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "70:B3:D5:75:D"
         ]
@@ -8927,6 +8934,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "d0:c8:57:8",
           "70:b3:d5:75:d"
@@ -8987,6 +8995,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "70:B3:D5:75:D"
         ]
@@ -9054,6 +9063,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "oui": [
           "d0:c8:57:8",
           "70:b3:d5:75:d"
@@ -13809,6 +13819,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "manufacturer_alias": [
           "TurtleAV",
           "Turtle AV"
@@ -13869,6 +13880,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "send_ascii": "get type\r\n",
@@ -13937,6 +13949,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 8000,
           "send_ascii": "help\r\n",
@@ -14148,6 +14161,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "expect": "TAV-CHAZY-CLTPRO",

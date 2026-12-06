@@ -560,6 +560,22 @@ def test_a_certificate_match_stamps_the_release_that_reads_it(tmp_path: Path) ->
     assert disc["tcp_probe"] == probe
 
 
+@pytest.mark.parametrize(("oui", "requires"), [
+    # An IEEE MA-M or MA-S block: a release before 0.36.0 cuts it to three
+    # octets and credits its maker with the whole shared block.
+    (["18:66:96:1"], "0.36.0"),
+    (["00:0e:dd"], None),
+])
+def test_an_oui_block_stamps_the_release_that_reads_it_as_one(
+    tmp_path: Path, oui: list, requires: str | None,
+) -> None:
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path, overrides={"discovery": {"oui": oui}})
+    rc, _, err = _run(tmp_path)
+    assert rc == 0, err
+    assert _index_discovery(tmp_path).get("requires") == requires
+
+
 def test_a_field_older_than_the_requires_key_stamps_nothing(tmp_path: Path) -> None:
     # tls is read from 0.15.0, before any release read `requires`: a stamp
     # would only make 0.15.0 to 0.22 refuse a block they read in full.

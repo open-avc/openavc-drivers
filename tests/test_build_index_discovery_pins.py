@@ -550,6 +550,8 @@ STAMP_CASES: list[tuple[str, Any]] = [
     ("cert_subject_none", {"tcp_probe": {"port": 443, "tls": True, "cert_subject": None}}),
     ("cert_subject_on_udp", {"udp_probe": {"port": 1, "cert_subject": "CN=A-"}}),
     ("tls_only", {"tcp_probe": {"port": 443, "tls": True}}),
+    ("oui_block", {"oui": ["00:0e:dd", "18-66-96-1"]}),
+    ("oui_prefix", {"oui": ["00:0e:dd", "00:11:22:33:44:55"]}),
     ("all_three", {
         "ssdp": [{"device_type": "urn:a", "model": "W"}],
         "tcp_probe": {"port": 1, "then": {"send_ascii": "x"}},

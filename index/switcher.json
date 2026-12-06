@@ -2312,6 +2312,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "manufacturer_alias": [
           "TurtleAV",
           "Turtle AV"
@@ -2447,6 +2448,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "expect": "TAV-CHAZY-CLTPRO",

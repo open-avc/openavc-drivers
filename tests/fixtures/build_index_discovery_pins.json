@@ -2231,6 +2231,16 @@
       "result": "{'requires': '0.32.0', 'tcp_probe': {'then': {}}}",
       "same_object": false
     },
+    "oui_block": {
+      "input_unchanged": true,
+      "result": "{'requires': '0.36.0', 'oui': ['00:0e:dd', '18-66-96-1']}",
+      "same_object": false
+    },
+    "oui_prefix": {
+      "input_unchanged": true,
+      "result": "{'oui': ['00:0e:dd', '00:11:22:33:44:55']}",
+      "same_object": true
+    },
     "plain": {
       "input_unchanged": true,
       "result": "{'mdns': '_a._tcp'}",

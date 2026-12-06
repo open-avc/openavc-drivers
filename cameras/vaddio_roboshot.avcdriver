@@ -54,9 +54,9 @@ id: vaddio_roboshot
 name: Vaddio RoboSHOT / ConferenceShot
 manufacturer: Vaddio
 category: camera
-version: 1.4.0
+version: 1.4.1
 author: OpenAVC
-min_platform_version: "0.9.0"
+min_platform_version: "0.15.0"   # the discovery probe's tls is read from 0.15.0
 description: >
   Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet
   Serial Command API on port 23. Covers pan/tilt/zoom,

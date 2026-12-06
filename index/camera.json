@@ -1226,7 +1226,7 @@
       "name": "Vaddio RoboSHOT / ConferenceShot",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet Serial Command API on port 23. Covers pan/tilt/zoom, focus, 16 presets with Tri-Synchronous Motion, CCU (color / iris / gain / detail / white-balance) controls, factory & custom CCU scenes, and standby. One driver covers the RoboSHOT family \u2014 HDBT, HD-SDI, NDI, IW, USB. The ConferenceShot AV has its own driver.\n",
@@ -1234,7 +1234,7 @@
       "file": "cameras/vaddio_roboshot.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/vaddio_roboshot.avcdriver": "60ab574d0848e8dff96ee00a1dc25ac7b43c95aaa19647e593d7c96d8db7ad1a"
+        "cameras/vaddio_roboshot.avcdriver": "e66238ea6f41bf406b91fd576165b3c1fe6ebe4ac97d4ccc463c123b553c5804"
       },
       "ports": [
         23
@@ -1243,7 +1243,7 @@
         "vaddio_telnet"
       ],
       "simulated": true,
-      "min_platform_version": "0.9.0",
+      "min_platform_version": "0.15.0",
       "tags": [
         "ptz",
         "camera",

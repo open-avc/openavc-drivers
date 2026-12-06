@@ -61,8 +61,9 @@ jobs:
   # The checks that load a Python driver run it on the real platform: the
   # connect/disconnect run over every driver with a simulator, the commands and
   # defaults read from each loaded class, the guides' Python examples, and the
-  # protocol-math tests in tests/protocol_math/. This job clones the platform
-  # for them. It is a separate job so the one above keeps proving the catalog
+  # protocol-math tests in tests/protocol_math/. So does the discovery check
+  # that reads each release's own reader from the platform's tags. This job
+  # clones the platform for them. It is a separate job so the one above keeps proving the catalog
   # checks need nothing but requirements-dev.txt.
   #
   # OPENAVC_REQUIRE_PLATFORM=1 turns "the platform is missing" from a skip into
@@ -84,9 +85,12 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       # Track main rather than a pin: a platform change that breaks a driver
-      # should go red here, on the day it appears.
+      # should go red here, on the day it appears. The whole history, not
+      # --depth 1: the discovery check reads each release's own discovery
+      # reader out of the platform's release tags, and judges every driver on
+      # every release the catalog offers it to.
       - name: Clone the OpenAVC platform
-        run: git clone --depth 1 https://github.com/open-avc/openavc.git "$RUNNER_TEMP/openavc"
+        run: git clone https://github.com/open-avc/openavc.git "$RUNNER_TEMP/openavc"
 
       - name: Install the platform's runtime dependencies
         run: pip install -e "$RUNNER_TEMP/openavc"
@@ -109,4 +113,5 @@ jobs:
             tests/test_driver_defaults_agree.py \
             tests/test_setup_fields_match_their_settings.py \
             tests/test_doc_python_examples.py \
+            tests/test_discovery_on_every_release.py \
             tests/protocol_math -v

@@ -20,6 +20,11 @@ may match it, or a scan of that device would offer those drivers as well.
 Drivers that are meant to share a device are listed in `INTENDED_OVERLAPS` in
 the test, each with its reason.
 
+`tests/test_discovery_on_every_release.py` replays each capture again on
+every OpenAVC release the catalog offers the driver to that reads its probe,
+through that release's own reader and matcher (read from an OpenAVC
+checkout's release tags), so a probe a release reads differently is caught.
+
 A driver may declare a probe without shipping a fixture (e.g. no hardware to
 capture from) — it simply isn't replayed. Capturing one is how you add
 coverage; no test-code change is needed, the runner picks it up automatically.

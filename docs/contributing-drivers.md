@@ -169,7 +169,7 @@ When you bump a driver to use a field your platform target may lack, set `min_pl
 
 You don't have to work that version out by hand. Fields added in a particular release say so in their schema description ("Requires platform 0.23.0"), and `build_index.py` reads the same annotation: it computes the highest floor your driver reaches and fails the build when `min_platform_version` is lower, or missing, naming the field responsible. It reads only what a driver declares, so set the floor yourself for what it does not read: a Python driver that calls `self.local_address()`, or a simulator notice that uses `{state.<key>}` (both 0.37.0). Don't pad the number to be safe, either. That version sets who can install the driver, so an inflated floor shuts out people whose platform would have run it fine.
 
-Discovery keys are the exception: they name the release that first reads them ("Discovery reads it from platform 0.32.0") and do not raise the floor. When your `discovery:` block uses one newer than `min_platform_version`, write `requires:` in the block, set to that release, and an older OpenAVC installs the driver and skips only its discovery hints. The build names the key and the release when it is missing, and refuses a YAML driver that writes `requires:` with a `min_platform_version` below 0.23.0, since an older release refuses the key.
+Discovery keys are the exception: they name the release that first reads them ("Discovery reads it from platform 0.32.0") and do not raise the floor. When your `discovery:` block uses one newer than `min_platform_version`, write `requires:` in the block, set to that release, and an older OpenAVC installs the driver and skips only its discovery hints. The build names the key and the release when it is missing, and refuses a YAML driver that writes `requires:` with a `min_platform_version` below 0.23.0, since an older release refuses the key. One key comes before any release read `requires:`: a probe's `tls`, read from 0.15.0. OpenAVC 0.11.0 to 0.14 refuses a YAML driver that uses it, so a YAML driver that sets `tls` declares `min_platform_version: "0.15.0"` or later. CI also reads every `discovery:` block with the discovery reader of each OpenAVC release the catalog offers the driver to, and fails a driver one of them refuses.
 
 When the device's protocol fits none of these patterns, leave the `discovery:` block empty (or off) and open an issue describing the wire format — or contribute the listener / probe upstream as a generic core capability.
 
@@ -283,7 +283,8 @@ checks over your driver that it runs over every other driver in the library:
   (`polling:` alone) is left out instead. OpenAVC reads one as absent, but
   older releases refuse the driver or fail its every poll.
 - **Discovery captures.** A probe reply captured from a real unit, under
-  `tests/fixtures/discovery/`, matches your driver's probe and no other
+  `tests/fixtures/discovery/`, matches your driver's probe on every OpenAVC
+  release the catalog offers it to that reads the probe, and no other
   driver's (see [Cross-vendor anchors](#cross-vendor-anchors)).
 
 To run the checks yourself:

@@ -411,6 +411,11 @@ your driver that it runs over every other one:
   default are the same, so the Add Device form and a one-click install agree.
 - **Discovery captures**: a probe reply captured from a real unit, under
   `tests/fixtures/discovery/`, matches your driver's probe and no other's.
+- **Discovery on every release**: each OpenAVC release the catalog offers
+  the driver to reads its `discovery:` block, or skips it by its `requires:`,
+  and matches its capture (`tests/test_discovery_on_every_release.py`; it
+  reads the releases' tags from an OpenAVC checkout, so it runs with the
+  checks below).
 
 `python -m pytest tests/ -v` runs the checks that need nothing but
 `requirements-dev.txt`. The ones that load a Python driver need an OpenAVC

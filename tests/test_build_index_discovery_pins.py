@@ -546,6 +546,10 @@ STAMP_CASES: list[tuple[str, Any]] = [
     ("reply_port_none", {"udp_probe": {"port": 1, "reply_port": None}}),
     ("reply_port_on_tcp", {"tcp_probe": {"port": 1, "reply_port": 2}}),
     ("udp_probe_not_mapping", {"udp_probe": [1]}),
+    ("cert_subject", {"tcp_probe": {"port": 443, "tls": True, "cert_subject": "CN=A-"}}),
+    ("cert_subject_none", {"tcp_probe": {"port": 443, "tls": True, "cert_subject": None}}),
+    ("cert_subject_on_udp", {"udp_probe": {"port": 1, "cert_subject": "CN=A-"}}),
+    ("tls_only", {"tcp_probe": {"port": 443, "tls": True}}),
     ("all_three", {
         "ssdp": [{"device_type": "urn:a", "model": "W"}],
         "tcp_probe": {"port": 1, "then": {"send_ascii": "x"}},

@@ -106,6 +106,11 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         ),
     ),
     (
+        "openavc/drivers/discovery_release.py",
+        "scripts/_vendor/discovery_release.py",
+        (("from openavc.drivers.spec import", "from .spec import"),),
+    ),
+    (
         "openavc/drivers/avcdriver_semantic.py",
         "scripts/_vendor/avcdriver_semantic.py",
         (

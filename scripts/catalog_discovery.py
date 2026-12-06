@@ -14,9 +14,10 @@ On top of that sit the catalog's own rules, here:
   block's normalised form, which ``discovery_claims`` reads to check the
   drivers against each other.
 * ``with_discovery_requires`` is the ``requires:`` stamp a catalog entry is
-  written with, so an older platform skips a block it would misread
-  (``_DISCOVERY_FEATURE_GATES``: a gate per feature that changes the meaning
-  of a key an older parser already reads).
+  written with, so an older platform skips a block it would misread or
+  refuse. The release it names is the platform's (the vendored
+  ``discovery_release.discovery_requires``, read off the contract's
+  ``discovery_since``).
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Any
 
 from _vendor.discovery_block import read_discovery_block
 from _vendor.discovery_hint import DiscoveryHint
+from _vendor.discovery_release import discovery_requires
 from _vendor.version_rule import read_version
 
 
@@ -101,76 +103,30 @@ def _normalized(hint: DiscoveryHint, discovery: dict[str, Any]) -> dict[str, Any
 
 # --- The `requires` stamp ----------------------------------------------------------
 #
-# Platform version whose parser first UNDERSTANDS each discovery feature
-# below. This matters only for features an older parser silently mis-reads
-# rather than rejects — e.g. SSDP description filters: pre-0.23.0 parsers
-# ignore the filter fields, collapsing distinct filtered claims into colliding
-# unfiltered ones that (pre-0.23.0) abort the whole catalog fold to
-# installed-only. The emitted catalog entry gains ``requires: <version>`` — a
-# top-level discovery key those parsers reject — so they skip just this
-# driver's hints and the rest of the catalog stays live. Platforms >= 0.23.0
-# honor ``requires`` directly and skip blocks gated on a newer version than
-# they are. Add a (predicate, version) pair here whenever a new discovery
-# feature extends the meaning of an existing key.
-
-_SSDP_FILTER_KEYS = ("model", "manufacturer", "friendly_name")
-
-
-def _as_list(value: Any) -> list[Any]:
-    if value is None:
-        return []
-    if isinstance(value, list):
-        return value
-    return [value]
-
-
-def _ssdp_has_description_filters(discovery: dict[str, Any]) -> bool:
-    return any(
-        isinstance(entry, dict) and any(entry.get(key) is not None for key in _SSDP_FILTER_KEYS)
-        for entry in _as_list(discovery.get("ssdp"))
-    )
-
-
-def _probe_declares(discovery: dict[str, Any], kind: str, key: str) -> bool:
-    probe = discovery.get(f"{kind}_probe")
-    return isinstance(probe, dict) and probe.get(key) is not None
-
-
-def _probe_has_follow_up(discovery: dict[str, Any]) -> bool:
-    return _probe_declares(discovery, "tcp", "then")
-
-
-def _udp_probe_has_reply_port(discovery: dict[str, Any]) -> bool:
-    return _probe_declares(discovery, "udp", "reply_port")
-
-
-_DISCOVERY_FEATURE_GATES: tuple[tuple[Any, str], ...] = (
-    (_ssdp_has_description_filters, "0.23.0"),
-    # A `then:` step needs the 0.32.0 probe runner. An older platform rejects
-    # the `requires` key and skips this driver's hints rather than mis-reading
-    # the probe as a plain one-shot — which would match every SQ as well.
-    (_probe_has_follow_up, "0.32.0"),
-    # A `reply_port` needs the 0.37.2 probe runner. Without the gate an older
-    # parser refuses the unknown key, and with it this driver's whole block,
-    # as a malformed one; with it, the block is skipped as written for a newer
-    # platform. Either way an older platform uses none of this driver's hints.
-    (_udp_probe_has_reply_port, "0.37.2"),
-)
+# Which release first reads each part of a discovery block is the platform's to
+# say: its contract records it (``discovery_since`` in spec.py), and the
+# vendored ``discovery_release`` turns that into the ``requires:`` a block is
+# written with (``discovery_requires``). A release from 0.23.0 skips a block whose
+# ``requires:`` names a newer one; an older release refuses the key itself and
+# skips the driver's hints, rather than misreading a key whose meaning grew
+# (an SSDP entry's description filters, which a release before 0.23.0 reads
+# past) or refusing a key it does not know. A new discovery key reaches the
+# stamp with the next vendoring.
 
 
 def with_discovery_requires(discovery: dict[str, Any]) -> dict[str, Any]:
     """Return the catalog-emission form of a discovery block.
 
-    Stamps/raises ``requires`` to the newest platform version any used
-    feature gate demands (keeping a hand-authored ``requires`` when it is
-    already newer). Blocks that use no gated features emit unchanged so
-    every platform keeps reading them.
+    Stamps/raises ``requires`` to the release the block needs (keeping a
+    hand-authored ``requires`` when it is already newer). Blocks every
+    release that reads ``requires`` reads in full emit unchanged, so every
+    platform keeps reading them.
     """
     declared = discovery.get("requires")
     needed = declared
-    for predicate, version in _DISCOVERY_FEATURE_GATES:
-        if predicate(discovery) and _newer(version, needed):
-            needed = version
+    gate = discovery_requires(discovery)
+    if gate is not None and _newer(gate, needed):
+        needed = gate
     if needed is None or needed == declared:
         return discovery
     return {"requires": needed, **{

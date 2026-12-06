@@ -5227,6 +5227,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.24.0",
         "tcp_probe": {
           "port": 443,
           "tls": true,
@@ -8329,6 +8330,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.24.0",
         "tcp_probe": {
           "port": 3001,
           "tls": true,
@@ -9148,6 +9150,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.24.0",
         "tcp_probe": {
           "port": 81,
           "tls": true,

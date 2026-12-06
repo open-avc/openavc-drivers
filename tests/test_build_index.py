@@ -547,6 +547,30 @@ def test_udp_reply_port_stamps_requires_on_catalog_entry(tmp_path: Path) -> None
     assert disc["udp_probe"] == probe
 
 
+def test_a_certificate_match_stamps_the_release_that_reads_it(tmp_path: Path) -> None:
+    # 0.23.0 refuses cert_subject as an unknown probe key; stamped, it skips
+    # the block as written for a newer platform instead.
+    _write_manufacturers(tmp_path)
+    probe = {"port": 443, "tls": True, "cert_subject": "CN=ACME-"}
+    _write_yaml_driver(tmp_path, overrides={"discovery": {"tcp_probe": probe}})
+    rc, _, err = _run(tmp_path)
+    assert rc == 0, err
+    disc = _index_discovery(tmp_path)
+    assert disc["requires"] == "0.24.0"
+    assert disc["tcp_probe"] == probe
+
+
+def test_a_field_older_than_the_requires_key_stamps_nothing(tmp_path: Path) -> None:
+    # tls is read from 0.15.0, before any release read `requires`: a stamp
+    # would only make 0.15.0 to 0.22 refuse a block they read in full.
+    _write_manufacturers(tmp_path)
+    probe = {"port": 443, "tls": True, "send_ascii": "ID?", "expect": "ACME"}
+    _write_yaml_driver(tmp_path, overrides={"discovery": {"tcp_probe": probe}})
+    rc, _, err = _run(tmp_path)
+    assert rc == 0, err
+    assert "requires" not in _index_discovery(tmp_path)
+
+
 @pytest.mark.parametrize(("kind", "reply_port", "message"), [
     ("tcp", 40002, "discovery.tcp_probe.reply_port is only valid on a udp_probe"),
     ("udp", 0, "discovery.udp_probe.reply_port must be >= 1 (got 0)"),

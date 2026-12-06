@@ -313,6 +313,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.24.0",
         "tcp_probe": {
           "port": 3001,
           "tls": true,

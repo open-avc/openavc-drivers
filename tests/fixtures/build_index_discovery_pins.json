@@ -2141,6 +2141,21 @@
       "result": "{'requires': '0.37.2', 'ssdp': [{'device_type': 'urn:a', 'model': 'W'}], 'tcp_probe': {'port': 1, 'then': {'send_ascii': 'x'}}, 'udp_probe': {'port': 1, 'reply_port': 2}}",
       "same_object": false
     },
+    "cert_subject": {
+      "input_unchanged": true,
+      "result": "{'requires': '0.24.0', 'tcp_probe': {'port': 443, 'tls': True, 'cert_subject': 'CN=A-'}}",
+      "same_object": false
+    },
+    "cert_subject_none": {
+      "input_unchanged": true,
+      "result": "{'tcp_probe': {'port': 443, 'tls': True, 'cert_subject': None}}",
+      "same_object": true
+    },
+    "cert_subject_on_udp": {
+      "input_unchanged": true,
+      "result": "{'udp_probe': {'port': 1, 'cert_subject': 'CN=A-'}}",
+      "same_object": true
+    },
     "empty": {
       "input_unchanged": true,
       "result": "{}",
@@ -2274,6 +2289,11 @@
     "tcp_probe_not_mapping": {
       "input_unchanged": true,
       "result": "{'tcp_probe': 'x'}",
+      "same_object": true
+    },
+    "tls_only": {
+      "input_unchanged": true,
+      "result": "{'tcp_probe': {'port': 443, 'tls': True}}",
       "same_object": true
     },
     "udp_probe_not_mapping": {

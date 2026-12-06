@@ -7,10 +7,13 @@
 
 It reads a pickled list of ``(driver_id, definition, captured_reply)`` from
 stdin, where ``captured_reply`` is the bytes of the driver's probe capture or
-None, and writes one verdict per driver to stdout as JSON:
+None, and writes to stdout as JSON whether it found the release's discovery
+reader and probe-reply matcher (``reader``, ``matcher``), and one verdict per
+driver (``verdicts``):
 
-* ``{"outcome": "none"}``: the release has no discovery reader (before 0.11.0),
-  so it reads no block and refuses none;
+* ``{"outcome": "none"}``: no discovery reader was found (a release before
+  0.11.0 has none, so it reads no block and refuses none; for a later release
+  ``discovery_by_release`` stops on it);
 * ``{"outcome": "skips"}``: the reader returned no hints, which is how it skips a
   block whose ``requires:`` names a newer release;
 * ``{"outcome": "refuses", "said": "..."}``: the reader raised, with its words;
@@ -191,7 +194,7 @@ def main() -> int:
         driver_id: {"outcome": "none"} if read is None else _verdict(read, definition, reply, matcher)
         for driver_id, definition, reply in drivers
     }
-    json.dump(verdicts, out)
+    json.dump({"reader": read is not None, "matcher": matcher is not None, "verdicts": verdicts}, out)
     return 0
 
 

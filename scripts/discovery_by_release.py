@@ -61,6 +61,11 @@ READER = _SCRIPTS_DIR / "release_reader.py"
 # so a Python driver whose hints a release drops over an error is unstamped.
 REQUIRES_READ_FROM: str = DEFS["discoveryBlock"]["fields"]["requires"]["discovery_since"]
 
+# The first release whose discovery reader read a block. From it on, every
+# release has a reader and a probe-reply matcher, and one release_reader does
+# not find would pass every driver on that release unjudged.
+BLOCK_READ_FROM: str = DEFS["discoveryBlock"]["discovery_since"]
+
 
 @dataclass(frozen=True)
 class Driver:
@@ -138,7 +143,23 @@ def run_reader(
             f"OpenAVC {release}'s discovery reader could not be run:\n"
             + child.stderr.decode(errors="replace")[-2000:]
         )
-    return json.loads(child.stdout)
+    found = json.loads(child.stdout)
+    require_reader(release, reader=found["reader"], matcher=found["matcher"])
+    return found["verdicts"]
+
+
+def require_reader(release: str, *, reader: bool, matcher: bool) -> None:
+    """Stop on a release from the block's first reader on whose discovery
+    reader or probe-reply matcher ``release_reader`` did not find."""
+    if read_version(release) < read_version(BLOCK_READ_FROM):
+        return
+    missing = None if reader else "discovery reader"
+    missing = missing or (None if matcher else "probe-reply matcher")
+    if missing:
+        raise RuntimeError(
+            f"OpenAVC {release} has no {missing} where scripts/release_reader.py looks "
+            "for one. Teach release_reader where that release keeps it."
+        )
 
 
 def verdicts_by_release(

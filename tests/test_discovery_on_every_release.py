@@ -24,7 +24,9 @@ from discovery_by_release import (  # noqa: E402
     catalog_drivers,
     check,
     driver_errors,
+    read_on_release,
     release_tags,
+    require_reader,
     run_reader,
 )
 
@@ -126,6 +128,23 @@ def test_a_release_candidate_is_offered_only_from_its_release_s_floor() -> None:
     assert _driver(floor="0.32.0").offered("0.33.0-rc1")
 
 
+@pytest.mark.parametrize(("release", "reader", "matcher"), [
+    ("0.10.3", False, False), ("0.11.0", True, True), ("0.41.0", True, True),
+])
+def test_a_release_is_judged_by_the_reader_and_matcher_it_has(release: str, reader: bool, matcher: bool) -> None:
+    require_reader(release, reader=reader, matcher=matcher)
+
+
+@pytest.mark.parametrize(("reader", "matcher", "missing"), [
+    (False, False, "discovery reader"), (True, False, "probe-reply matcher"),
+])
+def test_a_release_whose_reader_is_not_found_stops_the_check(reader: bool, matcher: bool, missing: str) -> None:
+    """From the block's first reader on, a reader or matcher not found where
+    release_reader looks would pass every driver on that release unjudged."""
+    with pytest.raises(RuntimeError, match=f"OpenAVC 0.42.0 has no {missing} where"):
+        require_reader("0.42.0", reader=reader, matcher=matcher)
+
+
 # --- The releases' own readers (a checkout with its tags) -----------------------
 
 
@@ -189,3 +208,15 @@ def test_each_release_matches_a_capture_with_its_own_matcher(checkout: Path, rel
 def test_every_catalog_driver_reads_on_every_release_it_is_offered_to(checkout: Path) -> None:
     errors = check(checkout, catalog_drivers(), release_tags(checkout))
     assert not errors, "\n".join(errors)
+
+
+
+def test_the_catalog_run_judges_blocks_and_captures(checkout: Path) -> None:
+    """Guards the run above against passing on nothing: the newest release
+    reads blocks, and replays the captures it reads."""
+    drivers = catalog_drivers()
+    newest = release_tags(checkout)[-1]
+    offered = [d for d in drivers if d.offered(newest)]
+    verdicts = read_on_release(checkout, newest, offered)
+    assert sum(v["outcome"] == "reads" for v in verdicts.values()) > len(offered) // 2
+    assert any(v.get("replies") for v in verdicts.values())

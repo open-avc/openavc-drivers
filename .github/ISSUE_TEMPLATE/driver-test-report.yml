@@ -74,8 +74,11 @@ body:
     attributes:
       label: Suggested confidence for the model(s) you tested
       description: >
-        full = every documented feature worked. partial = the common features work, some advanced
-        ones do not. Pick partial if anything in "what did not work" is non-trivial.
+        full: every command and status value the driver has works on these models, confirmed on
+        the hardware. A command that asks before it is sent (one that erases or resets, restarts
+        the device, or takes or hands back a file) can be left untried.
+        partial: confirmed on the hardware, but not all of it: a command or status value did not
+        work, or was not tried. A Device Audit report suggests one of these.
       options:
         - "full"
         - "partial"

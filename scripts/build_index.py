@@ -807,7 +807,8 @@ def _model_claims(
 # --- Devices catalog --------------------------------------------------------
 
 
-CONFIDENCE_ORDER = {"full": 0, "partial": 1, "untested": 2}
+# Strongest first, the contract's order.
+CONFIDENCE_ORDER = {level: rank for rank, level in enumerate(CONFIDENCE_LEVELS)}
 
 
 def build_devices(

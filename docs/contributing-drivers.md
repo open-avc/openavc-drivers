@@ -101,11 +101,13 @@ compatible_models:
     notes: AVB models lack analog I/O         # optional
 ```
 
-Confidence values (chosen for honesty with AV integrators):
+Confidence values say how much of the driver has been confirmed on each model:
 
-- `full` — driver controls every documented feature of these devices.
-- `partial` — driver controls common features only. Some advanced features unsupported.
-- `untested` — generic protocol driver expected to work but not specifically verified for these models.
+- `full` — every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
+- `partial` — confirmed on the hardware, but not all of it: a command or status value did not work, or was not tried.
+- `untested` — not yet confirmed on these models: expected to work from the protocol manual or a related model.
+
+A `partial` entry says in `notes` what did not work or was not tried. A [Device Audit](https://docs.openavc.com/device-audit/) suggests `full` or `partial` by these definitions, from what it tried.
 
 Generic protocol drivers (PJLink, SNMP, ONVIF, Modbus, etc.) leave their own `compatible_models` mostly empty — their device coverage comes from `devices-extra.json` entries that point at them.
 
@@ -326,7 +328,7 @@ Many drivers ship at `verified: false`, or with `compatible_models` entries mark
 
 **Open a pull request.** If you are comfortable editing the driver, a test report usually becomes one or two edits in the `.avcdriver` file:
 
-- Update `compatible_models`. It is an array of groups, so different models can carry different confidence. A model whose whole command surface worked goes to `confidence: full`; one with quirks gets its own entry at `confidence: partial` with a `notes:` line describing the deviation.
+- Update `compatible_models`. It is an array of groups, so different models can carry different confidence. Set each model's confidence by the definitions under `compatible_models` above: a model where everything worked goes to `confidence: full`; one with quirks or gaps gets its own entry at `confidence: partial` with a `notes:` line saying what did not work or was not tried.
 - Fix any commands or response patterns that did not match, and bump the driver `version`.
 - Rebuild the catalog (`python scripts/build_index.py`) and validate (`--check`), committing the regenerated files with the driver.
 

@@ -253,11 +253,11 @@ compatible_models:
     notes: AVB models lack analog I/O                 # optional, required when two drivers claim 'full' for the same model
 ```
 
-Confidence values:
+Confidence values (`docs/contributing-drivers.md` holds the same words):
 
-- `full` — driver controls every documented feature of these devices.
-- `partial` — driver controls common features only. Some advanced features unsupported.
-- `untested` — generic protocol driver expected to work but not specifically verified for these models.
+- `full` — every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
+- `partial` — confirmed on the hardware, but not all of it: a command or status value did not work, or was not tried.
+- `untested` — not yet confirmed on these models: expected to work from the protocol manual or a related model.
 
 When real-hardware results come in (via a [Driver test report](https://github.com/open-avc/openavc-drivers/issues/new?template=driver-test-report.yml) issue or a PR), raise a model's confidence from `untested` to `partial` or `full` and split it into its own `compatible_models` entry if its results differ from the rest of the family. Never set `verified: true` yourself — that flag is maintainer-controlled and always submitted as `false`.
 

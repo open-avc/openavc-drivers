@@ -10,12 +10,17 @@ discovery key lands there, and reaches the catalog with the next vendoring.
 On top of that sit the catalog's own rules, here:
 
 * ``validate_discovery_block`` requires a declared ``python:`` companion to
-  ship beside the driver, prints the reader's warnings, and returns the
-  block's normalised form, which ``discovery_claims`` reads to check the
-  drivers against each other.
+  ship beside the driver, and the ``requires:`` stamp in the driver file
+  wherever the block needs a newer release than the driver's
+  ``min_platform_version`` (the vendored
+  ``discovery_release.discovery_stamp_errors``: the file is the copy an
+  install keeps), prints the reader's warnings, and returns the block's
+  normalised form, which ``discovery_claims`` reads to check the drivers
+  against each other.
 * ``with_discovery_requires`` is the ``requires:`` stamp a catalog entry is
-  written with, so an older platform skips a block it would misread or
-  refuse. The release it names is the platform's (the vendored
+  written with, so an older platform that scans with the catalog skips a
+  block it would misread or refuse, whatever floor the driver declares. The
+  release it names is the platform's (the vendored
   ``discovery_release.discovery_requires``, read off the contract's
   ``discovery_since``).
 """
@@ -28,7 +33,7 @@ from typing import Any
 
 from _vendor.discovery_block import read_discovery_block
 from _vendor.discovery_hint import DiscoveryHint
-from _vendor.discovery_release import discovery_requires
+from _vendor.discovery_release import discovery_requires, discovery_stamp_errors
 from _vendor.version_rule import read_version
 
 
@@ -44,7 +49,11 @@ def validate_discovery_block(
     what only publishing needs: a declared ``python:`` companion has to exist
     beside the driver (checked when ``yaml_dir``, the driver's directory, is
     given), or the engine would register two companion signal rules that never
-    get any evidence to match. The reader's warnings are printed here.
+    get any evidence to match; and a block that needs a newer release than the
+    driver's floor carries its ``requires:`` in the file, which a YAML driver
+    declares a floor that reads (``file`` names the format: a ``.avcdriver``
+    is YAML, anything else a Python driver). The reader's warnings are printed
+    here.
 
     The normalised form is what the cross-driver checks read: each
     fingerprint's well-formed entries, whether a tcp_probe, udp_probe and
@@ -57,7 +66,13 @@ def validate_discovery_block(
         sys.stderr.write(f"warning: {file}: {warning}\n")
     if read.hint is None:
         return [], {}
-    return _companion_errors(file, raw, yaml_dir), _normalized(read.hint, raw.get("discovery") or {})
+    errors = _companion_errors(file, raw, yaml_dir) + _stamp_errors(file, raw)
+    return errors, _normalized(read.hint, raw.get("discovery") or {})
+
+
+def _stamp_errors(file: str, raw: dict[str, Any]) -> list[str]:
+    tier = "yaml" if file.endswith(".avcdriver") else "python"
+    return [f"{file}: {sentence}" for sentence in discovery_stamp_errors(raw, tier)]
 
 
 def _companion_errors(file: str, raw: dict[str, Any], yaml_dir: Path | None) -> list[str]:
@@ -110,8 +125,11 @@ def _normalized(hint: DiscoveryHint, discovery: dict[str, Any]) -> dict[str, Any
 # ``requires:`` names a newer one; an older release refuses the key itself and
 # skips the driver's hints, rather than misreading a key whose meaning grew
 # (an SSDP entry's description filters, which a release before 0.23.0 reads
-# past) or refusing a key it does not know. A new discovery key reaches the
-# stamp with the next vendoring.
+# past) or refusing a key it does not know. The index's copy is stamped here
+# for every block, since a release below a driver's floor still scans with
+# it; the driver file carries its own where the block needs more than the
+# floor (``validate_discovery_block``). A new discovery key reaches the stamp
+# with the next vendoring.
 
 
 def with_discovery_requires(discovery: dict[str, Any]) -> dict[str, Any]:

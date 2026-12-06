@@ -759,7 +759,7 @@ class AllenHeathCQDriver(BaseDriver):
         "name": "Allen & Heath CQ Digital Mixer",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "description": (
             "Controls the Allen & Heath CQ-12T, CQ-18T and CQ-20B compact "
@@ -783,6 +783,9 @@ class AllenHeathCQDriver(BaseDriver):
         "ports": [51325],
         "transport": "tcp",
         "discovery": {
+            # The follow-up step below is read from OpenAVC 0.32.0; an older
+            # release skips this block and still runs the driver.
+            "requires": "0.32.0",
             # Identifying a CQ needs an ABSENCE. Every Allen & Heath console
             # of this protocol generation answers a Get for the LR mute, and
             # the CQ's parameter map is a subset of the Qu-5/6/7's and the

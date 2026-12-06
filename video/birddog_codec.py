@@ -49,7 +49,7 @@ class BirdDogCodecDriver(BaseDriver):
         "name": "BirdDog NDI Encoder/Decoder",
         "manufacturer": "BirdDog",
         "category": "video",
-        "version": "1.5.5",
+        "version": "1.5.6",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -249,6 +249,10 @@ class BirdDogCodecDriver(BaseDriver):
             },
         ],
         "discovery": {
+            # An OUI written as an MA-M block is read as one from OpenAVC
+            # 0.36.0; an older release skips this block and still runs the
+            # driver.
+            "requires": "0.36.0",
             # BirdDog NDI encoders/decoders advertise NDI on `_ndi._tcp`
             # (claimed by ndi_source) and expose the BirdDog REST API on
             # TCP 8080, but 8080 is too generic to use as a hint — every

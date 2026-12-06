@@ -137,7 +137,7 @@
       "name": "BirdDog NDI Encoder/Decoder",
       "manufacturer": "BirdDog",
       "category": "video",
-      "version": "1.5.5",
+      "version": "1.5.6",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls BirdDog NDI encoders and decoders via REST API. Select NDI sources on decoders, monitor input/output status, reboot, and refresh source lists.",
@@ -145,7 +145,7 @@
       "file": "video/birddog_codec.py",
       "format": "python",
       "files": {
-        "video/birddog_codec.py": "a9f78f6eb22221af8db377081a0d064419b49f4995ddb0de332f045aa9ee1357",
+        "video/birddog_codec.py": "e1732250f75193440bec9bb01d7ea8acf3d2208be0a8c346321bd4b0f22de1d7",
         "video/birddog_codec_sim.py": "a1c017d42377a8fde076a6f1589a221394a18cd90731a84297c9887912d166d8"
       },
       "ports": [

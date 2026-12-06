@@ -849,7 +849,7 @@ class AllenHeathQu567Driver(BaseDriver):
         "name": "Allen & Heath Qu-5/6/7 Digital Mixer",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "author": "OpenAVC",
         "description": (
             "Controls the current Allen & Heath Qu generation (Qu-5, Qu-6, "
@@ -878,6 +878,9 @@ class AllenHeathQu567Driver(BaseDriver):
         "ports": [51325],
         "transport": "tcp",
         "discovery": {
+            # The follow-up step below is read from OpenAVC 0.32.0; an older
+            # release skips this block and still runs the driver.
+            "requires": "0.32.0",
             # Identifying this console needs an ABSENCE. The Qu's parameter
             # map is a SUBSET of the SQ's (the SQ shares the protocol
             # deliberately), so nothing a Qu has identifies it positively.

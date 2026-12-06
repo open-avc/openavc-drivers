@@ -262,7 +262,7 @@
       "name": "Allen & Heath CQ Digital Mixer",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Allen & Heath CQ-12T, CQ-18T and CQ-20B compact mixers via MIDI over TCP/IP on port 51325. Every input, stereo input (stereo line, USB, Bluetooth), FX engine, output, DCA and mute group is a child entity with live mute, level, dB and pan state, kept current by the mixer's own reports. Mute, fader (position or dB), 1 dB nudges, pan and balance, sends to the outputs and FX units, scene recall (1-100) and SoftKey triggers.",
@@ -270,7 +270,7 @@
       "file": "audio/allenheath_cq.py",
       "format": "python",
       "files": {
-        "audio/allenheath_cq.py": "383876d88fe8f87147c97226093be8f652cfbe7bf419948fc8ee8e5eebfaf46d",
+        "audio/allenheath_cq.py": "464a67e61802ea84248465ed14cd5e87f0de567f5cf1d4efabd19bbd10cb9dd4",
         "audio/allenheath_cq_sim.py": "8df95ab131a005a2deb982fd36cad94a8b22fcad8915d4d9f228ef86ea763f6b"
       },
       "ports": [
@@ -492,7 +492,7 @@
       "name": "Allen & Heath Qu-5/6/7 Digital Mixer",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the current Allen & Heath Qu generation (Qu-5, Qu-6, Qu-7 and the Dante -5D/-6D/-7D variants) via MIDI over TCP/IP on port 51325. On connect the driver probes the console and registers exactly the channels it really has, so any model and any mix-bus configuration comes up correct with nothing to declare. Every input, stereo input, mix, matrix, FX send/return, DCA and mute group is a child entity with live mute / level / dB state, and pan on the inputs. Mute, fader (position or dB), 1 dB nudges, pan, aux and FX sends, mix assignments, scene recall (1-300) and Soft Key triggers -- with every write confirmed by reading the console back, and a Get-probe watchdog that flips the device offline if the console vanishes.",
@@ -500,7 +500,7 @@
       "file": "audio/allenheath_qu567.py",
       "format": "python",
       "files": {
-        "audio/allenheath_qu567.py": "a0b932e9822435e1d648a410e438b30970ab1787e3417bd4b8fd893af795ba2a",
+        "audio/allenheath_qu567.py": "02568c107892232972511ad7f7ecfc02e775e0dca7439fdff4f789e4dfd15488",
         "audio/allenheath_qu567_sim.py": "683977fb608f74d10edb27b51b5f3f0bcc43a011aa1d8015cd169a0de7501fcc"
       },
       "ports": [
@@ -4257,7 +4257,7 @@
       "name": "Yamaha MTX/MRX/XMV",
       "manufacturer": "Yamaha",
       "category": "audio",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Yamaha install-audio processors (MTX3, MTX5-D, MRX7-D) and the XMV power amps + EXi8 / EXo8 audio expanders over the Remote Control Protocol (RCP) on TCP port 49280. Push-capable: NOTIFY messages from the device drive state immediately; polling backstops refresh and a liveness watchdog detects a silently dead link. MRX7-D parameters are addressed via Remote Control Setup List Index numbers (1..32); MTX/XMV use full parameter paths via generic set_param / get_param.\n",
@@ -4265,7 +4265,7 @@
       "file": "audio/yamaha_mtx_mrx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/yamaha_mtx_mrx.avcdriver": "efd448283093efdec26103559d6792fa22f95cc19030fb8350b66e49190e53d5"
+        "audio/yamaha_mtx_mrx.avcdriver": "d3186a6dd4a31339664a3c748da668fa776cfce9a10bda9e5769f9d737ffc234"
       },
       "ports": [
         49280
@@ -4274,7 +4274,7 @@
         "yamaha_rcp"
       ],
       "simulated": true,
-      "min_platform_version": "0.22.0",
+      "min_platform_version": "0.23.0",
       "tags": [
         "dsp",
         "install-audio",

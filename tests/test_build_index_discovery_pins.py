@@ -343,6 +343,20 @@ BLOCK_CASES: list[tuple[str, dict, bool]] = [
     ("signal_bad_amx_entry_only", d({"amx_ddp": ["x"]}), False),
     ("signal_bad_lists_only", d({"oui": "x", "hostname": "y", "port_open": 1,
                                   "manufacturer_alias": "z"}), False),
+    # The stamp a block newer than the driver's floor carries in the file.
+    ("stamp_missing_above_floor", d(then(send_ascii="Q2", expect_silence=True)["discovery"], min_platform_version="0.25.0"), False),
+    ("stamp_in_file_above_floor", d(
+        {"requires": "0.32.0", **then(send_ascii="Q2", expect_silence=True)["discovery"]}, min_platform_version="0.25.0",
+    ), False),
+    ("stamp_older_than_block", d(
+        {"requires": "0.30.0", **then(send_ascii="Q2", expect_silence=True)["discovery"]}, min_platform_version="0.25.0",
+    ), False),
+    ("stamp_not_needed_at_floor", d(then(send_ascii="Q2", expect_silence=True)["discovery"], min_platform_version="0.32.0"), False),
+    ("stamp_no_floor", d(then(send_ascii="Q2", expect_silence=True)["discovery"]), False),
+    ("stamp_below_its_reader", d(
+        {"requires": "0.32.0", **then(send_ascii="Q2", expect_silence=True)["discovery"]}, min_platform_version="0.22.0",
+    ), False),
+    ("stamp_oui_block_above_floor", d({"oui": ["18:66:96:1"]}, min_platform_version="0.25.0"), False),
     # Problems in every section at once: the order the sections are reported in.
     ("every_section_wrong", d({
         "zeta": 1, "requires": "x", "mdns": "", "ssdp": "", "amx_ddp": "x",
@@ -669,6 +683,25 @@ def test_fixture_covers_exactly_the_cases() -> None:
 @pytest.mark.parametrize(("name", "raw", "with_dir"), BLOCK_CASES, ids=[c[0] for c in BLOCK_CASES])
 def test_block(name: str, raw: dict, with_dir: bool) -> None:
     assert _run_block(raw, with_dir) == _expected()["block"][name]
+
+
+@pytest.mark.parametrize(("floor", "errors"), [
+    ("0.25.0", []),
+    ("0.22.0", []),
+])
+def test_a_python_driver_s_stamp_asks_no_floor_of_its_own(floor: str, errors: list) -> None:
+    """A release before 0.23.0 skips a Python driver's hints over the key and
+    still runs the driver; a YAML loader there refuses the whole driver."""
+    raw = d({"requires": "0.32.0", **then(send_ascii="Q2", expect_silence=True)["discovery"]}, min_platform_version=floor)
+    found, _ = discovery_block_errors("audio/acme_widget.py", raw)
+    assert found == errors
+
+
+def test_a_python_driver_s_block_newer_than_its_floor_is_stamped_too() -> None:
+    raw = d(then(send_ascii="Q2", expect_silence=True)["discovery"], min_platform_version="0.25.0")
+    found, _ = discovery_block_errors("audio/acme_widget.py", raw)
+    assert [e.split(": ", 1)[0] for e in found] == ["audio/acme_widget.py"]
+    assert 'Add requires: "0.32.0" to the discovery block' in found[0]
 
 
 @pytest.mark.parametrize(("name", "drivers"), CATALOG_CASES, ids=[c[0] for c in CATALOG_CASES])

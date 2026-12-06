@@ -474,10 +474,12 @@ def _index_discovery(tmp_path: Path, driver_id: str = "test_driver") -> dict:
 
 
 def test_ssdp_filters_stamp_requires_on_catalog_entry(tmp_path: Path) -> None:
+    # The index is stamped whatever the floor: a release below it still scans
+    # with the catalog.
     _write_manufacturers(tmp_path)
     _write_yaml_driver(
         tmp_path,
-        overrides={"discovery": {"ssdp": [
+        overrides={"min_platform_version": "0.23.0", "discovery": {"ssdp": [
             {"device_type": "urn:acme:device:MixerFamily:1", "model": "Mixer-6"},
         ]}},
     )
@@ -507,7 +509,7 @@ def test_hand_authored_newer_requires_kept(tmp_path: Path) -> None:
     _write_manufacturers(tmp_path)
     _write_yaml_driver(
         tmp_path,
-        overrides={"discovery": {
+        overrides={"min_platform_version": "0.23.0", "discovery": {
             "requires": "0.30.0",
             "ssdp": [{"device_type": "urn:acme:device:MixerFamily:1",
                       "model": "Mixer-6"}],
@@ -522,7 +524,7 @@ def test_hand_authored_older_requires_raised_to_gate(tmp_path: Path) -> None:
     _write_manufacturers(tmp_path)
     _write_yaml_driver(
         tmp_path,
-        overrides={"discovery": {
+        overrides={"min_platform_version": "0.23.0", "discovery": {
             "requires": "0.1.0",
             "ssdp": [{"device_type": "urn:acme:device:MixerFamily:1",
                       "model": "Mixer-6"}],
@@ -539,7 +541,7 @@ def test_udp_reply_port_stamps_requires_on_catalog_entry(tmp_path: Path) -> None
         "port": 40001, "send_hex": "AC 01", "expect_hex": "AC 02",
         "reply_port": 40002,
     }
-    _write_yaml_driver(tmp_path, overrides={"discovery": {"udp_probe": probe}})
+    _write_yaml_driver(tmp_path, overrides={"min_platform_version": "0.37.2", "discovery": {"udp_probe": probe}})
     rc, _, err = _run(tmp_path)
     assert rc == 0, err
     disc = _index_discovery(tmp_path)
@@ -552,7 +554,7 @@ def test_a_certificate_match_stamps_the_release_that_reads_it(tmp_path: Path) ->
     # the block as written for a newer platform instead.
     _write_manufacturers(tmp_path)
     probe = {"port": 443, "tls": True, "cert_subject": "CN=ACME-"}
-    _write_yaml_driver(tmp_path, overrides={"discovery": {"tcp_probe": probe}})
+    _write_yaml_driver(tmp_path, overrides={"min_platform_version": "0.24.0", "discovery": {"tcp_probe": probe}})
     rc, _, err = _run(tmp_path)
     assert rc == 0, err
     disc = _index_discovery(tmp_path)
@@ -570,10 +572,31 @@ def test_an_oui_block_stamps_the_release_that_reads_it_as_one(
     tmp_path: Path, oui: list, requires: str | None,
 ) -> None:
     _write_manufacturers(tmp_path)
-    _write_yaml_driver(tmp_path, overrides={"discovery": {"oui": oui}})
+    _write_yaml_driver(tmp_path, overrides={"min_platform_version": "0.36.0", "discovery": {"oui": oui}})
     rc, _, err = _run(tmp_path)
     assert rc == 0, err
     assert _index_discovery(tmp_path).get("requires") == requires
+
+
+def test_a_block_newer_than_the_floor_carries_its_stamp_in_the_file(tmp_path: Path) -> None:
+    """The installed copy is the driver file, so the stamp an older release
+    skips the block by is written there, not only in the index."""
+    _write_manufacturers(tmp_path)
+    probe = {"port": 40001, "send_hex": "AC 01", "expect_hex": "AC 02", "reply_port": 40002}
+    _write_yaml_driver(tmp_path, overrides={"min_platform_version": "0.25.0", "discovery": {"udp_probe": probe}})
+    rc, _, err = _run(tmp_path)
+    assert rc != 0
+    assert (
+        'audio/test_driver.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs '
+        'platform 0.37.2, but min_platform_version is "0.25.0". Add requires: "0.37.2"'
+    ) in err
+
+    _write_yaml_driver(tmp_path, overrides={
+        "min_platform_version": "0.25.0", "discovery": {"requires": "0.37.2", "udp_probe": probe},
+    })
+    rc, _, err = _run(tmp_path)
+    assert rc == 0, err
+    assert _index_discovery(tmp_path)["requires"] == "0.37.2"
 
 
 def test_a_field_older_than_the_requires_key_stamps_nothing(tmp_path: Path) -> None:

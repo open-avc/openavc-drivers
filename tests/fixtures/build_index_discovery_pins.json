@@ -365,7 +365,9 @@
     },
     "full_valid": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is not declared. Add min_platform_version: \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {'model': 'W'}}], 'ssdp': [{'device_type': 'urn:acme', 'fields': {'model': 'W'}}], 'amx_ddp': [{'make': 'Acme', 'model_pattern': 'W*'}], 'has_tcp_probe': True, 'has_udp_probe': True, 'has_python': True, 'hostname': ['^acme']}",
       "stderr": ""
     },
@@ -794,19 +796,25 @@
     },
     "requires_only": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is not declared. Add min_platform_version: \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": "warning: audio/acme_widget.avcdriver: discovery block declares no fingerprints or hints; this driver will never participate in matching.\n"
     },
     "requires_suffix": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is not declared. Add min_platform_version: \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "requires_valid": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is not declared. Add min_platform_version: \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -849,7 +857,9 @@
       "contract": [
         "discovery.ssdp.device_type must be a non-empty string"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp[0].model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1031,7 +1041,9 @@
       "contract": [
         "discovery.ssdp.model must be a non-empty string"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp.manufacturer and discovery.ssdp.model, which need platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1045,7 +1057,9 @@
       "contract": [
         "discovery.ssdp.friendly_name must be a non-empty string"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp.friendly_name, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1054,13 +1068,17 @@
         "discovery.ssdp entry must be a device-type string or a {device_type, model, manufacturer, friendly_name, cross_vendor} mapping, got list",
         "discovery.ssdp device_type must be a non-empty string"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp[1].model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [{'device_type': 'urn:a', 'fields': {}}, {'device_type': 'urn:b', 'fields': {'model': 'M'}}, {'device_type': '', 'fields': {}}], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "ssdp_mapping_filters": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp.friendly_name, discovery.ssdp.manufacturer and discovery.ssdp.model, which need platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [{'device_type': 'urn:x', 'fields': {'friendly_name': 'Widget', 'manufacturer': 'Acme', 'model': 'W1'}}], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1068,7 +1086,9 @@
       "contract": [
         "discovery.ssdp.device_type must be a non-empty string"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.ssdp.model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1094,6 +1114,58 @@
       "normalized": "{'mdns': [], 'ssdp': [{'device_type': 'urn:x', 'fields': {}}], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
+    "stamp_below_its_reader": {
+      "contract": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is \"0.22.0\". Raise min_platform_version to \"0.23.0\"."
+      ],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_in_file_above_floor": {
+      "contract": [],
+      "errors": [],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_missing_above_floor": {
+      "contract": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is \"0.25.0\". Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_no_floor": {
+      "contract": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_not_needed_at_floor": {
+      "contract": [],
+      "errors": [],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_older_than_block": {
+      "contract": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery.requires is \"0.30.0\", but the block uses discovery.tcp_probe.then, which needs platform 0.32.0. Raise it to \"0.32.0\"."
+      ],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
+    "stamp_oui_block_above_floor": {
+      "contract": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.oui[0], which needs platform 0.36.0, but min_platform_version is \"0.25.0\". Add requires: \"0.36.0\" to the discovery block, so a release before 0.36.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.36.0\"."
+      ],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "stderr": ""
+    },
     "tcp_banner_ok": {
       "contract": [],
       "errors": [],
@@ -1104,7 +1176,9 @@
       "contract": [
         "discovery.tcp_probe.cert_subject requires tls: true (the certificate is only read on a TLS probe)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.cert_subject, which needs platform 0.24.0, but min_platform_version is not declared. Add requires: \"0.24.0\" to the discovery block, so a release before 0.24.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.24.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1142,7 +1216,9 @@
         "discovery.tcp_probe.reply_port is only valid on a udp_probe (a tcp_probe's answer comes back on its own connection)",
         "discovery.tcp_probe has unknown keys: ['bogus']"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1498,7 +1574,9 @@
       "contract": [
         "discovery.tcp_probe.then declares both send_hex and send_ascii; pick one"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1507,7 +1585,9 @@
         "discovery.tcp_probe.then.send_hex is not valid hex: non-hexadecimal number found in fromhex() arg at position 0",
         "discovery.tcp_probe.then declares multiple matchers (expect, expect_regex); pick exactly one of expect, expect_regex, or expect_hex"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1516,7 +1596,9 @@
         "discovery.tcp_probe.then must declare send_ascii or send_hex (a follow-up step has to ask something)",
         "discovery.tcp_probe.then declares no expectation; add expect_silence: true, or expect / expect_regex / expect_hex"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1527,13 +1609,17 @@
         "discovery.tcp_probe.then.timeout_ms must be >= 1 (got 0)",
         "discovery.tcp_probe.then has unknown keys: ['bogus']"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "then_match_ok": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1563,7 +1649,9 @@
       "contract": [
         "discovery.tcp_probe.then must declare send_ascii or send_hex (a follow-up step has to ask something)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1571,7 +1659,9 @@
       "contract": [
         "discovery.tcp_probe.then declares both expect_silence and a matcher; a step that expects no answer cannot also match one"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1579,13 +1669,17 @@
       "contract": [
         "discovery.tcp_probe.then.expect_silence must be a bool"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "then_silence_false_match": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1593,13 +1687,17 @@
       "contract": [
         "discovery.tcp_probe.then declares no expectation; add expect_silence: true, or expect / expect_regex / expect_hex"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "then_silence_none_match": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1607,13 +1705,17 @@
       "contract": [
         "discovery.tcp_probe.then.expect_silence must be a bool"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "then_silence_ok": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1621,7 +1723,9 @@
       "contract": [
         "discovery.tcp_probe.then.expect_silence must be a bool"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1629,7 +1733,9 @@
       "contract": [
         "discovery.tcp_probe.then must be a mapping, got str"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1637,13 +1743,17 @@
       "contract": [
         "discovery.tcp_probe.then.timeout_ms must be an integer"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "then_timeout_ok": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1651,7 +1761,9 @@
       "contract": [
         "discovery.tcp_probe.then.timeout_ms must be <= 10000 (got 10001)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1659,7 +1771,9 @@
       "contract": [
         "discovery.tcp_probe.then.timeout_ms must be an integer"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1667,7 +1781,9 @@
       "contract": [
         "discovery.tcp_probe.then.timeout_ms must be an integer"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1675,7 +1791,9 @@
       "contract": [
         "discovery.tcp_probe.then.timeout_ms must be >= 1 (got 0)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1683,7 +1801,9 @@
       "contract": [
         "discovery.tcp_probe.then has unknown keys: ['port', 'wait']"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1699,7 +1819,9 @@
         "discovery.udp_probe.reply_port must be an integer",
         "discovery.udp_probe has unknown keys: ['bogus']"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1753,7 +1875,9 @@
       "contract": [
         "discovery.udp_probe.reply_port must be an integer"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1761,13 +1885,17 @@
       "contract": [
         "discovery.udp_probe.reply_port must be <= 65535 (got 70000)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "udp_reply_port_ok": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1775,7 +1903,9 @@
       "contract": [
         "discovery.udp_probe.reply_port must be an integer"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1783,7 +1913,9 @@
       "contract": [
         "discovery.udp_probe.reply_port must be >= 1 (got 0)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.udp_probe.reply_port, which needs platform 0.37.2, but min_platform_version is not declared. Add requires: \"0.37.2\" to the discovery block, so a release before 0.37.2 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.37.2\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': True, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1874,7 +2006,8 @@
       "errors": [
         "audio/driver_0.avcdriver: discovery.mdns entry must be a service-type string or a {service, txt, cross_vendor} mapping, got int",
         "audio/driver_0.avcdriver: discovery.ssdp.device_type must be a non-empty string",
-        "audio/driver_0.avcdriver: discovery.amx_ddp entry must be a mapping, got str"
+        "audio/driver_0.avcdriver: discovery.amx_ddp entry must be a mapping, got str",
+        "audio/driver_0.avcdriver: discovery uses discovery.ssdp[0].model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
       ],
       "locator": [
         "Locator ambiguity: 'acme_one' (audio/driver_0.avcdriver) shares the hostname pattern '^a-' with ['acme_two'] but declares no pre-install fingerprint (tcp_probe / udp_probe / mdns / ssdp / amx_ddp). An uninstalled device matching that hostname can't be told apart from its siblings; a python: companion only runs once the driver is installed, so it can't disambiguate first. Add a declarative fingerprint (e.g. a tcp_probe matching this driver's banner token).",
@@ -2092,7 +2225,10 @@
     },
     "ssdp_filtered_apart": {
       "collisions": [],
-      "errors": [],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.ssdp.model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\".",
+        "audio/driver_1.avcdriver: discovery uses discovery.ssdp.model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "locator": [],
       "stderr": ""
     },
@@ -2100,7 +2236,9 @@
       "collisions": [
         "Signal collision on ssdp:urn:a: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.ssdp.friendly_name, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "locator": [],
       "stderr": ""
     },
@@ -2108,7 +2246,10 @@
       "collisions": [
         "Signal collision: ssdp:urn:a claimed by both 'acme_a' (audio/driver_0.avcdriver) and 'acme_b' (audio/driver_1.avcdriver)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.ssdp.manufacturer and discovery.ssdp.model, which need platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\".",
+        "audio/driver_1.avcdriver: discovery uses discovery.ssdp.manufacturer and discovery.ssdp.model, which need platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "locator": [],
       "stderr": ""
     },
@@ -2130,7 +2271,9 @@
       "collisions": [
         "Signal collision on ssdp:urn:a: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
       ],
-      "errors": [],
+      "errors": [
+        "audio/driver_1.avcdriver: discovery uses discovery.ssdp.manufacturer, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
+      ],
       "locator": [],
       "stderr": ""
     }

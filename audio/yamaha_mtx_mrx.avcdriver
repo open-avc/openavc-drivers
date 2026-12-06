@@ -59,11 +59,12 @@ id: yamaha_mtx_mrx
 name: Yamaha MTX/MRX/XMV
 manufacturer: Yamaha
 category: audio
-version: 1.2.1
+version: 1.2.2
 author: OpenAVC
 # 0.22.0 ships the liveness watchdog runtime; on older platforms the
-# liveness block is silently inert.
-min_platform_version: "0.22.0"
+# liveness block is silently inert. 0.23.0 is the first release that reads
+# discovery's requires: key; an older one refuses the driver over it.
+min_platform_version: "0.23.0"
 description: >
   Controls Yamaha install-audio processors (MTX3, MTX5-D, MRX7-D) and the
   XMV power amps + EXi8 / EXo8 audio expanders over the Remote Control
@@ -150,6 +151,9 @@ help:
        command arrives within the configured timeout.
 
 discovery:
+  # The follow-up step below is read from OpenAVC 0.32.0; an older release
+  # skips this block and still runs the driver.
+  requires: "0.32.0"
   # `devstatus runmode` is a documented read-only RCP query. Yamaha
   # consoles (CL/QL/TF/Rivage/DM3/MTX/MRX) reply with `OK devstatus
   # runmode "<mode>"` on success. Confirm the model because the newer

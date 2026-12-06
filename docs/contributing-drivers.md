@@ -103,9 +103,9 @@ compatible_models:
 
 Confidence values say how much of the driver has been confirmed on each model:
 
-- `full` — every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
-- `partial` — confirmed on the hardware, but not all of it: a command or status value did not work, or was not tried.
-- `untested` — not yet confirmed on these models: expected to work from the protocol manual or a related model.
+- `full`: every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
+- `partial`: confirmed on the hardware, but a command or status value did not work, or was not tried.
+- `untested`: expected to work on these models, from the protocol manual or a related model, but not yet confirmed on the hardware.
 
 A `partial` entry says in `notes` what did not work or was not tried. A [Device Audit](https://docs.openavc.com/device-audit/) suggests `full` or `partial` by these definitions, from what it tried.
 

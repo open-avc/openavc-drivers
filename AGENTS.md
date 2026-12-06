@@ -255,9 +255,9 @@ compatible_models:
 
 Confidence values (`docs/contributing-drivers.md` holds the same words):
 
-- `full` — every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
-- `partial` — confirmed on the hardware, but not all of it: a command or status value did not work, or was not tried.
-- `untested` — not yet confirmed on these models: expected to work from the protocol manual or a related model.
+- `full`: every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.
+- `partial`: confirmed on the hardware, but a command or status value did not work, or was not tried.
+- `untested`: expected to work on these models, from the protocol manual or a related model, but not yet confirmed on the hardware.
 
 When real-hardware results come in (via a [Driver test report](https://github.com/open-avc/openavc-drivers/issues/new?template=driver-test-report.yml) issue or a PR), raise a model's confidence from `untested` to `partial` or `full` and split it into its own `compatible_models` entry if its results differ from the rest of the family. Never set `verified: true` yourself — that flag is maintainer-controlled and always submitted as `false`.
 

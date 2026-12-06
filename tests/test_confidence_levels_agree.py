@@ -1,4 +1,5 @@
-"""Every place this library says what a confidence level means says the same thing.
+"""Every place this library says what a confidence level means says the same thing,
+and the test report form takes the fields a Device Audit fills in.
 
 The levels are the platform contract's (``scripts/_vendor/spec.py``
 ``CONFIDENCE_LEVELS``, strongest first), the list the catalog build checks
@@ -7,6 +8,10 @@ says what each one means. ``AGENTS.md`` says it again, word for word, and the
 Driver test report form says it for the two levels a test on the hardware can
 give. A Device Audit suggests a level by the same definitions, so a level the
 contract adds, or a definition edited in one place only, fails here.
+
+A Device Audit opens the form with its text fields filled in, by the ids the
+contract lists (``TEST_REPORT_FIELDS``); a field the form renames would drop
+out of every audit's link, so each one is held here.
 """
 
 from __future__ import annotations
@@ -20,14 +25,14 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from _vendor.spec import CONFIDENCE_LEVELS  # noqa: E402
+from _vendor.spec import CONFIDENCE_LEVELS, TEST_REPORT_FIELDS  # noqa: E402
 
 GUIDE = REPO_ROOT / "docs" / "contributing-drivers.md"
 AGENTS = REPO_ROOT / "AGENTS.md"
 FORM = REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "driver-test-report.yml"
 
-# The list under "Confidence values": "- `full` — what it means".
-_DEFINITION = re.compile(r"^- `(\w+)` — (.+)$")
+# The list under "Confidence values": "- `full`: what it means".
+_DEFINITION = re.compile(r"^- `(\w+)`: (.+)$")
 # The compatible_models example's comment naming every level.
 _EXAMPLE = re.compile(r"confidence: \w+\s+# (.+)$", re.M)
 
@@ -74,3 +79,9 @@ def test_each_example_names_every_level():
     for path in (GUIDE, AGENTS):
         comments = _EXAMPLE.findall(path.read_text(encoding="utf-8"))
         assert comments == [" | ".join(CONFIDENCE_LEVELS)], path.name
+
+
+def test_the_form_takes_every_field_an_audit_fills_in_as_text_in_order():
+    form = yaml.safe_load(FORM.read_text(encoding="utf-8"))
+    text = [item["id"] for item in form["body"] if item.get("type") in ("input", "textarea")]
+    assert text == list(TEST_REPORT_FIELDS)

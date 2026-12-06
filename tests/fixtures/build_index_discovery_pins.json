@@ -1217,7 +1217,8 @@
         "discovery.tcp_probe has unknown keys: ['bogus']"
       ],
       "errors": [
-        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\"."
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.then, which needs platform 0.32.0, but min_platform_version is not declared. Add requires: \"0.32.0\" to the discovery block, so a release before 0.32.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.32.0\".",
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.tls, which needs platform 0.15.0, but min_platform_version is not declared. A release before 0.15.0 that reads discovery blocks refuses the whole driver over it and reads no requires:, so add min_platform_version: \"0.15.0\"."
       ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
@@ -1540,13 +1541,17 @@
       "contract": [
         "discovery.tcp_probe.tls must be a bool"
       ],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.tls, which needs platform 0.15.0, but min_platform_version is not declared. A release before 0.15.0 that reads discovery blocks refuses the whole driver over it and reads no requires:, so add min_platform_version: \"0.15.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "tcp_tls_false": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.tls, which needs platform 0.15.0, but min_platform_version is not declared. A release before 0.15.0 that reads discovery blocks refuses the whole driver over it and reads no requires:, so add min_platform_version: \"0.15.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
@@ -1558,7 +1563,9 @@
     },
     "tcp_tls_true": {
       "contract": [],
-      "errors": [],
+      "errors": [
+        "audio/acme_widget.avcdriver: discovery uses discovery.tcp_probe.tls, which needs platform 0.15.0, but min_platform_version is not declared. A release before 0.15.0 that reads discovery blocks refuses the whole driver over it and reads no requires:, so add min_platform_version: \"0.15.0\"."
+      ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },

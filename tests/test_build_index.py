@@ -604,10 +604,30 @@ def test_a_field_older_than_the_requires_key_stamps_nothing(tmp_path: Path) -> N
     # would only make 0.15.0 to 0.22 refuse a block they read in full.
     _write_manufacturers(tmp_path)
     probe = {"port": 443, "tls": True, "send_ascii": "ID?", "expect": "ACME"}
-    _write_yaml_driver(tmp_path, overrides={"discovery": {"tcp_probe": probe}})
+    _write_yaml_driver(tmp_path, overrides={
+        "min_platform_version": "0.15.0", "discovery": {"tcp_probe": probe},
+    })
     rc, _, err = _run(tmp_path)
     assert rc == 0, err
     assert "requires" not in _index_discovery(tmp_path)
+
+
+def test_a_yaml_driver_offered_where_a_field_older_than_the_requires_key_is_refused(
+    tmp_path: Path,
+) -> None:
+    # From 0.11.0 a YAML loader refuses the whole driver over tls, until 0.15.0
+    # reads it, and no stamp reaches those releases: the floor covers it.
+    _write_manufacturers(tmp_path)
+    probe = {"port": 443, "tls": True, "send_ascii": "ID?", "expect": "ACME"}
+    _write_yaml_driver(tmp_path, overrides={
+        "min_platform_version": "0.9.0", "discovery": {"tcp_probe": probe},
+    })
+    rc, _, err = _run(tmp_path)
+    assert rc == 1
+    assert (
+        'discovery uses discovery.tcp_probe.tls, which needs platform 0.15.0, but '
+        'min_platform_version is "0.9.0".'
+    ) in err
 
 
 @pytest.mark.parametrize(("kind", "reply_port", "message"), [

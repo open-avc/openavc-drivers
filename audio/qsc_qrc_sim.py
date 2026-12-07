@@ -278,6 +278,21 @@ def _mixer_channels(params: dict[str, Any], axis: str, count: int) -> list[int]:
     return chans or list(range(1, count + 1))
 
 
+def _named_value(existing: Any, value: Any, name: str) -> Any:
+    """A value for the Named Control ``name``, which holds ``existing``: true
+    or false for one holding that, a number for one holding a number (a whole
+    one for an integer). A name the simulated design does not hold takes any
+    value: QRC cannot list Named Controls, so the simulator cannot tell a
+    typo from a name the integrator's real design has."""
+    if isinstance(existing, bool):
+        return _truth(value, name)
+    if isinstance(existing, float):
+        return _number(value, name)
+    if isinstance(existing, int):
+        return int(_number(value, name))
+    return value
+
+
 def _named_entries(controls: Any) -> list[tuple[str, dict[str, Any]]]:
     """The entries of a Controls list that name a control, with their names."""
     return [(c["Name"], c) for c in controls if isinstance(c, dict) and c.get("Name")]
@@ -307,35 +322,6 @@ def _mixer_control_names(
     count = n_in if channel_axis == "input" else n_out
     return [f"{channel_axis}.{ch}.{suffix}"
             for ch in _mixer_channels(params, axis, count)]
-
-
-def _coerce_qsys_value(value: Any, target_type: str = "auto") -> Any:
-    """Normalize an inbound JSON value to a stored state value.
-
-    target_type can be 'boolean', 'float', 'integer', 'string', or
-    'auto' (best-guess from the value's runtime type).
-    """
-    if value is None:
-        return None
-    if target_type == "boolean":
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, (int, float)):
-            return bool(value)
-        return str(value).lower() in ("true", "1", "on", "yes")
-    if target_type == "float":
-        try:
-            return float(value)
-        except (ValueError, TypeError):
-            return 0.0
-    if target_type == "integer":
-        try:
-            return int(float(value))
-        except (ValueError, TypeError):
-            return 0
-    if target_type == "string":
-        return str(value)
-    return value
 
 
 def _format_string(value: Any, qtype: str = "auto") -> str:
@@ -593,18 +579,8 @@ class QSCQRCSimulator(TCPSimulator):
         name = params.get("Name")
         if not isinstance(name, str):
             raise QRCSimError(-32602, "Control.Set requires Name")
-        value = params.get("Value")
-        # Auto-coerce: if the existing value is a bool/float/int, keep
-        # the same type. Otherwise store as-is.
-        existing = self._qsys_state.get((None, name))
-        if isinstance(existing, bool):
-            stored = _coerce_qsys_value(value, "boolean")
-        elif isinstance(existing, float):
-            stored = _coerce_qsys_value(value, "float")
-        elif isinstance(existing, int):
-            stored = _coerce_qsys_value(value, "integer")
-        else:
-            stored = value
+        stored = _named_value(
+            self._qsys_state.get((None, name)), params.get("Value"), name)
         self._qsys_state[(None, name)] = stored
         self._mark_dirty(None, name)
         return True

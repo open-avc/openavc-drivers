@@ -2523,7 +2523,7 @@
       "name": "QSC Q-SYS QRC",
       "manufacturer": "QSC",
       "category": "audio",
-      "version": "4.3.10",
+      "version": "4.3.11",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls QSC Q-SYS Cores via QRC (Q-SYS Remote Control) \u2014 JSON-RPC 2.0 over TCP port 1710. Auto-discovers the running design's Components and their controls on connect (no manual block list), models each Component as a typed child entity, and streams real-time state via Change Group auto-poll. Covers Component control, Named Controls, Mixer, Audio Router, Snapshot recall/save, Loop Player, and PA Router paging.",
@@ -2531,8 +2531,8 @@
       "file": "audio/qsc_qrc.py",
       "format": "python",
       "files": {
-        "audio/qsc_qrc.py": "f05c01c55e09ca6a4c4fb3c4dd0c238bfddb2d38cee5aa86c9efe3030a81ad3d",
-        "audio/qsc_qrc_sim.py": "bff38de7101b12a037c908a2f2ecd5a4809979962aa2acdc91698c4f9bf04681"
+        "audio/qsc_qrc.py": "6bb192aacb97dc5603cb9c9e9451882ea772e45f613a37e4795fff938efc8dd7",
+        "audio/qsc_qrc_sim.py": "72a5e54bc7f6462d11d727e42bc4402d700e9622713b770741028ee6ed6edbe1"
       },
       "ports": [
         1710

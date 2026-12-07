@@ -109,8 +109,7 @@ def _build_topology() -> tuple[
     mix = []
     for i in range(1, 5):
         mix += [ctrl(f"input.{i}.gain", "Float", rng=_XP_RANGE, seed=0.0),
-                ctrl(f"input.{i}.mute", "Boolean"),
-                ctrl(f"input.{i}.solo", "Boolean"),
+                ctrl(f"input.{i}.mute", "Boolean"), ctrl(f"input.{i}.solo", "Boolean"),
                 ctrl(f"input.{i}.label", "Text", seed=str(i))]
         for o in range(1, 5):
             mix.append(ctrl(f"input.{i}.output.{o}.gain", "Float", rng=_XP_RANGE,
@@ -277,6 +276,37 @@ def _mixer_channels(params: dict[str, Any], axis: str, count: int) -> list[int]:
     if any(ch < 1 or ch > count for ch in chans):
         raise QRCSimError(QRC_ILLEGAL_MIXER_CHANNEL, "Illegal mixer channel index")
     return chans or list(range(1, count + 1))
+
+
+def _named_entries(controls: Any) -> list[tuple[str, dict[str, Any]]]:
+    """The entries of a Controls list that name a control, with their names."""
+    return [(c["Name"], c) for c in controls if isinstance(c, dict) and c.get("Name")]
+
+
+def _known_mixer(name: str) -> tuple[int, int]:
+    """The (inputs, outputs) of the mixer ``name``; the Core's error for a
+    component the design does not have, and invalid params for one that is
+    not a mixer (the code a Core answers there is not documented)."""
+    _known_component(name)
+    if name not in _MIXER_SIZES:
+        raise QRCSimError(QRC_INVALID_PARAMS, f"'{name}' is not a mixer")
+    return _MIXER_SIZES[name]
+
+
+def _mixer_control_names(
+    params: dict[str, Any], axis: str, suffix: str, *,
+    cross: bool, channel_axis: str, size: tuple[int, int],
+) -> list[str]:
+    """The controls a Mixer.* call names: a crosspoint's for each input and
+    output it lists, else one per channel on ``channel_axis``."""
+    n_in, n_out = size
+    if cross:
+        inputs = _mixer_channels(params, "Inputs", n_in)
+        outputs = _mixer_channels(params, "Outputs", n_out)
+        return [f"input.{i}.output.{o}.{suffix}" for i in inputs for o in outputs]
+    count = n_in if channel_axis == "input" else n_out
+    return [f"{channel_axis}.{ch}.{suffix}"
+            for ch in _mixer_channels(params, axis, count)]
 
 
 def _coerce_qsys_value(value: Any, target_type: str = "auto") -> Any:
@@ -588,14 +618,8 @@ class QSCQRCSimulator(TCPSimulator):
         if not isinstance(comp, str):
             raise QRCSimError(-32602, "Component.Get requires Name")
         _known_component(comp)
-        controls = params.get("Controls", [])
         out_controls: list[dict[str, Any]] = []
-        for c in controls:
-            if not isinstance(c, dict):
-                continue
-            cname = c.get("Name")
-            if not cname:
-                continue
+        for cname, _entry in _named_entries(params.get("Controls", [])):
             if (comp, cname) not in _CONTROL_SPECS:
                 raise _unknown_control(cname)
             value = self._qsys_state.get((comp, cname), self._seed_default(comp, cname))
@@ -622,12 +646,7 @@ class QSCQRCSimulator(TCPSimulator):
         response_values = bool(params.get("ResponseValues", False))
         writes: list[tuple[str, Any]] = []
         unknown: list[str] = []
-        for c in controls:
-            if not isinstance(c, dict):
-                continue
-            cname = c.get("Name")
-            if not cname:
-                continue
+        for cname, c in _named_entries(controls):
             spec = _CONTROL_SPECS.get((comp, cname))
             if spec is None:
                 unknown.append(cname)
@@ -909,23 +928,12 @@ class QSCQRCSimulator(TCPSimulator):
         name = params.get("Name")
         if not isinstance(name, str):
             raise QRCSimError(-32602, "Mixer.* requires Name")
-        _known_component(name)
-        if name not in _MIXER_SIZES:
-            # The code a Core answers here is not documented.
-            raise QRCSimError(QRC_INVALID_PARAMS, f"'{name}' is not a mixer")
-        n_in, n_out = _MIXER_SIZES[name]
+        size = _known_mixer(name)
         value = params.get("Value")
         value = _truth(value, suffix) if value_type == "boolean" else _number(value, suffix)
-
-        if cross:
-            inputs = _mixer_channels(params, "Inputs", n_in)
-            outputs = _mixer_channels(params, "Outputs", n_out)
-            cnames = [f"input.{i}.output.{o}.{suffix}" for i in inputs for o in outputs]
-        else:
-            count = n_in if channel_axis == "input" else n_out
-            cnames = [f"{channel_axis}.{ch}.{suffix}"
-                      for ch in _mixer_channels(params, axes[0], count)]
-        for cname in cnames:
+        for cname in _mixer_control_names(
+            params, axes[0], suffix, cross=cross, channel_axis=channel_axis, size=size,
+        ):
             # Crosspoint mute, solo and delay are not controls of this
             # design's mixer (the captured one has none), so they are kept
             # as sent; a declared control is held to its range.

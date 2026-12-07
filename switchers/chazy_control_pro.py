@@ -1836,6 +1836,10 @@ def _slash_ints(value: str) -> list[int]:
     return out
 
 
+# (state suffix, heading, the words recognised when a row does not line up)
+_PIN_COLUMNS = (("relay", "RLY", ("Open", "Close")), ("phy", "PHY", ("Copper", "Fiber")))
+
+
 def _parse_pin(label: str, values: list[str], out: dict[str, Any]) -> None:
     """Parse the >>Pin per-IO rows under their ``label`` line.
 
@@ -1845,37 +1849,41 @@ def _parse_pin(label: str, values: list[str], out: dict[str, Any]) -> None:
     heading. The relay and PHY values are read under their headings, so a
     word other than Open/Close or Copper/Fiber is still read; a row that does
     not line up with the header falls back to recognising those words. The
-    direction and level are found by value (In/Out, then the number after
-    it). Offline devices report a single ``NA`` (skipped). Confirmed against
-    an online TX+RX.
+    direction and level are found by value. Offline devices report a single
+    ``NA`` (skipped). Confirmed against an online TX+RX.
     """
-    headings = label.split()
-    anchored = "RLY" in headings and "PHY" in headings
+    anchored = {"RLY", "PHY"} <= set(label.split())
     for ln in values:
         toks = ln.split()
-        if not toks or not toks[0].startswith("("):
-            continue
-        idx = toks[0].strip("()")
+        idx = toks[0].strip("()") if toks and toks[0].startswith("(") else ""
         if idx not in ("1", "2"):
             continue
         p = f"io{idx}_"
-        for j, tok in enumerate(toks):
-            if tok in ("In", "Out"):
-                out[p + "dir"] = tok
-                nxt = toks[j + 1] if j + 1 < len(toks) else ""
-                if nxt.lstrip("-").isdigit():
-                    out[p + "level"] = int(nxt)
+        _read_pin_direction(toks, p, out)
         cols = _split_columns(label, ln) if anchored else {}
-        for key, heading, words in (
-            ("relay", "RLY", ("Open", "Close")), ("phy", "PHY", ("Copper", "Fiber")),
-        ):
-            value = cols.get(heading, "")
-            if value and value in toks:
+        for key, heading, words in _PIN_COLUMNS:
+            value = _pin_column_value(cols.get(heading, ""), toks, words)
+            if value:
                 out[p + key] = value
-                continue
-            found = next((tok for tok in toks if tok in words), None)
-            if found:
-                out[p + key] = found
+
+
+def _read_pin_direction(toks: list[str], p: str, out: dict[str, Any]) -> None:
+    """A Pin row's direction (In/Out) and the level after it, into ``out``."""
+    for j, tok in enumerate(toks):
+        if tok not in ("In", "Out"):
+            continue
+        out[p + "dir"] = tok
+        nxt = toks[j + 1] if j + 1 < len(toks) else ""
+        if nxt.lstrip("-").isdigit():
+            out[p + "level"] = int(nxt)
+
+
+def _pin_column_value(under_heading: str, toks: list[str], words: tuple[str, ...]) -> str | None:
+    """The value under its heading when the row lines up with the header,
+    else the first of ``words`` in the row."""
+    if under_heading and under_heading in toks:
+        return under_heading
+    return next((tok for tok in toks if tok in words), None)
 
 
 def _parse_sac_guest(value: str, out: dict[str, Any], with_osp: bool) -> None:

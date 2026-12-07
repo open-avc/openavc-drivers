@@ -10845,7 +10845,7 @@
       "format": "python",
       "files": {
         "audio/qsc_qrc.py": "f05c01c55e09ca6a4c4fb3c4dd0c238bfddb2d38cee5aa86c9efe3030a81ad3d",
-        "audio/qsc_qrc_sim.py": "4f5d86984139ca4b4d68f2c131f18fa47401def1616f0f10920414cceee12dc3"
+        "audio/qsc_qrc_sim.py": "bff38de7101b12a037c908a2f2ecd5a4809979962aa2acdc91698c4f9bf04681"
       },
       "ports": [
         1710
@@ -14130,7 +14130,7 @@
       "file": "switchers/chazy_control_pro.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control_pro.py": "b956b93a947c7010565ca2a80b568610a954e3b66e05ff2ea7960f69ed2453ea",
+        "switchers/chazy_control_pro.py": "0074c7a2bb107c363c4e42cfbccc74f0eb24f8aeb7483cbe63f12d37ec118678",
         "switchers/chazy_control_pro_discovery.py": "e2930d11a3632b8eff433e7a8f7c67e38d3c3c627207f5bd0b9ac998db920465",
         "switchers/chazy_control_pro_sim.py": "ea1456579dfa4d2e8a62733a777e02c38c612d382f583e41bea355be1e007ed5"
       },

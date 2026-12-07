@@ -110,6 +110,7 @@ def _build_topology() -> tuple[
     for i in range(1, 5):
         mix += [ctrl(f"input.{i}.gain", "Float", rng=_XP_RANGE, seed=0.0),
                 ctrl(f"input.{i}.mute", "Boolean"),
+                ctrl(f"input.{i}.solo", "Boolean"),
                 ctrl(f"input.{i}.label", "Text", seed=str(i))]
         for o in range(1, 5):
             mix.append(ctrl(f"input.{i}.output.{o}.gain", "Float", rng=_XP_RANGE,
@@ -853,6 +854,14 @@ class QSCQRCSimulator(TCPSimulator):
             cross=True, value_type="boolean",
         )
 
+    def _method_Mixer_SetCrossPointSolo(
+        self, client_id: str, params: Any,
+    ) -> Any:
+        return self._mixer_apply(
+            params, ["Inputs", "Outputs"], "solo",
+            cross=True, value_type="boolean",
+        )
+
     def _method_Mixer_SetCrossPointDelay(
         self, client_id: str, params: Any,
     ) -> Any:
@@ -870,6 +879,12 @@ class QSCQRCSimulator(TCPSimulator):
     def _method_Mixer_SetInputMute(self, client_id: str, params: Any) -> Any:
         return self._mixer_apply(
             params, ["Inputs"], "mute", cross=False, value_type="boolean",
+            channel_axis="input",
+        )
+
+    def _method_Mixer_SetInputSolo(self, client_id: str, params: Any) -> Any:
+        return self._mixer_apply(
+            params, ["Inputs"], "solo", cross=False, value_type="boolean",
             channel_axis="input",
         )
 
@@ -911,7 +926,7 @@ class QSCQRCSimulator(TCPSimulator):
             cnames = [f"{channel_axis}.{ch}.{suffix}"
                       for ch in _mixer_channels(params, axes[0], count)]
         for cname in cnames:
-            # Crosspoint mute and delay are not controls of this
+            # Crosspoint mute, solo and delay are not controls of this
             # design's mixer (the captured one has none), so they are kept
             # as sent; a declared control is held to its range.
             spec = _CONTROL_SPECS.get((name, cname))

@@ -49,7 +49,7 @@ id: benq_projector
 name: BenQ Projector
 manufacturer: BenQ
 category: projector
-version: 1.0.2
+version: 1.0.3
 author: OpenAVC
 description: >-
   Controls BenQ projectors using BenQ's RS232 Command Control protocol
@@ -930,6 +930,15 @@ quick_actions:
   - power_off
   - blank_on
   - blank_off
+
+# Over serial nothing else notices a projector that stops answering:
+# polls there are not checked for a reply. The power query answers in
+# every state, standby included.
+liveness:
+  send: "\r*pow=?#\r"
+  interval: 30
+  timeout: 5
+  max_failures: 2
 
 polling:
   queries:

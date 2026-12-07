@@ -48,7 +48,8 @@ id: sanyo_serial_projector
 name: Sanyo / EIKI / Boxlight Projector (RS-232 Serial)
 manufacturer: Sanyo
 category: projector
-version: 1.1.0
+version: 1.1.1
+min_platform_version: "0.22.0"
 author: OpenAVC
 description: >-
   Controls Sanyo-built projectors that use Sanyo's "Basic Serial Command"
@@ -429,6 +430,15 @@ responses:
     set: { model: "$1" }
   - match: '^([A-Za-z].*)$'
     set: { input: "$1" }
+
+# Over serial nothing else notices a projector that stops answering:
+# polls there are not checked for a reply. The power status read (CR0)
+# answers in every state, standby included.
+liveness:
+  send: "CR0\r"
+  interval: 30
+  timeout: 5
+  max_failures: 2
 
 polling:
   queries:

@@ -73,7 +73,7 @@ id: gefen_uhd600a
 name: Gefen EXT-UHD600A Matrix
 manufacturer: Gefen
 category: switcher
-version: 1.2.0
+version: 1.2.1
 author: OpenAVC
 # learned_from on Output IDs and Input Count.
 min_platform_version: "0.37.0"
@@ -923,6 +923,15 @@ on_connect:
   - "#get_firmware_version\r\n"
   - "#get_device_desc\r\n"
   - "s\r\n"
+
+# Over serial nothing else notices a switcher that stops answering:
+# polls there are not checked for a reply. The routing dump (s) answers
+# in every state.
+liveness:
+  send: "s\r\n"
+  interval: 30
+  timeout: 5
+  max_failures: 2
 
 polling:
   queries:

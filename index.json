@@ -3081,7 +3081,7 @@
       "name": "BenQ Projector",
       "manufacturer": "BenQ",
       "category": "projector",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls BenQ projectors using BenQ's RS232 Command Control protocol over the network (TCP 8000) or direct RS-232. Covers the install and large-venue families (LK / LU / LH / PU / PW / PX / L series) and the wider BenQ line that shares the same command table. Power, source select, volume and mute, picture mode, picture adjustment steps, color temperature, aspect ratio, blank, freeze, OSD menu navigation, light source mode and custom light level, lens memories, and installer settings (direct power on, quick auto search, high altitude, standby network). Polls for status.",
@@ -3089,7 +3089,7 @@
       "file": "projectors/benq_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/benq_projector.avcdriver": "540158c4460fc117203fcc4cc0dbac09569905bf42f3a025d7db437e68d05a24"
+        "projectors/benq_projector.avcdriver": "7fb683ef90928190b97058bcfb53dff489493ffe31c47bd090118022fca586eb"
       },
       "ports": [
         8000
@@ -6263,7 +6263,7 @@
       "name": "Gefen EXT-UHD600A Matrix",
       "manufacturer": "Gefen",
       "category": "switcher",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Gefen EXT-UHD600A-44 and EXT-UHD600A-88 4K HDMI matrix switchers via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed input, analog audio volume/mute, masking, sink status, and HDCP; every input is a child tracking signal presence, HDCP, and EDID mode. Covers routing presets, input/output naming, HDCP modes, per-output video scaling (44), panel brightness, IR channel, and the RS-232 feedback setting.\n",
@@ -6271,7 +6271,7 @@
       "file": "switchers/gefen_uhd600a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/gefen_uhd600a.avcdriver": "1a91e862d929036b0aa82c2ea81631c767abfd8a2c8c4dfcb7d154621861a726"
+        "switchers/gefen_uhd600a.avcdriver": "c7beb3db67ab3a00d9e5e8e41ca0f7d54a1d60276eea14caac40bf5c5223f773"
       },
       "ports": [
         23
@@ -11200,7 +11200,7 @@
       "name": "Sanyo / EIKI / Boxlight Projector (RS-232 Serial)",
       "manufacturer": "Sanyo",
       "category": "projector",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Controls Sanyo-built projectors that use Sanyo's \"Basic Serial Command\" RS-232 protocol: Sanyo PLC, EIKI EK / LC, and Boxlight (Eco / Boston / ProjectoWrite) lines. Works on a direct serial port or through a serial bridge. Power, input select, blank, freeze, image modes, audio, zoom, keystone, on-screen navigation, and power management, with polled power / input / lamp-hours / temperature / model status. Baud and cable type vary by model (commonly 19200; both configurable).",
@@ -11208,10 +11208,11 @@
       "file": "projectors/sanyo_serial_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/sanyo_serial_projector.avcdriver": "c127dcf9bbbac89afc5a733dda87f1b74d7b95d80b9388662aaa2744ea14eb17"
+        "projectors/sanyo_serial_projector.avcdriver": "f12f9e65fe9dd2321760158825edabdb63a7b5d2ed5041746838e96582c97036"
       },
       "simulated": true,
       "verified": true,
+      "min_platform_version": "0.22.0",
       "tags": [
         "projector",
         "rs232",

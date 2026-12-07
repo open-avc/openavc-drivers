@@ -21,6 +21,10 @@ under test exercises:
   a representative conferencing room. Set methods mutate state; Get
   methods return current values; the change-group polling loop pushes
   deltas back to subscribed clients on the configured AutoPoll rate.
+- Answers a component or control the design does not have, a mixer
+  channel past the mixer's size, and a value the control cannot read
+  with an error, and holds a number to the control's range, so a room
+  tested against it does not pass on input a Core would not take.
 - Tracks per-client change groups (separate from per-block driver
   state) — Q-SYS allows up to 4 change groups per connection, so the
   simulator enforces that limit too for fidelity.
@@ -33,6 +37,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import uuid
 from typing import Any
 
@@ -166,6 +171,111 @@ for _comp, (_qt, _specs) in COMPONENT_METADATA.items():
         _CONTROL_TYPES[(_comp, _spec["Name"])] = _spec["Type"]
 _CONTROL_TYPES[(None, "Volume")] = "Float"
 _CONTROL_TYPES[(None, "Mute")] = "Boolean"
+
+# (component, control) -> its spec, for the writes and reads that name one.
+_CONTROL_SPECS: dict[tuple[str, str], dict[str, Any]] = {
+    (_comp, _spec["Name"]): _spec
+    for _comp, (_qt, _specs) in COMPONENT_METADATA.items()
+    for _spec in _specs
+}
+
+# mixer name -> (inputs, outputs), counted from its per-channel gains.
+_MIXER_SIZES: dict[str, tuple[int, int]] = {
+    _comp: (
+        sum(1 for _s in _specs if _s["Name"].count(".") == 2
+            and _s["Name"].startswith("input.") and _s["Name"].endswith(".gain")),
+        sum(1 for _s in _specs if _s["Name"].count(".") == 2
+            and _s["Name"].startswith("output.") and _s["Name"].endswith(".gain")),
+    )
+    for _comp, (_qt, _specs) in COMPONENT_METADATA.items() if _qt == "mixer"
+}
+
+# What a Core answers a write or read it cannot take. Codes 7, 8 and 9 are the
+# QRC document's Error Code Reference. The code-8 sentence is a live Core
+# 24f's (tests/fixtures/qsc_qrc_qrc.json, control_get_unknown_error); the
+# code-7 and code-9 ones are the document's own words. A number past a
+# control's ValueMin / ValueMax is held to it, as every generated simulator
+# holds one, and a value its type cannot read is refused as invalid params:
+# neither of those two was measured on a Core.
+QRC_INVALID_PARAMS = -32602
+QRC_UNKNOWN_COMPONENT = 7
+QRC_UNKNOWN_CONTROL = 8
+QRC_ILLEGAL_MIXER_CHANNEL = 9
+
+_TRUE_WORDS = ("true", "1", "on", "yes")
+_FALSE_WORDS = ("false", "0", "off", "no")
+_NUMBER_TYPES = ("Float", "Integer", "Time", "State Trigger")
+
+
+def _known_component(comp: Any) -> str:
+    """``comp`` if the design has a component of that name; else the Core's
+    unknown-component error."""
+    if not isinstance(comp, str) or comp not in COMPONENT_METADATA:
+        raise QRCSimError(QRC_UNKNOWN_COMPONENT, f"Unknown component name '{comp}'")
+    return comp
+
+
+def _unknown_control(cname: Any) -> QRCSimError:
+    return QRCSimError(QRC_UNKNOWN_CONTROL, f"control '{cname}' does not exist")
+
+
+def _number(value: Any, cname: str) -> float:
+    """``value`` as a finite number, or the invalid-params error naming
+    ``cname``. True and false are not numbers."""
+    number = math.nan
+    if not isinstance(value, bool):
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            pass
+    if not math.isfinite(number):
+        raise QRCSimError(
+            QRC_INVALID_PARAMS, f"control '{cname}' takes a number, not {value!r}")
+    return number
+
+
+def _truth(value: Any, cname: str) -> bool:
+    """``value`` as true or false, or the invalid-params error naming
+    ``cname``."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and math.isfinite(value):
+        return value != 0
+    if isinstance(value, str):
+        word = value.strip().lower()
+        if word in _TRUE_WORDS:
+            return True
+        if word in _FALSE_WORDS:
+            return False
+    raise QRCSimError(
+        QRC_INVALID_PARAMS, f"control '{cname}' takes true or false, not {value!r}")
+
+
+def _checked_value(spec: dict[str, Any], value: Any) -> Any:
+    """``value`` as the control ``spec`` describes holds it: true or false, or
+    a number held to its ValueMin / ValueMax (a whole one for an Integer).
+    Text and Trigger values are kept as sent."""
+    qtype, cname = spec["Type"], spec["Name"]
+    if qtype == "Boolean":
+        return _truth(value, cname)
+    if qtype not in _NUMBER_TYPES:
+        return value
+    number = _number(value, cname)
+    if spec.get("ValueMin") is not None:
+        number = max(float(spec["ValueMin"]), number)
+    if spec.get("ValueMax") is not None:
+        number = min(float(spec["ValueMax"]), number)
+    return number if qtype in ("Float", "Time") else int(number)
+
+
+def _mixer_channels(params: dict[str, Any], axis: str, count: int) -> list[int]:
+    """The channels ``params``' ``axis`` spec names on a mixer with ``count``
+    of them (all of them for a blank spec); the Core's illegal-channel error
+    for one past the mixer."""
+    chans = _parse_channel_spec(str(params.get(axis, "*")), max_n=count)
+    if any(ch < 1 or ch > count for ch in chans):
+        raise QRCSimError(QRC_ILLEGAL_MIXER_CHANNEL, "Illegal mixer channel index")
+    return chans or list(range(1, count + 1))
 
 
 def _coerce_qsys_value(value: Any, target_type: str = "auto") -> Any:
@@ -476,6 +586,7 @@ class QSCQRCSimulator(TCPSimulator):
         comp = params.get("Name")
         if not isinstance(comp, str):
             raise QRCSimError(-32602, "Component.Get requires Name")
+        _known_component(comp)
         controls = params.get("Controls", [])
         out_controls: list[dict[str, Any]] = []
         for c in controls:
@@ -484,6 +595,8 @@ class QSCQRCSimulator(TCPSimulator):
             cname = c.get("Name")
             if not cname:
                 continue
+            if (comp, cname) not in _CONTROL_SPECS:
+                raise _unknown_control(cname)
             value = self._qsys_state.get((comp, cname), self._seed_default(comp, cname))
             out_controls.append({
                 "Name": cname, "Value": value,
@@ -493,43 +606,34 @@ class QSCQRCSimulator(TCPSimulator):
         return {"Name": comp, "Controls": out_controls}
 
     def _method_Component_Set(self, client_id: str, params: Any) -> Any:
+        """Sets the controls the component has, each held to its type and
+        range, then names the first control it does not have (the QRC
+        document: unknown controls are reported after processing). A value
+        a control cannot read refuses the whole call before anything is set.
+        """
         if not isinstance(params, dict):
             raise QRCSimError(-32602, "Component.Set expects an object")
         comp = params.get("Name")
         if not isinstance(comp, str):
             raise QRCSimError(-32602, "Component.Set requires Name")
+        _known_component(comp)
         controls = params.get("Controls", [])
         response_values = bool(params.get("ResponseValues", False))
-        echoed: list[dict[str, Any]] = []
+        writes: list[tuple[str, Any]] = []
+        unknown: list[str] = []
         for c in controls:
             if not isinstance(c, dict):
                 continue
             cname = c.get("Name")
             if not cname:
                 continue
-            value = c.get("Value")
-            existing = self._qsys_state.get((comp, cname))
-            if isinstance(existing, bool):
-                stored = _coerce_qsys_value(value, "boolean")
-            elif isinstance(existing, float):
-                stored = _coerce_qsys_value(value, "float")
-            elif isinstance(existing, int):
-                stored = _coerce_qsys_value(value, "integer")
-            else:
-                # No prior value — guess from the component metadata.
-                _qt, specs = COMPONENT_METADATA.get(comp, (None, []))
-                meta_type = next(
-                    (m["Type"] for m in specs if m.get("Name") == cname),
-                    None,
-                )
-                if meta_type == "Boolean":
-                    stored = _coerce_qsys_value(value, "boolean")
-                elif meta_type in ("Float", "Integer"):
-                    stored = _coerce_qsys_value(
-                        value, "integer" if meta_type == "Integer" else "float",
-                    )
-                else:
-                    stored = value
+            spec = _CONTROL_SPECS.get((comp, cname))
+            if spec is None:
+                unknown.append(cname)
+                continue
+            writes.append((cname, _checked_value(spec, c.get("Value"))))
+        echoed: list[dict[str, Any]] = []
+        for cname, stored in writes:
             self._qsys_state[(comp, cname)] = stored
             self._mark_dirty(comp, cname)
             echoed.append({
@@ -537,6 +641,8 @@ class QSCQRCSimulator(TCPSimulator):
                 "Value": stored, "String": _format_string(stored),
                 "Position": 0.5,
             })
+        if unknown:
+            raise _unknown_control(unknown[0])
         if response_values:
             return echoed
         return True
@@ -786,32 +892,32 @@ class QSCQRCSimulator(TCPSimulator):
         if not isinstance(params, dict):
             raise QRCSimError(-32602, "Invalid params")
         name = params.get("Name")
-        value = params.get("Value")
         if not isinstance(name, str):
             raise QRCSimError(-32602, "Mixer.* requires Name")
-        coerced = _coerce_qsys_value(value, value_type)
+        _known_component(name)
+        if name not in _MIXER_SIZES:
+            # The code a Core answers here is not documented.
+            raise QRCSimError(QRC_INVALID_PARAMS, f"'{name}' is not a mixer")
+        n_in, n_out = _MIXER_SIZES[name]
+        value = params.get("Value")
+        value = _truth(value, suffix) if value_type == "boolean" else _number(value, suffix)
 
         if cross:
-            inputs = _parse_channel_spec(str(params.get("Inputs", "*")))
-            outputs = _parse_channel_spec(str(params.get("Outputs", "*")))
-            if not inputs:
-                inputs = list(range(1, 9))
-            if not outputs:
-                outputs = list(range(1, 5))
-            for i in inputs:
-                for o in outputs:
-                    key = (name, f"input.{i}.output.{o}.{suffix}")
-                    self._qsys_state[key] = coerced
-                    self._mark_dirty(name, key[1])
-            return True
-
-        chans = _parse_channel_spec(str(params.get(axes[0], "*")))
-        if not chans:
-            chans = list(range(1, 9 if channel_axis == "input" else 5))
-        for ch in chans:
-            key = (name, f"{channel_axis}.{ch}.{suffix}")
-            self._qsys_state[key] = coerced
-            self._mark_dirty(name, key[1])
+            inputs = _mixer_channels(params, "Inputs", n_in)
+            outputs = _mixer_channels(params, "Outputs", n_out)
+            cnames = [f"input.{i}.output.{o}.{suffix}" for i in inputs for o in outputs]
+        else:
+            count = n_in if channel_axis == "input" else n_out
+            cnames = [f"{channel_axis}.{ch}.{suffix}"
+                      for ch in _mixer_channels(params, axes[0], count)]
+        for cname in cnames:
+            # Crosspoint mute and delay are not controls of this
+            # design's mixer (the captured one has none), so they are kept
+            # as sent; a declared control is held to its range.
+            spec = _CONTROL_SPECS.get((name, cname))
+            self._qsys_state[(name, cname)] = (
+                _checked_value(spec, value) if spec else value)
+            self._mark_dirty(name, cname)
         return True
 
     # ── Snapshot methods ──

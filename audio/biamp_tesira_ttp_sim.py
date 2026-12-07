@@ -156,13 +156,9 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         # Last-recalled preset
         self._last_preset = ""
 
-        # Bridge simulator UI controls back into the DSP state map: when
-        # the operator moves a slider in the simulator UI, the framework
-        # calls set_state() with the control key — we intercept that
-        # change here and propagate to the DSP state + push subscribers.
-        # This is a deliberate convenience: the simulator UI control
-        # `Level1_ch1_db` corresponds to the DSP attribute (Level1, level,
-        # 1).
+        # Each UI control represents one DSP attribute. Seed it from the
+        # same value a protocol query returns: missing slider state displays
+        # the minimum (-100 dB), even though the DSP starts at -10 or 0 dB.
         self._ui_to_dsp = {
             "Level1_ch1_db": ("Level1", "level", 1),
             "Level1_ch2_db": ("Level1", "level", 2),
@@ -171,6 +167,8 @@ class BiampTesiraTTPSimulator(TCPSimulator):
             "PgmLvl_ch1_db": ("PgmLvl", "level", 1),
             "PgmMute_ch1": ("PgmMute", "mute", 1),
         }
+        for ui_key, dsp_key in self._ui_to_dsp.items():
+            super().set_state(ui_key, self._dsp[dsp_key])
 
     # ── Connection ──
 
@@ -342,9 +340,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
             except ValueError:
                 return _err("Parse error: index must be integer")
             value = self._coerce_token(" ".join(rest[3:]))
-            key = (tag, attr, (i, o))
-            self._dsp[key] = value
-            self._push_subscribers(tag, attr, (i, o))
+            self._set_dsp_value(tag, attr, (i, o), value)
             return b"+OK\r\n"
 
         # Special case: rampLevel — <TAG> set rampLevel <ch> <dB> <s>
@@ -357,9 +353,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
                 # duration ignored in sim — instant ramp
             except ValueError:
                 return _err("Parse error: numeric argument expected")
-            key = (tag, "level", ch)
-            self._dsp[key] = target
-            self._push_subscribers(tag, "level", ch)
+            self._set_dsp_value(tag, "level", ch, target)
             return b"+OK\r\n"
 
         if not rest:
@@ -382,9 +376,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
             return _err("Parse error: not enough parameters")
 
         value = self._coerce_token(value_tok)
-        key = (tag, attr, idx)
-        self._dsp[key] = value
-        self._push_subscribers(tag, attr, idx)
+        self._set_dsp_value(tag, attr, idx, value)
         return b"+OK\r\n"
 
     def _handle_toggle(self, client_id: str, tag: str, rest: list[str]) -> bytes:
@@ -395,8 +387,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         key = (tag, attr, idx)
         cur = self._dsp.get(key, False)
         new = not bool(cur)
-        self._dsp[key] = new
-        self._push_subscribers(tag, attr, idx)
+        self._set_dsp_value(tag, attr, idx, new)
         return b"+OK\r\n"
 
     def _handle_step(
@@ -422,8 +413,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         # Tesira clamps level to [-100, 12] dB
         if attr == "level":
             new = max(-100.0, min(12.0, new))
-        self._dsp[key] = new
-        self._push_subscribers(tag, attr, idx)
+        self._set_dsp_value(tag, attr, idx, new)
         return b"+OK\r\n"
 
     # ── subscribe / unsubscribe ──
@@ -568,7 +558,21 @@ class BiampTesiraTTPSimulator(TCPSimulator):
             return ""
         return None
 
-    # ── Bridge UI controls to DSP state ──
+    # ── Keep UI controls and DSP state together ──
+
+    def _set_dsp_value(
+        self, tag: str, attr: str, idx: int | tuple[int, int] | None, value: Any,
+    ) -> None:
+        """Update the DSP, its visible control and its subscribed clients."""
+        dsp_key = (tag, attr, idx)
+        self._dsp[dsp_key] = value
+        # Protocol commands used to update only _dsp, leaving the Simulator
+        # slider stale. Use the base setter so UI listeners are notified
+        # without re-entering the UI-to-DSP bridge or sending duplicate pushes.
+        for ui_key, mapping in self._ui_to_dsp.items():
+            if mapping == dsp_key:
+                super().set_state(ui_key, value)
+        self._push_subscribers(tag, attr, idx)
 
     def set_state(self, key: str, value: Any) -> None:
         """Override BaseSimulator.set_state to bridge UI controls.
@@ -577,9 +581,9 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         ui_to_dsp map, also update the matching DSP attribute and push
         to any subscribed clients.
         """
-        super().set_state(key, value)
         mapping = self._ui_to_dsp.get(key)
         if mapping is None:
+            super().set_state(key, value)
             return
         tag, attr, idx = mapping
         # Coerce slider strings to floats / toggles to booleans
@@ -593,8 +597,7 @@ class BiampTesiraTTPSimulator(TCPSimulator):
                     pass
         elif attr in ("mute", "outputMute") and not isinstance(value, bool):
             value = bool(value)
-        self._dsp[(tag, attr, idx)] = value
-        self._push_subscribers(tag, attr, idx)
+        self._set_dsp_value(tag, attr, idx, value)
 
     # ── Test hooks (not part of the protocol) ──
 
@@ -607,5 +610,4 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         Used by the round-trip test to verify the driver reacts to
         unsolicited state changes.
         """
-        self._dsp[(tag, attr, idx)] = value
-        self._push_subscribers(tag, attr, idx)
+        self._set_dsp_value(tag, attr, idx, value)

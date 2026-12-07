@@ -268,7 +268,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.6",
+        "version": "1.4.7",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -354,6 +354,10 @@ class ChazyControlDriver(BaseDriver):
             },
             "python": "./chazy_control_discovery.py",
             "hostname": ["^controller(\\.local)?$"],
+            # TurtleAV's IEEE MA-M block. No standard Control is on hand; the
+            # Pro (18:66:96:11:11:e1) and the Darwin (18:66:96:11:11:48) read
+            # off units fall in it.
+            "oui": ["18:66:96:1"],
             "port_open": [23],
             "manufacturer_alias": ["turtleav", "chazy"],
         },

@@ -248,7 +248,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.6",
+        "version": "1.2.7",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -317,6 +317,9 @@ class DarwinControlDriver(BaseDriver):
             },
             "python": "./darwin_control_discovery.py",
             "hostname": ["^controller(\\.local)?$"],
+            # TurtleAV's IEEE MA-M block, read off a unit (LAN01
+            # 18:66:96:11:11:48).
+            "oui": ["18:66:96:1"],
             "port_open": [23],
             "manufacturer_alias": ["turtleav", "darwin"],
         },

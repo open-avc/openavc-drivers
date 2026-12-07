@@ -2327,7 +2327,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -2335,7 +2335,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "8f8b4d1902b84629d7a282d4e7bdee83e83a5c04de1035448ec0551c78ee119b",
+        "switchers/chazy_control.py": "508da6eb8d6685bfd1ffb235f3363cde1e00d277c48c3fe572a68f6359bf3618",
         "switchers/chazy_control_discovery.py": "849232e8160906110122b7bfc554e50ec1f2fbd01b05cac4b87d5fac80e8390d",
         "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
       },
@@ -2370,6 +2370,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "expect_regex": "(?i)Welcome To\\s+CHAZY CONTROL\\s+Terminal",
@@ -2389,6 +2390,9 @@
         "python": "./chazy_control_discovery.py",
         "hostname": [
           "^controller(\\.local)?$"
+        ],
+        "oui": [
+          "18:66:96:1"
         ],
         "port_open": [
           23
@@ -2486,7 +2490,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.6",
+      "version": "1.2.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -2494,7 +2498,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "a56aca08a7498c385477179441dd52e34762bb9e0dad70380ef7e6860042e480",
+        "switchers/darwin_control.py": "167d77487f7cf4e98bb86aad95f7e63d52c94252e194a766a548fdb0ad72a923",
         "switchers/darwin_control_discovery.py": "c99e9a573b82a303aeeb672c79669e13d98fa58aa6fcd875cf371c380ede1b6f",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
@@ -2530,6 +2534,7 @@
         }
       ],
       "discovery": {
+        "requires": "0.36.0",
         "tcp_probe": {
           "port": 23,
           "expect_regex": "(?i)Welcome To\\s+(?:DARWIN|Controller\\(h\\))",
@@ -2549,6 +2554,9 @@
         "python": "./darwin_control_discovery.py",
         "hostname": [
           "^controller(\\.local)?$"
+        ],
+        "oui": [
+          "18:66:96:1"
         ],
         "port_open": [
           23

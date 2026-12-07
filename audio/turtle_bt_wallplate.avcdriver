@@ -44,7 +44,7 @@ id: turtle_bt_wallplate
 name: Turtle AV Dante Bluetooth Wallplate
 manufacturer: TurtleAV
 category: audio
-version: 1.2.2
+version: 1.2.3
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -476,10 +476,31 @@ commands:
           - { value: "1", label: "Device 1" }
           - { value: "2", label: "Device 2" }
 
+  # Transport. The manual documents one command, "set bt play/pause". A bench
+  # TAV-BTWPEU-BLACK (MCU V2.0.0, Bluetooth V0.4.2) refuses it with
+  # "E01 parameter out of range" and playback does not change. The same unit
+  # accepts "set bt play" (answers "Bluetooth play") and "set bt pause"
+  # (answers "Bluetooth pause"), which the manual does not list, and they
+  # resume and pause an iPhone connected to it (replies read 2026-12-07).
+  # The plate's answer says it took the command, not that the source obeyed,
+  # so check a change here by listening or by watching the source.
+  bt_play:
+    label: Play
+    send: 'set bt play\r\n'
+    help: "Resume playback on the connected source."
+
+  bt_pause:
+    label: Pause
+    send: 'set bt pause\r\n'
+    help: "Pause playback on the connected source."
+
   bt_play_pause:
     label: Play / Pause
     send: 'set bt play/pause\r\n'
-    help: "Toggle play/pause on the connected source."
+    help: >
+      Toggle play/pause on the connected source. A wall plate on MCU firmware
+      V2.0.0 refuses this command and playback does not change. Use Play and
+      Pause instead.
 
   bt_next:
     label: Next Track
@@ -698,8 +719,10 @@ device_settings:
 actions:
   - id: bt_pairing_on
     icon: bluetooth
-  - id: bt_play_pause
+  - id: bt_play
     icon: play
+  - id: bt_pause
+    icon: pause
   - id: bt_mute_on
     icon: volume-x
   - id: bt_mute_off
@@ -1177,9 +1200,19 @@ simulator:
       handler: |
         respond(f'Bluetooth format: {state["bt_format"]}\r\n')
 
-    - match: 'set bt play/pause ?'
+    # MCU V2.0.0, the firmware this simulator models, accepts the separate
+    # play and pause commands and refuses the manual's "set bt play/pause".
+    - match: 'set bt play ?'
       handler: |
         respond('Bluetooth play\r\n')
+
+    - match: 'set bt pause ?'
+      handler: |
+        respond('Bluetooth pause\r\n')
+
+    - match: 'set bt play/pause ?'
+      handler: |
+        respond('E01 parameter out of range\r\n')
 
     - match: 'set bt forward ?'
       handler: |

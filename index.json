@@ -13834,7 +13834,7 @@
       "name": "Turtle AV Dante Bluetooth Wallplate",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV Dante Bluetooth Wallplate (WPD20BUS) over Telnet. Bridges a stereo Bluetooth source into Dante. Input gain/mute/stereo, Bluetooth pairing window, volume, mute, audio bridging mode, transport (play/pause/skip) with now-playing metadata, connection status, and per-channel parametric EQ.\n",
@@ -13842,7 +13842,7 @@
       "file": "audio/turtle_bt_wallplate.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_bt_wallplate.avcdriver": "536d4fa7a39ee447c2b7622dab911843c0c8602700345a94eade556eff6976b0"
+        "audio/turtle_bt_wallplate.avcdriver": "628a9e65539d98a8f264e0fa87a6fe4879a7444ce1e4fac978b9377684db5dfb"
       },
       "ports": [
         23

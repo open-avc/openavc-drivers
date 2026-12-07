@@ -21,6 +21,10 @@
 # identical to its confirmation modulo case, so the driver treats the
 # echo as the acknowledgement; if the device then rejects the command
 # ("*Block item#"), the optimistic state is corrected on the next poll.
+# In standby that poll is refused too, so the power reply does it: the
+# *POW=OFF# rule sets mute, blank and freeze off, and the first poll
+# after power-on reads their real values. Source and picture mode keep
+# their last reading.
 #
 # Push vs poll: POLL-ONLY. The protocol is strictly request/response —
 # BenQ's control guides define no subscription, notification, or event
@@ -45,7 +49,7 @@ id: benq_projector
 name: BenQ Projector
 manufacturer: BenQ
 category: projector
-version: 1.0.1
+version: 1.0.2
 author: OpenAVC
 description: >-
   Controls BenQ projectors using BenQ's RS232 Command Control protocol
@@ -616,7 +620,7 @@ responses:
   - match: '(?i:\*pow=on\b)'
     set: { power: "on" }
   - match: '(?i:\*pow=off\b)'
-    set: { power: "off" }
+    set: { power: "off", mute: "false", blank: "false", freeze: "false" }
 
   # ── Source ──
   - match: '(?i:\*sour=rgb2\b)'

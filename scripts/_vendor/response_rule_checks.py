@@ -23,7 +23,9 @@ with the poll's) and whether a paged query can place the list a
 placeholders in its ``match:``, in ``substitution_checks``.
 
 Whether the state variables a rule writes and gates on are declared is
-``reply_name_checks``', which only the author's doors refuse on.
+``reply_name_checks``', which only the author's doors refuse on, and so is
+what a rule writes that the runtime reads but never as meant
+(``authored_rule_checks``).
 
 A rule's ``child_set:`` is one check for all three forms. What an entry's id
 and its values may be depends on what the form has to route on (a capture, an
@@ -402,6 +404,18 @@ class _Routes:
         raise NotImplementedError
 
 
+def literal_id_errors(where: str, child_id: Any, child_type: str, id_kind: Any) -> list[str]:
+    """A literal child id: a whole number or text that names a child of its
+    type by the rule the runtime places a child by. The json form refuses one
+    at every door; a text or OSC entry's at the author's doors
+    (``authored_rule_checks``), where it was taken as written."""
+    if not _scalar_id(child_id):
+        return [f"{where}: id must be a literal child id (got {child_id!r})"]
+    if id_kind == "integer" and not _reads_as_int(child_id):
+        return [f"{where}: id {child_id!r} is not an integer ({child_type} declares integer ids)"]
+    return []
+
+
 class _TextRoutes(_Routes):
     """A text rule routes by its match's captures: ``$N``, or ``{group: N}``
     with an optional id map; a literal id is taken as written."""
@@ -537,14 +551,7 @@ class _JsonRoutes(_Routes):
                 f"{where}: a json rule has no captures or address segments, so id "
                 f"must be a literal child id (got {child_id!r})"
             ]
-        if isinstance(child_id, bool) or not isinstance(child_id, (str, int)):
-            return [f"{where}: id must be a literal child id (got {child_id!r})"]
-        if id_kind == "integer" and not _reads_as_int(child_id):
-            return [
-                f"{where}: id {child_id!r} is not an integer ({child_type} declares "
-                f"integer ids)"
-            ]
-        return []
+        return literal_id_errors(where, child_id, child_type, id_kind)
 
     def value_errors(self, where: str, prop: Any, value: Any) -> list[str]:
         if isinstance(value, dict):

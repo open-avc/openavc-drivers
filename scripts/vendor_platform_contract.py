@@ -123,6 +123,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "openavc/drivers/avcdriver_semantic.py",
         "scripts/_vendor/avcdriver_semantic.py",
         (
+            (
+                "from openavc.drivers.authored_rule_checks import",
+                "from .authored_rule_checks import",
+            ),
             ("from openavc.drivers.capture_ref_checks import", "from .capture_ref_checks import"),
             (
                 "from openavc.drivers.action_checks import (",
@@ -700,6 +704,25 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .regex_safety import",
             ),
             ("from openavc.drivers.usable_number import", "from .usable_number import"),
+        ),
+    ),
+    (
+        "openavc/drivers/authored_rule_checks.py",
+        "scripts/_vendor/authored_rule_checks.py",
+        (
+            ("from openavc.drivers.capture_ref import", "from .capture_ref import"),
+            (
+                "from openavc.drivers.declared_names import",
+                "from .declared_names import",
+            ),
+            (
+                "from openavc.drivers.json_value_spec import",
+                "from .json_value_spec import",
+            ),
+            (
+                "from openavc.drivers.response_rule_checks import",
+                "from .response_rule_checks import",
+            ),
         ),
     ),
     (

@@ -107,8 +107,10 @@ from .query_entry_checks import (
     then_query_errors,
 )
 from .reply_name_checks import undeclared_name_errors
+from .authored_rule_checks import authored_rule_errors
 from .response_rule_checks import response_rule_errors
 from .routing_checks import (
+    routing_block_authored_errors as routing_block_authored_errors,
     routing_block_errors as routing_block_errors,
 )
 from .shape_checks import (
@@ -338,6 +340,8 @@ class _DefinitionWalk:
             (self.rule_names, "responses"),
             (self.child_fault_codes, "responses"),
             (self.capture_refs, "responses"),
+            (self.rules_as_meant, "responses"),
+            (self.routing_authored, "routing"),
             (self.line_settings, "default_config"),
             (self.discovery_authored, "discovery"),
             (self.model_problems, ""),
@@ -404,6 +408,21 @@ class _DefinitionWalk:
         for i, rule in enumerate(self.declared.responses):
             errors.ctx = f"responses[{i}]"
             errors.extend(capture_ref_errors(i, rule))
+
+    def routing_authored(self) -> None:
+        """What the ``routing:`` block sends that only the author's doors
+        judge (routing_checks.routing_block_authored_errors)."""
+        errors = self.authored
+        errors.ctx = "routing"
+        errors.extend(routing_block_authored_errors(self.driver_def))
+
+    def rules_as_meant(self) -> None:
+        """What each response rule writes that the runtime reads, but not as
+        meant (authored_rule_checks)."""
+        errors = self.authored
+        for i, rule in enumerate(self.declared.responses):
+            errors.ctx = f"responses[{i}]"
+            errors.extend(authored_rule_errors(i, rule, self.declared.child_types))
 
     def model_problems(self) -> None:
         """What the driver model reads and what a send carries that only the

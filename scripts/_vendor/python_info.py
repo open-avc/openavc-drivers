@@ -50,6 +50,7 @@ from .avcdriver_semantic import (
     config_learned_from_errors,
     device_setting_state_key_errors,
     platform_version_errors,
+    routing_block_authored_errors,
     routing_block_errors,
     unknown_key_errors,
     validate_actions,
@@ -70,7 +71,7 @@ from .python_driver_class import driver_class_info
 from .python_source import SourceDecodeError, python_source
 from .restart_window import restart_problems
 from .serial_line import SERIAL_LINE_SETTINGS, line_setting_errors
-from .shape_checks import transport_refusal
+from .shape_checks import section_shape, transport_refusal
 from .spec import CONFIG_FIELD_SOURCES
 from .state_variable_checks import DEVICE_VARIABLE, state_variable_errors
 
@@ -280,8 +281,8 @@ def check_python_driver_info(
     has always been held to here (``_PythonWalk``). The checks of the sections
     both kinds of driver declare alike (``_SHARED_SECTIONS``: the state
     variables, the child types, each command's parameter aids and its
-    ``sets:`` and ``query_for:``, a secret parameter's type, the push block, the serial line settings in
-    ``default_config``, the ``discovery:`` block, the ``transport``, a ``values:`` list naming one option twice, a command's ``restarts_device_for`` outside 1 to 600 (``restart_window``); the routing block is one of the first kind) refuse only in ``strict`` mode, where a driver is written
+    ``sets:`` and ``query_for:``, a secret parameter's type, the push block, the shape of ``bridge`` and ``default_config``, the serial line settings in
+    ``default_config``, the ``discovery:`` block, the ``transport``, a ``values:`` list naming one option twice, a command's ``restarts_device_for`` outside 1 to 600 (``restart_window``), the routing block's own ``params``; the rest of the routing block is of the first kind) refuse only in ``strict`` mode, where a driver is written
     (``drivers.check``, catalog CI, the Code view's save). Where a driver is
     loaded or a device connects they are the ``notices``, so a driver that
     worked before still does and the door can say what is wrong with it. A
@@ -642,8 +643,10 @@ _SHARED_SECTIONS: tuple[tuple[str, Callable[[dict[str, Any], _Coverage], list[st
     ("commands", _command_section),
     ("commands", lambda info, coverage: secret_type_errors(info, coverage.judged)),
     ("push", _whole_block("push", push_block_errors, lambda block: _push_reads(block))),
+    ("", lambda info, cov: [m for f in ("default_config", "bridge") if cov.section_seen(f) for m in section_shape(f, info[f], cov.judged, "python")]),
     ("default_config", _line_setting_section),
     ("discovery", _whole_block("discovery", discovery_refusals)),
+    ("routing", _whole_block("routing", routing_block_authored_errors, lambda block: _routing_reads(block))),
     ("transport", _transport_section),
     ("", lambda info, coverage: repeated_option_errors(info, coverage.judged)),
     ("commands", lambda info, coverage: [f"{p}: {w}" for p, w in restart_problems(info.get("commands"), coverage.judged)]),

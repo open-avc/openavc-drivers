@@ -62,7 +62,8 @@ jobs:
   # connect/disconnect run over every driver with a simulator, the commands and
   # defaults read from each loaded class, the guides' Python examples, and the
   # protocol-math tests in tests/protocol_math/. So does the discovery check
-  # that reads each release's own reader from the platform's tags. This job
+  # that reads each release's own reader from the platform's tags, and the
+  # check that each driver imports only what the frozen builds hold. This job
   # clones the platform for them. It is a separate job so the one above keeps proving the catalog
   # checks need nothing but requirements-dev.txt.
   #
@@ -114,4 +115,5 @@ jobs:
             tests/test_setup_fields_match_their_settings.py \
             tests/test_doc_python_examples.py \
             tests/test_discovery_on_every_release.py \
+            tests/test_drivers_import_what_frozen_builds_ship.py \
             tests/protocol_math -v

@@ -68,6 +68,11 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         (),
     ),
     (
+        "openavc/drivers/driver_packages.py",
+        "scripts/_vendor/driver_packages.py",
+        (),
+    ),
+    (
         "openavc/drivers/roster_source.py",
         "scripts/_vendor/roster_source.py",
         (),

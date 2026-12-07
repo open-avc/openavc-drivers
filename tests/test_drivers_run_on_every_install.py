@@ -29,26 +29,21 @@ from pathlib import Path
 
 import pytest
 
+from _vendor.driver_packages import DRIVER_PACKAGES, FROZEN_BUILD_EXCLUDES
 from catalog_files import category_files
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = [path for path in category_files(ROOT) if path.suffix == ".py"]
 
-# Import names of the packages the platform installs on every install type
-# (openavc's requirements.txt). A driver needing anything else needs the
-# platform to ship it first.
-PLATFORM_PACKAGES = frozenset({
-    "openavc", "httpx", "httpcore", "websockets", "aiohttp", "defusedxml",
-    "cryptography", "yaml", "serial", "serial_asyncio", "gmqtt", "croniter",
-    "ifaddr", "psutil", "pydantic", "packaging", "certifi", "tzdata",
-    "bacpypes3",  # Core dependency from 0.41.0.
-    "xknx", "pyzipper", "Cryptodome",  # Bundled with setup imports from 0.41.0.
-})
+# The packages the platform installs on every install type and promises
+# drivers (openavc's openavc/drivers/driver_packages.py, vendored): a driver
+# needing anything else needs the platform to ship it first. Whether a frozen
+# build holds the part a driver imports is
+# test_drivers_import_what_frozen_builds_ship.py's.
+PLATFORM_PACKAGES = DRIVER_PACKAGES
 
 # Standard-library modules a driver cannot rely on:
-NOT_IN_FROZEN_BUILDS = frozenset({  # excluded by openavc's installer/openavc.spec
-    "tkinter", "unittest", "test", "distutils", "setuptools", "pip",
-})
+NOT_IN_FROZEN_BUILDS = FROZEN_BUILD_EXCLUDES
 REMOVED_IN_3_13 = frozenset({
     "aifc", "audioop", "cgi", "cgitb", "chunk", "crypt", "imghdr", "mailcap",
     "msilib", "nis", "nntplib", "ossaudiodev", "pipes", "sndhdr", "spwd",

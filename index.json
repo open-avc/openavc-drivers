@@ -11200,7 +11200,7 @@
       "name": "Sanyo / EIKI / Boxlight Projector (RS-232 Serial)",
       "manufacturer": "Sanyo",
       "category": "projector",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Controls Sanyo-built projectors that use Sanyo's \"Basic Serial Command\" RS-232 protocol: Sanyo PLC, EIKI EK / LC, and Boxlight (Eco / Boston / ProjectoWrite) lines. Works on a direct serial port or through a serial bridge. Power, input select, blank, freeze, image modes, audio, zoom, keystone, on-screen navigation, and power management, with polled power / input / lamp-hours / temperature / model status. Baud and cable type vary by model (commonly 19200; both configurable).",
@@ -11208,11 +11208,10 @@
       "file": "projectors/sanyo_serial_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/sanyo_serial_projector.avcdriver": "f12f9e65fe9dd2321760158825edabdb63a7b5d2ed5041746838e96582c97036"
+        "projectors/sanyo_serial_projector.avcdriver": "a826662ad283b9052e8d1d49a2f7ef0687dfd9ec26adfb36c3b9caf6e16a2ff9"
       },
       "simulated": true,
       "verified": true,
-      "min_platform_version": "0.22.0",
       "tags": [
         "projector",
         "rs232",

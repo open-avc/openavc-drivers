@@ -269,7 +269,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.8",
+        "version": "1.6.9",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -1836,14 +1836,21 @@ def _slash_ints(value: str) -> list[int]:
     return out
 
 
-def _parse_pin(values: list[str], out: dict[str, Any]) -> None:
-    """Parse the >>Pin per-IO rows.
+def _parse_pin(label: str, values: list[str], out: dict[str, Any]) -> None:
+    """Parse the >>Pin per-IO rows under their ``label`` line.
 
-    Row layout per port: ``(N) IOVOL IODIR IODAT IRVOL RLY PHY``. Port 2 omits
-    the IRVOL and PHY columns (e.g. ``(2) 12 Out 0 Open``), so fields are found
-    by recognising their values rather than by fixed column index. Offline
-    devices report a single ``NA`` (skipped). Confirmed against an online TX+RX.
+    Header ``>>Pin IOVOL/IODIR/IODAT IRVOL RLY PHY``; row per port
+    ``(N) IOVOL IODIR IODAT IRVOL RLY PHY``. Port 2 leaves the IRVOL and PHY
+    columns blank (``(2) 12 Out 0 Open``), its RLY value still under the RLY
+    heading. The relay and PHY values are read under their headings, so a
+    word other than Open/Close or Copper/Fiber is still read; a row that does
+    not line up with the header falls back to recognising those words. The
+    direction and level are found by value (In/Out, then the number after
+    it). Offline devices report a single ``NA`` (skipped). Confirmed against
+    an online TX+RX.
     """
+    headings = label.split()
+    anchored = "RLY" in headings and "PHY" in headings
     for ln in values:
         toks = ln.split()
         if not toks or not toks[0].startswith("("):
@@ -1858,10 +1865,17 @@ def _parse_pin(values: list[str], out: dict[str, Any]) -> None:
                 nxt = toks[j + 1] if j + 1 < len(toks) else ""
                 if nxt.lstrip("-").isdigit():
                     out[p + "level"] = int(nxt)
-            elif tok in ("Open", "Close"):
-                out[p + "relay"] = tok
-            elif tok in ("Copper", "Fiber"):
-                out[p + "phy"] = tok
+        cols = _split_columns(label, ln) if anchored else {}
+        for key, heading, words in (
+            ("relay", "RLY", ("Open", "Close")), ("phy", "PHY", ("Copper", "Fiber")),
+        ):
+            value = cols.get(heading, "")
+            if value and value in toks:
+                out[p + key] = value
+                continue
+            found = next((tok for tok in toks if tok in words), None)
+            if found:
+                out[p + key] = found
 
 
 def _parse_sac_guest(value: str, out: dict[str, Any], with_osp: bool) -> None:
@@ -1963,7 +1977,7 @@ def _parse_encoder_detail(text: str) -> dict[str, Any]:
             if v0.isdigit():
                 out["arc_source"] = int(v0)
         elif ">>Pin" in label:
-            _parse_pin(values, out)
+            _parse_pin(label, values, out)
         elif ">>IM" in label:
             toks = v0.split()
             if toks:
@@ -2025,7 +2039,7 @@ def _parse_decoder_detail(text: str) -> dict[str, Any]:
         elif ">>SAC" in label:
             _parse_sac_guest(v0, out, with_osp=True)
         elif ">>Pin" in label:
-            _parse_pin(values, out)
+            _parse_pin(label, values, out)
         elif ">>IM" in label:
             toks = v0.split()
             if toks:

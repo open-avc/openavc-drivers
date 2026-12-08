@@ -28,6 +28,10 @@ class SettingRefused(CommandRefusedError):
     """A bound device's line setting the rear connector can't take."""
 
 
+# The flow control a bound device asks for; anything else (none, blank, a
+# value with no reading) opens with none, as a directly wired device does.
+FLOW_ASKED = {"hardware": "hardware", "rtscts": "hardware", "rts/cts": "hardware",
+              "software": "software", "xonxoff": "software", "xon/xoff": "software"}
 # The flags OpenAVC 0.40.0 and earlier hand on in place of flow_control.
 LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
 
@@ -83,7 +87,7 @@ class KramerSwt3Driver(BaseDriver):
         "name": "Kramer SWT3-21-H / SWT3-41-H",
         "manufacturer": "Kramer",
         "category": "switcher",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "author": "OpenAVC",
         "min_platform_version": "0.27.0",
         "source_url": "https://cdn.kramerav.com/web/downloads/manuals/kramer-swt3-21-h__swt3-41-h_um_rev_7.pdf",
@@ -654,14 +658,14 @@ class KramerSwt3Driver(BaseDriver):
         if params is None:
             return
         asked = str(params.get("flow_control", "none")).strip().lower()
-        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), asked)
-        if flow not in ("none", ""):
+        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked))
+        if flow:
             raise SettingRefused(
                 f"The Kramer's three-wire RS-232 connector can't use {flow} flow control. "
                 "It takes none."
             )
-        stop = float(params.get("stopbits", 1))
-        requested = f"{params.get('baudrate', 9600)} {params.get('bytesize', 8)}{str(params.get('parity', 'N')).upper()}{stop:g}"
+        stop = str(params.get("stopbits", 1)).removesuffix(".0")
+        requested = f"{params.get('baudrate', 9600)} {params.get('bytesize', 8)}{str(params.get('parity', 'N')).upper()}{stop}"
         if line != requested:
             raise BridgeNotSetUp(
                 f"The Kramer's RS-232 port is set to {line}; this device needs {requested}. "

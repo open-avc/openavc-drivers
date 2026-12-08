@@ -42,7 +42,12 @@ LINE_RULES = (
                                "E": "Even", "EVEN": "Even"}, "none, odd or even"),
     ("stopbits", 1, "stop bits", {"1": "1", "1.0": "1", "2": "2", "2.0": "2"}, "1 or 2"),
 )
-PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# How a refusal names a written setting that is a word, not a number.
+PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space", "": "blank"}
+# The flow control a bound device asks for; anything else (none, blank, a
+# value with no reading) opens with none, as a directly wired device does.
+FLOW_ASKED = {"hardware": "hardware", "rtscts": "hardware", "rts/cts": "hardware",
+              "software": "software", "xonxoff": "software", "xon/xoff": "software"}
 # The flags OpenAVC 0.40.0 and earlier hand on in place of flow_control.
 LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
 
@@ -144,7 +149,7 @@ class LightwareTaurusDriver(BaseDriver):
         "protocols": ["lightware_lw3"],
         "id": "lightware_ucx_4x3_hc40",
         "name": "Lightware Taurus UCX-4x3-HC40",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.36.0",
         "source_url": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf",
         "verified": False,
@@ -1410,7 +1415,8 @@ class LightwareTaurusDriver(BaseDriver):
         can't take raises SettingRefused naming it."""
         values = {}
         for key, default, noun, takes, takes_words in LINE_RULES:
-            written = str(params.get(key, default)).strip().upper()
+            raw = params.get(key, default)
+            written = "" if raw is None else str(raw).strip().upper()
             if written not in takes:
                 raise SettingRefused(
                     f"The Taurus's RS-232 port can't use "
@@ -1418,8 +1424,8 @@ class LightwareTaurusDriver(BaseDriver):
                 )
             values[key] = takes[written]
         asked = str(params.get("flow_control", "none")).strip().lower()
-        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), asked)
-        if flow not in ("none", ""):
+        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked))
+        if flow:
             raise SettingRefused(
                 f"The Taurus's RS-232 port can't use {flow} flow control. It takes none."
             )

@@ -32,11 +32,14 @@ LINE_RULES = (
                                "E": "even", "EVEN": "even"}, "none, odd or even"),
     ("stopbits", 1, "stop bits", {"1": 1, "1.0": 1, "2": 2, "2.0": 2}, "1 or 2"),
 )
-PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# How a refusal names a written setting that is a word, not a number.
+PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space", "": "blank"}
 # The flow control a bound device asks for: flow_control as read, or a flag
 # OpenAVC 0.40.0 and earlier hand on in its place.
-FLOW_ASKED = {"none": None, "rtscts": "hardware", "rts/cts": "hardware",
-              "xonxoff": "software", "xon/xoff": "software"}
+# Anything else (none, blank, a value with no reading) opens with no flow
+# control, as a device wired straight to a serial port does.
+FLOW_ASKED = {"hardware": "hardware", "rtscts": "hardware", "rts/cts": "hardware",
+              "software": "software", "xonxoff": "software", "xon/xoff": "software"}
 LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
 BAUD_RULE = ("baudrate", 9600, "baud", {str(rate): rate for rate in BAUD},
     ", ".join(map(str, sorted(BAUD)[:-1])) + f" or {max(BAUD)} baud")
@@ -265,7 +268,8 @@ def serial_format(params, baud=BAUD_RULE):
     bound device offline rather than dialling it at the port's old settings."""
     values = []
     for key, default, noun, takes, takes_words in (baud, *LINE_RULES):
-        written = str(params.get(key, default)).strip().upper()
+        raw = params.get(key, default)
+        written = "" if raw is None else str(raw).strip().upper()
         value = takes.get(written)
         if value is None:
             raise ConnectionFaultError(
@@ -275,7 +279,7 @@ def serial_format(params, baud=BAUD_RULE):
             )
         values.append(value)
     asked = str(params.get("flow_control", "none")).strip().lower()
-    flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked, asked))
+    flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked))
     if flow:
         raise ConnectionFaultError(
             f"The encoder RS-232 port can't use {flow} flow control. It takes none.",
@@ -289,7 +293,7 @@ class AMXN2612SDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.2.2",
+        "version": "1.2.3",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],

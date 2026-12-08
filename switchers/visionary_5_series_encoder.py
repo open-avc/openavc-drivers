@@ -134,7 +134,7 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
      'name': 'Visionary 5 Series Encoder',
      'manufacturer': 'Visionary Solutions',
      'category': 'switcher',
-     'version': '1.0.2',
+     'version': '1.0.3',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 8000],
@@ -1420,7 +1420,8 @@ LINE_RULES = (
     ('stopbits', 1, 'stop bits', 'SERIAL.STOPBITS', {'1': '1', '1.0': '1', '2': '2', '2.0': '2'},
      '1 or 2'),
 )
-PARITY_WORDS = {'N': 'none', 'E': 'even', 'O': 'odd', 'M': 'mark', 'S': 'space'}
+# How a refusal names a written setting that is a word, not a number.
+PARITY_WORDS = {'N': 'none', 'E': 'even', 'O': 'odd', 'M': 'mark', 'S': 'space', '': 'blank'}
 
 
 def _serial_wanted(params):
@@ -1429,7 +1430,8 @@ def _serial_wanted(params):
     invalid_config naming it, which keeps the bound device offline."""
     wanted = {}
     for key, default, noun, serial_key, takes, takes_words in LINE_RULES:
-        written = str(params.get(key, default)).strip().upper()
+        raw = params.get(key, default)
+        written = '' if raw is None else str(raw).strip().upper()
         if written not in takes:
             raise ConnectionFaultError(
                 'The encoder RS-232 port can\'t use ' + PARITY_WORDS.get(written, written)
@@ -1444,7 +1446,7 @@ def _port_problem(data, wanted):
     report let the device connect; pass-through off, or a port set to other
     settings, keeps it offline: it would be dialled at settings that never
     reach it."""
-    if any(data.get(key) is None for key in wanted):
+    if any(data.get(key) is None for key in ('SERIAL.ENABLED', *wanted)):
         return CommandRefusedError('The encoder did not report its serial settings.')
     if not _equivalent(data.get('SERIAL.ENABLED'), 'TRUE'):
         return _not_set_up('Serial pass-through is off on the encoder. Turn it on, save and reboot the encoder.')

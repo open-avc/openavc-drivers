@@ -34,23 +34,24 @@ SERIAL_SETTINGS = (
     ("parity", "N", ("N", "O", "E", "M", "S")),
     ("bytesize", "8", ("7", "8")),
     ("stopbits", "1", ("1", "2", "1.0", "2.0")),
-    ("flow_control", "NONE", ("NONE", "")),
 )
 _BAUD_ORDER = sorted(BAUDS, key=int)
 _PARITY_WORDS = {"N": "none", "O": "odd", "E": "even", "M": "mark", "S": "space"}
-SERIAL_REFUSED = {
-    "baudrate": lambda v: f"{v} baud",
-    "parity": lambda v: f"{_PARITY_WORDS.get(str(v).strip().upper(), repr(v))} parity",
-    "bytesize": lambda v: f"{v} data bits",
-    "stopbits": lambda v: f"{v} stop bits",
-    "flow_control": lambda v: f"{v} flow control",
-}
+# How a refusal names each setting: the written value, a parity by its word,
+# then the setting's noun.
+SERIAL_NOUNS = {"baudrate": "baud", "parity": "parity", "bytesize": "data bits",
+                "stopbits": "stop bits"}
+SHOWN_AS = {**_PARITY_WORDS, "": "blank"}
+# The flow control a bound device asks for that output 1B can't carry; any
+# other value (none, blank, one with no reading) opens with none, as a
+# directly wired device does.
+FLOW_REFUSED = {"hardware": "hardware", "rtscts": "hardware", "rts/cts": "hardware",
+                "software": "software", "xonxoff": "software", "xon/xoff": "software"}
 SERIAL_TAKES = {
     "baudrate": ", ".join(_BAUD_ORDER[:-1]) + f" or {_BAUD_ORDER[-1]} baud",
     "parity": "none, odd, even, mark or space",
     "bytesize": "7 or 8",
     "stopbits": "1 or 2",
-    "flow_control": "none",
 }
 PARTS = {
     "IN1806": "60-1663-01",
@@ -141,14 +142,21 @@ def serial_format(params):
     offline rather than dialling it at the port's old settings."""
     values = {}
     for key, default, allowed in SERIAL_SETTINGS:
-        value = str(params.get(key, default)).strip().upper()
+        raw = params.get(key, default)
+        value = "" if raw is None else str(raw).strip().upper()
         if value not in allowed:
             raise ConnectionFaultError(
-                f"Output 1B's RS-232 port can't use {SERIAL_REFUSED[key](params.get(key))}. "
-                f"It takes {SERIAL_TAKES[key]}.",
+                f"Output 1B's RS-232 port can't use {SHOWN_AS.get(value, value)} "
+                f"{SERIAL_NOUNS[key]}. It takes {SERIAL_TAKES[key]}.",
                 code="invalid_config",
             )
         values[key] = value
+    flow = FLOW_REFUSED.get(str(params.get("flow_control", "none")).strip().lower())
+    if flow:
+        raise ConnectionFaultError(
+            f"Output 1B's RS-232 port can't use {flow} flow control. It takes none.",
+            code="invalid_config",
+        )
     return (
         values["baudrate"],
         values["parity"],
@@ -193,7 +201,7 @@ class ExtronIN1808(BaseDriver):
         "name": "Extron IN1806 / IN1808 Series",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "min_platform_version": "0.27.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/68-3131-01_B_IN1806-1808_UG.pdf",

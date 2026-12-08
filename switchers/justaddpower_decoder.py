@@ -332,8 +332,11 @@ def _serial_setup_check(data: Any, params: dict[str, Any] | None) -> tuple[str, 
         return "On the decoder's web page, select Direct (TCP:6752) in Comms > Serial Settings, then apply, save and reboot if prompted.", NOT_SET_UP
     if params is None:
         return "", ""
-    flow = params.get("flow_control")
-    if flow not in (None, "none"):
+    # Hardware or software flow control is refused; anything else (none,
+    # blank, a value with no reading) opens with none, as a directly wired
+    # device does.
+    flow = str(params.get("flow_control")).strip().lower()
+    if flow in ("hardware", "software"):
         return f"The decoder's Direct serial bridge can't use {flow} flow control. It takes none.", REFUSED
     parity = str(params.get("parity", "N")).upper()
     expected = {
@@ -359,7 +362,7 @@ class JustAddPowerDecoderDriver(BaseDriver):
         "name": "Just Add Power Decoder (justOS)",
         "manufacturer": "Just Add Power",
         "category": "switcher",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (

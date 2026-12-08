@@ -49,7 +49,8 @@ _BEACON_FIELD_RE = re.compile(r"<-([^=>]+)=([^>]*)>")
 
 # OpenAVC parity letter (project serial config) -> Global Cache parity token.
 _PARITY_TO_GC = {"N": "PARITY_NO", "E": "PARITY_EVEN", "O": "PARITY_ODD"}
-_PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# How a refusal names a written setting that is a word, not a number.
+_PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space", "": "blank"}
 
 # The baud rates the iTach takes: Unified TCP API 1.1.2, set_SERIAL, iTach
 # column ("only the indicated specific baud rate values are supported").
@@ -57,9 +58,10 @@ IP2SL_BAUD_RATES = (1200, 2400, 4800, 9600, 14400, 19200, 38400, 57600, 115200)
 # set_SERIAL's line settings: each key, its default and noun, the written
 # setting's text (upper-cased) the iTach takes with what set_SERIAL is sent
 # for it, and the words for what it takes. set_SERIAL has no data bits
-# parameter: the port runs 8. Its stop bits are 1 or 2 (the same table); this
-# driver sends none, and the bench unit's get_SERIAL reply (firmware
-# 710-1009-05) carries no stop bits field.
+# parameter: the port runs 8. Its stop bits are 1 or 2 (the same table): this
+# driver sends STOPBITS_2 for 2 and nothing for 1, the iTach's default, so a
+# 1-stop-bit device gets the command the bench unit (firmware 710-1009-05,
+# whose get_SERIAL reply carries no stop bits field) confirmed.
 _LINE_RULES = (
     ("baudrate", 9600, "baud", {str(rate): rate for rate in IP2SL_BAUD_RATES},
      ", ".join(map(str, IP2SL_BAUD_RATES[:-1])) + f" or {IP2SL_BAUD_RATES[-1]} baud"),
@@ -67,12 +69,14 @@ _LINE_RULES = (
                                "EVEN": "PARITY_EVEN", "O": "PARITY_ODD", "ODD": "PARITY_ODD"},
      "none, odd or even"),
     ("bytesize", 8, "data bits", {"8": 8}, "8"),
-    ("stopbits", 1, "stop bits", {"1": 1, "1.0": 1, "2": 2, "2.0": 2}, "1 or 2"),
+    ("stopbits", 1, "stop bits", {"1": "", "1.0": "", "2": "STOPBITS_2", "2.0": "STOPBITS_2"},
+     "1 or 2"),
 )
-# The flow control a bound device asks for, as set_SERIAL takes it; the
-# rtscts/xonxoff flags are what OpenAVC 0.40.0 and earlier hand on.
-_FLOW_TO_GC = {"none": "FLOW_NONE", "": "FLOW_NONE", "hardware": "FLOW_HARDWARE",
-               "rtscts": "FLOW_HARDWARE", "rts/cts": "FLOW_HARDWARE"}
+# The flow control a bound device asks for; anything else (none, blank, a
+# value with no reading) opens with none, as a directly wired device does.
+# The rtscts/xonxoff flags are what OpenAVC 0.40.0 and earlier hand on.
+_FLOW_ASKED = {"hardware": "hardware", "rtscts": "hardware", "rts/cts": "hardware",
+               "software": "software", "xonxoff": "software", "xon/xoff": "software"}
 _LEGACY_FLOW = (("rtscts", "hardware"), ("xonxoff", "software"))
 
 
@@ -140,9 +144,13 @@ def parse_serial_response(line: str | bytes) -> dict[str, Any]:
     return result
 
 
-def format_set_serial(modaddr: str, baudrate: int, flow: str, parity: str) -> bytes:
-    """Build a ``set_SERIAL,<modaddr>,<baud>,<flow>,<parity>`` request (CR-terminated)."""
-    return f"set_SERIAL,{modaddr},{baudrate},{flow},{parity}".encode("ascii") + CR
+def format_set_serial(
+    modaddr: str, baudrate: int, flow: str, parity: str, stopbits: str = ""
+) -> bytes:
+    """Build a ``set_SERIAL,<modaddr>,<baud>,<flow>,<parity>[,<stopbits>]``
+    request (CR-terminated)."""
+    line = f"set_SERIAL,{modaddr},{baudrate},{flow},{parity}"
+    return (f"{line},{stopbits}" if stopbits else line).encode("ascii") + CR
 
 
 def bridge_port_to_modaddr(port_id: str) -> str:
@@ -157,10 +165,11 @@ def bridge_port_to_modaddr(port_id: str) -> str:
     return f"1:{num}"
 
 
-def openavc_serial_to_gc(params: dict[str, Any]) -> tuple[int, str, str]:
+def openavc_serial_to_gc(params: dict[str, Any]) -> tuple[int, str, str, str]:
     """Map OpenAVC serial connection params to Global Cache set_SERIAL args.
 
-    Returns ``(baudrate, flow_token, parity_token)``. The iTach takes the
+    Returns ``(baudrate, flow_token, parity_token, stopbits_token)``, the
+    last "" for 1 stop bit. The iTach takes the
     baud rates in ``IP2SL_BAUD_RATES``, 8 data bits, no/odd/even parity and
     no or hardware flow control (``flow_control: "hardware"``, or
     ``rtscts: true``). A setting outside that raises ``ConnectionFaultError``
@@ -169,15 +178,17 @@ def openavc_serial_to_gc(params: dict[str, Any]) -> tuple[int, str, str]:
     """
     sent = []
     for key, default, noun, takes, takes_words in _LINE_RULES:
-        written = str(params.get(key, default)).strip().upper()
+        raw = params.get(key, default)
+        written = "" if raw is None else str(raw).strip().upper()
         if written not in takes:
             raise _refused(f"{_PARITY_WORDS.get(written, written)} {noun}", takes_words)
         sent.append(takes[written])
     asked = str(params.get("flow_control", "none")).strip().lower()
-    flow = next((f for flag, f in _LEGACY_FLOW if params.get(flag)), asked)
-    if flow not in _FLOW_TO_GC:
-        raise _refused(f"{flow} flow control", "none or hardware (RTS/CTS)")
-    return sent[0], _FLOW_TO_GC[flow], sent[1]
+    flow = next((f for flag, f in _LEGACY_FLOW if params.get(flag)), _FLOW_ASKED.get(asked))
+    if flow == "software":
+        raise _refused("software flow control", "none or hardware (RTS/CTS)")
+    flow_token = "FLOW_HARDWARE" if flow == "hardware" else "FLOW_NONE"
+    return sent[0], flow_token, sent[1], sent[3]
 
 
 def _refused(value: str, takes: str) -> ConnectionFaultError:
@@ -215,7 +226,7 @@ class GlobalCacheItachIP2SLDriver(BaseDriver):
         "name": "Global Cache iTach IP2SL Serial Bridge",
         "manufacturer": "Global Cache",
         "category": "utility",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "author": "OpenAVC",
         "transport": "tcp",
         "description": (
@@ -362,8 +373,8 @@ class GlobalCacheItachIP2SLDriver(BaseDriver):
             return
         host = self.config.get("host", "")
         cmd_port = int(self.config.get("port", COMMAND_PORT) or COMMAND_PORT)
-        baudrate, flow, parity = openavc_serial_to_gc(params)
-        request = format_set_serial(modaddr, baudrate, flow, parity)
+        baudrate, flow, parity, stopbits = openavc_serial_to_gc(params)
+        request = format_set_serial(modaddr, baudrate, flow, parity, stopbits)
 
         echo = await self._command(
             host, cmd_port, request, local_address=self.local_address(host)

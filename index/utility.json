@@ -457,7 +457,7 @@
       "name": "Global Cache iTach IP2SL Serial Bridge",
       "manufacturer": "Global Cache",
       "category": "utility",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Ethernet-to-RS-232 bridge. Connect serial devices through the iTach: bind a serial device to this bridge's port and OpenAVC routes it over the transparent pass-through while pushing the right baud and parity to the hardware.",
@@ -465,7 +465,7 @@
       "file": "utility/globalcache_itach_ip2sl.py",
       "format": "python",
       "files": {
-        "utility/globalcache_itach_ip2sl.py": "605a1298455c1f0484520d65c7015c3b66878bdd276fb5a2cafe167effce345a"
+        "utility/globalcache_itach_ip2sl.py": "a23c50f617ff5e0add3f8c3bfad23c9dbd072525dd3e93a147d1ccd955fcf9f8"
       },
       "ports": [
         4998,

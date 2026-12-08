@@ -16,12 +16,51 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, ConnectionFaultError
 
 try:
     from openavc.drivers.base import CommandRefusedError
 except ImportError:
     CommandRefusedError = RuntimeError
+
+
+class SettingRefused(CommandRefusedError):
+    """A bound device's line setting the serial port can't take."""
+
+
+class BridgeNotSetUp(CommandRefusedError):
+    """A serial port set up differently from what the bound device needs:
+    a setting on the switcher this driver reads and never changes."""
+
+
+# The line settings a serial port takes: each key, its default and noun, the
+# written setting's text (upper-cased) it takes with the value written to the
+# port, and the words for what it takes. Data bits are 8 only.
+SERIAL_BAUDS = ("9600", "19200", "38400", "57600", "115200")
+LINE_RULES = (
+    ("baudrate", 9600, "baud", {baud: baud for baud in SERIAL_BAUDS},
+     ", ".join(SERIAL_BAUDS[:-1]) + f" or {SERIAL_BAUDS[-1]} baud"),
+    ("bytesize", 8, "data bits", {"8": "8"}, "8"),
+    ("parity", "N", "parity", {"N": "None", "NONE": "None", "O": "Odd", "ODD": "Odd",
+                               "E": "Even", "EVEN": "Even"}, "none, odd or even"),
+    ("stopbits", 1, "stop bits", {"1": "1", "1.0": "1", "2": "2", "2.0": "2"}, "1 or 2"),
+)
+PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# The flags OpenAVC 0.40.0 and earlier hand on in place of flow_control.
+LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
+
+
+def _setup_refusal(exc: Exception) -> Exception:
+    """What prepare_bridge_port raises for a failed setup. A setting the port
+    can't take, or a port set up differently, keeps the bound device offline:
+    it would be dialled at settings that never reach it. Anything else (no
+    answer, a read that failed) is raised as it was, and the device connects."""
+    if not isinstance(exc, (SettingRefused, BridgeNotSetUp)):
+        return exc
+    then = " Then press Reconnect on this device." if isinstance(exc, BridgeNotSetUp) else ""
+    fault = ConnectionFaultError(f"{exc}{then}", code="invalid_config")
+    fault.__cause__ = exc
+    return fault
 
 OUTPUTS = 3
 SERIALS = 2
@@ -107,7 +146,7 @@ class LightwareMMX2Driver(BaseDriver):
         "protocols": ["lightware_lw3"],
         "id": "lightware_mmx2_4x3_h20",
         "name": "Lightware MMX2-4x3-H20",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "min_platform_version": "0.36.0",
         "source_url": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/MMX2_series_UserManual.pdf",
         "verified": False,
@@ -1296,47 +1335,43 @@ class LightwareMMX2Driver(BaseDriver):
                 ValueError,
             ) as exc:
                 self.set_state(f"serial_{n}_setup", "Setup failed: " + str(exc))
-                raise
+                raise _setup_refusal(exc)
 
     def _serial_values(self, params: dict[str, Any]) -> dict[str, str]:
-        baud = str(int(params.get("baudrate", 9600)))
-        parity = {"N": "None", "O": "Odd", "E": "Even"}.get(
-            str(params.get("parity", "N")).upper()
-        )
-        stop = float(params.get("stopbits", 1))
-        allowed = (
-            baud in ("9600", "19200", "38400", "57600", "115200"),
-            parity is not None,
-            stop in (1, 2),
-        )
-        if not all(allowed):
-            raise CommandRefusedError(
-                "Use a supported baud rate, None/Odd/Even parity and one or two stop bits."
+        """The port's values for a bound device's line settings; a setting it
+        can't take raises SettingRefused naming it."""
+        values = {}
+        for key, default, noun, takes, takes_words in LINE_RULES:
+            written = str(params.get(key, default)).strip().upper()
+            if written not in takes:
+                raise SettingRefused(
+                    f"The MMX2's RS-232 port can't use "
+                    f"{PARITY_WORDS.get(written, written)} {noun}. It takes {takes_words}."
+                )
+            values[key] = takes[written]
+        asked = str(params.get("flow_control", "none")).strip().lower()
+        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), asked)
+        if flow not in ("none", ""):
+            raise SettingRefused(
+                f"The MMX2's RS-232 port can't use {flow} flow control. It takes none."
             )
-        self._check_serial_format(params)
-        return {"baudrate": baud, "parity": parity, "stopbits": str(int(stop))}
-
-    def _check_serial_format(self, params: dict) -> None:
-        flow_control = any(
-            params.get(k, False) for k in ("xonxoff", "rtscts", "dsrdtr")
-        )
-        if int(params.get("bytesize", 8)) != 8 or flow_control:
-            raise CommandRefusedError(
-                "MMX2 requires eight data bits and no flow control."
-            )
+        return {"baudrate": values["baudrate"], "parity": values["parity"],
+                "stopbits": values["stopbits"]}
 
     async def _prepare_serial(self, n: int, desired: dict[str, str]) -> None:
         actual_port = int(
             await self._get(f"/V1/MANAGEMENT/NETWORK/SERVICES/UART{n}.Port")
         )
         if actual_port != 8000 + n:
-            raise CommandRefusedError(
-                f"RS-232 {n} reports network port {actual_port}; expected {8000 + n}."
+            raise BridgeNotSetUp(
+                f"RS-232 {n} on the MMX2 uses network port {actual_port}; this device "
+                f"connects through {8000 + n}. Set it back to {8000 + n} on the MMX2."
             )
         bits = await self._get(f"/V1/MEDIA/SERIAL/P{n}.DataBits")
         if bits != "8":
-            raise CommandRefusedError(
-                f"RS-232 {n} reports {bits} data bits; eight are required."
+            raise BridgeNotSetUp(
+                f"RS-232 {n} on the MMX2 is set to {bits} data bits; this device "
+                f"needs 8. Set it to 8 on the MMX2."
             )
         for field, wanted in desired.items():
             path = f"/V1/MEDIA/SERIAL/P{n}.{SERIAL_FIELDS[field]}"

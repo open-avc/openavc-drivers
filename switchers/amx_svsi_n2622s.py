@@ -53,6 +53,27 @@ N24_BAUD = {
     115200,
     230400,
 }
+
+
+# serSet's line settings, the baud rate (BAUD_RULE) first: each key, its default and noun,
+# the written setting's text (upper-cased) the port takes with its serSet
+# value, and the words for what it takes.
+LINE_RULES = (
+    ("bytesize", 8, "data bits", {"7": 7, "8": 8}, "7 or 8"),
+    ("parity", "N", "parity", {"N": "none", "NONE": "none", "O": "odd", "ODD": "odd",
+                               "E": "even", "EVEN": "even"}, "none, odd or even"),
+    ("stopbits", 1, "stop bits", {"1": 1, "1.0": 1, "2": 2, "2.0": 2}, "1 or 2"),
+)
+PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# The flow control a bound device asks for: flow_control as read, or a flag
+# OpenAVC 0.40.0 and earlier hand on in its place.
+FLOW_ASKED = {"none": None, "rtscts": "hardware", "rts/cts": "hardware",
+              "xonxoff": "software", "xon/xoff": "software"}
+LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
+BAUD_RULE = ("baudrate", 9600, "baud", {str(rate): rate for rate in BAUD},
+    ", ".join(map(str, sorted(BAUD)[:-1])) + f" or {max(BAUD)} baud")
+N24_BAUD_RULE = ("baudrate", 9600, "baud", {str(rate): rate for rate in N24_BAUD},
+    ", ".join(map(str, sorted(N24_BAUD)[:-1])) + f" or {max(N24_BAUD)} baud")
 N24_FEEDBACK = {
     "video_source",
     "audio_selection",
@@ -203,20 +224,30 @@ def flag(value):
         raise CommandRefusedError("Choose on or off.") from None
 
 
-def serial_format(params, rates=BAUD):
-    baud = number(params.get("baudrate", 9600), min(rates), max(rates))
-    bits = number(params.get("bytesize", 8), 7, 8)
-    parity = {"N": "none", "O": "odd", "E": "even"}.get(
-        str(params.get("parity", "N")).upper()
-    )
-    stops = {"1": 1, "1.0": 1, "2": 2, "2.0": 2}.get(str(params.get("stopbits", 1)))
-    if not all((baud in rates, parity, stops)):
-        raise CommandRefusedError(
-            "Choose a supported baud rate, N/O/E parity and one or two stop bits."
+def serial_format(params, baud=BAUD_RULE):
+    """The serSet values for a bound device's line settings. A setting the
+    decoder RS-232 port can't take raises ConnectionFaultError coded
+    invalid_config naming it: prepare_bridge_port's one raise that keeps the
+    bound device offline rather than dialling it at the port's old settings."""
+    values = []
+    for key, default, noun, takes, takes_words in (baud, *LINE_RULES):
+        written = str(params.get(key, default)).strip().upper()
+        value = takes.get(written)
+        if value is None:
+            raise ConnectionFaultError(
+                f"The decoder RS-232 port can't use {PARITY_WORDS.get(written, written)} "
+                f"{noun}. It takes {takes_words}.",
+                code="invalid_config",
+            )
+        values.append(value)
+    asked = str(params.get("flow_control", "none")).strip().lower()
+    flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked, asked))
+    if flow:
+        raise ConnectionFaultError(
+            f"The decoder RS-232 port can't use {flow} flow control. It takes none.",
+            code="invalid_config",
         )
-    if any(params.get(k) for k in ("rtscts", "xonxoff", "dsrdtr")):
-        raise CommandRefusedError("Use no flow control on the decoder RS-232 port.")
-    return dict(zip(SERIAL, (baud, bits, parity, stops)))
+    return dict(zip(SERIAL, values))
 
 
 BASIC_SCHEMES = {"rtsp", "rtp", "udp"}
@@ -417,7 +448,7 @@ class AMXN2622SDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],
@@ -2170,7 +2201,7 @@ class AMXN2622SDriver(BaseDriver):
             raise CommandRefusedError("Choose the decoder RS-232 connector.")
         async with self._serial_lock:
             try:
-                desired = serial_format(params, N24_BAUD if self._n24 else BAUD)
+                desired = serial_format(params, N24_BAUD_RULE if self._n24 else BAUD_RULE)
                 current = await self._request("getStatus", SERIAL)
                 if any(current[k] != v for k, v in desired.items()):
                     await self._confirm(

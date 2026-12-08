@@ -297,14 +297,40 @@ class DeviceRefused(Exception):
 
 def _serial_setup_problem(data: Any, params: dict[str, Any] | None) -> str:
     """Check reported settings, not whether saved settings have taken effect."""
+    return _serial_setup_check(data, params)[0]
+
+
+# What a serial setup problem is, for prepare_bridge_port: settings that could
+# not be read (the device connects anyway), a device setting the port can't
+# take, or a port set up differently from what the device needs. The last two
+# keep the bound device offline with the sentence.
+UNREAD, REFUSED, NOT_SET_UP = "unread", "refused", "not_set_up"
+
+
+def _serial_setup_refusal(problem: str, kind: str) -> Exception | None:
+    """What prepare_bridge_port raises for a serial setup problem, or None.
+    Settings that could not be read let the bound device connect; a setting
+    the port can't take, or a port set up differently, keeps it offline: it
+    would be dialled at settings that never reach it."""
+    if not kind:
+        return None
+    if kind == UNREAD:
+        return CommandRefusedError(problem)
+    then = " Then press Reconnect on this device." if kind == NOT_SET_UP else ""
+    return ConnectionFaultError(problem + then, code="invalid_config")
+
+
+def _serial_setup_check(data: Any, params: dict[str, Any] | None) -> tuple[str, str]:
+    """(sentence, kind) of the first serial setup problem, or ("", "")."""
     if not isinstance(data, dict):
-        return "Serial settings unavailable. Check Comms > Serial Settings in the device web page."
+        return "Serial settings unavailable. Check Comms > Serial Settings in the device web page.", UNREAD
     if data.get("mode") != "direct":
-        return "Select Direct (TCP:6752) in Comms > Serial Settings, then apply, save and reboot if prompted."
+        return "On the encoder's web page, select Direct (TCP:6752) in Comms > Serial Settings, then apply, save and reboot if prompted.", NOT_SET_UP
     if params is None:
-        return ""
-    if params.get("flow_control") not in (None, "none"):
-        return "Use Flow control None. The documented Direct serial bridge does not specify hardware flow control."
+        return "", ""
+    flow = params.get("flow_control")
+    if flow not in (None, "none"):
+        return f"The encoder's Direct serial bridge can't use {flow} flow control. It takes none.", REFUSED
     parity = str(params.get("parity", "N")).upper()
     expected = {
         "baud": int(params.get("baudrate", 9600)),
@@ -314,11 +340,11 @@ def _serial_setup_problem(data: Any, params: dict[str, Any] | None) -> str:
     }
     speed = data.get("speed")
     if not isinstance(speed, dict):
-        return "Serial speed unavailable. Match Comms > Serial Settings to the connected equipment."
+        return "Serial speed unavailable. Match Comms > Serial Settings to the connected equipment.", UNREAD
     mismatches = [f"{key}: needs {value}, reports {speed.get(key)}" for key, value in expected.items() if speed.get(key) != value]
     if mismatches:
-        return "Match Comms > Serial Settings: " + "; ".join(mismatches) + ". Apply, save and reboot if prompted."
-    return ""
+        return "On the encoder's web page, match Comms > Serial Settings: " + "; ".join(mismatches) + ". Apply, save and reboot if prompted.", NOT_SET_UP
+    return "", ""
 
 
 class JustAddPowerEncoderDriver(BaseDriver):
@@ -329,7 +355,7 @@ class JustAddPowerEncoderDriver(BaseDriver):
         "name": "Just Add Power Encoder (justOS)",
         "manufacturer": "Just Add Power",
         "category": "switcher",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -887,9 +913,9 @@ class JustAddPowerEncoderDriver(BaseDriver):
             self.set_state("serial_bridge_setup", f"Cannot read serial settings: {exc}. Check the device web page.")
             raise
         self._apply("/settings/serial", data)
-        problem = _serial_setup_problem(data, self._serial_params)
-        if problem:
-            raise CommandRefusedError(problem)
+        refusal = _serial_setup_refusal(*_serial_setup_check(data, self._serial_params))
+        if refusal is not None:
+            raise refusal
 
     async def poll(self) -> None:
         """The channel and status every poll; the rest every 30 s. A dead link

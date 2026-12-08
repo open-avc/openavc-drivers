@@ -17,6 +17,13 @@ try:
 except ImportError:  # Releases before typed command refusals.
     CommandRefusedError = RuntimeError
 
+
+
+class BridgeNotSetUp(CommandRefusedError):
+    """Output 1B is not set up to carry the far-end equipment's serial line:
+    a setting on the scaler this driver does not change."""
+
+
 ESC = "\x1b"
 LINE_REPORT = r"Cpn0?9\s+Ccp(\d+),([NOEMS][a-z]*),([78]),([12])"
 BAUDS = frozenset(
@@ -29,6 +36,22 @@ SERIAL_SETTINGS = (
     ("stopbits", "1", ("1", "2", "1.0", "2.0")),
     ("flow_control", "NONE", ("NONE", "")),
 )
+_BAUD_ORDER = sorted(BAUDS, key=int)
+_PARITY_WORDS = {"N": "none", "O": "odd", "E": "even", "M": "mark", "S": "space"}
+SERIAL_REFUSED = {
+    "baudrate": lambda v: f"{v} baud",
+    "parity": lambda v: f"{_PARITY_WORDS.get(str(v).strip().upper(), repr(v))} parity",
+    "bytesize": lambda v: f"{v} data bits",
+    "stopbits": lambda v: f"{v} stop bits",
+    "flow_control": lambda v: f"{v} flow control",
+}
+SERIAL_TAKES = {
+    "baudrate": ", ".join(_BAUD_ORDER[:-1]) + f" or {_BAUD_ORDER[-1]} baud",
+    "parity": "none, odd, even, mark or space",
+    "bytesize": "7 or 8",
+    "stopbits": "1 or 2",
+    "flow_control": "none",
+}
 PARTS = {
     "IN1806": "60-1663-01",
     "IN1808": "60-1615-01",
@@ -112,13 +135,18 @@ def tenths(value, low, high):
 
 
 def serial_format(params):
+    """The scaler's line values for a bound device's settings. A setting
+    output 1B can't take raises ConnectionFaultError coded invalid_config
+    naming it: prepare_bridge_port's one raise that keeps the bound device
+    offline rather than dialling it at the port's old settings."""
     values = {}
     for key, default, allowed in SERIAL_SETTINGS:
-        value = str(params.get(key, default)).upper()
+        value = str(params.get(key, default)).strip().upper()
         if value not in allowed:
-            options = ", ".join(sorted(allowed)) if key != "flow_control" else "none"
-            raise CommandRefusedError(
-                f"Unsupported {key.replace('_', ' ')} for output 1B. Choose from {options}."
+            raise ConnectionFaultError(
+                f"Output 1B's RS-232 port can't use {SERIAL_REFUSED[key](params.get(key))}. "
+                f"It takes {SERIAL_TAKES[key]}.",
+                code="invalid_config",
             )
         values[key] = value
     return (
@@ -165,7 +193,7 @@ class ExtronIN1808(BaseDriver):
         "name": "Extron IN1806 / IN1808 Series",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.27.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/68-3131-01_B_IN1806-1808_UG.pdf",
@@ -1453,13 +1481,13 @@ class ExtronIN1808(BaseDriver):
             )
         start = int((await self._ask(ESC + "MD", r"Pmd(\d+)"))[1])
         if start != 2000:
-            raise CommandRefusedError(
+            raise BridgeNotSetUp(
                 f"Output 1B uses TCP {start + 3}. Through a bridge uses 2003. "
                 "Check the site's UART start point in PCS before changing it."
             )
         mode = (await self._ask(ESC + "O2LRPT", r"LrptO\s*0?2\*([12])"))[1]
         if mode != "1":
-            raise CommandRefusedError(
+            raise BridgeNotSetUp(
                 "Output 1B is set to control the scaler. Select TCP/IP UART insertion "
                 "for output 1B in PCS to control the far-end equipment."
             )
@@ -1494,7 +1522,15 @@ class ExtronIN1808(BaseDriver):
         if port_id != "serial:1":
             raise CommandRefusedError("Choose the far-end RS-232 port on output 1B.")
         async with self._io:
-            await self._check_bridge(serial_format(params))
+            try:
+                await self._check_bridge(serial_format(params))
+            except BridgeNotSetUp as exc:
+                # Not a passing failure: the device would be dialled into a
+                # port that never reaches it. It stays offline saying so.
+                raise ConnectionFaultError(
+                    f"{exc} Then press Reconnect on this device.",
+                    code="invalid_config",
+                ) from exc
 
     async def set_device_setting(self, key, value):
         if key != "auto_switch":

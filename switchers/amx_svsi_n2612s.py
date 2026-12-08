@@ -21,6 +21,25 @@ STATUS = "SVSI_TXGEN2"
 NETWORK = "SVSI_NETSTATS"
 SERIAL = ("serial_baud", "serial_bits", "serial_parity", "serial_stops")
 BAUD = {1200, 1800, 2400, 4800, 9600, 19200, 38400, 57600, 115200}
+
+
+# serSet's line settings, the baud rate (BAUD_RULE) first: each key, its default and noun,
+# the written setting's text (upper-cased) the port takes with its serSet
+# value, and the words for what it takes.
+LINE_RULES = (
+    ("bytesize", 8, "data bits", {"7": 7, "8": 8}, "7 or 8"),
+    ("parity", "N", "parity", {"N": "none", "NONE": "none", "O": "odd", "ODD": "odd",
+                               "E": "even", "EVEN": "even"}, "none, odd or even"),
+    ("stopbits", 1, "stop bits", {"1": 1, "1.0": 1, "2": 2, "2.0": 2}, "1 or 2"),
+)
+PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+# The flow control a bound device asks for: flow_control as read, or a flag
+# OpenAVC 0.40.0 and earlier hand on in its place.
+FLOW_ASKED = {"none": None, "rtscts": "hardware", "rts/cts": "hardware",
+              "xonxoff": "software", "xon/xoff": "software"}
+LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
+BAUD_RULE = ("baudrate", 9600, "baud", {str(rate): rate for rate in BAUD},
+    ", ".join(map(str, sorted(BAUD)[:-1])) + f" or {max(BAUD)} baud")
 BIT = {"0": False, "1": True}
 CABLE = {"connected": True, "disconnected": False}
 POLICY = {"auto": 0, "hdmi1": 1, "hdmi2": 2}
@@ -239,20 +258,30 @@ def flag(value):
         raise CommandRefusedError("Choose on or off.") from None
 
 
-def serial_format(params):
-    baud = number(params.get("baudrate", 9600), 1200, 115200)
-    bits = number(params.get("bytesize", 8), 7, 8)
-    parity = {"N": "none", "O": "odd", "E": "even"}.get(
-        str(params.get("parity", "N")).upper()
-    )
-    stops = {"1": 1, "1.0": 1, "2": 2, "2.0": 2}.get(str(params.get("stopbits", 1)))
-    if not all((baud in BAUD, parity, stops)):
-        raise CommandRefusedError(
-            "Choose a supported baud rate, N/O/E parity and one or two stop bits."
+def serial_format(params, baud=BAUD_RULE):
+    """The serSet values for a bound device's line settings. A setting the
+    encoder RS-232 port can't take raises ConnectionFaultError coded
+    invalid_config naming it: prepare_bridge_port's one raise that keeps the
+    bound device offline rather than dialling it at the port's old settings."""
+    values = []
+    for key, default, noun, takes, takes_words in (baud, *LINE_RULES):
+        written = str(params.get(key, default)).strip().upper()
+        value = takes.get(written)
+        if value is None:
+            raise ConnectionFaultError(
+                f"The encoder RS-232 port can't use {PARITY_WORDS.get(written, written)} "
+                f"{noun}. It takes {takes_words}.",
+                code="invalid_config",
+            )
+        values.append(value)
+    asked = str(params.get("flow_control", "none")).strip().lower()
+    flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), FLOW_ASKED.get(asked, asked))
+    if flow:
+        raise ConnectionFaultError(
+            f"The encoder RS-232 port can't use {flow} flow control. It takes none.",
+            code="invalid_config",
         )
-    if any(params.get(k) for k in ("rtscts", "xonxoff", "dsrdtr")):
-        raise CommandRefusedError("Use no flow control on the encoder RS-232 port.")
-    return dict(zip(SERIAL, (baud, bits, parity, stops)))
+    return dict(zip(SERIAL, values))
 
 
 class AMXN2612SDriver(BaseDriver):
@@ -260,7 +289,7 @@ class AMXN2612SDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],

@@ -12,7 +12,7 @@
       "name": "AMX SVSI N2422A / N2622S / N3322D Decoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes named video and independent audio to an N2422A, N2622S or N3322D. Controls local playback, scaling, line levels and HDMI output. The N3322D supports named H.26x sources and Dante AV-H ownership feedback.",
@@ -20,7 +20,7 @@
       "file": "switchers/amx_svsi_n2622s.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2622s.py": "1414738889a19fd67c29daa9471214c68f033f9b92fd8101f8b840a52886f31f",
+        "switchers/amx_svsi_n2622s.py": "cd4ed75123f796c297b8a42721e6fe5bde52eb211d8406c72093cb00cd3335ec",
         "switchers/amx_svsi_n2622s_sim.py": "07adf8a4f96e21c6a92625995412c6fcdd2f7e5d117539357471414b9fa527c9"
       },
       "ports": [
@@ -94,7 +94,7 @@
       "name": "AMX SVSI N2612S and N3312D Encoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Select either HDMI input or Auto on the standalone encoder or rack card, monitor both inputs, and control the SVSI and H.26x streams. N3312D standalone and card encoders also offer USB recording.",
@@ -102,7 +102,7 @@
       "file": "switchers/amx_svsi_n2612s.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2612s.py": "182aefcd5b94ec5b45fd4387a7b53c5089463152ceb14f653022a7e9b2149e4e",
+        "switchers/amx_svsi_n2612s.py": "e5096e1a57e47874f455db57861b08ba073b3c214d1873a6fb4d423b28ae859a",
         "switchers/amx_svsi_n2612s_sim.py": "e0e7a97ed07e321d34fcacc466bedfc7cd75caec7c1b69142a239df5319c92b3"
       },
       "ports": [
@@ -241,7 +241,7 @@
       "name": "AMX SVSI N2625 Wallplate Decoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Route MWC video, audio and USB/KVM to a wallplate. Read the selected streams, HDMI connection, incoming signal and display timing.",
@@ -249,7 +249,7 @@
       "file": "switchers/amx_svsi_n2625_wp.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2625_wp.py": "d977a051c8f53bdb3bb12f190ef0f010d678427f690e7ec41650f5db2cda93d4",
+        "switchers/amx_svsi_n2625_wp.py": "9e1254bde8fa9a919f1da344481492fb98dd9586bb98146eeb14087b22e2d74b",
         "switchers/amx_svsi_n2625_wp_sim.py": "3bf69bf987d8f7da3a52859bf39d56963025e4b211b193e8375bf80739858898"
       },
       "ports": [
@@ -1334,7 +1334,7 @@
       "name": "Extron IN1806 / IN1808 Series",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Control IN1806 and IN1808 classroom presentation switchers using source names from the scaler. Includes signal and HDCP feedback, independent loop routing, room volume and model-specific amplifier channels.",
@@ -1342,7 +1342,7 @@
       "file": "switchers/extron_in1808.py",
       "format": "python",
       "files": {
-        "switchers/extron_in1808.py": "0f5e7297f62cd587ea6daf13f68bf5e5e8997abb773d8c8f4d9beed5a4ea91fc",
+        "switchers/extron_in1808.py": "81a3186aa275b622fd4247f0e7705182655a4014fcd313d16dba8dbc97db189b",
         "switchers/extron_in1808_sim.py": "61ee33fcea13689a27c2d08f1eb37e139e0573f115f2fa145bfd622509da1867"
       },
       "ports": [
@@ -1655,7 +1655,7 @@
       "name": "Just Add Power Decoder (justOS)",
       "manufacturer": "Just Add Power",
       "category": "switcher",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Just Add Power Omega, Ultra or MaxColor decoder over justAPI: source switching by channel in Unified or Flexible Mode, video mute and freeze, the display through CEC or PlugPlayPresent, the on-screen display, video wall layout, rotation, bezel and zoom, stereo volume and delay, RS-232 and IR pass-through, and JPSW switching. Reads back the channel, status, resolution, HDCP, audio format and firmware.",
@@ -1663,7 +1663,7 @@
       "file": "switchers/justaddpower_decoder.py",
       "format": "python",
       "files": {
-        "switchers/justaddpower_decoder.py": "b9635c6ec1f6c3404055007ba21d6241440b7495076cf70e24f7dd090dfd7274",
+        "switchers/justaddpower_decoder.py": "b516de7ddad8d07d22f2deae6a2961aa7c532c5cc69de0511a8fc17fa5fe4d7d",
         "switchers/justaddpower_decoder_sim.py": "a1c5c9334fe6dbf705260cc307a374c61ae3a2cb7f540e7b6aa6bf1f65f07b21"
       },
       "ports": [
@@ -1737,7 +1737,7 @@
       "name": "Just Add Power Encoder (justOS)",
       "manufacturer": "Just Add Power",
       "category": "switcher",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Just Add Power Omega, Ultra or MaxColor encoder over justAPI: its channel in Unified or Flexible Mode, the HDMI input and stream, the EDID it offers the source, audio DSP mutes, stereo volume and delay, RS-232 and IR pass-through, and JPSW switching. Reads back the channel, status, input resolution, HDCP, HDMI audio format and firmware.",
@@ -1745,7 +1745,7 @@
       "file": "switchers/justaddpower_encoder.py",
       "format": "python",
       "files": {
-        "switchers/justaddpower_encoder.py": "4474c9dde3c6973e382f58d7e8bd9951c12d71ad51e9ae2e42f67dec5e4a609b",
+        "switchers/justaddpower_encoder.py": "352511de70fbc12fac3296895062adabe76b7301443db0bb596da4c708eefcfc",
         "switchers/justaddpower_encoder_sim.py": "e4fe450b68d8b9ad05d0a5cf4c20c2e6644890bbc9121a249b130fef7c9bff48"
       },
       "ports": [
@@ -1882,7 +1882,7 @@
       "name": "Kramer SWT3-21-H / SWT3-41-H",
       "manufacturer": "Kramer",
       "category": "switcher",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Auto-detected two- or four-input HDMI switcher with analog audio output and a bidirectional RS-232 gateway for a display or projector. Checks the gateway port, reply setting and serial format.",
@@ -1890,7 +1890,7 @@
       "file": "switchers/kramer_swt3_41_h.py",
       "format": "python",
       "files": {
-        "switchers/kramer_swt3_41_h.py": "254ee9de832284ab63f862f5585fadae7bfd94c7b2540dce7e4bb2af93661aeb",
+        "switchers/kramer_swt3_41_h.py": "b67eb7b69247891da0e221748ef8c99a02d69a0e59293a07d35ab0802b04ce6c",
         "switchers/kramer_swt3_41_h_sim.py": "12d7c30a5ce25f6dcd1de82b3c9dd2c3b22b442b79140b28a4d2898ec028a973"
       },
       "ports": [
@@ -2027,7 +2027,7 @@
       "name": "Lightware MMX2-4x1-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x1-H20 HDMI switcher and its analog audio output. Provides 1 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2035,7 +2035,7 @@
       "file": "switchers/lightware_mmx2_4x1_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x1_h20.py": "7a82500da3ffe07d2a40abfdcbe5ab14313cbbe2d80f1b44c6ab0996069b4264",
+        "switchers/lightware_mmx2_4x1_h20.py": "cb81658b6dc9e6f1cb68b90eae66c51329ef9e732bf75d6b397d0b10a94ee14a",
         "switchers/lightware_mmx2_4x1_h20_sim.py": "36b3da3a535180bc8562f015c540036136497c00862dd78d78216ce333b96756"
       },
       "ports": [
@@ -2087,7 +2087,7 @@
       "name": "Lightware MMX2-4x3-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x3-H20 HDMI switcher and its analog audio output. Provides 2 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2095,7 +2095,7 @@
       "file": "switchers/lightware_mmx2_4x3_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x3_h20.py": "87f376f2f2cfa1bd43f10a7042904de8d830d1e7b0941fb26a88ada2625b54ef",
+        "switchers/lightware_mmx2_4x3_h20.py": "4b02b7214edcbe254c793900127966ebe24d0079a459d2e2979679231cb0a087",
         "switchers/lightware_mmx2_4x3_h20_sim.py": "488362c61eab029fdc89579b0dc0cfb3f029924e1d3be6b53c1acb79a1c3513a"
       },
       "ports": [
@@ -2147,7 +2147,7 @@
       "name": "Lightware Taurus UCX-4x3-HC40",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes USB-C and HDMI sources to three displays, selects the computer using the room USB peripherals, and controls analog audio. Two RS-232 connectors provide two-way serial control with automatic line setup.",
@@ -2155,7 +2155,7 @@
       "file": "switchers/lightware_ucx_4x3_hc40.py",
       "format": "python",
       "files": {
-        "switchers/lightware_ucx_4x3_hc40.py": "5338516b1e25e3d924f421d5e0a85f23268d1e6e41e72ead8ca2b2f3acfcc696",
+        "switchers/lightware_ucx_4x3_hc40.py": "7d0148050d53d00182edb50b55ade7f57f4fa7bf19bb9519795e527a08a8c436",
         "switchers/lightware_ucx_4x3_hc40_sim.py": "5d84ca13839c994d461e8c5489babf5ae08fb8db71f727d6a9ad30d0584aa9dc"
       },
       "ports": [
@@ -2628,7 +2628,7 @@
       "name": "Visionary 5 Series Decoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series decoder: named sources, independent video/audio/USB routing, scaling, audio, CEC and video walls.",
@@ -2636,7 +2636,7 @@
       "file": "switchers/visionary_5_series_decoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_decoder.py": "9f9a4d6692c80e6d8e381eb7e9734ec4a546ea73886b18151e7ae927eb72a1d7",
+        "switchers/visionary_5_series_decoder.py": "3e0391ba20f67faa8424c6f24650e0f33e943c7d7f84998ea1ad83bb9d00d981",
         "switchers/visionary_5_series_decoder_sim.py": "982e75e52871a8779258bbb6224f094bf60ed425e056ed8d3e84cf545a2a5686"
       },
       "ports": [
@@ -2689,7 +2689,7 @@
       "name": "Visionary 5 Series Encoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series encoder: input and loop output, audio, bandwidth, USB and device configuration.",
@@ -2697,7 +2697,7 @@
       "file": "switchers/visionary_5_series_encoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_encoder.py": "7bd1617ac19636e92b7b77aaa00ea7ab823e5a42de185caa33003dce15a0d4a5",
+        "switchers/visionary_5_series_encoder.py": "830174e947a8dfef1c45c84b6b1bfc139ffe7358aa2e72007f2f5e04c4ac7ae5",
         "switchers/visionary_5_series_encoder_sim.py": "92f5c7cc3e20d38876549aaff7b5fe71adbd7eb54d3e3c69901156f3fb716371"
       },
       "ports": [

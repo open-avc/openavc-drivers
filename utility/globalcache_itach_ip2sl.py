@@ -30,7 +30,7 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -49,6 +49,31 @@ _BEACON_FIELD_RE = re.compile(r"<-([^=>]+)=([^>]*)>")
 
 # OpenAVC parity letter (project serial config) -> Global Cache parity token.
 _PARITY_TO_GC = {"N": "PARITY_NO", "E": "PARITY_EVEN", "O": "PARITY_ODD"}
+_PARITY_WORDS = {"N": "none", "E": "even", "O": "odd", "M": "mark", "S": "space"}
+
+# The baud rates the iTach takes: Unified TCP API 1.1.2, set_SERIAL, iTach
+# column ("only the indicated specific baud rate values are supported").
+IP2SL_BAUD_RATES = (1200, 2400, 4800, 9600, 14400, 19200, 38400, 57600, 115200)
+# set_SERIAL's line settings: each key, its default and noun, the written
+# setting's text (upper-cased) the iTach takes with what set_SERIAL is sent
+# for it, and the words for what it takes. set_SERIAL has no data bits
+# parameter: the port runs 8. Its stop bits are 1 or 2 (the same table); this
+# driver sends none, and the bench unit's get_SERIAL reply (firmware
+# 710-1009-05) carries no stop bits field.
+_LINE_RULES = (
+    ("baudrate", 9600, "baud", {str(rate): rate for rate in IP2SL_BAUD_RATES},
+     ", ".join(map(str, IP2SL_BAUD_RATES[:-1])) + f" or {IP2SL_BAUD_RATES[-1]} baud"),
+    ("parity", "N", "parity", {"N": "PARITY_NO", "NONE": "PARITY_NO", "E": "PARITY_EVEN",
+                               "EVEN": "PARITY_EVEN", "O": "PARITY_ODD", "ODD": "PARITY_ODD"},
+     "none, odd or even"),
+    ("bytesize", 8, "data bits", {"8": 8}, "8"),
+    ("stopbits", 1, "stop bits", {"1": 1, "1.0": 1, "2": 2, "2.0": 2}, "1 or 2"),
+)
+# The flow control a bound device asks for, as set_SERIAL takes it; the
+# rtscts/xonxoff flags are what OpenAVC 0.40.0 and earlier hand on.
+_FLOW_TO_GC = {"none": "FLOW_NONE", "": "FLOW_NONE", "hardware": "FLOW_HARDWARE",
+               "rtscts": "FLOW_HARDWARE", "rts/cts": "FLOW_HARDWARE"}
+_LEGACY_FLOW = (("rtscts", "hardware"), ("xonxoff", "software"))
 
 
 # ---------------------------------------------------------------------------
@@ -135,22 +160,33 @@ def bridge_port_to_modaddr(port_id: str) -> str:
 def openavc_serial_to_gc(params: dict[str, Any]) -> tuple[int, str, str]:
     """Map OpenAVC serial connection params to Global Cache set_SERIAL args.
 
-    Returns ``(baudrate, flow_token, parity_token)``. OpenAVC stores baud as
-    ``baudrate`` and parity as a single letter (N/E/O); the iTach IP2SL fixes
-    8 data bits / 1 stop bit, so only baud / flow / parity are sent. Hardware
-    flow control is off unless the project sets ``flow_control: "hardware"``
-    (or ``rtscts: true``).
+    Returns ``(baudrate, flow_token, parity_token)``. The iTach takes the
+    baud rates in ``IP2SL_BAUD_RATES``, 8 data bits, no/odd/even parity and
+    no or hardware flow control (``flow_control: "hardware"``, or
+    ``rtscts: true``). A setting outside that raises ``ConnectionFaultError``
+    coded ``invalid_config`` naming it, which keeps the bound device offline
+    with that sentence rather than dialling it at whatever the iTach held.
     """
-    try:
-        baudrate = int(params.get("baudrate", 9600))
-    except (TypeError, ValueError):
-        baudrate = 9600
-    parity_letter = str(params.get("parity", "N")).upper()[:1]
-    parity = _PARITY_TO_GC.get(parity_letter, "PARITY_NO")
-    flow_raw = str(params.get("flow_control", "")).lower()
-    hardware = flow_raw in ("hardware", "rtscts") or bool(params.get("rtscts"))
-    flow = "FLOW_HARDWARE" if hardware else "FLOW_NONE"
-    return baudrate, flow, parity
+    sent = []
+    for key, default, noun, takes, takes_words in _LINE_RULES:
+        written = str(params.get(key, default)).strip().upper()
+        if written not in takes:
+            raise _refused(f"{_PARITY_WORDS.get(written, written)} {noun}", takes_words)
+        sent.append(takes[written])
+    asked = str(params.get("flow_control", "none")).strip().lower()
+    flow = next((f for flag, f in _LEGACY_FLOW if params.get(flag)), asked)
+    if flow not in _FLOW_TO_GC:
+        raise _refused(f"{flow} flow control", "none or hardware (RTS/CTS)")
+    return sent[0], _FLOW_TO_GC[flow], sent[1]
+
+
+def _refused(value: str, takes: str) -> ConnectionFaultError:
+    """The iTach refusing a line setting: the one raise from
+    prepare_bridge_port that keeps the bound device offline."""
+    return ConnectionFaultError(
+        f"The iTach serial port can't use {value}. It takes {takes}.",
+        code="invalid_config",
+    )
 
 
 def parse_amx_beacon(data: str | bytes) -> dict[str, str]:
@@ -179,7 +215,7 @@ class GlobalCacheItachIP2SLDriver(BaseDriver):
         "name": "Global Cache iTach IP2SL Serial Bridge",
         "manufacturer": "Global Cache",
         "category": "utility",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "author": "OpenAVC",
         "transport": "tcp",
         "description": (
@@ -312,8 +348,12 @@ class GlobalCacheItachIP2SLDriver(BaseDriver):
 
         Uses a dedicated short-lived 4998 connection (the API allows several)
         so the push is confirmed from the echo independently of the polling
-        transport's timing. Best-effort by contract: failures are logged, never
-        raised, so a bridge hiccup can't strand the downstream device offline.
+        transport's timing. A line setting the iTach can't take raises
+        ``ConnectionFaultError`` coded ``invalid_config`` before anything is
+        sent (``openavc_serial_to_gc``), which keeps the bound device offline
+        with that sentence. Anything else (no answer, an echo that does not
+        confirm) is logged or raised plainly, and the device connects anyway,
+        so a bridge hiccup can't strand it offline.
         """
         try:
             modaddr = bridge_port_to_modaddr(port_id)

@@ -134,7 +134,7 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
      'name': 'Visionary 5 Series Encoder',
      'manufacturer': 'Visionary Solutions',
      'category': 'switcher',
-     'version': '1.0.1',
+     'version': '1.0.2',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 8000],
@@ -1395,17 +1395,76 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
 
     async def prepare_bridge_port(self, port_id, params):
         # The manual requires Save/Reboot after serial commissioning. Never
-        # reboot a live AV endpoint as a side effect of connecting a display.
+        # reboot a live AV endpoint as a side effect of connecting a display,
+        # so this reads the port and keeps a device it can't carry offline.
         if port_id != 'serial:1' or not self.DRIVER_INFO.get('bridge'):
             raise CommandRefusedError('This unit has no declared serial pass-through port.')
-        wanted = {'SERIAL.ENABLED': 'TRUE', 'SERIAL.BAUDRATE': str(params.get('baudrate', 9600)),
-                  'SERIAL.DATABITS': str(params.get('bytesize', 8)),
-                  'SERIAL.PARITY': str(params.get('parity', 'N')).lower(),
-                  'SERIAL.STOPBITS': str(int(params.get('stopbits', 1)))}
+        wanted = _serial_wanted(params)
         async with self._operations:
             data = await self._read_all()
-        if not all(_equivalent(data.get(key), value) for key, value in wanted.items()):
-            raise CommandRefusedError('Match and enable the endpoint serial settings, save and reboot before using RS-232 pass-through.')
+        problem = _port_problem(data, wanted)
+        if problem is not None:
+            raise problem
+
+
+# The line settings the endpoint's RS-232 port takes: each key, its default
+# and noun, the written setting's text (upper-cased) it takes with its SERIAL
+# key and value, and the words for what it takes.
+LINE_RULES = (
+    ('baudrate', 9600, 'baud', 'SERIAL.BAUDRATE', {str(rate): str(rate) for rate in BAUD_RATES},
+     ', '.join(map(str, BAUD_RATES[:-1])) + ' or ' + str(BAUD_RATES[-1]) + ' baud'),
+    ('bytesize', 8, 'data bits', 'SERIAL.DATABITS', {'5': '5', '6': '6', '7': '7', '8': '8'},
+     '5, 6, 7 or 8'),
+    ('parity', 'N', 'parity', 'SERIAL.PARITY', {'N': 'n', 'NONE': 'n', 'O': 'o', 'ODD': 'o',
+                                                'E': 'e', 'EVEN': 'e'}, 'none, odd or even'),
+    ('stopbits', 1, 'stop bits', 'SERIAL.STOPBITS', {'1': '1', '1.0': '1', '2': '2', '2.0': '2'},
+     '1 or 2'),
+)
+PARITY_WORDS = {'N': 'none', 'E': 'even', 'O': 'odd', 'M': 'mark', 'S': 'space'}
+
+
+def _serial_wanted(params):
+    """The endpoint's SERIAL values for a bound device's line settings. A
+    setting its RS-232 port can't take raises ConnectionFaultError coded
+    invalid_config naming it, which keeps the bound device offline."""
+    wanted = {}
+    for key, default, noun, serial_key, takes, takes_words in LINE_RULES:
+        written = str(params.get(key, default)).strip().upper()
+        if written not in takes:
+            raise ConnectionFaultError(
+                'The encoder RS-232 port can\'t use ' + PARITY_WORDS.get(written, written)
+                + ' ' + noun + '. It takes ' + takes_words + '.', code='invalid_config')
+        wanted[serial_key] = takes[written]
+    return wanted
+
+
+def _port_problem(data, wanted):
+    """What prepare_bridge_port raises for the endpoint's reported SERIAL
+    values, or None when they carry the bound device. Settings it did not
+    report let the device connect; pass-through off, or a port set to other
+    settings, keeps it offline: it would be dialled at settings that never
+    reach it."""
+    if any(data.get(key) is None for key in wanted):
+        return CommandRefusedError('The encoder did not report its serial settings.')
+    if not _equivalent(data.get('SERIAL.ENABLED'), 'TRUE'):
+        return _not_set_up('Serial pass-through is off on the encoder. Turn it on, save and reboot the encoder.')
+    if all(_equivalent(data.get(key), value) for key, value in wanted.items()):
+        return None
+    return _not_set_up('The encoder RS-232 port is set to ' + _line(data) + '; this device needs '
+                       + _line(wanted) + '. Match them on the encoder, save and reboot it.')
+
+
+def _line(values):
+    """'9600 8N1' from SERIAL values."""
+    return (str(values.get('SERIAL.BAUDRATE')) + ' ' + str(values.get('SERIAL.DATABITS'))
+            + str(values.get('SERIAL.PARITY')).upper() + str(values.get('SERIAL.STOPBITS')))
+
+
+def _not_set_up(sentence):
+    # Not a passing failure: the bound device would be dialled at settings
+    # that never reach it. It stays offline saying what to change.
+    return ConnectionFaultError(sentence + ' Then press Reconnect on this device.',
+                                code='invalid_config')
 
 
 def _parse_pairs(text):

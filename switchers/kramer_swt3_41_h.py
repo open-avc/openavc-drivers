@@ -11,12 +11,37 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, ConnectionFaultError
 
 try:
     from openavc.drivers.base import CommandRefusedError
 except ImportError:  # Earlier supported releases report refusals as RuntimeError.
     CommandRefusedError = RuntimeError
+
+
+class BridgeNotSetUp(CommandRefusedError):
+    """The gateway is set up differently from what the bound device needs:
+    a setting on the Kramer this driver reads and never changes."""
+
+
+class SettingRefused(CommandRefusedError):
+    """A bound device's line setting the rear connector can't take."""
+
+
+# The flags OpenAVC 0.40.0 and earlier hand on in place of flow_control.
+LEGACY_FLOW = (("rtscts", "hardware"), ("dsrdtr", "hardware"), ("xonxoff", "software"))
+
+
+def _gateway_refusal(exc: Exception, status: str) -> Exception:
+    """What prepare_bridge_port raises for a failed gateway check. A setting
+    the connector can't take, or a gateway set up differently, keeps the
+    bound device offline: it would be dialled at settings that never reach
+    it. Anything else (no answer, a reply it could not read) lets it connect."""
+    if isinstance(exc, BridgeNotSetUp):
+        return ConnectionFaultError(f"{exc} Then press Reconnect on this device.", code="invalid_config")
+    if isinstance(exc, SettingRefused):
+        return ConnectionFaultError(str(exc), code="invalid_config")
+    return CommandRefusedError(status)
 
 
 INPUT_COUNTS = {"SWT3-21-H": 2, "SWT3-41-H": 4}
@@ -58,7 +83,7 @@ class KramerSwt3Driver(BaseDriver):
         "name": "Kramer SWT3-21-H / SWT3-41-H",
         "manufacturer": "Kramer",
         "category": "switcher",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "author": "OpenAVC",
         "min_platform_version": "0.27.0",
         "source_url": "https://cdn.kramerav.com/web/downloads/manuals/kramer-swt3-21-h__swt3-41-h_um_rev_7.pdf",
@@ -567,7 +592,7 @@ class KramerSwt3Driver(BaseDriver):
             protocol, port, replies = await self._read_tunnel()
             line = await self._read_line()
             if (protocol, port, replies) != ("TCP", 5001, True):
-                raise CommandRefusedError(
+                raise BridgeNotSetUp(
                     f"Kramer reports {protocol} {port}, replies {'on' if replies else 'off'}. "
                     "In Control Gateway select Gateway, TCP 5001 and enable replies to new clients."
                 )
@@ -578,7 +603,7 @@ class KramerSwt3Driver(BaseDriver):
             status = f"Check Serial Ports in the Kramer web interface. {detail}"
             self.set_state("gateway_status", status)
             if raise_on_failure:
-                raise CommandRefusedError(status) from exc
+                raise _gateway_refusal(exc, status) from exc
             return status
         self.set_state("gateway_status", status)
         return status
@@ -628,13 +653,17 @@ class KramerSwt3Driver(BaseDriver):
         params = self._bound_settings
         if params is None:
             return
-        if any(params.get(k, False) for k in ("rtscts", "dsrdtr", "xonxoff")):
-            raise CommandRefusedError(
-                "Use a downstream device with flow control disabled on this three-wire connector."
+        asked = str(params.get("flow_control", "none")).strip().lower()
+        flow = next((f for flag, f in LEGACY_FLOW if params.get(flag)), asked)
+        if flow not in ("none", ""):
+            raise SettingRefused(
+                f"The Kramer's three-wire RS-232 connector can't use {flow} flow control. "
+                "It takes none."
             )
         stop = float(params.get("stopbits", 1))
         requested = f"{params.get('baudrate', 9600)} {params.get('bytesize', 8)}{str(params.get('parity', 'N')).upper()}{stop:g}"
         if line != requested:
-            raise CommandRefusedError(
-                f"Kramer reports {line}. The downstream device requests {requested}. Match their serial settings."
+            raise BridgeNotSetUp(
+                f"The Kramer's RS-232 port is set to {line}; this device needs {requested}. "
+                "Match them in Serial Ports on the Kramer's web page."
             )

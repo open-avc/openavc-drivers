@@ -1,0 +1,599 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/open-avc/openavc-drivers/main/avcdriver.schema.json
+#
+# Blustream HDMI / HDBaseT Matrix Driver
+#
+# Controls Blustream matrix switchers (HMXL ARC, Platinum PLA, CMX, Contractor
+# C-CS and Custom Pro ranges) over Telnet (port 23) or RS-232 (57600 8N1).
+#
+# Protocol references (Blustream's own API help files and user manuals):
+#   PLA88CS API help text, FW V2.3.0 (includes a full STATUS printout)
+#   HMXL88ARC API help text and user manual RevA2
+#   Custom Pro Matrix user manual RevA6 (8x8 and 16x16 hubs)
+#   https://www.blustream.co.uk/  (product pages > Downloads > API)
+#
+# Wire format:
+#   Plain ASCII, one command per line, terminated with CR. Spaces between
+#   tokens are optional ("OUT01FR02" = "OUT 01 FR 02"). Ports are two-digit
+#   numbers; output 00 means all outputs.
+#     PON / POFF                 system power
+#     OUTxx FR yy                route input yy to output xx
+#     OUTxx ON / OUTxx OFF       output enable
+#     VOL vv TX xx               analogue output volume 0-100
+#     MUTE ON|OFF TX xx          analogue output mute
+#     PRESET pp APPLY|SAVE       routing presets
+#     OUTxx CEC PON|POFF         display power over CEC
+#     KEY ON|OFF, IR ON|OFF      front panel / IR locks
+#
+# Feedback: POLLED. No push feedback is documented. The replies to set
+# commands are not shown in any Blustream document, so the driver does not
+# parse them; instead it reads STATUS after every change (read_back) and on
+# every poll. STATUS prints fixed-width tables (PLA88CS sample, FW V2.3.0):
+#     PLA88CS HDBaseT Matrix
+#     FW Version: V2.3.0
+#     Power IR Key LCD Baud IRFV          -> "ON ON ON OFF 57600 ON"
+#     Output FromIn HDMIcon OutputEn ...  -> "01 03 OFF Yes SNK ..."
+#     OutputPort AudioFrom ... AnalogVol AnalogMute ...
+#                                         -> "01 VideoOut01 ON ON ON ON 0 68 OFF ..."
+# Other matrices in the range are expected to print the same layout; that
+# is an assumption until confirmed on each model (see compatible_models).
+#
+# Never sent by this driver: RESET (asks for "Yes"), NET ... (network
+# settings), and OUT/IN xx GUEST ON (drops every Telnet connection).
+#
+# Written by Gorse Labs (New Forest Technology Services Ltd), contributed
+# under the MIT licence.
+
+id: blustream_matrix
+name: Blustream HDMI / HDBaseT Matrix
+manufacturer: Blustream
+category: switcher
+version: 0.1.0
+author: Gorse Labs (gorselabs.com)
+min_platform_version: "0.36.0"
+description: >
+  Controls Blustream HDMI and HDBaseT matrix switchers (HMXL ARC, Platinum
+  PLA, CMX, Contractor CS and Custom Pro ranges) over Telnet on port 23 or
+  RS-232 at 57600. Every output is a child entity with its routed input,
+  output enable, analogue audio volume and mute; every input is a child for
+  routing. Covers system power, routing (single output or all), routing
+  presets, display power over CEC, and front panel and IR locks. State is
+  read from the matrix's STATUS report after each change and on every poll.
+
+source_url: https://www.blustream.co.uk/
+tags: [matrix-switcher, hdmi, hdbaset, blustream, telnet, residential]
+verified: false
+simulated: true
+protocols: [blustream_matrix]
+ports: [23]
+compatible_models:
+  - manufacturer: Blustream
+    models: [PLA88CS]
+    confidence: untested
+    notes: >
+      Commands and the STATUS table layout come from Blustream's PLA88CS API
+      file (FW V2.3.0), which includes a full STATUS printout.
+  - manufacturer: Blustream
+    models: [HMXL88ARC, HMXL42ARC, HMXL44ARC, HMXL66ARC, CMX88CS, CMX44CS, CMX88AB, CMX44AB, CMX42AB]
+    confidence: untested
+    notes: >
+      Same command set per Blustream's API files and manuals. The STATUS
+      table layout is assumed to match the PLA88CS; confirm on the unit.
+  - manufacturer: Blustream
+    models: [C66CS, C88CS]
+    confidence: untested
+    notes: >
+      Routing, presets and CEC only: these models have no volume or mute
+      commands, so leave those unused.
+  - manufacturer: Blustream
+    models: [CUSTOMPRO-HUB, CUSTOMPRO-HUB16, PRO88HDMI, PRO88HBT70CS, PRO16HBT70CS]
+    confidence: untested
+    notes: >
+      Audio follows video; presets 1-8 only; no CEC commands. Set Input
+      Count and Output Count to 16 for the 16x16 hub.
+
+transport: tcp
+transports: [tcp, serial]
+delimiter: "\n"
+
+help:
+  overview: >
+    Blustream matrices route HDMI / HDBaseT sources to displays around a
+    home or venue. Each output is a child entity showing its routed input,
+    whether it is enabled, and its analogue audio volume and mute. Use the
+    routing grid, recall presets saved on the matrix, switch displays on or
+    off over CEC, and lock the front panel or IR remote.
+  setup: >
+    1. Connect the matrix's LAN (control) port to the network and find its
+    IP address (default 192.168.0.200 when there is no DHCP).
+    2. Add the device with that IP address and Telnet port 23. For RS-232,
+    use 57600 8N1.
+    3. Set Input Count and Output Count to the matrix size, for example 8
+    and 8 for an 8x8, 4 and 2 for a 4x2.
+    4. Leave Telnet guest mode off on the matrix: turning guest mode on
+    drops every Telnet connection, including this driver's.
+
+default_config:
+  host: ""
+  port: 23
+  baudrate: 57600
+  input_count: 8
+  output_count: 8
+  poll_interval: 15
+  inter_command_delay: 0.1
+
+config_schema:
+  host:
+    type: string
+    required: true
+    label: IP Address
+  port:
+    type: integer
+    default: 23
+    label: Telnet Port
+    description: "Blustream matrices listen on Telnet port 23 by default."
+  baudrate:
+    type: integer
+    default: 57600
+    label: Baud Rate (serial)
+    description: "RS-232 control runs at 57600 8N1."
+  input_count:
+    type: integer
+    default: 8
+    min: 1
+    max: 16
+    label: Input Count
+    description: "Number of inputs on the matrix (e.g. 8 for an 8x8, 4 for a 4x2)."
+  output_count:
+    type: integer
+    default: 8
+    min: 1
+    max: 16
+    label: Output Count
+    description: "Number of outputs on the matrix (e.g. 8 for an 8x8, 2 for a 4x2)."
+  poll_interval:
+    type: integer
+    default: 15
+    min: 0
+    label: Poll Interval (sec)
+    description: "How often the STATUS report is read. Set to 0 to disable."
+  inter_command_delay:
+    type: number
+    default: 0.1
+    min: 0
+    label: Inter-Command Delay (sec)
+    description: "Gap between commands sent to the matrix."
+
+state_variables:
+  power:
+    type: boolean
+    label: Power
+    help: "True when the matrix is powered on (not in standby)."
+  ir_lock:
+    type: boolean
+    label: IR Control Enabled
+    help: "True when the front panel IR receiver accepts commands."
+  key_lock:
+    type: boolean
+    label: Front Panel Keys Enabled
+    help: "True when the front panel buttons are enabled."
+  model:
+    type: string
+    label: Model
+    help: "Model name from the STATUS banner, e.g. PLA88CS or HMXL88ARC."
+  firmware_version:
+    type: string
+    label: Firmware Version
+    help: "Firmware version from the STATUS report."
+
+routing:
+  destination_child_type: output
+  source_child_type: input
+  command: route
+  planes:
+    - label: Video
+      route_property: input
+
+child_entity_types:
+  input:
+    label: Input
+    label_plural: Inputs
+    id_format: { type: integer, min: 1, max: 16 }
+    state_variables: {}
+    instances:
+      count_from: input_count
+      label: "Input {id}"
+  output:
+    label: Output
+    label_plural: Outputs
+    id_format: { type: integer, min: 1, max: 16 }
+    state_variables:
+      input:
+        type: integer
+        label: Routed Input
+        min: 0
+        max: 16
+        control: true
+        cloud_priority: high
+        help: "Input routed to this output."
+      enabled:
+        type: boolean
+        label: Output Enabled
+        control: true
+        help: "True when this output is switched on."
+      volume:
+        type: integer
+        label: Volume
+        min: 0
+        max: 100
+        step: 1
+        control: true
+        help: "Analogue audio output volume (0-100)."
+      mute:
+        type: boolean
+        label: Mute
+        control: true
+        cloud_priority: high
+        help: "True when this output's analogue audio is muted."
+    summary_fields: [input, mute]
+    instances:
+      count_from: output_count
+      label: "Output {id}"
+
+commands:
+
+  # ── System ──
+
+  power_on:
+    label: Power On
+    send: "PON\r"
+    sets: { power: true }
+    read_back: "STATUS\r"
+
+  power_off:
+    label: Power Off (Standby)
+    send: "POFF\r"
+    sets: { power: false }
+    read_back: "STATUS\r"
+
+  # ── Routing ──
+
+  route:
+    label: Route Input to Output
+    send: "OUT{output:02d}FR{input:02d}\r"
+    help: "Route an input to one output."
+    read_back: "STATUS\r"
+    params:
+      input:
+        type: child_id
+        child_type: input
+        required: true
+        label: Input
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  route_all:
+    label: Route Input to All Outputs
+    send: "OUT00FR{input:02d}\r"
+    read_back: "STATUS\r"
+    params:
+      input:
+        type: integer
+        required: true
+        label: Input
+        min: 1
+        max: 16
+
+  output_on:
+    label: Output On
+    send: "OUT{output:02d}ON\r"
+    sets: { enabled: true }
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  output_off:
+    label: Output Off
+    send: "OUT{output:02d}OFF\r"
+    sets: { enabled: false }
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  recall_preset:
+    label: Recall Preset
+    send: "PRESET{preset:02d}APPLY\r"
+    help: "Recall a routing preset saved on the matrix (1-9; Custom Pro 1-8)."
+    read_back: "STATUS\r"
+    params:
+      preset:
+        type: integer
+        required: true
+        label: Preset
+        min: 1
+        max: 9
+
+  save_preset:
+    label: Save Preset
+    send: "PRESET{preset:02d}SAVE\r"
+    help: "Save the current routing into a preset slot, replacing what was there."
+    confirm: "Replace the routing stored in this preset with the current routing?"
+    params:
+      preset:
+        type: integer
+        required: true
+        label: Preset
+        min: 1
+        max: 9
+
+  # ── Audio ──
+
+  set_volume:
+    label: Set Output Volume
+    send: "VOL{level}TX{output:02d}\r"
+    help: "Set the analogue audio volume of one output."
+    sets: { volume: "{level}" }
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+      level:
+        type: integer
+        required: true
+        label: Volume
+        min: 0
+        max: 100
+
+  volume_up:
+    label: Volume Up
+    send: "VOL+TX{output:02d}\r"
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  volume_down:
+    label: Volume Down
+    send: "VOL-TX{output:02d}\r"
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  mute_on:
+    label: Mute Output
+    send: "MUTEONTX{output:02d}\r"
+    sets: { mute: true }
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  mute_off:
+    label: Unmute Output
+    send: "MUTEOFFTX{output:02d}\r"
+    sets: { mute: false }
+    read_back: "STATUS\r"
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  # ── Displays over CEC ──
+
+  display_on:
+    label: Display On (CEC)
+    send: "OUT{output:02d}CECPON\r"
+    help: "Turn on the display connected to an output, over HDMI-CEC."
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  display_off:
+    label: Display Off (CEC)
+    send: "OUT{output:02d}CECPOFF\r"
+    help: "Put the display connected to an output into standby, over HDMI-CEC."
+    params:
+      output:
+        type: child_id
+        child_type: output
+        required: true
+        label: Output
+
+  # ── Locks ──
+
+  front_panel_lock:
+    label: Lock Front Panel
+    send: "KEYOFF\r"
+    sets: { key_lock: false }
+    read_back: "STATUS\r"
+
+  front_panel_unlock:
+    label: Unlock Front Panel
+    send: "KEYON\r"
+    sets: { key_lock: true }
+    read_back: "STATUS\r"
+
+  ir_disable:
+    label: Disable IR Remote
+    send: "IROFF\r"
+    sets: { ir_lock: false }
+    read_back: "STATUS\r"
+
+  ir_enable:
+    label: Enable IR Remote
+    send: "IRON\r"
+    sets: { ir_lock: true }
+    read_back: "STATUS\r"
+
+  refresh:
+    label: Refresh Status
+    send: "STATUS\r"
+
+  raw_command:
+    label: Send Raw Command
+    send: "{command}\r"
+    help: "Send any command from the Blustream API document, e.g. 'FWVERSION'."
+    params:
+      command:
+        type: string
+        required: true
+        label: Command
+
+actions:
+  - id: route
+    icon: route
+  - id: recall_preset
+    icon: bookmark
+  - id: power_on
+    icon: power
+  - id: refresh
+    icon: refresh-cw
+
+responses:
+
+  # Banner: "PLA88CS HDBaseT Matrix" / "HMXL88ARC 8x8 HDBaseT Matrix".
+  - match: '^\s*([A-Z0-9][A-Z0-9-]+)\s+(?:\S+\s+)?HDBaseT Matrix\s*$'
+    set: { model: "$1" }
+
+  # "FW Version: V2.3.0"
+  - match: 'FW Version:\s*(\S+)'
+    set: { firmware_version: "$1" }
+
+  # System row under "Power IR Key LCD Baud IRFV": "ON ON ON OFF 57600 ON".
+  - match: '^\s*(ON|OFF)\s+(ON|OFF)\s+(ON|OFF)\s+(?:ON|OFF)\s+\d{4,6}\b'
+    mappings:
+      - { group: 1, state: power, map: { "ON": true, "OFF": false } }
+      - { group: 2, state: ir_lock, map: { "ON": true, "OFF": false } }
+      - { group: 3, state: key_lock, map: { "ON": true, "OFF": false } }
+
+  # Output row under "Output FromIn HDMIcon OutputEn ...":
+  # "01 03 OFF Yes SNK ..." (output, routed input, HDMI connected, enabled).
+  - match: '^\s*(\d{2})\s+(\d{2})\s+(?:ON|OFF)\s+(Yes|No)\b'
+    child_set:
+      - type: output
+        id: "$1"
+        state:
+          input: "$2"
+          enabled: { group: 3, map: { "Yes": true, "No": false } }
+
+  # Audio row under "OutputPort AudioFrom ... AnalogVol AnalogMute ...":
+  # "01 VideoOut01 ON ON ON ON 0 68 OFF FOLVideo".
+  - match: '^\s*(\d{2})\s+[A-Za-z]\S*\s+(?:ON|OFF)\s+(?:ON|OFF)\s+(?:ON|OFF)\s+(?:ON|OFF)\s+\d+\s+(\d{1,3})\s+(ON|OFF)\b'
+    child_set:
+      - type: output
+        id: "$1"
+        state:
+          volume: "$2"
+          mute: { group: 3, map: { "ON": true, "OFF": false } }
+
+polling:
+  queries:
+    - "STATUS\r"
+
+liveness:
+  send: "FWVERSION\r"
+  expect: '(?i)(FW|Version|V\d|unkown|unknown|error)'
+
+simulator:
+  initial_state:
+    power: true
+    ir_lock: true
+    key_lock: true
+    model: "PLA88CS"
+    firmware_version: "V2.3.0"
+  command_handlers:
+    - match: 'STATUS'
+      handler: |
+        n_in = int(config.get("input_count", 8))
+        n_out = int(config.get("output_count", 8))
+        onoff = lambda v: "ON" if v else "OFF"
+        lines = []
+        lines.append("              " + str(state.get("model", "PLA88CS")) + " HDBaseT Matrix")
+        lines.append("              FW Version: " + str(state.get("firmware_version", "V2.3.0")))
+        lines.append("")
+        lines.append("Power      IR         Key        LCD        Baud       IRFV")
+        lines.append(f"{onoff(state.get('power', True)):<11}{onoff(state.get('ir_lock', True)):<11}{onoff(state.get('key_lock', True)):<11}OFF        57600      ON")
+        lines.append("")
+        lines.append("Input      Edid       HDMIcon    CECIn      Priority")
+        for i in range(1, n_in + 1):
+            lines.append(f"{i:02d}         Default_00 OFF        ON         HDMI")
+        lines.append("")
+        lines.append("Output     FromIn     HDMIcon    OutputEn   OSP")
+        for o in range(1, n_out + 1):
+            src = state.get(f"output.{o}.input") or (o if o <= n_in else 1)
+            en = "Yes" if state.get(f"output.{o}.enabled", True) else "No"
+            lines.append(f"{o:02d}         {int(src):02d}         OFF        {en:<11}SNK")
+        lines.append("")
+        lines.append("OutputPort AudioFrom  Optical    OptDmix    Analog     AnaDmix    AudioDelay AnalogVol  AnalogMute EmbedFrom")
+        for o in range(1, n_out + 1):
+            vol = state.get(f"output.{o}.volume")
+            vol = 68 if vol is None else int(vol)
+            mute = onoff(state.get(f"output.{o}.mute", False))
+            lines.append(f"{o:02d}         VideoOut{o:02d} ON         ON         ON         ON         0          {vol:<11}{mute:<11}FOLVideo")
+        lines.append("")
+        respond("\r\n".join(lines) + "\r\n")
+    - match: 'OUT\s*(\d{1,2})\s*FR\s*(\d{1,2})'
+      handler: |
+        o = int(match.group(1)); i = int(match.group(2))
+        n_out = int(config.get("output_count", 8))
+        targets = range(1, n_out + 1) if o == 0 else [o]
+        for t in targets:
+            state[f"output.{t}.input"] = i
+        respond(f"[SUCCESS]Set output {o:02d} from input {i:02d}\r\n")
+    - match: 'OUT\s*(\d{1,2})\s*(ON|OFF)'
+      handler: |
+        o = int(match.group(1)); v = match.group(2).upper() == "ON"
+        state[f"output.{o}.enabled"] = v
+        respond("[SUCCESS]\r\n")
+    - match: 'VOL\s*(\d{1,3}|\+|-)\s*TX\s*(\d{1,2})'
+      handler: |
+        o = int(match.group(2)); cur = state.get(f"output.{o}.volume")
+        cur = 68 if cur is None else int(cur)
+        v = match.group(1)
+        cur = min(100, cur + 1) if v == "+" else max(0, cur - 1) if v == "-" else int(v)
+        state[f"output.{o}.volume"] = cur
+        respond("[SUCCESS]\r\n")
+    - match: 'MUTE\s*(ON|OFF)\s*TX\s*(\d{1,2})'
+      handler: |
+        state[f"output.{int(match.group(2))}.mute"] = match.group(1).upper() == "ON"
+        respond("[SUCCESS]\r\n")
+    - match: 'P(ON|OFF)'
+      handler: |
+        state["power"] = match.group(1).upper() == "ON"
+        respond("[SUCCESS]\r\n")
+    - match: '(KEY|IR)\s*(ON|OFF)'
+      handler: |
+        key = "key_lock" if match.group(1).upper() == "KEY" else "ir_lock"
+        state[key] = match.group(2).upper() == "ON"
+        respond("[SUCCESS]\r\n")
+    - match: 'FWVERSION'
+      handler: |
+        respond("FW Version: " + str(state.get("firmware_version", "V2.3.0")) + "\r\n")

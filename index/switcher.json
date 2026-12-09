@@ -1101,7 +1101,7 @@
       "name": "Blustream HDMI / HDBaseT Matrix",
       "manufacturer": "Blustream",
       "category": "switcher",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": "Gorse Labs (gorselabs.com)",
       "transport": "tcp",
       "description": "Controls Blustream HDMI and HDBaseT matrix switchers (HMXL ARC, Platinum PLA, CMX, Contractor CS and Custom Pro ranges) over Telnet on port 23 or RS-232 at 57600. Every output is a child entity with its routed input, output enable, analogue audio volume and mute; every input is a child for routing. Covers system power, routing (single output or all), routing presets, display power over CEC, and front panel and IR locks. State is read from the matrix's STATUS report after each change and on every poll.\n",
@@ -1109,7 +1109,7 @@
       "file": "switchers/blustream_matrix.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/blustream_matrix.avcdriver": "eb64db6283dec28975b5a82fc394e6f060d34ff1f66adce353e65afb7c391e53"
+        "switchers/blustream_matrix.avcdriver": "b6a6a7c9abec866694621426e1e82e628890233ad1d7bd89a5201bdc36ce95ac"
       },
       "ports": [
         23

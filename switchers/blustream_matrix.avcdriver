@@ -47,7 +47,7 @@ id: blustream_matrix
 name: Blustream HDMI / HDBaseT Matrix
 manufacturer: Blustream
 category: switcher
-version: 0.1.0
+version: 0.1.1
 author: Gorse Labs (gorselabs.com)
 min_platform_version: "0.36.0"
 description: >
@@ -168,14 +168,14 @@ state_variables:
     type: boolean
     label: Power
     help: "True when the matrix is powered on (not in standby)."
-  ir_lock:
+  ir_locked:
     type: boolean
-    label: IR Control Enabled
-    help: "True when the front panel IR receiver accepts commands."
-  key_lock:
+    label: IR Remote Locked
+    help: "True when the front panel IR receiver ignores the remote."
+  front_panel_locked:
     type: boolean
-    label: Front Panel Keys Enabled
-    help: "True when the front panel buttons are enabled."
+    label: Front Panel Locked
+    help: "True when the front panel buttons are locked."
   model:
     type: string
     label: Model
@@ -432,25 +432,25 @@ commands:
   front_panel_lock:
     label: Lock Front Panel
     send: "KEYOFF\r"
-    sets: { key_lock: false }
+    sets: { front_panel_locked: true }
     read_back: "STATUS\r"
 
   front_panel_unlock:
     label: Unlock Front Panel
     send: "KEYON\r"
-    sets: { key_lock: true }
+    sets: { front_panel_locked: false }
     read_back: "STATUS\r"
 
   ir_disable:
     label: Disable IR Remote
     send: "IROFF\r"
-    sets: { ir_lock: false }
+    sets: { ir_locked: true }
     read_back: "STATUS\r"
 
   ir_enable:
     label: Enable IR Remote
     send: "IRON\r"
-    sets: { ir_lock: true }
+    sets: { ir_locked: false }
     read_back: "STATUS\r"
 
   refresh:
@@ -491,8 +491,8 @@ responses:
   - match: '^\s*(ON|OFF)\s+(ON|OFF)\s+(ON|OFF)\s+(?:ON|OFF)\s+\d{4,6}\b'
     mappings:
       - { group: 1, state: power, map: { "ON": true, "OFF": false } }
-      - { group: 2, state: ir_lock, map: { "ON": true, "OFF": false } }
-      - { group: 3, state: key_lock, map: { "ON": true, "OFF": false } }
+      - { group: 2, state: ir_locked, map: { "ON": false, "OFF": true } }
+      - { group: 3, state: front_panel_locked, map: { "ON": false, "OFF": true } }
 
   # Output row under "Output FromIn HDMIcon OutputEn ...":
   # "01 03 OFF Yes SNK ..." (output, routed input, HDMI connected, enabled).
@@ -525,8 +525,8 @@ liveness:
 simulator:
   initial_state:
     power: true
-    ir_lock: true
-    key_lock: true
+    ir_locked: false
+    front_panel_locked: false
     model: "PLA88CS"
     firmware_version: "V2.3.0"
   command_handlers:
@@ -540,7 +540,7 @@ simulator:
         lines.append("              FW Version: " + str(state.get("firmware_version", "V2.3.0")))
         lines.append("")
         lines.append("Power      IR         Key        LCD        Baud       IRFV")
-        lines.append(f"{onoff(state.get('power', True)):<11}{onoff(state.get('ir_lock', True)):<11}{onoff(state.get('key_lock', True)):<11}OFF        57600      ON")
+        lines.append(f"{onoff(state.get('power', True)):<11}{onoff(not state.get('ir_locked', False)):<11}{onoff(not state.get('front_panel_locked', False)):<11}OFF        57600      ON")
         lines.append("")
         lines.append("Input      Edid       HDMIcon    CECIn      Priority")
         for i in range(1, n_in + 1):
@@ -591,8 +591,8 @@ simulator:
         respond("[SUCCESS]\r\n")
     - match: '(KEY|IR)\s*(ON|OFF)'
       handler: |
-        key = "key_lock" if match.group(1).upper() == "KEY" else "ir_lock"
-        state[key] = match.group(2).upper() == "ON"
+        key = "front_panel_locked" if match.group(1).upper() == "KEY" else "ir_locked"
+        state[key] = match.group(2).upper() == "OFF"
         respond("[SUCCESS]\r\n")
     - match: 'FWVERSION'
       handler: |

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 156,
+    "total_devices": 173,
     "shards": null,
     "category": "switcher"
   },
@@ -681,6 +681,210 @@
           "id": "blackmagic_videohub",
           "confidence": "untested",
           "notes": "All current Videohub products share the v2.3 Ethernet Protocol. Inputs, outputs, and monitoring outputs are registered as child entities sized to the frame the unit reports, so wide routers (40\u00d740, 80\u00d780, Universal 288) expose every port."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "C66CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Routing, presets and CEC only: these models have no volume or mute commands, so leave those unused.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "C88CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Routing, presets and CEC only: these models have no volume or mute commands, so leave those unused.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CMX42AB",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CMX44AB",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CMX44CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CMX88AB",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CMX88CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CUSTOMPRO-HUB",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Audio follows video; presets 1-8 only; no CEC commands. Set Input Count and Output Count to 16 for the 16x16 hub.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "CUSTOMPRO-HUB16",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Audio follows video; presets 1-8 only; no CEC commands. Set Input Count and Output Count to 16 for the 16x16 hub.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "HMXL42ARC",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "HMXL44ARC",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "HMXL66ARC",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "HMXL88ARC",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Same command set per Blustream's API files and manuals. The STATUS table layout is assumed to match the PLA88CS; confirm on the unit.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "PLA88CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Commands and the STATUS table layout come from Blustream's PLA88CS API file (FW V2.3.0), which includes a full STATUS printout.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "PRO16HBT70CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Audio follows video; presets 1-8 only; no CEC commands. Set Input Count and Output Count to 16 for the 16x16 hub.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "PRO88HBT70CS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Audio follows video; presets 1-8 only; no CEC commands. Set Input Count and Output Count to 16 for the 16x16 hub.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Blustream",
+      "model": "PRO88HDMI",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "blustream_matrix",
+          "confidence": "untested",
+          "notes": "Audio follows video; presets 1-8 only; no CEC commands. Set Input Count and Output Count to 16 for the 16x16 hub.\n"
         }
       ]
     },

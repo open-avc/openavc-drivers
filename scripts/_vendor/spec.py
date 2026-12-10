@@ -2544,7 +2544,7 @@ DEFS = {
             },
             'ir': {
                 'ref': 'irSendEntry',
-                'since': '0.41.1',
+                'since': '0.42.0',
             },
             'restarts_device_for': {
                 'type': 'integer',
@@ -3323,7 +3323,7 @@ DEFS = {
                     "one. A setting named password is a secret without it. Give "
                     "it no default."
                 ),
-                'enhancement_since': '0.41.1',
+                'enhancement_since': '0.42.0',
             },
             'values': {
                 'type': 'array',

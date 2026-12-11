@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 161,
+    "total_devices": 168,
     "shards": null,
     "category": "camera"
   },
@@ -601,6 +601,39 @@
       ]
     },
     {
+      "manufacturer": "Dahua",
+      "model": "IPC-HDW / IPC-HFW / IPC-HDBW series IP cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Dahua",
+      "model": "NVR / XVR series recorders",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Dahua",
+      "model": "SD series PTZ cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
       "manufacturer": "Epiphan",
       "model": "EC20",
       "category": "camera",
@@ -621,6 +654,50 @@
           "id": "visca_ip",
           "confidence": "untested",
           "notes": "Sony's VISCA-over-IP wire format is the de-facto cross-vendor standard for pro PTZ cameras. Brand-specific drivers expose more (vendor-specific image presets, preset-name strings, OSD/menu, lens controls) and should be preferred when available."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-2CD series IP cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-2DE series PTZ cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-76xx / DS-77xx / DS-96xx NVRs",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-7xxx DVRs",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
         }
       ]
     },

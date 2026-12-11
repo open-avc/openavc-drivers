@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 217,
+    "total_drivers": 219,
     "shards": null
   },
   "drivers": [
@@ -5341,6 +5341,62 @@
       }
     },
     {
+      "id": "dahua_http",
+      "name": "Dahua Camera / NVR (HTTP API)",
+      "manufacturer": "Dahua",
+      "category": "camera",
+      "version": "0.1.0",
+      "author": "Gorse Labs",
+      "transport": "http",
+      "description": "Controls Dahua IP cameras and NVR/XVR recorders over the Dahua HTTP API: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion rules, privacy mask, alarm outputs, storage health and live events from eventManager.",
+      "source_url": "https://depp.dahuasecurity.com/",
+      "file": "cameras/dahua_http.py",
+      "format": "python",
+      "files": {
+        "cameras/dahua_http.py": "73ca4fb2873ec3b29b102103bb0d04567b9da4473181ac9e45adfa97f61119c7",
+        "cameras/dahua_http_sim.py": "90d9aeb75447a88566f4406a5d021d931f04fdfa96336a3e8f0551e67528c1ab"
+      },
+      "ports": [
+        80,
+        443,
+        554
+      ],
+      "protocols": [
+        "http"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.0",
+      "tags": [
+        "camera",
+        "nvr",
+        "cctv",
+        "ptz",
+        "surveillance"
+      ],
+      "help": {
+        "overview": "Controls a Dahua IP camera or NVR/XVR over the Dahua HTTP API. On a recorder each camera channel appears as a child with its stream addresses and online status. Motion, line crossing, intrusion, tamper, video loss and alarm inputs arrive at once from the event stream.\n\nNot yet tested on a real unit: report anything that does not match your camera.",
+        "setup": "1. Enter the camera's or recorder's IP address.\n2. Use an account with operator or administrator rights (Setting > System > Account).\n3. Leave the HTTP port at 80 unless it was changed.\n4. Dahua locks an account after a few wrong passwords; the driver stops at the first refusal."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Dahua",
+          "models": [
+            "IPC-HDW / IPC-HFW / IPC-HDBW series IP cameras",
+            "SD series PTZ cameras",
+            "NVR / XVR series recorders"
+          ],
+          "confidence": "untested"
+        }
+      ],
+      "discovery": {
+        "manufacturer_alias": [
+          "dahua",
+          "dahua technology",
+          "zhejiang dahua"
+        ]
+      }
+    },
+    {
       "id": "datapath_fx4",
       "name": "Datapath Fx4",
       "manufacturer": "Datapath",
@@ -7641,6 +7697,69 @@
         "manufacturer_alias": [
           "Hero AV",
           "SoundCoreHero"
+        ]
+      }
+    },
+    {
+      "id": "hikvision_isapi",
+      "name": "Hikvision Camera / NVR (ISAPI)",
+      "manufacturer": "Hikvision",
+      "category": "camera",
+      "version": "0.1.0",
+      "author": "Gorse Labs",
+      "transport": "http",
+      "description": "Controls Hikvision IP cameras and NVR/DVR recorders over ISAPI: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion detection, privacy mask, alarm outputs, storage health and live events from the alertStream.",
+      "source_url": "https://tpp.hikvision.com/",
+      "file": "cameras/hikvision_isapi.py",
+      "format": "python",
+      "files": {
+        "cameras/hikvision_isapi.py": "4085dd0a0c557cdd96e8fcdf625af454b71d1cc8a28fd0619a619c3ce54e87fb",
+        "cameras/hikvision_isapi_sim.py": "7c6d35bb4c8d9c1179299ce17b843955a8ccde4f36554683c3ad8878c72211f1"
+      },
+      "ports": [
+        80,
+        443,
+        554
+      ],
+      "protocols": [
+        "isapi",
+        "http"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.0",
+      "tags": [
+        "camera",
+        "nvr",
+        "cctv",
+        "ptz",
+        "isapi",
+        "surveillance"
+      ],
+      "help": {
+        "overview": "Controls a Hikvision IP camera or NVR/DVR over ISAPI, the web API every current Hikvision unit has. On a recorder each camera channel appears as a child with its stream addresses and online status. Motion, line crossing, intrusion, tamper, video loss and alarm inputs arrive at once from the event stream.\n\nNot yet tested on a real unit: report anything that does not match your camera.",
+        "setup": "1. Enter the camera's or recorder's IP address.\n2. Use an account with operator or administrator rights (Configuration > System > User Management).\n3. Leave the HTTP port at 80 unless it was changed.\n4. Hikvision locks an account after a few wrong passwords; the driver stops at the first refusal, so check the password before reconnecting."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Hikvision",
+          "models": [
+            "DS-2CD series IP cameras",
+            "DS-2DE series PTZ cameras",
+            "DS-76xx / DS-77xx / DS-96xx NVRs",
+            "DS-7xxx DVRs"
+          ],
+          "confidence": "untested"
+        }
+      ],
+      "discovery": {
+        "hostname": [
+          "^HIKVISION",
+          "^hikvision"
+        ],
+        "manufacturer_alias": [
+          "hikvision",
+          "hik vision",
+          "hikvision digital technology"
         ]
       }
     },

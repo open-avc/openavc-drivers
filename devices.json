@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1431,
+    "total_devices": 1438,
     "shards": null
   },
   "devices": [
@@ -6407,6 +6407,39 @@
       ]
     },
     {
+      "manufacturer": "Dahua",
+      "model": "IPC-HDW / IPC-HFW / IPC-HDBW series IP cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Dahua",
+      "model": "NVR / XVR series recorders",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Dahua",
+      "model": "SD series PTZ cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "dahua_http",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
       "manufacturer": "Datapath",
       "model": "Fx4",
       "category": "video",
@@ -7948,6 +7981,50 @@
           "id": "haivision_makito_x4_encoder",
           "confidence": "untested",
           "notes": "REST API on firmware 1.7 or later. Recording requires storage-equipped hardware and firmware 1.10. Hardware testing is pending."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-2CD series IP cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-2DE series PTZ cameras",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-76xx / DS-77xx / DS-96xx NVRs",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Hikvision",
+      "model": "DS-7xxx DVRs",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "hikvision_isapi",
+          "confidence": "untested"
         }
       ]
     },

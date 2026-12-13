@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1431,
+    "total_devices": 1434,
     "shards": null
   },
   "devices": [
@@ -9644,13 +9644,37 @@
     },
     {
       "manufacturer": "Marshall",
+      "model": "CV355-27X-IP",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "marshall_zoom_box",
+          "confidence": "full",
+          "notes": "Verified on three CV355-27X-IP (firmware VCCA201): every command and setting read back from the camera, standby and wake timed."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Marshall",
+      "model": "CV355-27X-ND3",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "marshall_zoom_box",
+          "confidence": "untested",
+          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it. Not yet tested on this hardware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Marshall",
       "model": "CV355-30X-IP",
       "category": "camera",
       "drivers": [
         {
-          "id": "marshall_ptz",
+          "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
         }
       ]
     },
@@ -9660,9 +9684,21 @@
       "category": "camera",
       "drivers": [
         {
-          "id": "marshall_ptz",
+          "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Marshall",
+      "model": "CV420-27X",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "marshall_zoom_box",
+          "confidence": "untested",
+          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it. Not yet tested on this hardware."
         }
       ]
     },
@@ -9672,9 +9708,9 @@
       "category": "camera",
       "drivers": [
         {
-          "id": "marshall_ptz",
+          "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
         }
       ]
     },
@@ -9684,9 +9720,9 @@
       "category": "camera",
       "drivers": [
         {
-          "id": "marshall_ptz",
+          "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
         }
       ]
     },
@@ -9696,9 +9732,9 @@
       "category": "camera",
       "drivers": [
         {
-          "id": "marshall_ptz",
+          "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
         }
       ]
     },
@@ -9710,7 +9746,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -9854,7 +9890,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -9866,7 +9902,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -9878,7 +9914,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -9902,7 +9938,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -9914,7 +9950,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV355-30X and CV420-30X take no pan/tilt jog, and the CV420e no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },

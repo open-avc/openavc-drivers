@@ -74,6 +74,15 @@ Where the camera and the workbook disagree, the camera won:
   RTMP only with a server and a stream key, the key being entered on the
   camera's web page.
 
+Zoom box cameras
+----------------
+Marshall's zoom box cameras (CV355-27X-IP and its siblings) answer the same
+CGI with no pan or tilt; the ``marshall_zoom_box`` driver controls them. Nothing
+a Marshall camera answers before sign-in tells the two kinds apart, so a scan
+offers both drivers; this one reads the camera group when it connects and
+refuses a camera that reports none of the pan/tilt settings, naming the other
+driver (a CV355-27X-IP, 2026-12-13).
+
 Source:
     Marshall CGI Command V3 (Marshall Electronics):
     https://marshall-usa.com/cameras/software/Marshall_CGI_Command-V3.zip
@@ -285,6 +294,10 @@ _PT_DIRECTIONS = {
     "pt_down_right": "down-right",
 }
 
+# A camera group naming none of these belongs to a zoom box camera, which
+# the marshall_zoom_box driver controls.
+_PAN_TILT_PARAMS = ("PanTiltLimit", "PanFlip", "PresetSpeed")
+
 # Commands the camera acknowledges and ignores while in standby (measured).
 # The stops are left out: a button's release sends one after its press, and
 # a stop has nothing to refuse.
@@ -382,7 +395,7 @@ class MarshallPTZDriver(BaseDriver):
         "name": "Marshall PTZ Camera",
         "manufacturer": "Marshall",
         "category": "camera",
-        "version": "1.0.2",
+        "version": "1.1.0",
         # confirm on preset_clear / factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -456,18 +469,15 @@ class MarshallPTZDriver(BaseDriver):
             },
             {
                 "manufacturer": "Marshall",
-                "models": [
-                    "CV355-30X-IP", "CV355-30X-NDI", "CV420-30X", "CV420-30X-IP",
-                    "CV420-30X-NDI", "CV420e", "CV630-IP", "CV630-NDI", "CV730",
-                    "CV730-NDI", "CV730-HN",
-                ],
+                "models": ["CV420e", "CV630-IP", "CV630-NDI", "CV730", "CV730-NDI", "CV730-HN"],
                 "confidence": "untested",
                 "notes": (
                     "Named in Marshall's CGI command document, which marks the "
-                    "commands each model lacks (the CV355-30X and CV420-30X take "
-                    "no pan/tilt jog, and the CV420e no focus or iris control). A "
-                    "command the camera does not support is reported as refused. "
-                    "Not yet tested on this hardware."
+                    "commands each model lacks (the CV420e takes no focus or iris "
+                    "control). A command the camera does not support is reported as "
+                    "refused. Not yet tested on this hardware. Marshall's zoom box "
+                    "cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box "
+                    "Camera driver."
                 ),
             },
         ],
@@ -480,7 +490,8 @@ class MarshallPTZDriver(BaseDriver):
                 "from the camera, as are the live pan, tilt, zoom and focus "
                 "positions. The camera's RTSP stream is offered to the Video Panel "
                 "as a preview. The Pan/Tilt Speed, Zoom Speed and Focus Speed fields "
-                "set the speed of a move that does not give its own."
+                "set the speed of a move that does not give its own. For Marshall's "
+                "zoom box cameras (no pan or tilt) use the Marshall Zoom Box Camera driver."
             ),
             "setup": (
                 "1. Connect the camera to the network and find its address on the "
@@ -1218,6 +1229,16 @@ class MarshallPTZDriver(BaseDriver):
                 f"The device at {self._host} answered, but not with the Marshall camera API ({exc}).",
                 code="invalid_config",
             ) from exc
+        camera = await self._read_group("camera") or {}
+        if camera and not any(name in camera for name in _PAN_TILT_PARAMS):
+            # A zoom box camera (a CV355-27X-IP has none of these) refuses
+            # every pan/tilt command and Home, and its own driver offers what
+            # it does have.
+            raise ConnectionFaultError(
+                f"This is a Marshall zoom box camera ({self.get_state('model') or 'model not reported'}), "
+                "with no pan or tilt. Choose the Marshall Zoom Box Camera driver for it.",
+                code="invalid_config",
+            )
         log.info(
             f"[{self.device_id}] Connected to Marshall {self.get_state('model') or 'camera'} "
             f"{self.get_state('serial_number') or ''} at {self._host}:{self._port} "

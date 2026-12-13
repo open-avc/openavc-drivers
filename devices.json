@@ -9650,7 +9650,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "full",
-          "notes": "Verified on three CV355-27X-IP (firmware VCCA201): every command and setting read back from the camera, standby and wake timed."
+          "notes": "Verified on a CV355-27X-IP (firmware VCCA201): every command and setting read back from the camera; standby, wake and reboot timed."
         }
       ]
     },

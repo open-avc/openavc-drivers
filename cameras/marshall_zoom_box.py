@@ -318,7 +318,7 @@ _STOPS = {"zoom_stop", "focus_stop"}
 # Commands the camera answers 500 to in auto focus.
 _MANUAL_FOCUS_ONLY = {"focus_near": "Focus Near", "focus_far": "Focus Far", "focus_one_push": "One Push Auto Focus"}
 
-# A camera group naming any of these belongs to a pan/tilt camera.
+# Settings only a pan/tilt camera reports (see reports_pan_tilt).
 _PAN_TILT_PARAMS = ("PanTiltLimit", "PanFlip", "PresetSpeed")
 
 
@@ -328,6 +328,13 @@ class CameraRefused(Exception):
     def __init__(self, message: str, *, http_status: int = 0) -> None:
         super().__init__(message)
         self.http_status = http_status
+
+
+def reports_pan_tilt(system: dict[str, str], camera: dict[str, str]) -> bool:
+    """A Marshall camera with pan and tilt: it reports IR receive (Marshall's
+    CGI table leaves it out on the zoom box cameras alone, CV420e included) or
+    one of the pan/tilt settings (left out on the CV420e as well)."""
+    return "IRReceive" in system or any(name in camera for name in _PAN_TILT_PARAMS)
 
 
 def parse_inquiry(text: str) -> dict[str, str]:
@@ -414,7 +421,7 @@ class MarshallZoomBoxDriver(BaseDriver):
         "name": "Marshall Zoom Box Camera",
         "manufacturer": "Marshall",
         "category": "camera",
-        "version": "1.0.0",
+        "version": "1.0.1",
         # confirm on preset_clear / factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -460,8 +467,8 @@ class MarshallZoomBoxDriver(BaseDriver):
                 "models": ["CV355-27X-IP"],
                 "confidence": "full",
                 "notes": (
-                    "Verified on three CV355-27X-IP (firmware VCCA201): every command "
-                    "and setting read back from the camera, standby and wake timed."
+                    "Verified on a CV355-27X-IP (firmware VCCA201): every command and "
+                    "setting read back from the camera; standby, wake and reboot timed."
                 ),
             },
             {
@@ -1333,7 +1340,7 @@ class MarshallZoomBoxDriver(BaseDriver):
                 code="invalid_config",
             ) from exc
         camera = await self._read_group("camera") or {}
-        if any(name in camera for name in _PAN_TILT_PARAMS):
+        if reports_pan_tilt(self._values.get("system", {}), camera):
             raise ConnectionFaultError(
                 f"This is a Marshall pan/tilt camera ({self.get_state('model') or 'model not reported'}). "
                 "Choose the Marshall PTZ Camera driver for it.",

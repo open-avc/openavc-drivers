@@ -80,8 +80,9 @@ Marshall's zoom box cameras (CV355-27X-IP and its siblings) answer the same
 CGI with no pan or tilt; the ``marshall_zoom_box`` driver controls them. Nothing
 a Marshall camera answers before sign-in tells the two kinds apart, so a scan
 offers both drivers; this one reads the camera group when it connects and
-refuses a camera that reports none of the pan/tilt settings, naming the other
-driver (a CV355-27X-IP, 2026-12-13).
+refuses a camera that reports neither IR receive nor any pan/tilt setting,
+naming the other driver (a CV355-27X-IP, 2026-12-13). IR receive keeps the
+CV420e here: Marshall's CGI table leaves the pan/tilt settings out on it too.
 
 Source:
     Marshall CGI Command V3 (Marshall Electronics):
@@ -294,8 +295,9 @@ _PT_DIRECTIONS = {
     "pt_down_right": "down-right",
 }
 
-# A camera group naming none of these belongs to a zoom box camera, which
-# the marshall_zoom_box driver controls.
+# Settings only a pan/tilt camera reports (see reports_pan_tilt); a camera
+# reporting none of them and no IR receive is a zoom box camera, which the
+# marshall_zoom_box driver controls.
 _PAN_TILT_PARAMS = ("PanTiltLimit", "PanFlip", "PresetSpeed")
 
 # Commands the camera acknowledges and ignores while in standby (measured).
@@ -314,6 +316,13 @@ class CameraRefused(Exception):
     def __init__(self, message: str, *, http_status: int = 0) -> None:
         super().__init__(message)
         self.http_status = http_status
+
+
+def reports_pan_tilt(system: dict[str, str], camera: dict[str, str]) -> bool:
+    """A Marshall camera with pan and tilt: it reports IR receive (Marshall's
+    CGI table leaves it out on the zoom box cameras alone, CV420e included) or
+    one of the pan/tilt settings (left out on the CV420e as well)."""
+    return "IRReceive" in system or any(name in camera for name in _PAN_TILT_PARAMS)
 
 
 def parse_inquiry(text: str) -> dict[str, str]:
@@ -395,7 +404,7 @@ class MarshallPTZDriver(BaseDriver):
         "name": "Marshall PTZ Camera",
         "manufacturer": "Marshall",
         "category": "camera",
-        "version": "1.1.0",
+        "version": "1.1.1",
         # confirm on preset_clear / factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -1230,7 +1239,7 @@ class MarshallPTZDriver(BaseDriver):
                 code="invalid_config",
             ) from exc
         camera = await self._read_group("camera") or {}
-        if camera and not any(name in camera for name in _PAN_TILT_PARAMS):
+        if camera and not reports_pan_tilt(self._values.get("system", {}), camera):
             # A zoom box camera (a CV355-27X-IP has none of these) refuses
             # every pan/tilt command and Home, and its own driver offers what
             # it does have.

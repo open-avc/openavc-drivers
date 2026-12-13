@@ -700,7 +700,7 @@
       "name": "Marshall PTZ Camera",
       "manufacturer": "Marshall",
       "category": "camera",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Marshall IP PTZ cameras over the camera's HTTP CGI: pan, tilt, zoom and focus with live position read-back, presets and home, power and standby, tally, exposure, white balance and picture settings, focus behaviour, pan/tilt limits, SRT and RTMP streaming, and the camera's RTSP stream as a panel preview.",
@@ -708,7 +708,7 @@
       "file": "cameras/marshall_ptz.py",
       "format": "python",
       "files": {
-        "cameras/marshall_ptz.py": "45aa8dff9a46879dc992a02784dee10026df5c8699612f50c26e08264774fcc8",
+        "cameras/marshall_ptz.py": "c756b5a7c78ede4d0e4262bf8a3b3d1f6288a73ee1dce529f9bcd52f97be76d0",
         "cameras/marshall_ptz_sim.py": "c5f192715e2e452fe5faabe81c466527bb3d5980ee3275ab5920718fe6fa6da2"
       },
       "ports": [
@@ -803,7 +803,7 @@
       "name": "Marshall Zoom Box Camera",
       "manufacturer": "Marshall",
       "category": "camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Marshall IP zoom box cameras (no pan or tilt) over the camera's HTTP CGI: zoom and focus with live position read-back, presets, power and standby, tally, exposure, white balance and picture settings, the camera's three streams, SRT and RTMP, and its RTSP stream as a panel preview.",
@@ -811,7 +811,7 @@
       "file": "cameras/marshall_zoom_box.py",
       "format": "python",
       "files": {
-        "cameras/marshall_zoom_box.py": "53d7dc1fd4388a5732b6c796b060bdf1e7b5d139a5f7d03f36d7c6a6d4633e94",
+        "cameras/marshall_zoom_box.py": "df24aa9c977cc296b5beec6146c5c5a4473717eced5ef477465379956c091c3a",
         "cameras/marshall_zoom_box_sim.py": "af00e6c36a54cff160359d12f779f528ff22e02167780642f3485da774a8eecd"
       },
       "ports": [
@@ -844,7 +844,7 @@
             "CV355-27X-IP"
           ],
           "confidence": "full",
-          "notes": "Verified on three CV355-27X-IP (firmware VCCA201): every command and setting read back from the camera, standby and wake timed."
+          "notes": "Verified on a CV355-27X-IP (firmware VCCA201): every command and setting read back from the camera; standby, wake and reboot timed."
         },
         {
           "manufacturer": "Marshall",

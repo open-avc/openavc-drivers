@@ -4,7 +4,7 @@ The Windows installer and the macOS app run a PyInstaller bundle. Up to 0.41.0
 it held only the modules the platform's own code imports, so a driver that
 imported another part of a platform package (``cryptography``'s AEAD), or a
 standard-library module the platform never uses, installed on Linux, Docker
-and the Pi and failed to load on those two. From the release after 0.41.0
+and the Pi and failed to load on those two. From 0.42.0
 every package a driver may import ships whole (``driver_packages``, vendored
 from openavc); the standard library still ships as far as the platform uses it.
 
@@ -163,7 +163,8 @@ def test_the_check_catches_what_a_frozen_build_lacks():
         "except ImportError:\n"
         "    HKDF = None\n"
     )
-    found = "\n".join(problems(source, newest))
+    # 0.41.0 is the last release whose bundle left out parts of a promised package.
+    found = "\n".join(problems(source, "0.41.0"))
     assert "'cryptography.hazmat.primitives.ciphers.aead'" in found
     assert "'cryptography.hazmat.primitives.poly1305'" in found
     assert "hashes'" not in found and "xml.dom" not in found and "hkdf" not in found

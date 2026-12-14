@@ -104,7 +104,7 @@ EVENT_LABEL = {
 EVENT_RETRY_S = 10.0
 START_SAFETY_S = 600.0
 MAX_EVENT_BUFFER = 64 * 1024
-_EVENT_RE = re.compile(r"Code=(\w+);action=(\w+);index=(\d+)")
+_EVENT_RE = re.compile(r"Code=(\w+);action=(\w+);index=(\d+)(?=\D)")
 
 
 class DahuaError(Exception):
@@ -146,7 +146,7 @@ class DahuaHTTPDriver(BaseDriver):
         "name": "Dahua Camera / NVR (HTTP API)",
         "manufacturer": "Dahua",
         "category": "camera",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "min_platform_version": "0.37.0",
         "author": "Gorse Labs",
         "description": (
@@ -286,7 +286,7 @@ class DahuaHTTPDriver(BaseDriver):
                 "label": "Login in Stream Address",
                 "default": False,
                 "advanced": True,
-                "help": "Embed the login in the published stream and snapshot addresses. They are then visible in Live State. Off keeps the login out of state.",
+                "help": "Embed the login in the published stream and snapshot addresses, so the Video Panel can play each channel without adding the stream by hand. They are then visible in Live State. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
             },
             "poll_interval": {
                 "type": "integer",
@@ -334,6 +334,9 @@ class DahuaHTTPDriver(BaseDriver):
                     "main_stream_url": {"type": "string", "label": "Main Stream URL"},
                     "sub_stream_url": {"type": "string", "label": "Sub Stream URL"},
                     "snapshot_url": {"type": "string", "label": "Snapshot URL"},
+                    "preview_url": {"type": "string", "label": "Preview Stream URL",
+                                    "help": "The sub stream, which the Video Panel lists as this channel."},
+                    "preview_format": {"type": "string", "label": "Preview Stream Format"},
                     "motion_active": {"type": "boolean", "label": "Motion"},
                     "line_crossing_active": {"type": "boolean", "label": "Line Crossing"},
                     "intrusion_active": {"type": "boolean", "label": "Intrusion"},
@@ -353,21 +356,22 @@ class DahuaHTTPDriver(BaseDriver):
                 },
                 "help": "Move continuously at these speeds (negative = left/down/wide). Send PTZ Stop to stop. Needs newer firmware.",
             },
-            "ptz_up": {"label": "Tilt Up", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_down": {"label": "Tilt Down", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_left": {"label": "Pan Left", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_right": {"label": "Pan Right", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_up": {"label": "Tilt Up", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_down": {"label": "Tilt Down", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_left": {"label": "Pan Left", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_right": {"label": "Pan Right", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
             "zoom_in": {"label": "Zoom In", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
             "zoom_out": {"label": "Zoom Out", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_stop": {"label": "PTZ Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "goto_preset": {
+            "pt_stop": {"label": "PTZ Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "zoom_stop": {"label": "Zoom Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}, "help": "Stops pan and tilt too."},
+            "preset_recall": {
                 "label": "Go To Preset",
                 "params": {
                     "preset": {"type": "integer", "min": 1, "max": 300, "required": True, "label": "Preset"},
                     "channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"},
                 },
             },
-            "save_preset": {
+            "preset_save": {
                 "label": "Save Preset",
                 "params": {
                     "preset": {"type": "integer", "min": 1, "max": 300, "required": True, "label": "Preset"},
@@ -429,7 +433,7 @@ class DahuaHTTPDriver(BaseDriver):
                 "confirm": "Reboot the unit? It stops recording and is unreachable for a minute or two.",
             },
         },
-        "quick_actions": ["refresh", "ptz_stop"],
+        "quick_actions": ["refresh", "pt_stop"],
         "discovery": {
             "manufacturer_alias": ["dahua", "dahua technology", "zhejiang dahua"],
         },
@@ -727,6 +731,8 @@ class DahuaHTTPDriver(BaseDriver):
             "main_stream_url": f"{rtsp}/cam/realmonitor?channel={ch}&subtype=0",
             "sub_stream_url": f"{rtsp}/cam/realmonitor?channel={ch}&subtype=1",
             "snapshot_url": f"{web}/cgi-bin/snapshot.cgi?channel={ch}",
+            "preview_url": f"{rtsp}/cam/realmonitor?channel={ch}&subtype=1",
+            "preview_format": "rtsp",
         }
 
     # ── Commands ──
@@ -750,7 +756,7 @@ class DahuaHTTPDriver(BaseDriver):
             raise ConnectionError(f"[{self.device_id}] Not connected")
         speed = max(1, min(8, int(self.config.get("ptz_speed", 4) or 4)))
         directions = {
-            "ptz_up": "Up", "ptz_down": "Down", "ptz_left": "Left", "ptz_right": "Right",
+            "pt_up": "Up", "pt_down": "Down", "pt_left": "Left", "pt_right": "Right",
             "zoom_in": "ZoomTele", "zoom_out": "ZoomWide",
         }
         try:
@@ -761,7 +767,7 @@ class DahuaHTTPDriver(BaseDriver):
                 self._ptz_code[ch] = code
                 return None
             match command:
-                case "ptz_stop":
+                case "pt_stop" | "zoom_stop":
                     await self._ptz_stop(self._channel(params))
                 case "ptz_move":
                     ch = self._channel(params)
@@ -770,9 +776,9 @@ class DahuaHTTPDriver(BaseDriver):
                     await self._ptz("start", ch, "Continuously", clamp(params.get("pan")),
                                     clamp(params.get("tilt")), clamp(params.get("zoom")))
                     self._ptz_code[ch] = "Continuously"
-                case "goto_preset":
+                case "preset_recall":
                     await self._ptz("start", self._channel(params), "GotoPreset", 0, int(params["preset"]), 0)
-                case "save_preset":
+                case "preset_save":
                     await self._ptz("start", self._channel(params), "SetPreset", 0, int(params["preset"]), 0)
                 case "set_day_night":
                     mode = str(params.get("mode", "auto")).lower()

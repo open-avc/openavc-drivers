@@ -198,7 +198,7 @@ class HikvisionISAPIDriver(BaseDriver):
         "name": "Hikvision Camera / NVR (ISAPI)",
         "manufacturer": "Hikvision",
         "category": "camera",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "min_platform_version": "0.37.0",
         "author": "Gorse Labs",
         "description": (
@@ -331,7 +331,7 @@ class HikvisionISAPIDriver(BaseDriver):
                 "label": "Login in Stream Address",
                 "default": False,
                 "advanced": True,
-                "help": "Embed the login in the published stream and snapshot addresses. They are then visible in Live State. Off keeps the login out of state.",
+                "help": "Embed the login in the published stream and snapshot addresses, so the Video Panel can play each channel without adding the stream by hand. They are then visible in Live State. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
             },
             "poll_interval": {
                 "type": "integer",
@@ -382,6 +382,9 @@ class HikvisionISAPIDriver(BaseDriver):
                     "main_stream_url": {"type": "string", "label": "Main Stream URL"},
                     "sub_stream_url": {"type": "string", "label": "Sub Stream URL"},
                     "snapshot_url": {"type": "string", "label": "Snapshot URL"},
+                    "preview_url": {"type": "string", "label": "Preview Stream URL",
+                                    "help": "The sub stream, which the Video Panel lists as this channel."},
+                    "preview_format": {"type": "string", "label": "Preview Stream Format"},
                     "motion_active": {"type": "boolean", "label": "Motion"},
                     "line_crossing_active": {"type": "boolean", "label": "Line Crossing"},
                     "intrusion_active": {"type": "boolean", "label": "Intrusion"},
@@ -401,21 +404,22 @@ class HikvisionISAPIDriver(BaseDriver):
                 },
                 "help": "Move continuously at these speeds (negative = left/down/wide). Send PTZ Stop to stop.",
             },
-            "ptz_up": {"label": "Tilt Up", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_down": {"label": "Tilt Down", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_left": {"label": "Pan Left", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_right": {"label": "Pan Right", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_up": {"label": "Tilt Up", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_down": {"label": "Tilt Down", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_left": {"label": "Pan Left", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_right": {"label": "Pan Right", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
             "zoom_in": {"label": "Zoom In", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
             "zoom_out": {"label": "Zoom Out", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "ptz_stop": {"label": "PTZ Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
-            "goto_preset": {
+            "pt_stop": {"label": "PTZ Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "zoom_stop": {"label": "Zoom Stop", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}, "help": "Stops pan and tilt too."},
+            "preset_recall": {
                 "label": "Go To Preset",
                 "params": {
                     "preset": {"type": "integer", "min": 1, "max": 300, "required": True, "label": "Preset"},
                     "channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"},
                 },
             },
-            "save_preset": {
+            "preset_save": {
                 "label": "Save Preset",
                 "params": {
                     "preset": {"type": "integer", "min": 1, "max": 300, "required": True, "label": "Preset"},
@@ -424,7 +428,7 @@ class HikvisionISAPIDriver(BaseDriver):
                 "help": "Store the current position in this preset. Presets 33-44 and 92-105 are special functions on Hikvision PTZ and are refused.",
                 "confirm": "Overwrite this preset with the current camera position?",
             },
-            "goto_home": {"label": "Go To Home", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
+            "pt_home": {"label": "Go To Home", "params": {"channel": {"type": "integer", "min": 1, "max": 256, "label": "Channel"}}},
             "set_day_night": {
                 "label": "Set Day/Night",
                 "params": {
@@ -476,7 +480,7 @@ class HikvisionISAPIDriver(BaseDriver):
                 "confirm": "Reboot the unit? It stops recording and is unreachable for a minute or two.",
             },
         },
-        "quick_actions": ["refresh", "ptz_stop"],
+        "quick_actions": ["refresh", "pt_stop"],
         "discovery": {
             "hostname": ["^HIKVISION", "^hikvision"],
             "manufacturer_alias": ["hikvision", "hik vision", "hikvision digital technology"],
@@ -776,6 +780,8 @@ class HikvisionISAPIDriver(BaseDriver):
             "main_stream_url": f"{rtsp}/Streaming/Channels/{ch}01",
             "sub_stream_url": f"{rtsp}/Streaming/Channels/{ch}02",
             "snapshot_url": f"{web}/ISAPI/Streaming/channels/{ch}01/picture",
+            "preview_url": f"{rtsp}/Streaming/Channels/{ch}02",
+            "preview_format": "rtsp",
         }
 
     # ── Commands ──
@@ -800,10 +806,10 @@ class HikvisionISAPIDriver(BaseDriver):
             raise ConnectionError(f"[{self.device_id}] Not connected")
         speed = 50
         directions = {
-            "ptz_up": (0, speed, 0), "ptz_down": (0, -speed, 0),
-            "ptz_left": (-speed, 0, 0), "ptz_right": (speed, 0, 0),
+            "pt_up": (0, speed, 0), "pt_down": (0, -speed, 0),
+            "pt_left": (-speed, 0, 0), "pt_right": (speed, 0, 0),
             "zoom_in": (0, 0, speed), "zoom_out": (0, 0, -speed),
-            "ptz_stop": (0, 0, 0),
+            "pt_stop": (0, 0, 0), "zoom_stop": (0, 0, 0),
         }
         try:
             if command in directions:
@@ -815,10 +821,10 @@ class HikvisionISAPIDriver(BaseDriver):
                         self._channel(params), int(params.get("pan", 0) or 0),
                         int(params.get("tilt", 0) or 0), int(params.get("zoom", 0) or 0),
                     )
-                case "goto_preset":
+                case "preset_recall":
                     preset = int(params["preset"])
                     await self._request("PUT", f"{self._ptz_base(self._channel(params))}/presets/{preset}/goto")
-                case "save_preset":
+                case "preset_save":
                     preset = int(params["preset"])
                     if 33 <= preset <= 44 or 92 <= preset <= 105:
                         raise ValueError(f"Preset {preset} is a Hikvision special function; pick another")
@@ -827,7 +833,7 @@ class HikvisionISAPIDriver(BaseDriver):
                         f"<PTZPreset><id>{preset}</id><presetName>Preset {preset}</presetName></PTZPreset>"
                     )
                     await self._request("PUT", f"{self._ptz_base(self._channel(params))}/presets/{preset}", body=body)
-                case "goto_home":
+                case "pt_home":
                     await self._request("PUT", f"{self._ptz_base(self._channel(params))}/homeposition/goto")
                 case "set_day_night":
                     mode = str(params.get("mode", "auto")).lower()

@@ -75,6 +75,10 @@ _CONFIG: dict[str, dict] = {
     # VAPIX refuses a blank login before touching the camera; the sim accepts
     # any password while its auth check is off.
     "axis_vapix": {"username": "root", "password": "smokepw"},
+    # Hikvision and Dahua lock an account after wrong tries, so a blank login
+    # is refused before it is sent; their sims accept any password by default.
+    "hikvision_isapi": {"username": "admin", "password": "smokepw"},
+    "dahua_http": {"username": "admin", "password": "smokepw"},
     # QLab ignores the generic OSC reachability probe, which is why the
     # driver's own default_config turns it off; the login is its first answer.
     "qlab": {"verify_timeout": 0},

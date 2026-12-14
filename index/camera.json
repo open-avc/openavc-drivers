@@ -451,7 +451,7 @@
       "name": "Dahua Camera / NVR (HTTP API)",
       "manufacturer": "Dahua",
       "category": "camera",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Gorse Labs",
       "transport": "http",
       "description": "Controls Dahua IP cameras and NVR/XVR recorders over the Dahua HTTP API: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion rules, privacy mask, alarm outputs, storage health and live events from eventManager.",
@@ -459,7 +459,7 @@
       "file": "cameras/dahua_http.py",
       "format": "python",
       "files": {
-        "cameras/dahua_http.py": "ba8231a97fd895b4ebed27f472b160dcdcb940050a279a633d2148b65114c9f9",
+        "cameras/dahua_http.py": "3f6b5b97db6aea526ce97b1f58dcbef5ebb581d0e3be25da738e58c96749b3ea",
         "cameras/dahua_http_sim.py": "90d9aeb75447a88566f4406a5d021d931f04fdfa96336a3e8f0551e67528c1ab"
       },
       "ports": [
@@ -665,7 +665,7 @@
       "name": "Hikvision Camera / NVR (ISAPI)",
       "manufacturer": "Hikvision",
       "category": "camera",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "author": "Gorse Labs",
       "transport": "http",
       "description": "Controls Hikvision IP cameras and NVR/DVR recorders over ISAPI: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion detection, privacy mask, alarm outputs, storage health and live events from the alertStream.",
@@ -673,7 +673,7 @@
       "file": "cameras/hikvision_isapi.py",
       "format": "python",
       "files": {
-        "cameras/hikvision_isapi.py": "ff91148d819fc4de00d1687883e9bd0f518a2423a2dfd030eab0cac83d2a07ab",
+        "cameras/hikvision_isapi.py": "5db0fbd95b63c21088e7e5140f96d55b188f1ec143cae0fcb35ca8e6df2c8a03",
         "cameras/hikvision_isapi_sim.py": "7c6d35bb4c8d9c1179299ce17b843955a8ccde4f36554683c3ad8878c72211f1"
       },
       "ports": [

@@ -146,7 +146,7 @@ class DahuaHTTPDriver(BaseDriver):
         "name": "Dahua Camera / NVR (HTTP API)",
         "manufacturer": "Dahua",
         "category": "camera",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "min_platform_version": "0.37.0",
         "author": "Gorse Labs",
         "description": (
@@ -346,7 +346,7 @@ class DahuaHTTPDriver(BaseDriver):
             },
         },
         "commands": {
-            "ptz_move": {
+            "pt_drive": {
                 "label": "PTZ Move",
                 "params": {
                     "pan": {"type": "integer", "min": -8, "max": 8, "default": 0, "label": "Pan Speed"},
@@ -769,7 +769,7 @@ class DahuaHTTPDriver(BaseDriver):
             match command:
                 case "pt_stop" | "zoom_stop":
                     await self._ptz_stop(self._channel(params))
-                case "ptz_move":
+                case "pt_drive":
                     ch = self._channel(params)
                     clamp = lambda v: max(-8, min(8, int(v or 0)))  # noqa: E731
                     # UNVERIFIED: the Continuously code of newer firmware.

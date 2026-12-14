@@ -198,7 +198,7 @@ class HikvisionISAPIDriver(BaseDriver):
         "name": "Hikvision Camera / NVR (ISAPI)",
         "manufacturer": "Hikvision",
         "category": "camera",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "min_platform_version": "0.37.0",
         "author": "Gorse Labs",
         "description": (
@@ -394,7 +394,7 @@ class HikvisionISAPIDriver(BaseDriver):
             },
         },
         "commands": {
-            "ptz_move": {
+            "pt_drive": {
                 "label": "PTZ Move",
                 "params": {
                     "pan": {"type": "integer", "min": -100, "max": 100, "default": 0, "label": "Pan Speed"},
@@ -816,7 +816,7 @@ class HikvisionISAPIDriver(BaseDriver):
                 await self._ptz_continuous(self._channel(params), *directions[command])
                 return None
             match command:
-                case "ptz_move":
+                case "pt_drive":
                     await self._ptz_continuous(
                         self._channel(params), int(params.get("pan", 0) or 0),
                         int(params.get("tilt", 0) or 0), int(params.get("zoom", 0) or 0),

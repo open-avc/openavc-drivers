@@ -2346,7 +2346,7 @@
       "transcript": [
         [
           "err",
-          "\nFAILED: 2 JSON Schema validation error(s):\n\n  - <root>/audio/acme_bad.avcdriver: JSON Schema validation error: \"nope\" is not one of \"projector\", \"display\" or 8 other candidates\n  - <root>/audio/acme_widget.avcdriver: JSON Schema validation error: 5 is not of type \"string\"\n"
+          "\nFAILED: 2 JSON Schema validation error(s):\n\n  - <root>/audio/acme_bad.avcdriver: JSON Schema validation error: \"Acme-Bad\" does not match \"^[a-z0-9_]+$\"\n  - <root>/audio/acme_widget.avcdriver: JSON Schema validation error: 5 is not of type \"string\"\n"
         ]
       ]
     },

@@ -51,6 +51,8 @@ OPCODE_KEYS = {
     (0x00, 0x8C): "sharpness",
     (0x02, 0x70): "aspect",
     (0x02, 0x1A): "picture_mode",
+    (0x10, 0xD4): "ir_lock",  # IR LOCK SETTING, MODE SELECT
+    (0x11, 0x6A): "button_lock",  # KEY LOCK SETTING, MODE SELECT
     (0x02, 0x78): "temp_sensor",
     (0x02, 0x79): "temperature_raw",  # read-only
 }
@@ -67,6 +69,8 @@ OPCODE_MAX = {
     "sharpness": 24,
     "aspect": 7,
     "picture_mode": 9,
+    "ir_lock": 3,  # 1 UNLOCK, 2 ALL LOCK, 3 CUSTOM LOCK
+    "button_lock": 3,
     "temp_sensor": 3,
     "temperature_raw": 0xFFFF,
 }
@@ -224,6 +228,8 @@ class SharpNECDisplaySimulator(TCPSimulator):
                 p + "sharpness": 12,
                 p + "aspect": 2,           # FULL
                 p + "picture_mode": 4,     # STANDARD
+                p + "ir_lock": 1,          # UNLOCK
+                p + "button_lock": 1,
                 p + "temp_sensor": 1,
                 p + "temperature": 38.5,
                 p + "diagnosis": "00",

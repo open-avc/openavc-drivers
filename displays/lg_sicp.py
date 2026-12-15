@@ -135,6 +135,31 @@ ENERGY_SAVING_SET = {
 }
 ENERGY_SAVING_NAMES = {v: k for k, v in ENERGY_SAVING_SET.items()}
 
+# IR Operation (tp) and Local Key Operation (to) share one data scale: 00
+# unlocks every key, 01 locks every key but power, 02 locks every key. The
+# power key still works while the display is off, even at 02. Each reading uses the same words as the Lock Remote and Front Panel
+# option, so a display reads back the choice that was sent.
+KEY_LOCK_WORDS = {"00": "unlocked", "01": "all_but_power", "02": "all"}
+KEY_LOCK_DATA = {word: data for data, word in KEY_LOCK_WORDS.items()}
+
+# Queries whose ack data is one hex number for one child prop.
+_HEX_PROPS = {
+    "kg": "contrast",
+    "kh": "brightness",
+    "kk": "sharpness",
+    "ki": "color",
+    "kj": "tint",
+    "xu": "color_temperature",
+    "mg": "backlight",
+    "dn": "temperature",
+    "dl": "usage_hours",
+}
+
+# The key lock each lock query reports. Both acknowledgements are matched by
+# their Cmd2 ('p', 'o'), as every other command's is; a display that starts
+# the IR Operation one with 'x' would be matched to picture mode instead.
+_KEY_LOCK_PROPS = {"tp": "ir_lock", "to": "button_lock"}
+
 
 def _build_sicp_command(cmd: str, set_id: int, data: str) -> bytes:
     """Render one SICP line: two command chars, hex Set ID, data, CR."""
@@ -259,6 +284,23 @@ def _child_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
+def _key_lock_state_vars() -> dict[str, dict[str, Any]]:
+    """The two key-lock readings of one ``display`` child."""
+    return {
+        prop: {
+            "type": "enum",
+            "values": list(KEY_LOCK_DATA),
+            "label": label,
+            "help": f"Which {keys} keys the display ignores: unlocked, all_but_power or all.",
+            "cloud_priority": "low",
+        }
+        for prop, label, keys in (
+            ("ir_lock", "IR Remote Lock", "remote"),
+            ("button_lock", "Front Buttons Lock", "front-panel"),
+        )
+    }
+
+
 def _display_param() -> dict[str, Any]:
     return {
         "type": "child_id",
@@ -287,7 +329,7 @@ class LGSICPDriver(BaseDriver):
         "name": "LG SICP Display",
         "manufacturer": "LG",
         "category": "display",
-        "version": "2.0.10",
+        "version": "2.1.0",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
@@ -295,7 +337,8 @@ class LGSICPDriver(BaseDriver):
             "Controls LG commercial displays via SICP over TCP (port 9761) or RS-232. "
             "Each Set ID on an RS-232 daisy chain is a display child entity "
             "with power, input, volume, mute, screen-off, signal status, "
-            "picture settings, and panel health. Covers webOS Signage, LED, "
+            "picture settings, remote and front-panel locks, and panel health. "
+            "Covers webOS Signage, LED, "
             "and OLED commercial series."
         ),
         "source_url": "https://aca.im/driver_docs/LG/SM_models.pdf",
@@ -371,6 +414,7 @@ class LGSICPDriver(BaseDriver):
             "port": 9761,
             "display_ids": "1",
             "poll_interval": 15,
+            "panel_lock": "leave",
             # Pause after every frame sent. The manual states no minimum gap
             # (only that "there may be a delay between the transmission and
             # acknowledgement signals"), so the gap is sized to the RS-232
@@ -382,8 +426,8 @@ class LGSICPDriver(BaseDriver):
             # 24 x 10 bits / 9600 bit/s = 25.0 ms, rounded up to 30 ms. A Set
             # ID above 255 travels as three hex digits (100-3E8) and adds a
             # character each way: 26 x 10 / 9600 = 27.1 ms, still under
-            # 30 ms. A 16-display wall with every display on sends 304 frames
-            # a poll: 9.1 s at this gap, inside the 15 s default poll
+            # 30 ms. A 16-display wall with every display on sends 336 frames
+            # a poll: 10.1 s at this gap, inside the 15 s default poll
             # interval.
             "inter_command_delay": 0.03,
         },
@@ -418,6 +462,24 @@ class LGSICPDriver(BaseDriver):
                     "stale status."
                 ),
             },
+            "panel_lock": {
+                "type": "enum",
+                "default": "leave",
+                "label": "Lock Remote and Front Panel",
+                "values": [
+                    {"value": "leave", "label": "Leave as is"},
+                    {"value": "unlocked", "label": "Unlocked"},
+                    {"value": "all_but_power", "label": "Everything but power"},
+                    {"value": "all", "label": "Everything"},
+                ],
+                "description": (
+                    "Stops people changing a display from its remote or its "
+                    "own buttons. Sent to every display on the chain each "
+                    "time the connection is made and each time a display "
+                    "turns on. Leave as is sends nothing. While a display is "
+                    "off its power key still turns it on."
+                ),
+            },
         },
         "state_variables": {
             "display_count": {"type": "integer", "label": "Displays"},
@@ -448,7 +510,7 @@ class LGSICPDriver(BaseDriver):
                     "max": SET_ID_MAX,
                     "pad_width": 4,
                 },
-                "state_variables": _child_state_vars(),
+                "state_variables": {**_child_state_vars(), **_key_lock_state_vars()},
                 "summary_fields": ["power", "input", "volume"],
                 "label_field": "label",
             },
@@ -705,7 +767,7 @@ class LGSICPDriver(BaseDriver):
     _HOT_QUERIES = ("xb", "kf", "ke", "kd")
     _FULL_QUERIES = (
         "kg", "kh", "kk", "ki", "kj", "xu", "mg", "dx", "kc", "jq", "km",
-        "dn", "dl",
+        "tp", "to", "dn", "dl",
     )
 
     # Commands one poll sends a display that reads on: power, the hot
@@ -788,6 +850,17 @@ class LGSICPDriver(BaseDriver):
         self._publish_options()
         await self._identify_displays()
         await self.poll()
+        for set_id in self.list_children("display"):
+            await self._send_panel_lock(set_id)
+
+    async def _send_panel_lock(self, set_id: int) -> None:
+        """Send the chosen key locks to one display; Leave as is sends
+        nothing. A display that refuses one answers NG, which is logged."""
+        data = KEY_LOCK_DATA.get(str(self.config.get("panel_lock", "leave")))
+        if data is None:
+            return
+        for cmd in _KEY_LOCK_PROPS:
+            await self._send_to(cmd, set_id, data)
 
     async def _identify_displays(self) -> None:
         """One-time identity reads (serial number, software version)."""
@@ -987,7 +1060,19 @@ class LGSICPDriver(BaseDriver):
 
         updates = self._parse_ack(cmd, payload)
         if updates and self.is_child_registered("display", set_id):
-            self.set_child_state_batch("display", set_id, updates)
+            await self._apply_updates(set_id, updates)
+
+    async def _apply_updates(self, set_id: int, updates: dict[str, Any]) -> None:
+        """Write a display's acked values; send the chosen key locks again
+        when the display is seen coming on, since a display can drop them
+        when its power is cut."""
+        turned_on = (
+            updates.get("power") == "on"
+            and self.get_child_state("display", set_id).get("power") == "off"
+        )
+        self.set_child_state_batch("display", set_id, updates)
+        if turned_on:
+            await self._send_panel_lock(set_id)
 
     def _match_pending(self, cmd2: str, set_id: int) -> Optional[str]:
         """Pop the oldest in-flight command this ack answers.
@@ -1029,18 +1114,12 @@ class LGSICPDriver(BaseDriver):
                 if data in ("00", "01"):
                     return {"screen_off": data == "01"}
                 return {}
-            case "kg" | "kh" | "kk" | "ki" | "kj" | "xu" | "mg":
-                prop = {
-                    "kg": "contrast",
-                    "kh": "brightness",
-                    "kk": "sharpness",
-                    "ki": "color",
-                    "kj": "tint",
-                    "xu": "color_temperature",
-                    "mg": "backlight",
-                }[cmd]
+            case _ if cmd in _HEX_PROPS:
                 value = _hex_or_none(data)
-                return {prop: value} if value is not None else {}
+                return {_HEX_PROPS[cmd]: value} if value is not None else {}
+            case _ if cmd in _KEY_LOCK_PROPS:
+                word = KEY_LOCK_WORDS.get(data)
+                return {_KEY_LOCK_PROPS[cmd]: word} if word else {}
             case "dx":
                 code = data.upper()
                 return {
@@ -1063,12 +1142,6 @@ class LGSICPDriver(BaseDriver):
                 if data in ("00", "01"):
                     return {"key_lock": data == "01"}
                 return {}
-            case "dn":
-                value = _hex_or_none(data)
-                return {"temperature": value} if value is not None else {}
-            case "dl":
-                value = _hex_or_none(data)
-                return {"usage_hours": value} if value is not None else {}
             case "fy":
                 return {"serial_number": data} if data else {}
             case "fz":

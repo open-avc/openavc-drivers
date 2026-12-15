@@ -23,9 +23,10 @@ Multi-display (Set ID) model:
     a ``display`` child entity, so a video wall or signage chain surfaces one
     controllable unit per display (power / volume / mute / input plus the
     picture settings brightness, contrast, backlight, picture mode and color
-    tone) instead of collapsing to a single device. The roster is declared in
-    the ``display_ids`` config (the Set IDs an installer assigned when
-    commissioning the chain); a single display is simply a chain of one.
+    tone, and the remote and front-panel locks) instead of collapsing to a
+    single device. The roster is declared in the ``display_ids`` config
+    (the Set IDs an installer assigned when commissioning the chain); a
+    single display is simply a chain of one.
 
     Per-display picture values live as writable child props (set by a command
     that names the display, read back on the next poll) rather than
@@ -89,6 +90,11 @@ CMD_PICTURE_MODE = 0x71
 CMD_SHARPNESS = 0x26
 CMD_SW_VERSION = 0x0E
 CMD_MODEL_NAME = 0x8A
+# Remote Control (0x36) carries the remote's ENABLE flag: 0x00 disables the
+# remote, which is the locked state. Panel Lock (0x5F) carries the lock
+# itself: 0x01 locks the front buttons. Both work in standby as well.
+CMD_REMOTE_CONTROL = 0x36
+CMD_PANEL_LOCK = 0x5F
 
 # Response framing: every response uses 0xFF in the command position, followed
 # by an ACK ('A') or NAK ('N') byte before the echoed command.
@@ -122,6 +128,8 @@ POLL_COMMANDS = (
     CMD_SHARPNESS,
     CMD_COLOR_TONE,
     CMD_PICTURE_MODE,
+    CMD_REMOTE_CONTROL,
+    CMD_PANEL_LOCK,
 )
 
 # Queries a model is known not to implement, by the model name it reports
@@ -245,6 +253,33 @@ _COMMAND_NAMES = {
     CMD_COLOR_TONE: "colour tone",
     CMD_BACKLIGHT: "backlight",
     CMD_PICTURE_MODE: "picture mode",
+    CMD_REMOTE_CONTROL: "remote control lock",
+    CMD_PANEL_LOCK: "front panel lock",
+}
+
+# Commands whose one value byte is the reading itself (a 0-100 level).
+_LEVEL_PROPS = {
+    CMD_VOLUME: "volume",
+    CMD_CONTRAST: "contrast",
+    CMD_BRIGHTNESS: "brightness",
+    CMD_BACKLIGHT: "backlight",
+    CMD_SHARPNESS: "sharpness",
+}
+
+# Lock readings: the child prop each lock command reports, and the value byte
+# that means locked.
+_LOCK_PROPS = {
+    CMD_REMOTE_CONTROL: ("remote_lock", 0x00),
+    CMD_PANEL_LOCK: ("button_lock", 0x01),
+}
+
+# Lock remote and front panel (the ``panel_lock`` config): each choice as the
+# (Remote Control, Panel Lock) bytes it sends. Leave as is sends nothing.
+PANEL_LOCK_BYTES = {
+    "unlocked": (0x01, 0x00),
+    "remote": (0x00, 0x00),
+    "buttons": (0x01, 0x01),
+    "both": (0x00, 0x01),
 }
 
 
@@ -355,6 +390,18 @@ def _child_state_vars() -> dict[str, dict[str, Any]]:
             "label": "Color Tone",
             "cloud_priority": "low",
         },
+        "remote_lock": {
+            "type": "boolean",
+            "label": "Remote Locked",
+            "help": "True when the display ignores its IR remote.",
+            "cloud_priority": "low",
+        },
+        "button_lock": {
+            "type": "boolean",
+            "label": "Front Buttons Locked",
+            "help": "True when the display ignores its own front-panel buttons.",
+            "cloud_priority": "low",
+        },
     }
 
 
@@ -387,7 +434,7 @@ class SamsungMDCDriver(BaseDriver):
         "name": "Samsung MDC Display",
         "manufacturer": "Samsung",
         "category": "display",
-        "version": "1.7.7",
+        "version": "1.8.0",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # `restarts_device_for` on power_on and all_on needs 0.34.0.
@@ -397,7 +444,7 @@ class SamsungMDCDriver(BaseDriver):
             "Display Control) binary protocol over TCP. Each Set ID on the "
             "chain is a display child entity with power, volume, mute, input, "
             "and picture settings (brightness, contrast, backlight, picture "
-            "mode, color tone)."
+            "mode, color tone), and the remote and front-panel locks."
         ),
         "source_url": "https://github.com/vgavro/samsung-mdc",
         "tags": ["display", "signage", "mdc", "video-wall"],
@@ -489,6 +536,7 @@ class SamsungMDCDriver(BaseDriver):
             "port": 1515,
             "display_ids": "1",
             "poll_interval": 15,
+            "panel_lock": "leave",
         },
         "config_schema": {
             "host": {"type": "string", "required": True, "label": "IP Address"},
@@ -513,6 +561,25 @@ class SamsungMDCDriver(BaseDriver):
                     "polling; the keep-alive watchdog still runs, because a "
                     "Samsung display stops answering without closing the "
                     "connection whenever another controller opens port 1515."
+                ),
+            },
+            "panel_lock": {
+                "type": "enum",
+                "default": "leave",
+                "label": "Lock Remote and Front Panel",
+                "values": [
+                    {"value": "leave", "label": "Leave as is"},
+                    {"value": "unlocked", "label": "Unlocked"},
+                    {"value": "remote", "label": "Remote only"},
+                    {"value": "buttons", "label": "Front buttons only"},
+                    {"value": "both", "label": "Remote and front buttons"},
+                ],
+                "description": (
+                    "Stops people changing a display from its remote or its "
+                    "own buttons. Sent to every display on the chain each "
+                    "time the connection is made and each time a display "
+                    "turns on. Leave as is sends nothing. Lock both only "
+                    "where the control system turns the displays on and off."
                 ),
             },
         },
@@ -852,6 +919,9 @@ class SamsungMDCDriver(BaseDriver):
         # connect. The liveness probe asks the most recent one first, so a
         # roster entry with no display behind it cannot fail the probe.
         self._answered_at: dict[int, float] = {}
+        # Set IDs the chosen panel lock was sent to since they last came on
+        # (or since this connection began). Reset on every connect.
+        self._lock_sent: set[int] = set()
 
     # ── Roster ──
 
@@ -909,6 +979,7 @@ class SamsungMDCDriver(BaseDriver):
         self._model_gaps.clear()
         self._restart_until.clear()
         self._answered_at.clear()
+        self._lock_sent.clear()
         self._reconcile_displays()
         await self._read_identity()
         # With polling on, the poll loop's first cycle runs as soon as connect
@@ -1245,6 +1316,46 @@ class SamsungMDCDriver(BaseDriver):
             self.set_state(self.LAST_ERROR_PROPERTY, msg)
             raise ValueError(msg)
 
+    def _retire(self, set_id: int, cmd: int, refused: list[str]) -> None:
+        """Drop a query this display refused while on from its poll. A lock
+        query retires without a word: a model without the lock is normal,
+        and Leave as is must not report anything about the locks."""
+        self._unsupported.add((set_id, cmd))
+        name = _COMMAND_NAMES.get(cmd, f"0x{cmd:02X}")
+        log.info(
+            f"[{self.device_id}] Display {set_id} does not "
+            f"implement {name}; dropping it from the poll"
+        )
+        if cmd not in _LOCK_PROPS:
+            refused.append(f"display {set_id}: {name}")
+
+    def _note_power(self, set_id: int, power: Optional[str]) -> None:
+        """Record a display's polled power. Off to on: what it refused may
+        answer now, and its panel lock is sent again."""
+        if power is None:
+            return
+        if power == "on" and self._polled_power.get(set_id) == "off":
+            self._forget_unsupported(set_id)
+            self._lock_sent.discard(set_id)
+        self._polled_power[set_id] = power
+
+    async def _hold_panel_lock(self, set_id: int) -> None:
+        """Send the chosen panel lock to a display once per connection and
+        again each time it turns on. Leave as is sends nothing.
+
+        A refusal is reported (last_error and the log), never raised: a model
+        without one of the locks still polls and takes commands.
+        """
+        choice = PANEL_LOCK_BYTES.get(str(self.config.get("panel_lock", "leave")))
+        if choice is None or set_id in self._lock_sent:
+            return
+        self._lock_sent.add(set_id)
+        for cmd, byte in zip((CMD_REMOTE_CONTROL, CMD_PANEL_LOCK), choice):
+            try:
+                await self._command_to(set_id, cmd, bytes([byte]))
+            except (ValueError, TimeoutError) as exc:
+                log.warning(f"[{self.device_id}] Panel lock not set: {exc}")
+
     async def on_data_received(self, data: bytes) -> None:
         """Parse an MDC response frame and update the answering display.
 
@@ -1306,22 +1417,17 @@ class SamsungMDCDriver(BaseDriver):
             return updates
         if not values:
             return {}
+        if rcmd in _LEVEL_PROPS:
+            return {_LEVEL_PROPS[rcmd]: values[0]}
+        if rcmd in _LOCK_PROPS:
+            prop, locked = _LOCK_PROPS[rcmd]
+            return {prop: values[0] == locked}
         if rcmd == CMD_POWER:
             return {"power": "on" if values[0] else "off"}
-        if rcmd == CMD_VOLUME:
-            return {"volume": values[0]}
         if rcmd == CMD_MUTE:
             return {"mute": bool(values[0])}
         if rcmd == CMD_INPUT:
             return {"input": INPUT_REVERSE.get(values[0], f"unknown_{values[0]:02x}")}
-        if rcmd == CMD_CONTRAST:
-            return {"contrast": values[0]}
-        if rcmd == CMD_BRIGHTNESS:
-            return {"brightness": values[0]}
-        if rcmd == CMD_BACKLIGHT:
-            return {"backlight": values[0]}
-        if rcmd == CMD_SHARPNESS:
-            return {"sharpness": values[0]}
         if rcmd == CMD_PICTURE_MODE:
             return {"picture_mode": PICTURE_MODE_NAMES.get(values[0], f"mode_{values[0]:02x}")}
         if rcmd == CMD_COLOR_TONE:
@@ -1389,28 +1495,18 @@ class SamsungMDCDriver(BaseDriver):
                             f"{name} while not on; asking again next poll"
                         )
                         continue
-                    self._unsupported.add((set_id, cmd))
-                    refused.append(f"display {set_id}: {name}")
-                    log.info(
-                        f"[{self.device_id}] Display {set_id} does not "
-                        f"implement {name}; dropping it from the poll"
-                    )
+                    self._retire(set_id, cmd, refused)
                     continue
                 parsed = self._parse_values(cmd, values)
-                if cmd == CMD_STATUS and "power" in parsed:
-                    # Off to on: what this display refused may answer now.
-                    if (
-                        parsed["power"] == "on"
-                        and self._polled_power.get(set_id) == "off"
-                    ):
-                        self._forget_unsupported(set_id)
-                    self._polled_power[set_id] = parsed["power"]
+                if cmd == CMD_STATUS:
+                    self._note_power(set_id, parsed.get("power"))
                 updates.update(parsed)
 
             if answered:
                 self.set_child_state_batch(
                     "display", set_id, {**updates, **self.child_fault()}
                 )
+                await self._hold_panel_lock(set_id)
             elif self._restarting(set_id):
                 # Away because Power On restarts it. Its child says nothing
                 # of a missing display; if the whole chain is quiet the poll

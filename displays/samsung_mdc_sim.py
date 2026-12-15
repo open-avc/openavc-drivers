@@ -7,6 +7,7 @@ Full Samsung MDC (Multiple Display Control) binary protocol simulator with:
   - Power on/off, volume, audio mute, input source switching
   - Picture settings: brightness, contrast, backlight (Manual Lamp), picture
     mode, color tone — each get/set with read-back
+  - The remote lock (0x36) and the front-panel lock (0x5F), get/set
   - Status query returning power/volume/mute/input at once
   - Serial-number query (used by the discovery probe)
   - Proper MDC frame format with header (0xAA) and checksum
@@ -67,6 +68,10 @@ CMD_BACKLIGHT = 0x58
 CMD_SHARPNESS = 0x26
 CMD_SW_VERSION = 0x0E
 CMD_MODEL_NAME = 0x8A
+# Remote Control (0x36) answers the remote's ENABLE flag (0x00 = disabled,
+# so locked); Panel Lock (0x5F) answers the lock (0x01 = locked). Each works
+# in standby too. Per lock: the state key and the byte that means locked.
+LOCKS = {0x36: ("remote_lock", 0x00), 0x5F: ("button_lock", 0x01)}
 
 # NAK error byte a Samsung display returns for a command it does not implement.
 NAK_UNSUPPORTED = 0x01
@@ -191,6 +196,8 @@ DEFAULT_DISPLAY = {
     # presets (standard, dynamic, movie...) are exactly the ones it refuses.
     "picture_mode": "terminal_station_text",
     "color_tone": "normal",
+    "remote_lock": False,
+    "button_lock": False,
 }
 
 
@@ -270,6 +277,8 @@ class SamsungMdcSimulator(TCPSimulator):
                 "label": "Color Tone",
                 "options": ["cool2", "cool1", "normal", "warm1", "warm2", "off"],
             },
+            {"type": "toggle", "key": "remote_lock", "label": "Remote Locked"},
+            {"type": "toggle", "key": "button_lock", "label": "Front Buttons Locked"},
         ],
     }
 
@@ -366,6 +375,25 @@ class SamsungMdcSimulator(TCPSimulator):
         cs = _checksum(payload)
         return bytes([0xAA]) + payload + bytes([cs])
 
+    def _identity(self, cmd: int) -> bytes | None:
+        """What a serial number (0x0B, the discovery probe's question), model
+        name (0x8A) or software version (0x0E) query answers; None for any
+        other command."""
+        return {
+            CMD_SERIAL: b"SIMULATED0000001",
+            CMD_MODEL_NAME: self._model_name.encode("ascii", "ignore"),
+            CMD_SW_VERSION: self._sw_version.encode("ascii", "ignore"),
+        }.get(cmd)
+
+    def _lock(self, cmd: int, display_id: int, payload: bytes) -> bytes:
+        """Remote Control (0x36) or Panel Lock (0x5F): set when a value byte
+        came, then answer the value the display now holds."""
+        key, locked = LOCKS[cmd]
+        if payload:
+            self._put(display_id, key, payload[0] == locked)
+        byte = locked if self._get(display_id, key) else locked ^ 0x01
+        return self._build_ack(cmd, display_id, bytes([byte]))
+
     def handle_command(self, data: bytes) -> bytes | None:
         """Parse incoming MDC binary frames and return ACK responses.
 
@@ -426,21 +454,12 @@ class SamsungMdcSimulator(TCPSimulator):
                 cmd, display_id, bytes([NAK_UNSUPPORTED]), ack=False
             )
 
-        # ── Serial number (0x0B) — used by the discovery probe ──
-        if cmd == CMD_SERIAL:
-            return self._build_ack(
-                CMD_SERIAL, display_id, b"SIMULATED0000001"
-            )
+        if cmd in LOCKS:
+            return self._lock(cmd, display_id, payload)
 
-        # ── Identity: model name (0x8A) and software version (0x0E) ──
-        if cmd == CMD_MODEL_NAME:
-            return self._build_ack(
-                CMD_MODEL_NAME, display_id, self._model_name.encode("ascii", "ignore")
-            )
-        if cmd == CMD_SW_VERSION:
-            return self._build_ack(
-                CMD_SW_VERSION, display_id, self._sw_version.encode("ascii", "ignore")
-            )
+        identity = self._identity(cmd)
+        if identity is not None:
+            return self._build_ack(cmd, display_id, identity)
 
         # ── Status query (0x00) ──
         if cmd == CMD_STATUS:

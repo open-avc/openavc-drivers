@@ -170,6 +170,11 @@ OPCODES = {
     "sharpness": (0x00, 0x8C),
     "aspect": (0x02, 0x70),
     "picture_mode": (0x02, 0x1A),
+    # The IR lock and the key (front panel) lock, MODE SELECT. Older models
+    # have the IR lock only; one that refuses a lock answers "unsupported" and
+    # the poll stops asking it.
+    "ir_lock": (0x10, 0xD4),
+    "button_lock": (0x11, 0x6A),
 }
 OPCODE_TO_PROP = {pc: prop for prop, pc in OPCODES.items()}
 
@@ -180,7 +185,30 @@ OP_TEMP_READ = (0x02, 0x79)
 POLL_PROPS = [
     "input", "volume", "mute", "video_mute", "backlight",
     "brightness", "contrast", "sharpness", "aspect", "picture_mode",
+    "ir_lock", "button_lock",
 ]
+
+# Both lock modes: 1 UNLOCK, 2 ALL LOCK, 3 CUSTOM LOCK (set from the menu,
+# per key).
+LOCK_NAMES = {1: "unlocked", 2: "locked", 3: "custom"}
+
+# Parameters read back as a word: prop -> {value: word}.
+_WORD_PROPS = {
+    "input": INPUT_NAMES,
+    "aspect": ASPECT_NAMES,
+    "picture_mode": PICTURE_MODE_NAMES,
+    "ir_lock": LOCK_NAMES,
+    "button_lock": LOCK_NAMES,
+}
+
+# Lock Remote and Front Panel (the ``panel_lock`` config): each choice as
+# the (IR lock, key lock) values it sets. Leave as is sets nothing.
+PANEL_LOCK_VALUES = {
+    "unlocked": (1, 1),
+    "remote": (2, 1),
+    "buttons": (1, 2),
+    "both": (2, 2),
+}
 
 
 def _encode_monitor_id(monitor_id: int) -> bytes:
@@ -363,6 +391,23 @@ def _child_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
+def _lock_state_vars() -> dict[str, dict[str, Any]]:
+    """The remote and front-panel lock readings of one ``display`` child."""
+    return {
+        prop: {
+            "type": "enum",
+            "values": list(LOCK_NAMES.values()),
+            "label": label,
+            "help": f"unlocked, locked (every {keys} key), or custom (set per key on the display).",
+            "cloud_priority": "low",
+        }
+        for prop, label, keys in (
+            ("ir_lock", "Remote Lock", "remote"),
+            ("button_lock", "Front Buttons Lock", "front-panel"),
+        )
+    }
+
+
 def _display_param() -> dict[str, Any]:
     return {
         "type": "child_id",
@@ -380,7 +425,7 @@ class SharpNECDisplayDriver(BaseDriver):
         "name": "Sharp/NEC Display (External Control)",
         "manufacturer": "Sharp NEC",
         "category": "display",
-        "version": "1.0.5",
+        "version": "1.1.0",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.29.0",
         "author": "OpenAVC",
@@ -388,8 +433,9 @@ class SharpNECDisplayDriver(BaseDriver):
             "Controls Sharp/NEC professional large-format displays over "
             "the NEC External Control protocol on TCP 7142. Each Monitor "
             "ID on the daisy chain is a display child entity with power, "
-            "input, volume, mutes, picture settings, panel temperature, "
-            "and self-diagnosis status. Includes a raw opcode escape "
+            "input, volume, mutes, picture settings, remote and front-panel "
+            "locks, panel temperature, and self-diagnosis status. Includes a "
+            "raw opcode escape "
             "hatch for the full protocol surface."
         ),
         "source_url": (
@@ -484,6 +530,7 @@ class SharpNECDisplayDriver(BaseDriver):
             "port": DEFAULT_PORT,
             "display_ids": "1",
             "poll_interval": 20,
+            "panel_lock": "leave",
         },
         "config_schema": {
             "host": {"type": "string", "required": True, "label": "IP Address"},
@@ -517,6 +564,26 @@ class SharpNECDisplayDriver(BaseDriver):
                     "recommended)."
                 ),
             },
+            "panel_lock": {
+                "type": "enum",
+                "default": "leave",
+                "label": "Lock Remote and Front Panel",
+                "values": [
+                    {"value": "leave", "label": "Leave as is"},
+                    {"value": "unlocked", "label": "Unlocked"},
+                    {"value": "remote", "label": "Remote only"},
+                    {"value": "buttons", "label": "Front buttons only"},
+                    {"value": "both", "label": "Remote and front buttons"},
+                ],
+                "description": (
+                    "Stops people changing a display from its remote or its "
+                    "own buttons. Sent to every display on the chain each "
+                    "time one is seen turned on, the first poll included. "
+                    "Leave as is sends nothing. Older models lock the remote "
+                    "only. Lock both only where the control system turns "
+                    "the displays on and off."
+                ),
+            },
         },
         "state_variables": {
             "display_count": {"type": "integer", "label": "Displays"},
@@ -531,7 +598,7 @@ class SharpNECDisplayDriver(BaseDriver):
                     "max": MONITOR_ID_MAX,
                     "pad_width": 3,
                 },
-                "state_variables": _child_state_vars(),
+                "state_variables": {**_child_state_vars(), **_lock_state_vars()},
                 "summary_fields": ["power", "input", "volume"],
                 "label_field": "label",
             },
@@ -772,6 +839,9 @@ class SharpNECDisplayDriver(BaseDriver):
         self._unsupported: set[tuple[int, int, int]] = set()
         # Rotates the slow diagnostics read across poll cycles.
         self._poll_cycle = 0
+        # Monitor IDs the chosen panel lock was sent to since they last
+        # read on. Cleared on every connect.
+        self._lock_sent: set[int] = set()
 
     # ── Roster ──
 
@@ -810,6 +880,7 @@ class SharpNECDisplayDriver(BaseDriver):
         self._unsupported = set()
         self._quiet_until = 0.0
         self._poll_cycle = 0
+        self._lock_sent = set()
 
     def _transport_kwargs(
         self, transport_type: str, kwargs: dict[str, Any]
@@ -1020,18 +1091,13 @@ class SharpNECDisplayDriver(BaseDriver):
 
     @staticmethod
     def _decode_prop(prop: str, value: int) -> dict[str, Any]:
-        if prop == "input":
-            return {"input": INPUT_NAMES.get(value, f"code_{value}")}
+        names = _WORD_PROPS.get(prop)
+        if names is not None:
+            return {prop: names.get(value, f"code_{value}")}
         if prop == "mute":
             return {"mute": value == 1}
         if prop == "video_mute":
             return {"video_mute": value == 1}
-        if prop == "aspect":
-            return {"aspect": ASPECT_NAMES.get(value, f"code_{value}")}
-        if prop == "picture_mode":
-            return {
-                "picture_mode": PICTURE_MODE_NAMES.get(value, f"code_{value}")
-            }
         return {prop: value}
 
     def _parse_command_reply(
@@ -1158,6 +1224,7 @@ class SharpNECDisplayDriver(BaseDriver):
         self.set_child_state_batch("display", monitor_id, self.child_fault())
         try:
             power_mode = reply.get("value")
+            await self._hold_panel_lock(monitor_id, power_mode == 1)
 
             # Parameter reads are only meaningful when the panel is on;
             # standby-class states answer with junk or errors on many
@@ -1192,6 +1259,27 @@ class SharpNECDisplayDriver(BaseDriver):
                 f"[{self.device_id}] Display {monitor_id} stopped "
                 "answering mid-poll"
             )
+
+    async def _hold_panel_lock(self, monitor_id: int, on: bool) -> None:
+        """Send the chosen panel lock to a display that reads on, once until
+        it is next seen off. Leave as is sends nothing. Parameters are read
+        only on a panel that is on, so a display in standby gets it when it
+        turns on. A refusal is logged; the poll carries on."""
+        if not on:
+            self._lock_sent.discard(monitor_id)
+            return
+        values = PANEL_LOCK_VALUES.get(str(self.config.get("panel_lock", "leave")))
+        if values is None or monitor_id in self._lock_sent:
+            return
+        self._lock_sent.add(monitor_id)
+        for prop, value in zip(("ir_lock", "button_lock"), values):
+            page, code = OPCODES[prop]
+            reply = await self._set_param(monitor_id, page, code, value)
+            if reply.get("result") != "00":
+                log.warning(
+                    f"[{self.device_id}] Display {monitor_id} refused the "
+                    f"{prop.replace('_', ' ')} (unsupported on this model)"
+                )
 
     # ── Commands ──
 

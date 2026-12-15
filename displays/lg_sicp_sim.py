@@ -102,6 +102,20 @@ _LEVEL_FIELD = {
     "mg": "backlight",
 }
 
+# IR Operation (tp) and Local Key Operation (to): 00 unlocks every key, 01
+# locks every key but power, 02 locks every key.
+KEY_LOCK_WORDS = {"00": "unlocked", "01": "all_but_power", "02": "all"}
+KEY_LOCK_DATA = {word: data for data, word in KEY_LOCK_WORDS.items()}
+_KEY_LOCK_FIELD = {"tp": "ir_lock", "to": "button_lock"}
+
+# Read-only queries: the field each answers and how its value is written.
+_READ_ONLY = {
+    "dn": ("temperature", lambda v: format(int(v), "02X")),  # hex Celsius
+    "dl": ("usage_hours", lambda v: format(int(v), "02X")),  # hex hours
+    "fy": ("serial_number", str),  # ASCII
+    "fz": ("software_version", str),  # ASCII
+}
+
 DEFAULT_DISPLAY = {
     "power": "off",
     "input": "HDMI 1",
@@ -120,6 +134,8 @@ DEFAULT_DISPLAY = {
     "aspect_ratio": "16:9",
     "energy_saving": "Off",
     "key_lock": False,
+    "ir_lock": "unlocked",
+    "button_lock": "unlocked",
     "temperature": 38,
     "usage_hours": 1234,
     "serial_number": "SIM0LG0000001",
@@ -199,6 +215,10 @@ class LgSicpSimulator(TCPSimulator):
                 "options": list(ENERGY_CODES.values()),
             },
             {"type": "toggle", "key": "key_lock", "label": "Remote/Key Lock"},
+            {"type": "select", "key": "ir_lock", "label": "IR Remote Lock",
+             "options": list(KEY_LOCK_DATA)},
+            {"type": "select", "key": "button_lock", "label": "Front Buttons Lock",
+             "options": list(KEY_LOCK_DATA)},
         ],
     }
 
@@ -294,6 +314,15 @@ class LgSicpSimulator(TCPSimulator):
             + echo.encode("ascii")
             + b"x"
         )
+
+    def _key_lock(self, field: str, set_id: int, data: str) -> tuple[bool, str]:
+        """Read (FF) or set (00/01/02) one of the two key locks."""
+        if data == "FF":
+            return True, KEY_LOCK_DATA.get(self._get(set_id, field), "00")
+        if data in KEY_LOCK_WORDS:
+            self._put(set_id, field, KEY_LOCK_WORDS[data])
+            return True, data
+        return False, data
 
     def _apply(self, cmd: str, set_id: int, payload: str) -> tuple[bool, str]:
         """Apply one command to one display. Returns (ok, echo_data)."""
@@ -402,6 +431,10 @@ class LgSicpSimulator(TCPSimulator):
                 return True, data
             return False, data
 
+        # ── IR Operation (tp) / Local Key Operation (to) ──
+        if cmd in _KEY_LOCK_FIELD:
+            return self._key_lock(_KEY_LOCK_FIELD[cmd], set_id, data)
+
         # ── IR key passthrough (mc) — ack only, no state model ──
         if cmd == "mc":
             if len(data) == 2:
@@ -415,23 +448,10 @@ class LgSicpSimulator(TCPSimulator):
                 return True, "02" + ("01" if present else "00")
             return False, data
 
-        # ── Health block ──
-        if cmd == "dn":  # internal temperature, hex Celsius
-            if data == "FF":
-                return True, format(int(self._get(set_id, "temperature")), "02X")
-            return False, data
-        if cmd == "dl":  # elapsed hours, hex
-            if data == "FF":
-                return True, format(int(self._get(set_id, "usage_hours")), "02X")
-            return False, data
-        if cmd == "fy":  # serial number, ASCII
-            if data == "FF":
-                return True, str(self._get(set_id, "serial_number"))
-            return False, data
-        if cmd == "fz":  # software version, ASCII
-            if data == "FF":
-                return True, str(self._get(set_id, "software_version"))
-            return False, data
+        # ── Health block and identity: read only ──
+        if cmd in _READ_ONLY and data == "FF":
+            field, render = _READ_ONLY[cmd]
+            return True, render(self._get(set_id, field))
 
         # Unknown command: NG (models a display that doesn't support it).
         return False, data

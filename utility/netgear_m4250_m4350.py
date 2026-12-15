@@ -1610,14 +1610,25 @@ def _port_param() -> dict[str, Any]:
             "label": "Port"}
 
 
-def _force_param() -> dict[str, Any]:
-    """The opt-out for the uplink guard, for somebody who does mean to cut a
-    port with a switch behind it, having been told what is there."""
-    return {
+# Reboot's restart window: the bench M4250-10G2F-PoE+ (13.0.4.7) answered
+# again 74 s after a reload.
+_RELOAD_SECONDS = 90
+
+
+def _cut_command(label: str, help_text: str) -> dict[str, Any]:
+    """A port command the uplink guard holds, with the Force opt-out for
+    somebody who does mean to cut a port with a switch behind it."""
+    force = {
         "type": "boolean", "default": False, "label": "Force",
         "help": "Cut the port even when it looks like an uplink rather than an "
                 "endpoint. Read the refusal first: it says how many devices "
                 "are behind the port.",
+    }
+    return {
+        "label": label,
+        "params": {"port": _port_param(), "force": force},
+        "help": f"{help_text} Refuses on a port with several devices behind "
+                f"it, which is an uplink rather than an endpoint.",
     }
 
 
@@ -1627,9 +1638,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "label": "Reboot Switch",
             "params": {},
             "help": "Reload the switch (all connections drop while it restarts).",
-            # Measured on the bench M4250-10G2F-PoE+ (13.0.4.7): answering
-            # again 74 s after the reload.
-            "restarts_device_for": 90,
+            "restarts_device_for": _RELOAD_SECONDS,
         },
         "save_config": {
             "label": "Save Configuration",
@@ -1646,13 +1655,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "params": {"port": _port_param()},
             "help": "Turn PoE on for the port.",
         },
-        "poe_disable_port": {
-            "label": "Disable PoE on Port",
-            "params": {"port": _port_param(), "force": _force_param()},
-            "help": "Turn PoE off for the port. The attached device loses "
-                    "power. Refuses on a port with several devices behind it, "
-                    "which is an uplink rather than an endpoint.",
-        },
+        "poe_disable_port": _cut_command(
+            "Disable PoE on Port", "Turn PoE off for the port. The attached device loses power."),
         "poe_reset_all": {
             "label": "Reset All PoE Ports",
             "confirm": "Power-cycles PoE on every port, so every powered device restarts.",
@@ -1664,13 +1668,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "params": {"port": _port_param()},
             "help": "Bring the port up (no shutdown).",
         },
-        "port_disable": {
-            "label": "Disable Port",
-            "params": {"port": _port_param(), "force": _force_param()},
-            "help": "Shut the port down. Traffic and PoE both stop. Refuses on "
-                    "a port with several devices behind it, which is an uplink "
-                    "rather than an endpoint.",
-        },
+        "port_disable": _cut_command(
+            "Disable Port", "Shut the port down. Traffic and PoE both stop."),
         "set_poe_priority": {
             "label": "Set PoE Priority",
             "params": {

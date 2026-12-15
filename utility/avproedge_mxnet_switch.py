@@ -432,6 +432,20 @@ def parse_igmp_groups(text: str) -> list[dict[str, str]]:
     return rows
 
 
+def _unrestored_poe(iface: str, cut_answered: bool, restore_exc: Exception) -> str:
+    """What a PoE cycle whose restore could not be delivered left behind."""
+    if cut_answered:
+        left = (f"PoE was cut on Ethernet{iface} and the command to restore it "
+                f"could not be delivered ({restore_exc}). That port is most "
+                f"likely still disabled and whatever it powers is still off.")
+    else:
+        left = (f"PoE on Ethernet{iface} may be off: the switch did not answer "
+                f"the command that cuts it, and the command to restore it could "
+                f"not be delivered ({restore_exc}).")
+    return (f"{left} Reach the switch another way and run 'power inline enable' "
+            f"on Ethernet{iface}.")
+
+
 def _force_param() -> dict[str, Any]:
     """Opt-out for the uplink guard below.
 
@@ -613,7 +627,7 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
         "name": "AVPro Edge MXnet Network Switch",
         "manufacturer": "AVPro Edge",
         "category": "utility",
-        "version": "1.3.2",
+        "version": "1.3.3",
         "author": "OpenAVC",
         # Above the computed floor (0.24.0, from `web_ui`) on purpose: SSH is
         # the default from 1.3.0, and 0.39.0 is the first platform with an SSH
@@ -1487,33 +1501,34 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
         cid = int(params["port"])
         off_seconds = max(1, min(60, _to_int(
             self.config.get("poe_cycle_seconds", 4), 4)))
+        if not self.transport or not self.transport.connected:
+            raise ConnectionError(f"[{self.device_id}] Not connected")
         await self._refuse_if_uplink(iface, params, "Power-cycling PoE")
-        await self._interface_config(iface, ["no power inline enable"])
-        self.set_child_state_batch("port", cid, {
-            "poe_admin": "disabled", "poe_status": "off", "poe_power_w": 0.0,
-        })
+        cut_answered = False
         try:
+            # Inside the try: a cut the switch never answers may still have
+            # landed, so the restore below is sent whatever the cut's reply.
+            await self._interface_config(iface, ["no power inline enable"])
+            cut_answered = True
+            self.set_child_state_batch("port", cid, {
+                "poe_admin": "disabled", "poe_status": "off", "poe_power_w": 0.0,
+            })
             await asyncio.sleep(off_seconds)
         finally:
             # Restore power even if the wait is cancelled — leaving an endpoint
             # dark because a task was torn down would be the worst outcome here.
             #
-            # The restore can also fail to ARRIVE, which is the case this block
-            # used to get wrong: cut the port the control session runs over and
-            # there is no longer a path to send it down. Reporting that as a
-            # plain command failure reads as "nothing happened" to somebody who
-            # just watched the endpoint go dark, so it says what was left and
-            # where instead.
+            # The restore can also fail to ARRIVE: cut the port the control
+            # session runs over and there is no longer a path to send it down.
+            # Reporting that as a plain command failure reads as "nothing
+            # happened" to somebody who just watched the endpoint go dark, so
+            # it says what was left and where instead.
             try:
                 await self._interface_config(iface, ["power inline enable"])
                 self.set_child_state_batch("port", cid, {"poe_admin": "enabled"})
             except Exception as restore_exc:
                 raise CommandPartialError(
-                    f"PoE was cut on Ethernet{iface} and the command to "
-                    f"restore it could not be delivered ({restore_exc}). That "
-                    f"port is most likely still disabled and whatever it powers "
-                    f"is still off. Reach the switch another way and run "
-                    f"'power inline enable' on Ethernet{iface}."
+                    _unrestored_poe(iface, cut_answered, restore_exc)
                 ) from restore_exc
         return f"PoE power-cycled on {iface} ({off_seconds}s off)"
 

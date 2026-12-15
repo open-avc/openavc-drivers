@@ -43,7 +43,7 @@ def _seed_ports() -> dict[str, dict]:
             "poe_capable": True, "poe_admin": "Enable", "poe_status": "Searching",
             "poe_power_mw": 0, "poe_class": "Unknown", "poe_current": 0,
             "poe_voltage": 0, "poe_priority": "Low", "description": "",
-            "media": "RJ45", "vlan": "1",
+            "media": "RJ45", "vlan": "1", "macs": [],
         }
     # 1/0/1: camera delivering power; 1/0/2: display delivering power.
     ports["1/0/1"].update(link="Up", speed="1000 Full", poe_status="Delivering Power",
@@ -54,6 +54,12 @@ def _seed_ports() -> dict[str, dict]:
                           poe_voltage=53, poe_priority="High",
                           description="Display Left", vlan="20")
     ports["1/0/3"].update(link="Up", speed="1000 Full", description="AP Lobby")
+    # The addresses learned on each port: one device on each endpoint, the
+    # rest of the network behind the uplink (what the driver's uplink guard
+    # reads before it cuts a port).
+    ports["1/0/1"]["macs"] = ["00:FC:E3:90:01:0F"]
+    ports["1/0/2"]["macs"] = ["B8:27:EB:11:22:33"]
+    ports["1/0/3"]["macs"] = ["B0:7F:B9:00:00:03"]
     # SFP uplinks (non-PoE).
     ports["1/0/49"] = {
         "admin": "Enable", "link": "Up", "speed": "10G Full",
@@ -61,9 +67,11 @@ def _seed_ports() -> dict[str, dict]:
         "poe_power_mw": 0, "poe_class": "Unknown", "poe_current": 0,
         "poe_voltage": 0, "poe_priority": "Low", "description": "Uplink",
         "media": "SFP+", "vlan": "1",
+        "macs": ["02:00:00:00:01:01", "02:00:00:00:01:02", "02:00:00:00:01:03",
+                 "02:00:00:00:01:04", "02:00:00:00:01:05"],
     }
     ports["1/0/50"] = dict(ports["1/0/49"], link="Down", speed="",
-                           description="", media="SFP+")
+                           description="", media="SFP+", macs=[])
     return ports
 
 
@@ -426,6 +434,8 @@ class NetgearM4250M4350Simulator(TCPSimulator):
                 f"Total CPU Utilization   {float(s.get('cpu_5s', 0)):.2f}%  "
                 f"{float(s.get('cpu_60s', 0)):.2f}%   {float(s.get('cpu_300s', 0)):.2f}%"
             )
+        if low.startswith("show mac-addr-table interface "):
+            return self._render_mac_table(ports.get(low.rsplit(" ", 1)[1], {}))
         if low.startswith("show lldp remote-device"):
             return _tbl(
                 [("Intf", 9), ("RemID", 7), ("ChassisID", 20), ("PortID", 20),
@@ -448,6 +458,21 @@ class NetgearM4250M4350Simulator(TCPSimulator):
                 [("Intf", 9), ("Color", 10), ("Profile", 14)],
                 [("1/0/1", "Blue", "Dante"), ("1/0/2", "Green", "NDI")])
         return ""
+
+    def _render_mac_table(self, port: dict) -> str:
+        """`show mac-addr-table interface <slot/port>` as the M4250 prints it
+        (13.0.4.7): the switch-wide count, then one row per address."""
+        total = sum(len(p.get("macs", [])) for p in self._ports.values())
+        rows = "".join(
+            f"{mac}     {port.get('vlan', '1')}        Learned\r\n"
+            for mac in port.get("macs", [])
+        )
+        return (
+            f"\r\nAddress Entries Currently in Use............... {total}\r\n\r\n"
+            "   MAC Address      VLAN ID      Status\r\n"
+            "-----------------  ---------  ------------\r\n"
+            f"{rows}"
+        )
 
     def _render_cablestatus(self, line: str) -> str:
         return (

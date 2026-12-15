@@ -45,6 +45,11 @@ from openavc.drivers.base import BaseDriver, ConnectionFaultError
 from openavc.transport.tcp import TCPTransport  # the Enable SSH wizard opens its own telnet session
 from openavc.utils.logger import get_logger
 
+try:
+    from openavc.drivers.base import CommandRefusedError
+except ImportError:  # OpenAVC before 0.37.1
+    CommandRefusedError = RuntimeError
+
 log = get_logger(__name__)
 
 # Strip ANSI/VT escape sequences a PTY session can emit.
@@ -449,6 +454,19 @@ def parse_lldp_remote(text: str) -> dict[str, dict[str, Any]]:
     return out
 
 
+# One learned address row of `show mac-addr-table interface <slot/port>`:
+# "78:2D:7E:16:8D:45     1        Learned".
+_MAC_ROW_RE = re.compile(r"^\s*((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+\d+\s+\S", re.M)
+
+
+def parse_mac_table(text: str) -> list[str]:
+    """show mac-addr-table interface <slot/port> -> the MACs learned there.
+
+    The header's "Address Entries Currently in Use" counts the whole switch,
+    so only the rows are counted."""
+    return [m.group(1).upper() for m in _MAC_ROW_RE.finditer(text)]
+
+
 def parse_cablestatus(text: str) -> dict[str, str]:
     """cablestatus <iface> -> cable diagnostic result."""
     kv = _kv(text)
@@ -539,7 +557,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         "name": "NETGEAR M4250 / M4350 AV Line Switch",
         "manufacturer": "NETGEAR",
         "category": "utility",
-        "version": "1.4.12",
+        "version": "1.5.0",
         "author": "OpenAVC",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # local_address(), which binds the Enable SSH wizard's own telnet
@@ -1446,12 +1464,46 @@ class NetgearM4250M4350Driver(BaseDriver):
         if not iface:
             raise ValueError(f"Port {cid} is not a known interface")
         spec = _PORT_COMMANDS[command]
+        if cuts := spec.get("cuts"):
+            await self._refuse_if_uplink(iface, params, cuts)
         lines = [line.format(**params) for line in spec["lines"]]
         resp = await self._interface_config(iface, lines)
         # Optimistic state so the UI reflects the change before the next poll.
         if spec.get("optimistic"):
             self.set_child_state_batch("port", cid, spec["optimistic"](params))
         return resp
+
+    async def _refuse_if_uplink(self, iface: str, params: dict[str, Any], what: str) -> None:
+        """Stop a power or link cut on a port with several devices behind it.
+
+        A port with more than one learned address has a switch, a router or
+        the building LAN on its far side, and that is the path this driver's
+        own session reaches the switch over: cut it and nothing can undo it
+        remotely. The table is read fresh, at the moment of the cut. Fails
+        OPEN: a table that cannot be read lets the command run, as a refusal
+        on every unfamiliar reply would be worse than the hazard.
+
+        Seen on the bench M4250-10G2F-PoE+ (13.0.4.7): the uplink port held
+        41 learned addresses, an endpoint port one, an empty port none.
+        """
+        if params.get("force"):
+            return
+        try:
+            macs = parse_mac_table(
+                await self._send_request(f"show mac-addr-table interface {iface}"))
+        except Exception as exc:  # noqa: BLE001 - fails open, see above
+            log.warning("[%s] Could not read the MAC table before %s on %s: %s",
+                        self.device_id, what, iface, exc)
+            return
+        if len(macs) < 2:
+            return
+        raise CommandRefusedError(
+            f"Port {iface} has {len(macs)} devices behind it, so it is an uplink "
+            f"rather than an endpoint port. {what} there can cut this switch's "
+            f"own path back to OpenAVC, and nothing would be able to undo it "
+            f"remotely. Pick the port the endpoint is on, or set Force to do it "
+            f"anyway."
+        )
 
     async def _reboot(self) -> str:
         """reload, answering the confirmation prompt."""
@@ -1527,6 +1579,7 @@ _PORT_COMMANDS: dict[str, dict[str, Any]] = {
         "optimistic": lambda p: {"poe_admin": "enabled"},
     },
     "poe_disable_port": {
+        "cuts": "Turning PoE off",
         "lines": ["no poe"],
         "optimistic": lambda p: {"poe_admin": "disabled", "poe_status": "Disabled"},
     },
@@ -1535,6 +1588,7 @@ _PORT_COMMANDS: dict[str, dict[str, Any]] = {
         "optimistic": lambda p: {"admin_status": "enabled"},
     },
     "port_disable": {
+        "cuts": "Shutting the port down",
         "lines": ["shutdown"],
         "optimistic": lambda p: {"admin_status": "disabled", "link_status": "down"},
     },
@@ -1556,12 +1610,26 @@ def _port_param() -> dict[str, Any]:
             "label": "Port"}
 
 
+def _force_param() -> dict[str, Any]:
+    """The opt-out for the uplink guard, for somebody who does mean to cut a
+    port with a switch behind it, having been told what is there."""
+    return {
+        "type": "boolean", "default": False, "label": "Force",
+        "help": "Cut the port even when it looks like an uplink rather than an "
+                "endpoint. Read the refusal first: it says how many devices "
+                "are behind the port.",
+    }
+
+
 def _build_commands() -> dict[str, dict[str, Any]]:
     return {
         "reboot": {
             "label": "Reboot Switch",
             "params": {},
             "help": "Reload the switch (all connections drop while it restarts).",
+            # Measured on the bench M4250-10G2F-PoE+ (13.0.4.7): answering
+            # again 74 s after the reload.
+            "restarts_device_for": 90,
         },
         "save_config": {
             "label": "Save Configuration",
@@ -1580,8 +1648,10 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         },
         "poe_disable_port": {
             "label": "Disable PoE on Port",
-            "params": {"port": _port_param()},
-            "help": "Turn PoE off for the port.",
+            "params": {"port": _port_param(), "force": _force_param()},
+            "help": "Turn PoE off for the port. The attached device loses "
+                    "power. Refuses on a port with several devices behind it, "
+                    "which is an uplink rather than an endpoint.",
         },
         "poe_reset_all": {
             "label": "Reset All PoE Ports",
@@ -1596,8 +1666,10 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         },
         "port_disable": {
             "label": "Disable Port",
-            "params": {"port": _port_param()},
-            "help": "Shut the port down.",
+            "params": {"port": _port_param(), "force": _force_param()},
+            "help": "Shut the port down. Traffic and PoE both stop. Refuses on "
+                    "a port with several devices behind it, which is an uplink "
+                    "rather than an endpoint.",
         },
         "set_poe_priority": {
             "label": "Set PoE Priority",

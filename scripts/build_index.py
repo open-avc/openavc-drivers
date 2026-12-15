@@ -1123,6 +1123,23 @@ def _entry_or_errors(
         return None, [f"{rel}: {e}"]
 
 
+def _unsaid_by_the_platform(entry_errors: list[str], contract_errors: list[str], rel: str) -> list[str]:
+    """The entry check's lines for fields the platform's rules did not name.
+
+    Both hold some fields to one rule (a category, a version, a source_url, a
+    tag, a port); the platform's sentence says what to write, so a field is
+    named once, in its words."""
+    named = {_field_of(line, rel) for line in contract_errors}
+    return [line for line in entry_errors if _field_of(line, rel) not in named]
+
+
+def _field_of(line: str, rel: str) -> str:
+    """The top-level field a "<rel>: <place>: <sentence>" line is about
+    (``tags`` for ``tags[0]``)."""
+    place = line[len(rel) + 2:].split(":", 1)[0]
+    return re.split(r"[.\[]", place, maxsplit=1)[0]
+
+
 def _check_drivers(
     inputs: _BuildInputs, repo_root: Path, contract: ContractReport
 ) -> tuple[list[DriverEntry], list[str]]:
@@ -1140,8 +1157,9 @@ def _check_drivers(
         entry, entry_errors = _entry_or_errors(filepath, data, repo_root, rel)
         if entry is not None:
             entries.append(entry)
-        errors.extend(entry_errors)
-        errors.extend(contract.check(filepath, rel, data))
+        contract_errors = contract.check(filepath, rel, data)
+        errors.extend(_unsaid_by_the_platform(entry_errors, contract_errors, rel))
+        errors.extend(contract_errors)
         disc_errors, normalized = validate_discovery_block(
             rel, data, yaml_dir=filepath.parent,
         )

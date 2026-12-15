@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -296,9 +297,9 @@ def test_check_fails_when_a_driver_changed_without_a_rebuild(tmp_path: Path) -> 
     "field,bad_value,expected_substring",
     [
         ("id", "My_Driver", "can use only lowercase letters, digits and underscores"),
-        ("category", "phasers", "must be one of"),
-        ("transport", "bluetooth", "must be one of"),
-        ("version", "1.0", "valid semver"),
+        ("category", "phasers", "category: must be 'projector'"),
+        ("transport", "bluetooth", "transport: must be 'tcp'"),
+        ("version", "1.0", "version: must be a version written as three numbers"),
         ("source_url", "see-the-manual", "http://"),
     ],
 )
@@ -1468,6 +1469,24 @@ def test_the_rejection_is_reported_once(tmp_path: Path) -> None:
     _, _, err = _run(tmp_path, "--check")
 
     assert err.count("min_platform_version is") == 1, err
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("category", "nope"), ("version", "1.0"), ("source_url", "ftp://x"), ("tags", ["Video Wall"]), ("ports", [70000])],
+)
+def test_a_field_both_checks_refuse_is_named_once(tmp_path: Path, field: str, value: Any) -> None:
+    """The catalog's entry check and the platform's rules hold some fields
+    to the same rule; the author hears the platform's sentence alone."""
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path, overrides={field: value})
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    lines = [line for line in err.splitlines() if f": {field}" in line]
+    assert len(lines) == 1, err
+    assert "Value error" not in lines[0], err
 
 
 def test_a_gated_field_with_no_declaration_is_rejected(tmp_path: Path) -> None:

@@ -15,5 +15,8 @@ the OpenAVC platform itself, report it privately in the
 [openavc repository](https://github.com/open-avc/openavc/security) instead.
 
 Include what you found, how to reproduce it, and which driver and version is
-affected. We will respond as quickly as we can, and we are happy to credit
-you for the find if you want.
+affected.
+
+How a report is handled, including response times and how a fix is
+announced, is in the
+[OpenAVC security policy](https://github.com/open-avc/openavc/security/policy).

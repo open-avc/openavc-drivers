@@ -151,7 +151,7 @@
         "discovery.ssdp device_type must be a non-empty string"
       ],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '.', 'txt': {}}], 'ssdp': [{'device_type': '', 'fields': {}}], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': True, 'has_python': True, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [{'device_type': '', 'fields': {}}], 'amx_ddp': [], 'has_tcp_probe': True, 'has_udp_probe': True, 'has_python': True, 'hostname': []}",
       "stderr": ""
     },
     "extract_group_bool": {
@@ -368,7 +368,7 @@
       "errors": [
         "audio/acme_widget.avcdriver: discovery.requires is read from platform 0.23.0, and a release before it refuses the whole driver over it, but min_platform_version is not declared. Add min_platform_version: \"0.23.0\"."
       ],
-      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {'model': 'W'}}], 'ssdp': [{'device_type': 'urn:acme', 'fields': {'model': 'W'}}], 'amx_ddp': [{'make': 'Acme', 'model_pattern': 'W*'}], 'has_tcp_probe': True, 'has_udp_probe': True, 'has_python': True, 'hostname': ['^acme']}",
+      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {'model': 'W'}, 'instance_pattern': None}], 'ssdp': [{'device_type': 'urn:acme', 'fields': {'model': 'W'}}], 'amx_ddp': [{'make': 'Acme', 'model_pattern': 'W*'}], 'has_tcp_probe': True, 'has_udp_probe': True, 'has_python': True, 'hostname': ['^acme']}",
       "stderr": ""
     },
     "generic_exempt": {
@@ -440,13 +440,13 @@
     "mdns_cross_vendor_none": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_cross_vendor_ok": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_empty_list": {
@@ -460,16 +460,16 @@
         "discovery.mdns service must be a non-empty string"
       ],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_list_mixed": {
       "contract": [
-        "discovery.mdns entry must be a service-type string or a {service, txt, cross_vendor} mapping, got int",
+        "discovery.mdns entry must be a service-type string or a {service, txt, instance_pattern, cross_vendor} mapping, got int",
         "discovery.mdns service must be a non-empty string"
       ],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}, {'service': '_b._tcp.', 'txt': {}}, {'service': '.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}, {'service': '_b._tcp.', 'txt': {}, 'instance_pattern': None}, {'service': '.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_mapping_no_service": {
@@ -499,7 +499,7 @@
     "mdns_mapping_txt": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {'model': 'X1', 'n': '2'}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {'model': 'X1', 'n': '2'}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_mapping_txt_list": {
@@ -513,7 +513,7 @@
     "mdns_mapping_txt_none": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_mapping_unknown": {
@@ -521,7 +521,7 @@
         "discovery.mdns entry has unknown keys: ['a', 'name']"
       ],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_mapping_unknown_no_service": {
@@ -541,7 +541,7 @@
     },
     "mdns_number": {
       "contract": [
-        "discovery.mdns entry must be a service-type string or a {service, txt, cross_vendor} mapping, got int"
+        "discovery.mdns entry must be a service-type string or a {service, txt, instance_pattern, cross_vendor} mapping, got int"
       ],
       "errors": [],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
@@ -550,13 +550,13 @@
     "mdns_string": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "mdns_string_upper": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_acme._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "no_block": {
@@ -847,7 +847,7 @@
     },
     "signal_bad_mdns_entry_only": {
       "contract": [
-        "discovery.mdns entry must be a service-type string or a {service, txt, cross_vendor} mapping, got int"
+        "discovery.mdns entry must be a service-type string or a {service, txt, instance_pattern, cross_vendor} mapping, got int"
       ],
       "errors": [],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
@@ -924,7 +924,7 @@
     "signal_only_mdns": {
       "contract": [],
       "errors": [],
-      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
+      "normalized": "{'mdns': [{'service': '_a._tcp.', 'txt': {}, 'instance_pattern': None}], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
       "stderr": ""
     },
     "signal_only_oui": {
@@ -2011,7 +2011,7 @@
     "host_bad_fingerprints_do_not_count": {
       "collisions": [],
       "errors": [
-        "audio/driver_0.avcdriver: discovery.mdns entry must be a service-type string or a {service, txt, cross_vendor} mapping, got int",
+        "audio/driver_0.avcdriver: discovery.mdns entry must be a service-type string or a {service, txt, instance_pattern, cross_vendor} mapping, got int",
         "audio/driver_0.avcdriver: discovery.ssdp.device_type must be a non-empty string",
         "audio/driver_0.avcdriver: discovery.amx_ddp entry must be a mapping, got str",
         "audio/driver_0.avcdriver: discovery uses discovery.ssdp[0].model, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
@@ -2111,17 +2111,34 @@
       "locator": [],
       "stderr": ""
     },
+    "mdns_different_instance_patterns": {
+      "collisions": [],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\".",
+        "audio/driver_1.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\"."
+      ],
+      "locator": [],
+      "stderr": ""
+    },
     "mdns_filtered_then_unfiltered": {
       "collisions": [
-        "Signal collision on mdns:_a._tcp.: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
+        "Signal collision on mdns:_a._tcp.: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
       ],
       "errors": [],
       "locator": [],
       "stderr": ""
     },
+    "mdns_instance_pattern_and_txt_filter_differ": {
+      "collisions": [],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\"."
+      ],
+      "locator": [],
+      "stderr": ""
+    },
     "mdns_refused_claim_not_recorded": {
       "collisions": [
-        "Signal collision on mdns:_a._tcp.: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
+        "Signal collision on mdns:_a._tcp.: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
       ],
       "errors": [],
       "locator": [],
@@ -2159,6 +2176,17 @@
       "locator": [],
       "stderr": ""
     },
+    "mdns_same_instance_pattern": {
+      "collisions": [
+        "Signal collision: mdns:_a._tcp. claimed by both 'acme_a' (audio/driver_0.avcdriver) and 'acme_b' (audio/driver_1.avcdriver)"
+      ],
+      "errors": [
+        "audio/driver_0.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\".",
+        "audio/driver_1.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\"."
+      ],
+      "locator": [],
+      "stderr": ""
+    },
     "mdns_same_service": {
       "collisions": [
         "Signal collision: mdns:_a._tcp. claimed by both 'acme_a' (audio/driver_0.avcdriver) and 'acme_b' (audio/driver_1.avcdriver)"
@@ -2177,8 +2205,8 @@
     },
     "mdns_three_way": {
       "collisions": [
-        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)",
-        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter, which would shadow 'acme_c''s filtered claim (audio/driver_2.avcdriver)",
+        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)",
+        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_c''s filtered claim (audio/driver_2.avcdriver)",
         "Signal collision: mdns:_a._tcp. claimed by both 'acme_a' (audio/driver_0.avcdriver) and 'acme_d' (audio/driver_3.avcdriver)"
       ],
       "errors": [],
@@ -2187,16 +2215,26 @@
     },
     "mdns_three_way_filtered_first": {
       "collisions": [
-        "Signal collision on mdns:_a._tcp.: 'acme_c' (audio/driver_2.avcdriver) claims it without a TXT filter, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)",
+        "Signal collision on mdns:_a._tcp.: 'acme_c' (audio/driver_2.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)",
         "Signal collision: mdns:_a._tcp. claimed by both 'acme_b' (audio/driver_1.avcdriver) and 'acme_d' (audio/driver_3.avcdriver)"
       ],
       "errors": [],
       "locator": [],
       "stderr": ""
     },
+    "mdns_unfiltered_beside_instance_pattern": {
+      "collisions": [
+        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
+      ],
+      "errors": [
+        "audio/driver_1.avcdriver: discovery uses discovery.mdns.instance_pattern, which needs platform 0.42.1, but min_platform_version is not declared. Add requires: \"0.42.1\" to the discovery block, so a release before 0.42.1 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.42.1\"."
+      ],
+      "locator": [],
+      "stderr": ""
+    },
     "mdns_unfiltered_then_filtered": {
       "collisions": [
-        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
+        "Signal collision on mdns:_a._tcp.: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
       ],
       "errors": [],
       "locator": [],
@@ -2241,7 +2279,7 @@
     },
     "ssdp_filtered_then_unfiltered": {
       "collisions": [
-        "Signal collision on ssdp:urn:a: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
+        "Signal collision on ssdp:urn:a: 'acme_b' (audio/driver_1.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_a''s filtered claim (audio/driver_0.avcdriver)"
       ],
       "errors": [
         "audio/driver_0.avcdriver: discovery uses discovery.ssdp.friendly_name, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."
@@ -2276,7 +2314,7 @@
     },
     "ssdp_unfiltered_shadows": {
       "collisions": [
-        "Signal collision on ssdp:urn:a: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
+        "Signal collision on ssdp:urn:a: 'acme_a' (audio/driver_0.avcdriver) claims it without a TXT filter or instance pattern, which would shadow 'acme_b''s filtered claim (audio/driver_1.avcdriver)"
       ],
       "errors": [
         "audio/driver_1.avcdriver: discovery uses discovery.ssdp.manufacturer, which needs platform 0.23.0, but min_platform_version is not declared. Add requires: \"0.23.0\" to the discovery block, so a release before 0.23.0 still installs the driver and skips only its discovery hints, or raise min_platform_version to \"0.23.0\"."

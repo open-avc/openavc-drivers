@@ -419,6 +419,22 @@ CATALOG_CASES: list[tuple[str, list[dict]]] = [
         mdns("_a._tcp", {"model": "W"}, driver_id="acme_a"),
         mdns("_a._tcp", {"model": "X"}, driver_id="acme_b"),
     ]),
+    ("mdns_different_instance_patterns", [
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeHub"}}, driver_id="acme_a"),
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeRelay"}}, driver_id="acme_b"),
+    ]),
+    ("mdns_same_instance_pattern", [
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeHub"}}, driver_id="acme_a"),
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeHub"}}, driver_id="acme_b"),
+    ]),
+    ("mdns_unfiltered_beside_instance_pattern", [
+        mdns("_a._tcp", driver_id="acme_a"),
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeHub"}}, driver_id="acme_b"),
+    ]),
+    ("mdns_instance_pattern_and_txt_filter_differ", [
+        d({"mdns": {"service": "_a._tcp", "instance_pattern": "^AcmeHub"}}, driver_id="acme_a"),
+        d({"mdns": {"service": "_a._tcp", "txt": {"model": "W"}}}, driver_id="acme_b"),
+    ]),
     ("mdns_same_filter_key_case", [
         mdns("_a._tcp", {"Model": "W"}, driver_id="acme_a"),
         mdns("_a._tcp", {"model": "W"}, driver_id="acme_b"),

@@ -106,7 +106,10 @@ def _normalized(hint: DiscoveryHint, discovery: dict[str, Any]) -> dict[str, Any
     """The claims ``discovery_claims`` checks across drivers: each entry as
     the platform's reader made of it, each probe and companion as declared."""
     return {
-        "mdns": [{"service": fp.service, "txt": dict(fp.txt)} for fp in hint.mdns],
+        "mdns": [
+            {"service": fp.service, "txt": dict(fp.txt), "instance_pattern": fp.instance_pattern}
+            for fp in hint.mdns
+        ],
         "ssdp": [{"device_type": fp.device_type, "fields": dict(fp.fields)} for fp in hint.ssdp],
         "amx_ddp": [{"make": fp.make, "model_pattern": fp.model_pattern} for fp in hint.amx_ddp],
         "has_tcp_probe": "tcp_probe" in discovery,

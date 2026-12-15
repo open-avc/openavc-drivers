@@ -6,7 +6,7 @@ fingerprint, and ``validate_locator_disambiguation`` requires drivers that
 share a hostname pattern to each carry a fingerprint that runs before install.
 
 Both read the normalised form ``catalog_discovery.validate_discovery_block``
-returns for each driver: ``mdns`` ({service, txt}), ``ssdp`` ({device_type,
+returns for each driver: ``mdns`` ({service, txt, instance_pattern}), ``ssdp`` ({device_type,
 fields}) and ``amx_ddp`` ({make, model_pattern}) as lists of the well-formed
 entries, ``has_tcp_probe``, ``has_udp_probe`` and ``has_python`` as
 declared-or-not, and ``hostname`` as the well-formed patterns. A new
@@ -26,59 +26,69 @@ from typing import Any
 # ``per_driver`` is (driver id, file, normalised block) for every driver whose
 # block produced a normalised form, in catalog order.
 
-# One claim on a signal: the driver, its file, and the filter it narrows the
-# signal with (TXT pairs or description fields, keys lower-cased).
-_Claim = tuple[str, str, frozenset]
+# One claim on a signal: the driver, its file, and the scope it narrows the
+# signal with: the filter (TXT pairs or description fields, keys lower-cased)
+# and, for mDNS, the instance name's pattern ("" for none). The platform's
+# SignalRule.scope, so two claims meet here exactly where they would there.
+_Scope = tuple[frozenset, str]
+_Claim = tuple[str, str, _Scope]
+
+
+def _scope(fields: dict[str, Any] | None, instance_pattern: str | None = None) -> _Scope:
+    """A claim's scope: its filter's pairs, keys lower-cased, and its pattern."""
+    pairs = frozenset((k.lower(), str(v)) for k, v in (fields or {}).items())
+    return pairs, instance_pattern or ""
 
 
 def _signal_claims(
     driver_id: str, normalized: dict[str, Any],
-) -> Iterator[tuple[str, str, dict[str, str] | None]]:
-    """Every signal one driver's block claims, as (kind, source id, filter).
+) -> Iterator[tuple[str, str, _Scope]]:
+    """Every signal one driver's block claims, as (kind, source id, scope).
 
     The kinds and source ids are the ones the platform registers its signal
     rules under, so two claims here meet exactly where they would there.
     """
     for entry in normalized.get("mdns", []):
-        yield "mdns", entry["service"].lower().rstrip(".") + ".", entry.get("txt")
+        service = entry["service"].lower().rstrip(".") + "."
+        yield "mdns", service, _scope(entry.get("txt"), entry.get("instance_pattern"))
     for entry in normalized.get("ssdp", []):
-        yield "ssdp", entry["device_type"], entry.get("fields")
+        yield "ssdp", entry["device_type"], _scope(entry.get("fields"))
     for amx in normalized.get("amx_ddp", []):
-        yield "amx_ddp", f"{amx['make']}/{amx['model_pattern']}", None
+        yield "amx_ddp", f"{amx['make']}/{amx['model_pattern']}", _scope(None)
     if normalized.get("has_tcp_probe"):
-        yield "probe", f"custom_{driver_id}_tcp", None
+        yield "probe", f"custom_{driver_id}_tcp", _scope(None)
     if normalized.get("has_udp_probe"):
-        yield "broadcast", f"custom_{driver_id}_udp", None
+        yield "broadcast", f"custom_{driver_id}_udp", _scope(None)
     if normalized.get("has_python"):
-        yield "broadcast", f"custom_{driver_id}_companion_udp", None
-        yield "probe", f"custom_{driver_id}_companion_tcp", None
+        yield "broadcast", f"custom_{driver_id}_companion_udp", _scope(None)
+        yield "probe", f"custom_{driver_id}_companion_tcp", _scope(None)
 
 
 def _claim_conflict(signal: str, prior: _Claim, claim: _Claim) -> str | None:
     """Why ``claim`` cannot share ``signal`` with an earlier ``prior``, or None.
 
-    The same filter twice is a collision; an unfiltered claim beside a
-    filtered one would shadow it, whichever came first.
+    The same scope twice is a collision; an unscoped claim beside a scoped
+    one would shadow it, whichever came first.
     """
-    prior_driver, prior_file, prior_filter = prior
-    driver_id, file, filter_set = claim
-    if prior_filter == filter_set:
+    prior_driver, prior_file, prior_scope = prior
+    driver_id, file, scope = claim
+    if prior_scope == scope:
         return (
             f"Signal collision: {signal} claimed by "
             f"both {prior_driver!r} ({prior_file}) and "
             f"{driver_id!r} ({file})"
         )
-    if not prior_filter:
+    if not any(prior_scope):
         return (
             f"Signal collision on {signal}: {prior_driver!r} "
-            f"({prior_file}) claims it without a TXT filter, which "
-            f"would shadow {driver_id!r}'s filtered claim ({file})"
+            f"({prior_file}) claims it without a TXT filter or instance pattern, "
+            f"which would shadow {driver_id!r}'s filtered claim ({file})"
         )
-    if not filter_set:
+    if not any(scope):
         return (
             f"Signal collision on {signal}: {driver_id!r} "
-            f"({file}) claims it without a TXT filter, which would "
-            f"shadow {prior_driver!r}'s filtered claim ({prior_file})"
+            f"({file}) claims it without a TXT filter or instance pattern, "
+            f"which would shadow {prior_driver!r}'s filtered claim ({prior_file})"
         )
     return None
 
@@ -107,12 +117,11 @@ def validate_no_signal_collisions(
     errors: list[str] = []
     holders: dict[tuple[str, str], list[_Claim]] = {}
     for driver_id, file, normalized in per_driver:
-        for kind, source_id, txt_filter in _signal_claims(driver_id, normalized):
-            filter_set = frozenset((k.lower(), str(v)) for k, v in (txt_filter or {}).items())
+        for kind, source_id, scope in _signal_claims(driver_id, normalized):
             problem = _claim(
                 holders.setdefault((kind, source_id), []),
                 f"{kind}:{source_id}",
-                (driver_id, file, filter_set),
+                (driver_id, file, scope),
             )
             if problem:
                 errors.append(problem)

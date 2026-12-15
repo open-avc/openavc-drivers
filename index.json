@@ -9667,7 +9667,7 @@
       "name": "NETGEAR M4250 / M4350 AV Line Switch",
       "manufacturer": "NETGEAR",
       "category": "utility",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Monitor and control NETGEAR M4250 and M4350 AV Line managed switches over their CLI: per-port PoE power-cycling and draw, link state, multicast/IGMP health, system health (temperature, fans, PSU, CPU), reboot, and config save. Each port is a child entity.",
@@ -9675,7 +9675,7 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "99b1fffee5c5b0520246b86d9a4d4ad0485f1737e1bb8a1ffe312404c7b46e31",
+        "utility/netgear_m4250_m4350.py": "b8d2e854895aefb65f80cc679dea4bdad11d95607e7c7a7348e3772ca9c3ab07",
         "utility/netgear_m4250_m4350_sim.py": "7be680d27ea7723224beebfeedb31b1335acd6c34ed2477d54d14eb10b2eda08"
       },
       "ports": [

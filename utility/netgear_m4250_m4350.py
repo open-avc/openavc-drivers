@@ -557,7 +557,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         "name": "NETGEAR M4250 / M4350 AV Line Switch",
         "manufacturer": "NETGEAR",
         "category": "utility",
-        "version": "1.5.0",
+        "version": "1.5.1",
         "author": "OpenAVC",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # local_address(), which binds the Enable SSH wizard's own telnet
@@ -1627,8 +1627,9 @@ def _cut_command(label: str, help_text: str) -> dict[str, Any]:
     return {
         "label": label,
         "params": {"port": _port_param(), "force": force},
-        "help": f"{help_text} Refuses on a port with several devices behind "
-                f"it, which is an uplink rather than an endpoint.",
+        "help": f"{help_text} Refused on a port with several devices behind "
+                f"it (an uplink, which carries this switch's own connection) "
+                f"unless Force is set.",
     }
 
 

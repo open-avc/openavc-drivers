@@ -98,10 +98,35 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         (),
     ),
     (
+        "openavc/drivers/discovery_reading.py",
+        "scripts/_vendor/discovery_reading.py",
+        (
+            ("from openavc.drivers.discovery_hint import", "from .discovery_hint import"),
+            ("from openavc.drivers.spec import", "from .spec import"),
+        ),
+    ),
+    (
+        "openavc/drivers/discovery_probes.py",
+        "scripts/_vendor/discovery_probes.py",
+        (
+            ("from openavc.drivers.discovery_hint import (", "from .discovery_hint import ("),
+            ("from openavc.drivers.discovery_reading import (", "from .discovery_reading import ("),
+            ("from openavc.drivers.spec import (", "from .spec import ("),
+        ),
+    ),
+    (
         "openavc/drivers/discovery_block.py",
         "scripts/_vendor/discovery_block.py",
         (
             ("from openavc.drivers.discovery_hint import (", "from .discovery_hint import ("),
+            (
+                "from openavc.drivers.discovery_probes import",
+                "from .discovery_probes import",
+            ),
+            (
+                "from openavc.drivers.discovery_reading import (",
+                "from .discovery_reading import (",
+            ),
             ("from openavc.drivers.spec import (", "from .spec import ("),
             (
                 "from openavc.drivers.transport_choice import",

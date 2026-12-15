@@ -136,7 +136,7 @@
     },
     "every_section_wrong": {
       "contract": [
-        "discovery has unknown keys: ['zeta']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe']",
+        "discovery has unknown keys: ['zeta']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe', 'ws_discovery']",
         "discovery.amx_ddp entry must be a mapping, got str",
         "discovery.tcp_probe must be a mapping, got int",
         "discovery.udp_probe must be a mapping, got int",
@@ -379,7 +379,7 @@
     },
     "generic_prefix_only_at_start": {
       "contract": [
-        "discovery has unknown keys: ['bogus']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe']"
+        "discovery has unknown keys: ['bogus']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe', 'ws_discovery']"
       ],
       "errors": [],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",
@@ -1950,7 +1950,7 @@
     },
     "unknown_keys": {
       "contract": [
-        "discovery has unknown keys: ['mdsn', 'zeta']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe']"
+        "discovery has unknown keys: ['mdsn', 'zeta']. Known keys: ['amx_ddp', 'hostname', 'manufacturer_alias', 'mdns', 'oui', 'port_open', 'python', 'requires', 'snmp_pen', 'ssdp', 'tcp_probe', 'udp_probe', 'ws_discovery']"
       ],
       "errors": [],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': False, 'hostname': []}",

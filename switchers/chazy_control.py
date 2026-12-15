@@ -268,7 +268,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.7",
+        "version": "1.4.8",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -328,7 +328,7 @@ class ChazyControlDriver(BaseDriver):
             # token so an UNINSTALLED standard Control identifies from the
             # catalog without colliding with the Pro or Darwin. The banner
             # follows Telnet IAC negotiation in a later TCP segment, which the
-            # probe runner accumulates. The companion stays as a backup path.
+            # probe runner accumulates.
             # No standalone standard Control hardware is on hand: the banner
             # form is from the FW 1.00.17 reference, like the rest of this
             # driver.
@@ -352,7 +352,6 @@ class ChazyControlDriver(BaseDriver):
                     },
                 },
             },
-            "python": "./chazy_control_discovery.py",
             "hostname": ["^controller(\\.local)?$"],
             # TurtleAV's IEEE MA-M block. No standard Control is on hand; the
             # Pro (18:66:96:11:11:e1) and the Darwin (18:66:96:11:11:48) read

@@ -248,7 +248,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.7",
+        "version": "1.2.8",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -293,9 +293,7 @@ class DarwinControlDriver(BaseDriver):
             # disambiguate on their own. The banner arrives after Telnet IAC
             # negotiation in a later TCP segment; the probe runner accumulates
             # segments (it no longer stops at the first read), so this matches
-            # the same banner the companion reads. The sibling companion
-            # (darwin_control_discovery.py) stays as a belt-and-suspenders path
-            # with identical token logic and richer fragmented-banner handling.
+            # the whole banner.
             "tcp_probe": {
                 "port": 23,
                 # "Controller(h)" (FW 1.50.02, verified live) or any
@@ -315,7 +313,6 @@ class DarwinControlDriver(BaseDriver):
                     },
                 },
             },
-            "python": "./darwin_control_discovery.py",
             "hostname": ["^controller(\\.local)?$"],
             # TurtleAV's IEEE MA-M block, read off a unit (LAN01
             # 18:66:96:11:11:48).

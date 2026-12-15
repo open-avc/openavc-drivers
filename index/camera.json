@@ -570,7 +570,7 @@
       "name": "Generic VISCA-IP PTZ Camera",
       "manufacturer": "Generic",
       "category": "camera",
-      "version": "1.3.11",
+      "version": "1.3.12",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Generic Sony-specification VISCA-over-IP driver (UDP port 52381). Pan/tilt/zoom/focus, presets, auto-exposure, white balance, backlight, power. Covers Sony SRG/BRC, AVer, Marshall, Lumens and many other pro PTZ cameras that adopt Sony's wire format. PTZOptics uses a different framing on TCP/5678 -- prefer the dedicated `ptzoptics` driver for those.",
@@ -578,8 +578,7 @@
       "file": "cameras/visca_ip.py",
       "format": "python",
       "files": {
-        "cameras/visca_ip.py": "af154af1f1740f9ffcf3401f7e0904d936a5ccae40a481138b933596e48ce31b",
-        "cameras/visca_ip_discovery.py": "e579627a0af0646f4c29561471e50514506ae4f787ace7295622c5536bf3a3f0",
+        "cameras/visca_ip.py": "ea801d0b0bb9ee76889b9165bd4c8134c5154a02f93a7b3e44036f4d53448950",
         "cameras/visca_ip_sim.py": "6828c91c1b8354591b0a0c60c312398f562cee4d303a92855db17b6d1c0905f9"
       },
       "ports": [
@@ -647,10 +646,6 @@
         }
       ],
       "discovery": {
-        "python": {
-          "file": "./visca_ip_discovery.py",
-          "cross_vendor": true
-        },
         "manufacturer_alias": [
           "sony",
           "aver",

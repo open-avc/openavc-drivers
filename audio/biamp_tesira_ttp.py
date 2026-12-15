@@ -910,7 +910,7 @@ class BiampTesiraTTPDriver(BaseDriver):
         "name": "Biamp Tesira TTP",
         "manufacturer": "Biamp",
         "category": "audio",
-        "version": "3.2.4",
+        "version": "3.2.5",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -940,12 +940,11 @@ class BiampTesiraTTPDriver(BaseDriver):
         "transport": "tcp",
         "transports": ["tcp", "ssh"],
         "discovery": {
-            # Tesira's TCP/23 banner read is preceded by Telnet IAC
-            # negotiation that the declarative tcp_probe runner can't
-            # filter, and the serial-number multi-exchange needs a
-            # banner read before the query write. The companion handles
-            # both.
-            "python": "./biamp_tesira_ttp_discovery.py",
+            # The TTP banner on TCP/23 comes only after the client has
+            # answered every Telnet option the server offers, and Telnet is
+            # off by default, so a scan sees no banner to match. Biamp's
+            # MAC block gives a "possible" match until a banner probe that
+            # answers the negotiation can be relied on.
             "oui": ["78:45:01"],
         },
         "compatible_models": [

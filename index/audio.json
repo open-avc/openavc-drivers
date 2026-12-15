@@ -1239,7 +1239,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.4",
+      "version": "3.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -1247,8 +1247,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "ce80d188c308485bdb7785f926251c42883d109c5ff369dfeaa68a5f874e7606",
-        "audio/biamp_tesira_ttp_discovery.py": "8aaf26857ceb1c475060f8476461544a257ef80433aeedc7cde860062c77f3da",
+        "audio/biamp_tesira_ttp.py": "ef05c3e19e9845616bd13f1a6c6b5515f908b49ff15b192eaf0c101aceade41b",
         "audio/biamp_tesira_ttp_sim.py": "5a6b545586e3039e9c1a89bac1540e65ab14ee3f29693b7240e2c69b2ae42877"
       },
       "ports": [
@@ -1295,7 +1294,6 @@
         }
       ],
       "discovery": {
-        "python": "./biamp_tesira_ttp_discovery.py",
         "oui": [
           "78:45:01"
         ]

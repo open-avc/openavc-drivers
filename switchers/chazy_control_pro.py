@@ -269,7 +269,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.9",
+        "version": "1.6.10",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -330,8 +330,7 @@ class ChazyControlProDriver(BaseDriver):
             # catalog; hostname and port are shared with the other Chazy/Darwin
             # controllers and cannot disambiguate on their own. The banner
             # follows Telnet IAC negotiation in a later TCP segment, which the
-            # probe runner accumulates. The companion stays as a backup path
-            # with identical token logic.
+            # probe runner accumulates.
             "tcp_probe": {
                 "port": 23,
                 # Pro model token; never matches "CHAZY CONTROL" (standard) or
@@ -350,7 +349,6 @@ class ChazyControlProDriver(BaseDriver):
                     },
                 },
             },
-            "python": "./chazy_control_pro_discovery.py",
             "hostname": ["^controller(\\.local)?$"],
             # TurtleAV's IEEE MA-M block, read off a unit (18:66:96:11:11:e1).
             "oui": ["18:66:96:1"],

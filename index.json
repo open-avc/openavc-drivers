@@ -3265,7 +3265,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.4",
+      "version": "3.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -3273,8 +3273,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "ce80d188c308485bdb7785f926251c42883d109c5ff369dfeaa68a5f874e7606",
-        "audio/biamp_tesira_ttp_discovery.py": "8aaf26857ceb1c475060f8476461544a257ef80433aeedc7cde860062c77f3da",
+        "audio/biamp_tesira_ttp.py": "ef05c3e19e9845616bd13f1a6c6b5515f908b49ff15b192eaf0c101aceade41b",
         "audio/biamp_tesira_ttp_sim.py": "5a6b545586e3039e9c1a89bac1540e65ab14ee3f29693b7240e2c69b2ae42877"
       },
       "ports": [
@@ -3321,7 +3320,6 @@
         }
       ],
       "discovery": {
-        "python": "./biamp_tesira_ttp_discovery.py",
         "oui": [
           "78:45:01"
         ]
@@ -6739,7 +6737,7 @@
       "name": "Generic VISCA-IP PTZ Camera",
       "manufacturer": "Generic",
       "category": "camera",
-      "version": "1.3.11",
+      "version": "1.3.12",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Generic Sony-specification VISCA-over-IP driver (UDP port 52381). Pan/tilt/zoom/focus, presets, auto-exposure, white balance, backlight, power. Covers Sony SRG/BRC, AVer, Marshall, Lumens and many other pro PTZ cameras that adopt Sony's wire format. PTZOptics uses a different framing on TCP/5678 -- prefer the dedicated `ptzoptics` driver for those.",
@@ -6747,8 +6745,7 @@
       "file": "cameras/visca_ip.py",
       "format": "python",
       "files": {
-        "cameras/visca_ip.py": "af154af1f1740f9ffcf3401f7e0904d936a5ccae40a481138b933596e48ce31b",
-        "cameras/visca_ip_discovery.py": "e579627a0af0646f4c29561471e50514506ae4f787ace7295622c5536bf3a3f0",
+        "cameras/visca_ip.py": "ea801d0b0bb9ee76889b9165bd4c8134c5154a02f93a7b3e44036f4d53448950",
         "cameras/visca_ip_sim.py": "6828c91c1b8354591b0a0c60c312398f562cee4d303a92855db17b6d1c0905f9"
       },
       "ports": [
@@ -6816,10 +6813,6 @@
         }
       ],
       "discovery": {
-        "python": {
-          "file": "./visca_ip_discovery.py",
-          "cross_vendor": true
-        },
         "manufacturer_alias": [
           "sony",
           "aver",
@@ -14322,7 +14315,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.7",
+      "version": "1.4.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -14330,8 +14323,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "508da6eb8d6685bfd1ffb235f3363cde1e00d277c48c3fe572a68f6359bf3618",
-        "switchers/chazy_control_discovery.py": "849232e8160906110122b7bfc554e50ec1f2fbd01b05cac4b87d5fac80e8390d",
+        "switchers/chazy_control.py": "11e0bb57abc42f764b66ea35eefceee9c278025a3c0209c7796717882783d45a",
         "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
       },
       "ports": [
@@ -14382,7 +14374,6 @@
             }
           }
         },
-        "python": "./chazy_control_discovery.py",
         "hostname": [
           "^controller(\\.local)?$"
         ],
@@ -14403,7 +14394,7 @@
       "name": "TurtleAV Chazy Control Pro",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.6.9",
+      "version": "1.6.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control Pro AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX) and decoders (RX), video walls, decoder groups, events, schedules, NAS/FTP media sources, Dante presets, and configuration presets.",
@@ -14411,8 +14402,7 @@
       "file": "switchers/chazy_control_pro.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control_pro.py": "0074c7a2bb107c363c4e42cfbccc74f0eb24f8aeb7483cbe63f12d37ec118678",
-        "switchers/chazy_control_pro_discovery.py": "e2930d11a3632b8eff433e7a8f7c67e38d3c3c627207f5bd0b9ac998db920465",
+        "switchers/chazy_control_pro.py": "0423feb7ed010cd0538e51e375e04b95b7224d0473bf3e7c0d9634cc4c2021a0",
         "switchers/chazy_control_pro_sim.py": "ea1456579dfa4d2e8a62733a777e02c38c612d382f583e41bea355be1e007ed5"
       },
       "ports": [
@@ -14464,7 +14454,6 @@
             }
           }
         },
-        "python": "./chazy_control_pro_discovery.py",
         "hostname": [
           "^controller(\\.local)?$"
         ],
@@ -14485,7 +14474,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.7",
+      "version": "1.2.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -14493,8 +14482,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "167d77487f7cf4e98bb86aad95f7e63d52c94252e194a766a548fdb0ad72a923",
-        "switchers/darwin_control_discovery.py": "c99e9a573b82a303aeeb672c79669e13d98fa58aa6fcd875cf371c380ede1b6f",
+        "switchers/darwin_control.py": "26da1b5654f76f977131306e121dda26a26d136f34141216cd720cd8c2826324",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
       "ports": [
@@ -14546,7 +14534,6 @@
             }
           }
         },
-        "python": "./darwin_control_discovery.py",
         "hostname": [
           "^controller(\\.local)?$"
         ],

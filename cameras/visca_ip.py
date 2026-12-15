@@ -192,7 +192,7 @@ class VISCAIPDriver(BaseDriver):
         "name": "Generic VISCA-IP PTZ Camera",
         "manufacturer": "Generic",
         "category": "camera",
-        "version": "1.3.11",
+        "version": "1.3.12",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -216,16 +216,9 @@ class VISCAIPDriver(BaseDriver):
         "ports": [52381],
         "transport": "udp",
         "discovery": {
-            # Cross-vendor VISCA anchor. The companion runs the
-            # CAM_VersionInq probe on TCP/10500 and lifts the parsed
-            # vendor code to the reserved manufacturer key, so brand-
-            # specific drivers (sony_visca, panasonic_awhe, etc.) win
-            # primary identification through manufacturer_alias when
-            # the vendor matches.
-            "python": {
-                "file": "./visca_ip_discovery.py",
-                "cross_vendor": True,
-            },
+            # No scan fingerprint: VISCA over IP has no broadcast inquiry
+            # for a scan to send, and each brand's driver carries its own.
+            # The aliases point a maker's name, heard another way, here.
             "manufacturer_alias": [
                 "sony", "aver", "marshall", "lumens", "visca",
             ],

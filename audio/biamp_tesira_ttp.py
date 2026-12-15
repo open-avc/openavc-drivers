@@ -910,7 +910,7 @@ class BiampTesiraTTPDriver(BaseDriver):
         "name": "Biamp Tesira TTP",
         "manufacturer": "Biamp",
         "category": "audio",
-        "version": "3.2.3",
+        "version": "3.2.4",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -964,10 +964,6 @@ class BiampTesiraTTPDriver(BaseDriver):
                     "TesiraFORTÉ X 800",
                     "TesiraFORTÉ X 1600",
                     "TesiraLUX",
-                    "Tesira EX-MOD",
-                    "Tesira EX-IN",
-                    "Tesira EX-OUT",
-                    "Tesira EX-AEC",
                 ],
                 "confidence": "untested",
                 "notes": (
@@ -979,7 +975,10 @@ class BiampTesiraTTPDriver(BaseDriver):
                     "default OFF). Telnet takes no credentials, so leave "
                     "System Security disabled for it; SSH signs in with a "
                     "Tesira user and works with System Security on or off. "
-                    "SSH has not yet been run on a Tesira."
+                    "SSH has not yet been run on a Tesira. A Tesira EX "
+                    "expander takes no control connection of its own: add "
+                    "the Tesira server it belongs to and control its blocks "
+                    "there."
                 ),
             },
         ],

@@ -1239,7 +1239,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.3",
+      "version": "3.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -1247,7 +1247,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "6b17fa1e042cc0553643d8476d5f00cebea2be6d57926a2f0b7d774ae1663ff9",
+        "audio/biamp_tesira_ttp.py": "ce80d188c308485bdb7785f926251c42883d109c5ff369dfeaa68a5f874e7606",
         "audio/biamp_tesira_ttp_discovery.py": "8aaf26857ceb1c475060f8476461544a257ef80433aeedc7cde860062c77f3da",
         "audio/biamp_tesira_ttp_sim.py": "5a6b545586e3039e9c1a89bac1540e65ab14ee3f29693b7240e2c69b2ae42877"
       },
@@ -1288,14 +1288,10 @@
             "TesiraFORT\u00c9 X 400",
             "TesiraFORT\u00c9 X 800",
             "TesiraFORT\u00c9 X 1600",
-            "TesiraLUX",
-            "Tesira EX-MOD",
-            "Tesira EX-IN",
-            "Tesira EX-OUT",
-            "Tesira EX-AEC"
+            "TesiraLUX"
           ],
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ],
       "discovery": {

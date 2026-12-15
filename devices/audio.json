@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 326,
+    "total_devices": 322,
     "shards": null,
     "category": "audio"
   },
@@ -982,61 +982,13 @@
     },
     {
       "manufacturer": "Biamp",
-      "model": "Tesira EX-AEC",
-      "category": "audio",
-      "drivers": [
-        {
-          "id": "biamp_tesira_ttp",
-          "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
-        }
-      ]
-    },
-    {
-      "manufacturer": "Biamp",
-      "model": "Tesira EX-IN",
-      "category": "audio",
-      "drivers": [
-        {
-          "id": "biamp_tesira_ttp",
-          "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
-        }
-      ]
-    },
-    {
-      "manufacturer": "Biamp",
-      "model": "Tesira EX-MOD",
-      "category": "audio",
-      "drivers": [
-        {
-          "id": "biamp_tesira_ttp",
-          "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
-        }
-      ]
-    },
-    {
-      "manufacturer": "Biamp",
-      "model": "Tesira EX-OUT",
-      "category": "audio",
-      "drivers": [
-        {
-          "id": "biamp_tesira_ttp",
-          "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
-        }
-      ]
-    },
-    {
-      "manufacturer": "Biamp",
       "model": "Tesira SERVER",
       "category": "audio",
       "drivers": [
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1048,7 +1000,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1060,7 +1012,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1072,7 +1024,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1084,7 +1036,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1096,7 +1048,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1108,7 +1060,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1120,7 +1072,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1132,7 +1084,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1144,7 +1096,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1156,7 +1108,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1168,7 +1120,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },

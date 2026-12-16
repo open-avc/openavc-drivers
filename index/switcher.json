@@ -1687,7 +1687,7 @@
       "name": "INOGENI TOGGLE ROOMS",
       "manufacturer": "INOGENI",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Switch meeting hosts or route USB peripherals, the room display and the content-share output independently. Read the actual routes after switching or reconnecting.",
@@ -1695,7 +1695,7 @@
       "file": "switchers/inogeni_toggle_rooms.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/inogeni_toggle_rooms.avcdriver": "cead70493aa4ba7a182d9b589501710e546968686841be1354136eea44e8402b"
+        "switchers/inogeni_toggle_rooms.avcdriver": "b64bfeecf914945d56c046ef90a15675caecc9c66123e177671220bf086b798f"
       },
       "ports": [
         443,

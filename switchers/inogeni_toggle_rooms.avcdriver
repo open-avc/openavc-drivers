@@ -2,7 +2,7 @@ id: inogeni_toggle_rooms
 name: INOGENI TOGGLE ROOMS
 manufacturer: INOGENI
 category: switcher
-version: 1.0.0
+version: 1.0.1
 author: OpenAVC
 description: Switch meeting hosts or route USB peripherals, the room display and the content-share output independently.
   Read the actual routes after switching or reconnecting.
@@ -220,6 +220,7 @@ commands:
     params:
       source:
         type: enum
+        required: true
         label: Source
         values:
           - value: '0'
@@ -246,6 +247,7 @@ commands:
     params:
       source:
         type: enum
+        required: true
         label: Source
         values:
           - value: '0'
@@ -272,6 +274,7 @@ commands:
     params:
       source:
         type: enum
+        required: true
         label: Source
         values:
           - value: '0'
@@ -320,6 +323,7 @@ commands:
     params:
       host_id:
         type: enum
+        required: true
         label: Meeting Host
         values:
           - value: '0'

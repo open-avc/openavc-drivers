@@ -433,10 +433,22 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         ),
     ),
     (
+        "openavc/drivers/needed_params.py",
+        "scripts/_vendor/needed_params.py",
+        (
+            ("from openavc.drivers.declared_names import", "from .declared_names import"),
+            ("from openavc.drivers.driver_model import (", "from .driver_model import ("),
+            ("from openavc.drivers.send_shape import", "from .send_shape import"),
+            ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.transport_choice import", "from .transport_choice import"),
+        ),
+    ),
+    (
         "openavc/drivers/driver_warnings.py",
         "scripts/_vendor/driver_warnings.py",
         (
             ("from openavc.drivers.child_ids import", "from .child_ids import"),
+            ("from openavc.drivers.needed_params import", "from .needed_params import"),
             ("from openavc.drivers.param_aid_checks import", "from .param_aid_checks import"),
             ("from openavc.drivers.roster_source import", "from .roster_source import"),
             ("from openavc.drivers.transport_choice import", "from .transport_choice import"),

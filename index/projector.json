@@ -240,7 +240,7 @@
       "name": "Christie Projector",
       "manufacturer": "Christie",
       "category": "projector",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Christie commercial projectors using the Christie Serial API on TCP 3002. Supports the M, J, HS, H, GS, G, and E series families and their derivatives. Power, shutter, fade-to-black, input select, test patterns, brightness/contrast, freeze, orientation, lamp mode, lamp intensity, and lens focus. Polls for status; the projector also reports model, firmware, and projector hours.",
@@ -248,7 +248,7 @@
       "file": "projectors/christie_serial.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/christie_serial.avcdriver": "fbb4506a404af2d889f1e8b48ed949a4f5ba0e6d29eb0a7d9ff187f8a39c6d5c"
+        "projectors/christie_serial.avcdriver": "b3fd77b0351bd4e16c4b41b6df7267a18b7d64d866553dd97c36036160628c23"
       },
       "ports": [
         3002
@@ -744,7 +744,7 @@
       "name": "Sanyo / EIKI / Boxlight Projector (RS-232 Serial)",
       "manufacturer": "Sanyo",
       "category": "projector",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Controls Sanyo-built projectors that use Sanyo's \"Basic Serial Command\" RS-232 protocol: Sanyo PLC, EIKI EK / LC, and Boxlight (Eco / Boston / ProjectoWrite) lines. Works on a direct serial port or through a serial bridge. Power, input select, blank, freeze, image modes, audio, zoom, keystone, on-screen navigation, and power management, with polled power / input / lamp-hours / temperature / model status. Baud and cable type vary by model (commonly 19200; both configurable).",
@@ -752,7 +752,7 @@
       "file": "projectors/sanyo_serial_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/sanyo_serial_projector.avcdriver": "a826662ad283b9052e8d1d49a2f7ef0687dfd9ec26adfb36c3b9caf6e16a2ff9"
+        "projectors/sanyo_serial_projector.avcdriver": "5f191b30fea0386eba3209009de34c855c36ef0b18c8d81e0ff2841a2cae57da"
       },
       "simulated": true,
       "verified": true,

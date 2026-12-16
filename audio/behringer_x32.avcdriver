@@ -37,7 +37,7 @@ id: behringer_x32
 name: Behringer X32 Digital Mixer
 manufacturer: Behringer
 category: audio
-version: 2.1.0
+version: 2.1.1
 author: OpenAVC
 description: >-
   Controls Behringer X32 and X32 Compact digital mixing consoles via OSC.
@@ -359,6 +359,7 @@ commands:
     params:
       scene:
         type: integer
+        required: true
         label: Scene (0-99)
         min: 0
         max: 99
@@ -375,6 +376,7 @@ commands:
     params:
       snippet:
         type: integer
+        required: true
         label: Snippet (0-99)
         min: 0
         max: 99
@@ -389,6 +391,7 @@ commands:
     params:
       cue:
         type: integer
+        required: true
         label: Cue (0-99)
         min: 0
         max: 99
@@ -413,10 +416,12 @@ commands:
     params:
       channel:
         type: child_id
+        required: true
         child_type: channel
         label: Channel
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -432,6 +437,7 @@ commands:
     params:
       channel:
         type: child_id
+        required: true
         child_type: channel
         label: Channel
 
@@ -445,6 +451,7 @@ commands:
     params:
       channel:
         type: child_id
+        required: true
         child_type: channel
         label: Channel
 
@@ -458,10 +465,12 @@ commands:
     params:
       channel:
         type: child_id
+        required: true
         child_type: channel
         label: Channel
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -476,10 +485,12 @@ commands:
     params:
       auxin:
         type: child_id
+        required: true
         child_type: aux_in
         label: Aux In
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -495,6 +506,7 @@ commands:
     params:
       auxin:
         type: child_id
+        required: true
         child_type: aux_in
         label: Aux In
 
@@ -508,6 +520,7 @@ commands:
     params:
       auxin:
         type: child_id
+        required: true
         child_type: aux_in
         label: Aux In
 
@@ -521,10 +534,12 @@ commands:
     params:
       auxin:
         type: child_id
+        required: true
         child_type: aux_in
         label: Aux In
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -539,10 +554,12 @@ commands:
     params:
       fxrtn:
         type: child_id
+        required: true
         child_type: fx_return
         label: FX Return
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -558,6 +575,7 @@ commands:
     params:
       fxrtn:
         type: child_id
+        required: true
         child_type: fx_return
         label: FX Return
 
@@ -571,6 +589,7 @@ commands:
     params:
       fxrtn:
         type: child_id
+        required: true
         child_type: fx_return
         label: FX Return
 
@@ -584,10 +603,12 @@ commands:
     params:
       fxrtn:
         type: child_id
+        required: true
         child_type: fx_return
         label: FX Return
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -602,10 +623,12 @@ commands:
     params:
       bus:
         type: child_id
+        required: true
         child_type: bus
         label: Bus
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -621,6 +644,7 @@ commands:
     params:
       bus:
         type: child_id
+        required: true
         child_type: bus
         label: Bus
 
@@ -634,6 +658,7 @@ commands:
     params:
       bus:
         type: child_id
+        required: true
         child_type: bus
         label: Bus
 
@@ -647,10 +672,12 @@ commands:
     params:
       bus:
         type: child_id
+        required: true
         child_type: bus
         label: Bus
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -665,10 +692,12 @@ commands:
     params:
       mtx:
         type: child_id
+        required: true
         child_type: matrix
         label: Matrix
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -684,6 +713,7 @@ commands:
     params:
       mtx:
         type: child_id
+        required: true
         child_type: matrix
         label: Matrix
 
@@ -697,6 +727,7 @@ commands:
     params:
       mtx:
         type: child_id
+        required: true
         child_type: matrix
         label: Matrix
 
@@ -710,10 +741,12 @@ commands:
     params:
       mtx:
         type: child_id
+        required: true
         child_type: matrix
         label: Matrix
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -728,10 +761,12 @@ commands:
     params:
       dca:
         type: child_id
+        required: true
         child_type: dca
         label: DCA
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -747,6 +782,7 @@ commands:
     params:
       dca:
         type: child_id
+        required: true
         child_type: dca
         label: DCA
 
@@ -760,6 +796,7 @@ commands:
     params:
       dca:
         type: child_id
+        required: true
         child_type: dca
         label: DCA
 
@@ -773,10 +810,12 @@ commands:
     params:
       dca:
         type: child_id
+        required: true
         child_type: dca
         label: DCA
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 
@@ -791,10 +830,12 @@ commands:
     params:
       main:
         type: child_id
+        required: true
         child_type: main
         label: Main
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -810,6 +851,7 @@ commands:
     params:
       main:
         type: child_id
+        required: true
         child_type: main
         label: Main
 
@@ -823,6 +865,7 @@ commands:
     params:
       main:
         type: child_id
+        required: true
         child_type: main
         label: Main
 
@@ -836,10 +879,12 @@ commands:
     params:
       main:
         type: child_id
+        required: true
         child_type: main
         label: Main
       name:
         type: string
+        required: true
         label: Name
         description: "12 characters max on-console"
 

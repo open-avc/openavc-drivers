@@ -32,7 +32,7 @@ id: etc_eos
 name: ETC Eos Family Console
 manufacturer: ETC
 category: lighting
-version: 1.3.0
+version: 1.3.1
 author: OpenAVC
 description: >-
   Controls ETC Eos family lighting consoles (Apex, Ti, Gio, Ion Xe, Element 2,
@@ -180,6 +180,7 @@ commands:
     params:
       text:
         type: string
+        required: true
         label: Command Text
         description: >-
           Eos command syntax. Append # for Enter (e.g. "Cue 1 Go#",
@@ -195,6 +196,7 @@ commands:
     params:
       text:
         type: string
+        required: true
         label: Event Text
         description: >-
           Same as Send Command but treated as a console event by Eos
@@ -218,6 +220,7 @@ commands:
     params:
       key_name:
         type: string
+        required: true
         label: Hardkey Name
         description: >-
           Lowercase hardkey label with spaces as underscores. Common keys:
@@ -234,6 +237,7 @@ commands:
     params:
       key_name:
         type: string
+        required: true
         label: Hardkey Name
 
   press_softkey:
@@ -245,6 +249,7 @@ commands:
     params:
       index:
         type: integer
+        required: true
         label: Softkey Index (1-12)
         description: >-
           Two pages of six softkeys, numbered sequentially 1-12 (per the
@@ -297,10 +302,12 @@ commands:
     params:
       list:
         type: integer
+        required: true
         label: Cue List Number
         min: 1
       cue:
         type: number
+        required: true
         label: Cue Number
         description: Supports decimals (e.g. 1.5)
 
@@ -310,10 +317,12 @@ commands:
     params:
       list:
         type: integer
+        required: true
         label: Cue List Number
         min: 1
       cue:
         type: number
+        required: true
         label: Cue Number
 
   # ── Macros ──
@@ -326,6 +335,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Macro Number
         min: 1
 
@@ -339,6 +349,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Snapshot Number
         min: 1
 
@@ -352,6 +363,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Preset Number
         min: 1
 
@@ -365,6 +377,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Intensity Palette Number
         min: 1
 
@@ -377,6 +390,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Focus Palette Number
         min: 1
 
@@ -389,6 +403,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Color Palette Number
         min: 1
 
@@ -401,6 +416,7 @@ commands:
     params:
       number:
         type: integer
+        required: true
         label: Beam Palette Number
         min: 1
 
@@ -414,10 +430,12 @@ commands:
     params:
       channel:
         type: integer
+        required: true
         label: Channel Number
         min: 1
       level:
         type: number
+        required: true
         label: Level (0-100)
         min: 0
         max: 100
@@ -431,6 +449,7 @@ commands:
     params:
       channel:
         type: integer
+        required: true
         label: Channel Number
         min: 1
 
@@ -443,6 +462,7 @@ commands:
     params:
       channel:
         type: integer
+        required: true
         label: Channel Number
         min: 1
 
@@ -455,10 +475,12 @@ commands:
     params:
       group:
         type: integer
+        required: true
         label: Group Number
         min: 1
       level:
         type: number
+        required: true
         label: Level (0-100)
         min: 0
         max: 100
@@ -472,10 +494,12 @@ commands:
     params:
       sub:
         type: integer
+        required: true
         label: Submaster Number
         min: 1
       level:
         type: number
+        required: true
         label: Level (0.0-1.0)
         min: 0.0
         max: 1.0
@@ -489,6 +513,7 @@ commands:
     params:
       sub:
         type: integer
+        required: true
         label: Submaster Number
         min: 1
 
@@ -501,6 +526,7 @@ commands:
     params:
       sub:
         type: integer
+        required: true
         label: Submaster Number
         min: 1
 

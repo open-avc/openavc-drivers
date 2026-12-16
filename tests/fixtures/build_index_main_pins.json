@@ -627,7 +627,7 @@
       "errors": [
         "f: category: Value error, must be one of ('projector', 'display', 'switcher', 'audio', 'camera', 'video', 'streaming', 'lighting', 'power', 'utility')",
         "f: version: Value error, must be valid semver (e.g. 1.0.0)",
-        "f: transport: Value error, must be one of ('tcp', 'serial', 'udp', 'http', 'osc', 'bridge', 'ssh', 'mqtt', 'snmp')",
+        "f: transport: Value error, must be one of ('tcp', 'serial', 'udp', 'http', 'osc', 'bridge', 'ssh', 'mqtt', 'snmp', 'gpio')",
         "f: source_url: Value error, must start with http:// or https://",
         "f: ports: Value error, port must be an integer 1\u201365535, got 0"
       ]

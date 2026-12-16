@@ -134,6 +134,12 @@ RES_LABELS = {
     "15": "1366x768@60", "16": "1440x900@60", "17": "1600x1200@60",
     "18": "1680x1050@60", "19": "1920x1200@60",
 }
+
+# The bitrate, resolution and rotate pickers show the words their readings report.
+_ROTATE_CHOICES = [{"value": code, "label": deg} for code, deg in ROTATE_DEG.items()]
+_BITRATE_CHOICES = [{"value": code, "label": word} for code, word in BITRATE_LABELS.items()]
+_RES_CHOICES = [{"value": code, "label": word} for code, word in RES_LABELS.items()]
+
 EDID_LABELS = {
     "00": "HDMI 1080p@60 2CH PCM", "01": "HDMI 720p@60 2CH PCM",
     "02": "DVI 1280x1024@60", "03": "DVI 1920x1080@60", "04": "DVI 1920x1200@60",
@@ -248,7 +254,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.8",
+        "version": "1.2.9",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -1824,7 +1830,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "enc_ir_vol": {"label": "Encoder: IR Voltage", "params": {
             "encoder_id": enc_id(), "voltage": voltage}},
         "enc_stream_bitrate": {"label": "Encoder: Encode Bitrate", "params": {
-            "encoder_id": enc_id(), "rate": {"type": "enum", "values": list(BITRATE_LABELS),
+            "encoder_id": enc_id(), "rate": {"type": "enum", "values": _BITRATE_CHOICES,
                                              "required": True,
                                              "help": "0:1Mb 1:4Mb 2:8Mb 3:16Mb 4:20Mb"}}},
         "enc_mainstream": {"label": "Encoder: Mainstream Encode", "params": {
@@ -1835,7 +1841,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
                    "label": "Width (even)"},
             "sv": {"type": "integer", "required": True, "min": 180, "max": 540,
                    "label": "Height (even)"},
-            "rate": {"type": "enum", "values": list(BITRATE_LABELS), "required": True,
+            "rate": {"type": "enum", "values": _BITRATE_CHOICES, "required": True,
                      "help": "0:1Mb 1:4Mb 2:8Mb 3:16Mb 4:20Mb"},
             "audio": onoff}},
         "enc_audio_format": {"label": "Encoder: Audio Format", "params": {
@@ -1884,10 +1890,10 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "dec_output_auto": {"label": "Decoder: Output Auto", "params": {
             "decoder_id": dec_id(), "state": onoff}},
         "dec_output_resolution": {"label": "Decoder: Output Resolution", "params": {
-            "decoder_id": dec_id(), "res": {"type": "enum", "values": list(RES_LABELS),
+            "decoder_id": dec_id(), "res": {"type": "enum", "values": _RES_CHOICES,
                                             "required": True, "help": res_help}}},
         "dec_output_rotate": {"label": "Decoder: Output Rotate", "params": {
-            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": ["0", "1", "2", "3"],
+            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": _ROTATE_CHOICES,
                                                "required": True,
                                                "help": "0:0 1:90 2:180 3:270 degrees"}}},
         "dec_output_lost": {"label": "Decoder: No-Signal Standby", "params": {

@@ -173,7 +173,7 @@
       "name": "Christie Korus Series Projector",
       "manufacturer": "Christie",
       "category": "projector",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Christie Korus Series 1DLP laser projectors (4K1000-KS, 4K1000A-KS, 4K1400-KS, 4K1400A-KS) over the network (TCP 3002) or RS-232. Power, shutter, input select, picture mode, brightness, contrast, color, sharpness, color temperature, gamma, image size, freeze, test patterns, light source mode and power, lens focus, zoom, shift and memories, OSD, warp and blend selection, standby mode and remote key emulation. Polls power, shutter, the active source and signal, and light source information.",
@@ -181,7 +181,7 @@
       "file": "projectors/christie_korus.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/christie_korus.avcdriver": "30d2939e21c734ab690d6a814150f643e8762cb13215000575bd80912e4daecc"
+        "projectors/christie_korus.avcdriver": "d5c5d49a7b9c008984c9c682ac5e91c43db3a47485b0223f9c4bbf28fed59eb7"
       },
       "ports": [
         3002
@@ -312,7 +312,7 @@
       "name": "Epson Projector (ESC/VP21)",
       "manufacturer": "Epson",
       "category": "projector",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Epson business and installation projectors over ESC/VP21 wrapped in ESC/VP.net on TCP port 3629. Power, input, A/V mute, freeze, aspect ratio, color mode, lamp hours, and remote-key passthrough.",
@@ -320,7 +320,7 @@
       "file": "projectors/epson_escvp.py",
       "format": "python",
       "files": {
-        "projectors/epson_escvp.py": "b1ec1b372eb769ed35f6a80d38e0b77f6b82eb5f8c19ce4db906b0f25b63d5f2",
+        "projectors/epson_escvp.py": "c22a938a6524387fc98362af6f76ebb0042a5a80a1c573320a605f757f30c50c",
         "projectors/epson_escvp_sim.py": "34ada5c7c11d03834772a94fdf0002ca20b042515c4291b1381e6094bff345b0"
       },
       "ports": [
@@ -388,7 +388,7 @@
       "name": "PJLink Class 1 Projector",
       "manufacturer": "Generic",
       "category": "projector",
-      "version": "2.6.6",
+      "version": "2.7.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls any PJLink Class 1 compatible projector.",
@@ -396,7 +396,7 @@
       "file": "projectors/pjlink_class1.py",
       "format": "python",
       "files": {
-        "projectors/pjlink_class1.py": "e3a639a638c489f03755f59001bb871d4dae32085dc162de2de36bb420865f48",
+        "projectors/pjlink_class1.py": "f21cead62beacad99161c4ad5b33c69995d81e5c7ef90925aeff562a285eeab6",
         "projectors/pjlink_class1_discovery.py": "7b15f6239b8c7cec2b313076237e2eff66f951d24998473b1fee397a13732a35",
         "projectors/pjlink_class1_sim.py": "6adb58362f8a4d72f9301784697598d81a0b73d4922314ea30f7945ef83dcc5e"
       },
@@ -827,7 +827,7 @@
       "name": "Sharp NEC Projector",
       "manufacturer": "Sharp NEC",
       "category": "projector",
-      "version": "2.5.4",
+      "version": "2.6.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Sharp NEC projectors via the NEC binary control protocol over TCP. Compatible with P, PA, PE, PV, PX, ME, and M series projectors.",
@@ -835,8 +835,8 @@
       "file": "projectors/sharp_nec_projector.py",
       "format": "python",
       "files": {
-        "projectors/sharp_nec_projector.py": "5678b3732b01be784e58ef8347008262a27498feb4566ec1e15759caa39da5e1",
-        "projectors/sharp_nec_projector_sim.py": "349aa58449c8d6660fc9f5a93d5345b290c2f01c95ce90ee76776bac629cf32d"
+        "projectors/sharp_nec_projector.py": "81d1e17a76a5345b3adff5bd51da7f280934fd542b5db2668079551bd3f3c569",
+        "projectors/sharp_nec_projector_sim.py": "2eb5a5fcd95342123d04baf4e8cc056438d2d14adb8b8ce419f51a462374f3bb"
       },
       "ports": [
         7142

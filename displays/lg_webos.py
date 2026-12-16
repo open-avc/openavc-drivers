@@ -129,7 +129,7 @@ class LgWebosDriver(BaseDriver):
         "name": "LG webOS TV",
         "manufacturer": "LG",
         "category": "display",
-        "version": "4.2.7",
+        "version": "4.3.0",
         "author": "OpenAVC",
         "description": "Controls LG webOS TVs over the SSAP WebSocket protocol "
                        "with live power/volume/input feedback.",
@@ -179,7 +179,8 @@ class LgWebosDriver(BaseDriver):
             "connected": {"type": "boolean", "label": "Connected"},
             "paired": {"type": "boolean", "label": "Paired"},
             "input_options": {"type": "string", "label": "Input Options (picker)",
-                              "help": "JSON {value,label} list backing Set Input."},
+                              "help": "JSON list of input names, the words the "
+                                      "Current Input / App reading reports. Backs Set Input."},
             "app_options": {"type": "string", "label": "App Options (picker)",
                             "help": "JSON {value,label} list backing Launch App."},
         },
@@ -202,8 +203,8 @@ class LgWebosDriver(BaseDriver):
             "set_input": {"label": "Set Input", "params": {
                 "input": {"type": "string", "required": True, "label": "Input",
                           "options_state": "input_options",
-                          "help": "Pick an input, or enter an app id "
-                                  "(e.g. com.webos.app.hdmi1)."}}},
+                          "help": "Pick an input, or enter its name or app id "
+                                  "(e.g. HDMI 1, com.webos.app.hdmi1)."}}},
             "launch_app": {"label": "Launch App", "params": {
                 "app": {"type": "string", "required": True, "label": "App",
                         "options_state": "app_options",
@@ -516,6 +517,15 @@ class LgWebosDriver(BaseDriver):
         self._req_id += 1
         return f"req_{self._req_id}"
 
+    def _input_app(self, value: Any) -> str:
+        """The app id for a Set Input value: an input's name as the TV
+        reports it (any case), else the value itself, taken as an app id."""
+        given = str(value).strip()
+        for app_id, label in self._app_labels.items():
+            if label.casefold() == given.casefold():
+                return app_id
+        return given
+
     async def _request(
         self, uri: str, payload: dict | None = None, *,
         typ: str = "request", timeout: float = 5.0,
@@ -616,7 +626,8 @@ class LgWebosDriver(BaseDriver):
         except Exception as exc:
             log.debug(f"[{self.device_id}] getSystemInfo skipped: {exc}")
 
-        # Inputs → picker; also builds the appId→label map for foreground display.
+        # Inputs → picker, by the names the Current Input / App reading
+        # reports; also builds the appId→label map that reading uses.
         try:
             data = await self._request("ssap://tv/getExternalInputList", timeout=4.0)
             options = []
@@ -626,7 +637,7 @@ class LgWebosDriver(BaseDriver):
                 if not app_id:
                     continue
                 self._app_labels[app_id] = label
-                options.append({"value": app_id, "label": label})
+                options.append(label)
             if options:
                 self.set_state("input_options", json.dumps(options))
         except Exception as exc:
@@ -704,7 +715,7 @@ class LgWebosDriver(BaseDriver):
             return True
 
         if command == "set_input":
-            app_id = str(params.get("input", "")).strip()
+            app_id = self._input_app(params.get("input", ""))
             if not app_id:
                 return False
             await self._request("ssap://system.launcher/launch", {"id": app_id})

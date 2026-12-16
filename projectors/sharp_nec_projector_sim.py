@@ -95,36 +95,20 @@ POWER_CODES = {
     "network_standby": 0x10,
 }
 
-# Signal type 2 mapping for BASIC INFO response
-INPUT_TO_SIGNAL_TYPE_2 = {
-    "computer": 0x01,
-    "video": 0x02,
-    "s-video": 0x03,
-    "component": 0x04,
-    "lan": 0x20,
-    "dvi-d": 0x20,
-    "hdmi1": 0x21,
-    "hdmi2": 0x21,
-    "displayport": 0x22,
-    "usb_a": 0x23,
-    "hdbaset": 0x21,
-    "sdi": 0x21,
-}
-
-# Signal type 1 (input index) for BASIC INFO
-INPUT_TO_SIGNAL_TYPE_1 = {
-    "computer": 0x01,
-    "hdmi1": 0x01,
-    "hdmi2": 0x02,
-    "displayport": 0x01,
-    "hdbaset": 0x01,
-    "sdi": 0x01,
-    "dvi-d": 0x01,
-    "video": 0x01,
-    "s-video": 0x01,
-    "component": 0x01,
-    "usb_a": 0x01,
-    "lan": 0x01,
+# The two signal-type bytes a BASIC INFO reply names each input by.
+INPUT_TO_SIGNAL = {
+    "computer": (0x01, 0x01),
+    "video": (0x01, 0x02),
+    "s-video": (0x01, 0x03),
+    "component": (0x03, 0x04),
+    "lan": (0x02, 0x07),
+    "dvi-d": (0x01, 0x20),
+    "hdmi1": (0x01, 0x21),
+    "hdmi2": (0x02, 0x21),
+    "displayport": (0x01, 0x22),
+    "usb_a": (0x01, 0x07),
+    "hdbaset": (0x01, 0x27),
+    "sdi": (0x01, 0x28),
 }
 
 
@@ -558,8 +542,7 @@ class SharpNecProjectorSimulator(TCPSimulator):
         input_name = self.state.get("input", "hdmi1")
 
         power_code = POWER_CODES.get(power, 0x00)
-        sig_type_1 = INPUT_TO_SIGNAL_TYPE_1.get(input_name, 0x01)
-        sig_type_2 = INPUT_TO_SIGNAL_TYPE_2.get(input_name, 0x21)
+        sig_type_1, sig_type_2 = INPUT_TO_SIGNAL.get(input_name, (0x01, 0x21))
 
         # Content displayed: 0x01 when on and showing content, 0x00 when off
         content = 0x01 if power == "on" else 0x00

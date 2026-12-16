@@ -50,7 +50,7 @@ id: turtle_jef
 name: Turtle AV JEF Dante Mic Preamp
 manufacturer: TurtleAV
 category: audio
-version: 2.0.0
+version: 2.0.1
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -325,18 +325,18 @@ commands:
     label: Set Input Sensitivity
     send: 'set input sensitivity {level}\r\n'
     read_back: query_sensitivity
-    help: "Set the input sensitivity. Use 0 dBu for line level and -40 dBu for the quietest microphones."
+    help: "Set the input sensitivity. Use 0dBu for line level and -40dBu for the quietest microphones."
     params:
       level:
         type: enum
         required: true
         label: Sensitivity
         values:
-          - { value: "1", label: "0 dBu" }
-          - { value: "2", label: "-10 dBu" }
-          - { value: "3", label: "-20 dBu" }
-          - { value: "4", label: "-30 dBu" }
-          - { value: "5", label: "-40 dBu" }
+          - { value: "1", label: "0dBu" }
+          - { value: "2", label: "-10dBu" }
+          - { value: "3", label: "-20dBu" }
+          - { value: "4", label: "-30dBu" }
+          - { value: "5", label: "-40dBu" }
 
   set_input_name:
     label: Set Input Name

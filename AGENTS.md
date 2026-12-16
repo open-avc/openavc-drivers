@@ -404,7 +404,12 @@ your driver that it runs over every other one:
   loaded on the real platform, connected to its simulator, sent its first
   command that takes no parameters, and disconnected. If your simulator needs a
   setting before it accepts the connection (a password, a model), add it to
-  `_CONFIG` in `tests/test_connect_lifecycle.py`.
+  `CONFIG` in `tests/_simulated_device.py`.
+- **Choices read back in the same words**: each command choice, sent to the
+  simulator, must read back as its value or its dropdown label in the reading
+  named for the command, and the label must be accepted too
+  (`tests/test_command_words_match_readings.py`, CI's own job; locally with
+  `OPENAVC_CHECK_COMMAND_WORDS=1` and `-k my_driver`).
 - **Commands that erase ask first**, **offline sentences**, **poll timing**:
   the rows in section 11.
 - **Defaults agree**: a field's `default_config` value and its `config_schema`

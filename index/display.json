@@ -202,7 +202,7 @@
       "name": "LG SICP Display",
       "manufacturer": "LG",
       "category": "display",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LG commercial displays via SICP over TCP (port 9761) or RS-232. Each Set ID on an RS-232 daisy chain is a display child entity with power, input, volume, mute, screen-off, signal status, picture settings, remote and front-panel locks, and panel health. Covers webOS Signage, LED, and OLED commercial series.",
@@ -210,7 +210,7 @@
       "file": "displays/lg_sicp.py",
       "format": "python",
       "files": {
-        "displays/lg_sicp.py": "dd7127d1fb914646df5bed4c0ff9ff7b2a2ca11f3806c17a6e45442a23447374",
+        "displays/lg_sicp.py": "925fa0a7b36a98cdd8fa8b6414e5150deb934aebf99fdd1c17a2198bcfed25a8",
         "displays/lg_sicp_sim.py": "f922eac206f6aff6e14bee33d6bd277191db4cd023ec43f7b4bcf22935b73cf7"
       },
       "ports": [
@@ -274,7 +274,7 @@
       "name": "LG webOS TV",
       "manufacturer": "LG",
       "category": "display",
-      "version": "4.2.7",
+      "version": "4.3.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LG webOS TVs over the SSAP WebSocket protocol with live power/volume/input feedback.",
@@ -282,7 +282,7 @@
       "file": "displays/lg_webos.py",
       "format": "python",
       "files": {
-        "displays/lg_webos.py": "0d2a5a6a7d1783d61b5185987530da47d99780fc13f2a6383143afd6dc5487eb",
+        "displays/lg_webos.py": "f70c349062f3da4ac45283854a355d43745753e1ae0a4a352b9e8016d7bcad07",
         "displays/lg_webos_sim.py": "bdf3e7d51d6edf5019a79e7bb7ca4016847c1faf44fef8d26ba5cb8db4732f98"
       },
       "ports": [

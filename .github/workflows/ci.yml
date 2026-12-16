@@ -117,3 +117,36 @@ jobs:
             tests/test_discovery_on_every_release.py \
             tests/test_drivers_import_what_frozen_builds_ship.py \
             tests/protocol_math -v
+
+  # Each command's choices read back in the words of the reading it sets:
+  # every driver against its own simulator, on the real platform, which takes
+  # about half an hour on one core, so it runs here on every core and stays out
+  # of a plain local run (OPENAVC_CHECK_COMMAND_WORDS=1 opts in).
+  command-words:
+    name: Command words match readings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Clone the OpenAVC platform
+        run: git clone --depth 1 https://github.com/open-avc/openavc.git "$RUNNER_TEMP/openavc"
+
+      - name: Install the platform's runtime dependencies
+        run: pip install -e "$RUNNER_TEMP/openavc"
+
+      - name: Send every choice and read it back
+        env:
+          PYTHONPATH: ${{ runner.temp }}/openavc
+          OPENAVC_PLATFORM_ROOT: ${{ runner.temp }}/openavc
+          OPENAVC_REQUIRE_PLATFORM: "1"
+          OPENAVC_CHECK_COMMAND_WORDS: "1"
+          OPENAVC_DATA_DIR: ${{ runner.temp }}/openavc-data
+        run: python -m pytest tests/test_command_words_match_readings.py -n auto -rs

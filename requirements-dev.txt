@@ -5,3 +5,5 @@ pluggy==1.7.0
 pygments==2.21.0
 pytest==9.2.0
 pytest-asyncio==1.5.0
+pytest-xdist==3.8.0
+execnet==2.1.2

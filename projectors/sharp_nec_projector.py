@@ -156,6 +156,16 @@ SIGNAL_TYPE_2: dict[int, str] = {
     0xFF: "none",
 }
 
+# 305-3 BASIC INFO — inputs named by both signal-type bytes (type 1, type 2),
+# in Set Input's words: the pairs every model gives the same input, that the
+# type 2 byte alone names wrongly or not at all. A pair models disagree on
+# (02h/07h is LAN on some and HDBaseT on others) is named by its type 2 byte.
+SIGNAL_PAIRS: dict[tuple[int, int], str] = {
+    (0x01, 0x07): "usb_a",
+    (0x01, 0x27): "hdbaset",
+    (0x03, 0x06): "slot",
+}
+
 # 050. REMOTE KEY CODE — common key codes
 REMOTE_KEYS: dict[str, tuple[int, int]] = {
     "power_on": (0x02, 0x00),
@@ -199,6 +209,21 @@ GAIN_CONTRAST = 0x01
 
 # --- Protocol helpers ---
 
+def _input_from_signal(type_1: int, type_2: int) -> str | None:
+    """Set Input's word for the input a status reply names, or None when it
+    names none (no source input, or a type 2 byte not known)."""
+    if (type_1, type_2) in SIGNAL_PAIRS:
+        return SIGNAL_PAIRS[(type_1, type_2)]
+    category = SIGNAL_TYPE_2.get(type_2)
+    if category in (None, "none"):
+        return None
+    if category == "hdmi":
+        return f"hdmi{type_1}" if 1 <= type_1 <= 2 else "hdmi1"
+    if category == "computer":
+        return f"computer{type_1}" if type_1 > 1 else "computer"
+    return category
+
+
 def _build_packet(header: int, cmd: int, data: bytes = b"") -> bytes:
     body = bytes([header, cmd, 0x00, 0x00, len(data)]) + data
     return body + bytes([checksum_sum(body)])
@@ -241,7 +266,7 @@ class SharpNECProjectorDriver(BaseDriver):
         "name": "Sharp NEC Projector",
         "manufacturer": "Sharp NEC",
         "category": "projector",
-        "version": "2.5.4",
+        "version": "2.6.0",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
@@ -1236,24 +1261,10 @@ class SharpNECProjectorDriver(BaseDriver):
             )
 
         # Input
-        sig_type_1 = payload[3]
-        sig_type_2 = payload[4]
-        input_category = SIGNAL_TYPE_2.get(sig_type_2)
-        if input_category and input_category != "none":
-            if input_category == "hdmi":
-                input_name = (
-                    f"hdmi{sig_type_1}" if 1 <= sig_type_1 <= 2 else "hdmi1"
-                )
-            elif input_category == "computer":
-                input_name = (
-                    f"computer{sig_type_1}" if sig_type_1 > 1 else "computer"
-                )
-            else:
-                input_name = input_category
-            old_input = self.get_state("input")
-            if input_name != old_input:
-                self.set_state("input", input_name)
-                log.info(f"[{self.device_id}] Input: {input_name}")
+        input_name = _input_from_signal(payload[3], payload[4])
+        if input_name and input_name != self.get_state("input"):
+            self.set_state("input", input_name)
+            log.info(f"[{self.device_id}] Input: {input_name}")
 
         # Mutes and freeze
         self.set_state("picture_mute", payload[6] == 0x01)

@@ -2569,7 +2569,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.8",
+      "version": "1.2.9",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -2577,7 +2577,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "26da1b5654f76f977131306e121dda26a26d136f34141216cd720cd8c2826324",
+        "switchers/darwin_control.py": "6a1de917d2015efe3ea95e944b1672b7d6dccc0c2c3b274db612e1170caca67e",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
       "ports": [

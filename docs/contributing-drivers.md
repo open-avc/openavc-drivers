@@ -273,7 +273,15 @@ checks over your driver that it runs over every other driver in the library:
   loaded on the real OpenAVC platform, connected to its simulator, sent its
   first command that takes no parameters, and disconnected. If your simulator
   needs a setting before it accepts the connection (a password, a model), add
-  it to `_CONFIG` in `tests/test_connect_lifecycle.py`.
+  it to `CONFIG` in `tests/_simulated_device.py`.
+- **Choices read back in the same words.** Every command choice is sent to the
+  driver's simulator and read back: the reading the command sets must show the
+  choice, or the label its dropdown shows for it (`HDMI 1`, never the code
+  `90` or `30`), and a label sent instead of the value must work too. A
+  reading pairs with a command when its name is made of the command's and the
+  parameter's words (Set Input Source and Source). It runs in CI's own job;
+  run it yourself with
+  `OPENAVC_CHECK_COMMAND_WORDS=1 python -m pytest tests/test_command_words_match_readings.py -k my_driver`.
 - **Commands that erase ask first.** See step 7 of the checklist.
 - **The two default blocks agree.** A field's `default_config` value and its
   `config_schema` default must be the same, or the Add Device form shows one

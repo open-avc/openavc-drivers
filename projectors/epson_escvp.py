@@ -289,6 +289,11 @@ COLOR_MODES = {
 ASPECT_NAMES = {code: name for name, code in ASPECT_CODES.items()}
 COLOR_MODE_NAMES = {code: name for name, code in COLOR_MODES.items()}
 
+# The Source reading reports Set Source's word for the code. A0 is HDMI2 on
+# current models and DVI on older ones; it reads as HDMI2, and Set Source
+# sends A0 for either word.
+SOURCE_NAMES = {code: name for name, code in SOURCE_CODES.items() if name != "DVI"}
+
 # KEY codes: the remote-control and control-panel key codes from the
 # command list in Epson's EB-L735U series Specifications, each measured
 # on an EB-L530U. The arrows and Enter are control-panel codes, the rest
@@ -323,7 +328,7 @@ class EpsonEscVpDriver(BaseDriver):
         "name": "Epson Projector (ESC/VP21)",
         "manufacturer": "Epson",
         "category": "projector",
-        "version": "1.5.1",
+        "version": "1.6.0",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -498,7 +503,11 @@ class EpsonEscVpDriver(BaseDriver):
             },
             "source": {
                 "type": "string",
-                "label": "Source (hex code)",
+                "label": "Source",
+                "help": (
+                    "The selected source, in Set Source's words; a code the "
+                    "driver does not name shows as the projector's hex code."
+                ),
             },
             "video_mute": {
                 "type": "boolean",
@@ -510,21 +519,29 @@ class EpsonEscVpDriver(BaseDriver):
             },
             "aspect": {
                 "type": "string",
-                "label": "Aspect (hex code)",
+                "label": "Aspect",
+                "help": (
+                    "The aspect, in Set Aspect's words; a code the driver "
+                    "does not name shows as the projector's hex code."
+                ),
             },
             "aspect_name": {
                 "type": "string",
                 "label": "Aspect Ratio",
-                "help": "Aspect ratio decoded from the ASPECT hex code.",
+                "help": "The same word as Aspect; the Aspect Ratio setting reads it.",
             },
             "color_mode": {
                 "type": "string",
-                "label": "Color Mode (hex code)",
+                "label": "Color Mode",
+                "help": (
+                    "The color mode, in Set Color Mode's words; a code the "
+                    "driver does not name shows as the projector's hex code."
+                ),
             },
             "color_mode_name": {
                 "type": "string",
-                "label": "Color Mode",
-                "help": "Color mode decoded from the CMODE hex code.",
+                "label": "Color Mode Name",
+                "help": "The same word as Color Mode; the Color Mode setting reads it.",
             },
             "lamp_hours": {
                 "type": "integer",
@@ -1047,7 +1064,7 @@ class EpsonEscVpDriver(BaseDriver):
                 "power_state", POWER_STATE_MAP.get(value, "unknown")
             )
         elif pending == "source":
-            self.set_state("source", value)
+            self.set_state("source", SOURCE_NAMES.get(value.upper(), value))
         elif pending == "video_mute":
             self.set_state("video_mute", value.upper() == "ON")
         elif pending == "freeze":
@@ -1058,13 +1075,13 @@ class EpsonEscVpDriver(BaseDriver):
             # is Auto.
             parts = value.split()
             code = ASPECT_AUTO if parts[1:] == [ASPECT_AUTO] else (parts[0] if parts else value)
-            self.set_state("aspect", code)
-            self.set_state("aspect_name", ASPECT_NAMES.get(code, code))
+            name = ASPECT_NAMES.get(code, code)
+            self.set_state("aspect", name)
+            self.set_state("aspect_name", name)
         elif pending == "color_mode":
-            self.set_state("color_mode", value)
-            self.set_state(
-                "color_mode_name", COLOR_MODE_NAMES.get(value, value)
-            )
+            name = COLOR_MODE_NAMES.get(value, value)
+            self.set_state("color_mode", name)
+            self.set_state("color_mode_name", name)
         elif pending == "lamp_hours":
             try:
                 self.set_state("lamp_hours", int(value))

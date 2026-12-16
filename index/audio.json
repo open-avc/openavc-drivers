@@ -4062,7 +4062,7 @@
       "name": "Turtle AV JEF Dante Mic Preamp",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV JEF Dante Enabled Mic Preamp over its TCP control port. Input gain, mute, 48V phantom power and sensitivity; the 8-band parametric EQ, expander and compressor; presets 1-8 with names; and reboot.\n",
@@ -4070,7 +4070,7 @@
       "file": "audio/turtle_jef.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_jef.avcdriver": "f44bbe8114834d8270577706cc1ceea30ae040dae68bc828b05d28e7e4ac6706"
+        "audio/turtle_jef.avcdriver": "14b293f4d105f096e9277d138b2ac0af0a7114d84aa61440c8c4ab2cd86868b8"
       },
       "ports": [
         8000

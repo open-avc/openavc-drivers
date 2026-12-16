@@ -329,7 +329,7 @@ class LGSICPDriver(BaseDriver):
         "name": "LG SICP Display",
         "manufacturer": "LG",
         "category": "display",
-        "version": "2.1.0",
+        "version": "2.1.1",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
@@ -487,16 +487,17 @@ class LGSICPDriver(BaseDriver):
                 "type": "string",
                 "label": "Input Options (picker)",
                 "help": (
-                    "JSON list of {value, label} input codes — backs the "
-                    "Set Input dropdown."
+                    "JSON list of input names, the words the Input "
+                    "reading reports. Backs the Set Input dropdown."
                 ),
             },
             "picture_mode_options": {
                 "type": "string",
                 "label": "Picture Mode Options (picker)",
                 "help": (
-                    "JSON list of {value, label} picture-mode codes — backs "
-                    "the Set Picture Mode dropdown."
+                    "JSON list of picture mode names, the words the "
+                    "Picture Mode reading reports. Backs the Set Picture "
+                    "Mode dropdown."
                 ),
             },
         },
@@ -818,17 +819,13 @@ class LGSICPDriver(BaseDriver):
         self.set_state("display_count", len(want))
 
     def _publish_options(self) -> None:
-        """Publish the {value, label} picker lists behind set_input /
-        set_picture_mode (options_state)."""
+        """Publish the picker lists behind set_input / set_picture_mode
+        (options_state): the names the readings report, so a rule written
+        from the picker matches the reading. A code saved by an older
+        version still sends, through _resolve_code."""
+        self.set_state("input_options", json.dumps(list(INPUT_CODES.values())))
         self.set_state(
-            "input_options",
-            json.dumps([{"value": c, "label": n} for c, n in INPUT_CODES.items()]),
-        )
-        self.set_state(
-            "picture_mode_options",
-            json.dumps(
-                [{"value": c, "label": n} for c, n in PICTURE_MODE_CODES.items()]
-            ),
+            "picture_mode_options", json.dumps(list(PICTURE_MODE_CODES.values()))
         )
 
     # ── Framing hooks (BaseDriver builds the transport from these) ──

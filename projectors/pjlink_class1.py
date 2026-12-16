@@ -44,6 +44,12 @@ _NO_PASSWORD_MESSAGE = (
 )
 
 
+def _is_input_code(code: str) -> bool:
+    """A PJLink input code: a type digit and an index (1-9, or A-Z on a
+    Class 2 projector)."""
+    return len(code) == 2 and code[0].isdigit() and code[1].isalnum()
+
+
 class PJLinkDriver(BaseDriver):
     """PJLink Class 1 projector control driver."""
 
@@ -52,7 +58,7 @@ class PJLinkDriver(BaseDriver):
         "name": "PJLink Class 1 Projector",
         "manufacturer": "Generic",
         "category": "projector",
-        "version": "2.6.6",
+        "version": "2.7.0",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -347,8 +353,9 @@ class PJLinkDriver(BaseDriver):
                 "type": "string",
                 "label": "Input Options (picker)",
                 "help": (
-                    "JSON list of {value, label} the projector reported via "
-                    "INST — backs the Set Input dropdown."
+                    "JSON list of the inputs the projector reported via "
+                    "INST, in the Input reading's words. Backs the Set "
+                    "Input dropdown."
                 ),
             },
             "mute_video": {"type": "boolean", "label": "Video Mute"},
@@ -426,10 +433,11 @@ class PJLinkDriver(BaseDriver):
                         "required": True,
                         "options_state": "input_options",
                         "help": (
-                            "Input source name (e.g. hdmi1, vga1, digital2) "
+                            "Input source name (e.g. digital1, hdmi1, rgb2) "
                             "or PJLink code (e.g. 31, 11). The dropdown lists "
-                            "the inputs the projector reported via INST; you "
-                            "can still type any value."
+                            "the inputs the projector reported via INST, by "
+                            "the names the Input reading uses; you can still "
+                            "type any value."
                         ),
                     }
                 },
@@ -516,6 +524,13 @@ class PJLinkDriver(BaseDriver):
         "51": "network1", "52": "network2", "53": "network3",
         "54": "network4", "55": "network5", "56": "network6",
         "57": "network7", "58": "network8", "59": "network9",
+    }
+
+    # Every word Set Input takes: each name the Input reading reports, then
+    # the aliases (hdmi1, vga1, usb...), which win where they overlap.
+    INPUT_BY_NAME = {
+        **{name: code for code, name in INPUT_REVERSE.items()},
+        **INPUT_MAP,
     }
 
     # PJLink power state mapping
@@ -683,8 +698,8 @@ class PJLinkDriver(BaseDriver):
                 self._start_transition_monitor()
             case "set_input":
                 input_name = params.get("input", "")
-                input_code = self.INPUT_MAP.get(input_name.lower(), input_name)
-                if len(input_code) == 2 and input_code.isdigit():
+                input_code = self._input_code(input_name)
+                if _is_input_code(input_code):
                     await self._send_pjlink(f"%1INPT {input_code}")
                 else:
                     # Nothing goes out, so the command must not read as sent.
@@ -921,26 +936,29 @@ class PJLinkDriver(BaseDriver):
         # Summary string
         self.set_state("error_status", ", ".join(issues) if issues else "ok")
 
+    def _input_code(self, name: Any) -> str:
+        """The PJLink code for a Set Input value: a name the Input reading
+        reports (``digital4``, ``input_1A``), an alias, or the code itself."""
+        word = str(name).strip()
+        if word.lower().startswith("input_"):
+            return word[len("input_"):].upper()
+        return self.INPUT_BY_NAME.get(word.lower(), word)
+
     def _parse_available_inputs(self, value: str) -> None:
         """Parse INST response into the display list + the picker options.
 
-        The Set Input dropdown (``options_state: input_options``) offers the
-        raw PJLink code as the value (``set_input`` accepts a 2-digit code
-        directly) with the friendly name as the label, so every input the
-        projector reports round-trips even when it has no friendly alias.
+        The Set Input dropdown (``options_state: input_options``) offers each
+        input by the name the Input reading reports, so a rule written from
+        the dropdown matches the reading. Set Input takes those names, and a
+        two-digit code saved by an older version still sends.
         """
-        codes = value.split()
-        input_names = []
-        options = []
-        for code in codes:
-            c = code.strip()
-            if not c:
-                continue
-            name = self.INPUT_REVERSE.get(c, f"input_{c}")
-            input_names.append(name)
-            options.append({"value": c, "label": name})
+        input_names = [
+            self.INPUT_REVERSE.get(c, f"input_{c}")
+            for c in (code.strip() for code in value.split())
+            if c
+        ]
         self.set_state("available_inputs", ", ".join(input_names))
-        self.set_state("input_options", json.dumps(options))
+        self.set_state("input_options", json.dumps(input_names))
         log.info(
             f"[{self.device_id}] Available inputs: {', '.join(input_names)}"
         )

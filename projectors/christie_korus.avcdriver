@@ -65,7 +65,7 @@ id: christie_korus
 name: Christie Korus Series Projector
 manufacturer: Christie
 category: projector
-version: 1.0.0
+version: 1.1.0
 author: OpenAVC
 description: >-
   Controls Christie Korus Series 1DLP laser projectors (4K1000-KS,
@@ -206,6 +206,12 @@ state_variables:
     label: Shutter
     control: true
     help: "From (SHU?): open = the picture is showing, closed = the shutter is blanking it."
+  input:
+    type: enum
+    values: ["HDMI 1", "HDMI 2", DisplayPort, 12G-SDI, HDBaseT]
+    label: Input
+    control: true
+    help: "From (SIN?): the selected input, in Select Input's words, read while the projector is on."
   active_source:
     type: string
     label: Active Source
@@ -712,6 +718,10 @@ responses:
   - match: '\(BLD!\s*0*(\d+)'
     set: { blend_setting: "$1" }
   # The active source: a quoted name when there is one, else the value.
+  # The selected input, the number Select Input sends, in its words.
+  - match: '\(SIN!\s*0*(\d+)'
+    mappings:
+      - { group: 1, state: input, map: { "3": "HDMI 1", "4": "HDMI 2", "6": DisplayPort, "7": 12G-SDI, "8": HDBaseT } }
   - match: '\(MIF\+ACTS!\s*(?:\d+\s+)?"?([^"]+?)"?\s*$'
     set: { active_source: "$1" }
   # The read-only information replies: one quoted string has its quotes
@@ -801,6 +811,7 @@ polling:
   queries:
     - { send: "(PWR?)", query_for: power }
     - { send: "(SHU?)", query_for: shutter }
+    - { send: "(SIN?)", query_for: input, when_state: { power: "on" } }
     - { send: "(MIF+ACTS?)", query_for: active_source, when_state: { power: "on" } }
     - { send: "(MIF+RESL?)", query_for: signal_resolution, when_state: { power: "on" } }
     - { send: "(OSD?)", query_for: osd, when_state: { power: "on" } }
@@ -914,6 +925,9 @@ simulator:
                         out.append("(WAP!" + str(int(state["warp_setting"])) + ")")
                     elif key == "BLD":
                         out.append("(BLD!" + str(int(state["blend_setting"])) + ")")
+                    elif key == "SIN":
+                        src = str(state["input"])
+                        out.append("(SIN!" + src.zfill(3) + ' "' + SOURCES.get(src, src) + '")')
                     elif key == "MIF+ACTS":
                         src = str(state["input"])
                         out.append("(MIF+ACTS!" + src.zfill(3) + ' "' + SOURCES.get(src, src) + '")')

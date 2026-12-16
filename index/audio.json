@@ -3730,7 +3730,7 @@
       "name": "Sonos Speaker",
       "manufacturer": "Sonos",
       "category": "audio",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Sonos speakers, amps and home theater products via the local UPnP API: playback and the queue, Sonos favorites and playlists, line-in and TV, groups and group volume, volume and fades, tone, home theater sound, alarms, now playing with album art, and the speaker's own settings. The speaker pushes state changes as they happen (UPnP eventing).",
@@ -3738,8 +3738,8 @@
       "file": "audio/sonos.py",
       "format": "python",
       "files": {
-        "audio/sonos.py": "dc26d4d4eae8cac07d301772966b57a5867e1720b6de3bd2bdec2c39d7244053",
-        "audio/sonos_sim.py": "52d452f9a9149a76607de4539658ddccf28a36d59f44dd34483837bd60244df9"
+        "audio/sonos.py": "39243995d2ee82ca0156f3bfebcf2f7894d6ca8e8d23338af02a4d9fbf5ec246",
+        "audio/sonos_sim.py": "b364f7dbc787f1b9233c0ad87384523e8443af1266ea1a8469963d79ea6c4829"
       },
       "ports": [
         1400

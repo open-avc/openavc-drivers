@@ -208,8 +208,7 @@ def _extract_soap_action(headers: dict[str, str]) -> tuple[str, str]:
     SOAPAction looks like:
       "urn:schemas-upnp-org:service:AVTransport:1#Play"
     """
-    raw = headers.get("SOAPAction", headers.get("soapaction", ""))
-    raw = raw.strip('"')
+    raw = _header(headers, "SOAPAction").strip('"')
     match = re.search(r"service:(\w+):\d+#(\w+)", raw)
     if match:
         return match.group(1), match.group(2)

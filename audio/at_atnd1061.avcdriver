@@ -180,7 +180,7 @@ id: at_atnd1061
 name: Audio-Technica ATND1061
 manufacturer: Audio-Technica
 category: audio
-version: 1.4.5
+version: 1.4.6
 author: OpenAVC
 # The simulator's change notices fill their other fields with {state.<key>},
 # which simulators read from 0.37.0; the contract check cannot see that.
@@ -2535,6 +2535,41 @@ simulator:
     in4_gain: 0
     in5_gain: 0
     in6_gain: 0
+    in0_source: 0
+    in1_source: 0
+    in2_source: 0
+    in3_source: 0
+    in4_source: 0
+    in5_source: 0
+    in6_source: 1
+    in0_phantom: 0
+    in1_phantom: 0
+    in2_phantom: 0
+    in3_phantom: 0
+    in4_phantom: 0
+    in5_phantom: 0
+    in6_phantom: 0
+    in0_low_cut: 0
+    in1_low_cut: 0
+    in2_low_cut: 0
+    in3_low_cut: 0
+    in4_low_cut: 0
+    in5_low_cut: 0
+    in6_low_cut: 0
+    in0_aec: 0
+    in1_aec: 0
+    in2_aec: 0
+    in3_aec: 0
+    in4_aec: 0
+    in5_aec: 0
+    in6_aec: 0
+    in0_gain_share: 0
+    in1_gain_share: 0
+    in2_gain_share: 0
+    in3_gain_share: 0
+    in4_gain_share: 0
+    in5_gain_share: 0
+    in6_gain_share: 0
     in0_name: "CH1"
     in1_name: "CH2"
     in2_name: "CH3"
@@ -2962,29 +2997,47 @@ simulator:
       handler: |
         ch = match.group(1)
         f = match.group(2).rstrip().split(",")
-        if len(f) > 0 and f[0] != "":
-            state["in%s_gain" % ch] = int(f[0])
-        if len(f) > 2 and f[2] != "":
-            state["in%s_level" % ch] = int(f[2])
-        if len(f) > 5 and f[5] != "":
-            state["in%s_mute" % ch] = int(f[5])
-        respond("s_input_gain_level ACK \r")
+        gain = int(f[0]) if f[0] else None
+        if gain is not None and not 0 <= gain <= 30:
+            respond("s_input_gain_level NAK 04 \r")
+        else:
+            if gain is not None:
+                state["in%s_gain" % ch] = gain
+            if len(f) > 2 and f[2] != "":
+                state["in%s_level" % ch] = int(f[2])
+            if len(f) > 5 and f[5] != "":
+                state["in%s_mute" % ch] = int(f[5])
+            respond("s_input_gain_level ACK \r")
 
     - match: 'g_input_channel_settings O 0000 00 NC ([0-6])'
       handler: |
         ch = match.group(1)
-        src = 1 if ch == "6" else 0
+        prefix = f"in{ch}_"
         respond(
-            f"g_input_channel_settings 0000 00 NC {ch},{src},0,,0,0,0,,,,,,,,,,,,,"
-            f"\"{state['in%s_name' % ch]}\",{ch},,,,,,,, \r"
+            f"g_input_channel_settings 0000 00 NC {ch},{state[prefix + 'source']},"
+            f"{state[prefix + 'phantom']},,{state[prefix + 'low_cut']},"
+            f"{state[prefix + 'aec']},{state[prefix + 'gain_share']},,,,,,,,,,,,,"
+            f"\"{state[prefix + 'name']}\",{ch},,,,,,,, \r"
         )
     - match: 's_input_channel_settings S 0000 00 NC ([0-6]),(.*)'
       handler: |
         ch = match.group(1)
+        prefix = f"in{ch}_"
         f = match.group(2).rstrip().split(",")
-        if len(f) > 18 and f[18] != "":
-            state["in%s_name" % ch] = f[18].strip('"')
-        respond("s_input_channel_settings ACK \r")
+        # Only the analog input can switch to Line. The reply to a beam
+        # phantom write is unknown, so keep acknowledging it without a change.
+        if ch != "6" and f[0] == "1":
+            respond("s_input_channel_settings NAK 04 \r")
+        else:
+            for idx, key in ((0, "source"), (1, "phantom"), (3, "low_cut"),
+                             (4, "aec"), (5, "gain_share")):
+                if idx < 2 and ch != "6":
+                    continue
+                if idx < len(f) and f[idx] in ("0", "1"):
+                    state[prefix + key] = int(f[idx])
+            if len(f) > 18 and f[18] != "":
+                state[prefix + "name"] = f[18].strip('"')
+            respond("s_input_channel_settings ACK \r")
 
     - match: 'g_smart_mix O 0000 00 NC ([0-5])'
       handler: |

@@ -1134,7 +1134,7 @@ class NetioDriver(BaseDriver):
         "name": "NETIO PowerPDU, PowerBOX, PowerCable and PowerDIN",
         "manufacturer": "NETIO",
         "category": "power",
-        "version": "1.4.1",
+        "version": "1.4.2",
         "author": "OpenAVC",
         # confirm on the commands that reset, switch everything, restart or
         # update the firmware needs 0.36.0; restarts_device_for on the updates
@@ -1166,6 +1166,9 @@ class NetioDriver(BaseDriver):
         "ports": [80],
         "transport": "http",
         "discovery": {
+            # A UDP probe's reply port is read from OpenAVC 0.37.2; an older
+            # release skips this block and still runs the driver.
+            "requires": "0.37.2",
             # The web login's greeting. Once the WebSocket upgrade on /emweb is
             # answered, HELO is answered with the unit's type, firmware and
             # serial number, with no login and whatever its JSON API is set to
@@ -1174,8 +1177,8 @@ class NetioDriver(BaseDriver):
             # six-byte header are the text {"type":"HELO","reqId":1}. It is the
             # probe's second step because the unit drops a frame sent together
             # with the upgrade (a PowerPDU 4KB on 5.2.4). A unit serving HTTPS
-            # only (port 80 closes) or older firmware stays a possible NETIO by
-            # its MAC block below.
+            # only (port 80 closes) or older firmware is named by NETIO
+            # Discover below.
             "tcp_probe": {
                 "port": 80,
                 "send_ascii": (
@@ -1197,6 +1200,24 @@ class NetioDriver(BaseDriver):
                     "model": {"regex": r'"devtype"\s*:\s*"([^"]+)"'},
                     "firmware": {"regex": r'"fwVersion"\s*:\s*"(\d+\.\d+\.\d+)'},
                     "serial_number": {"regex": r'"deviceSN"\s*:\s*"([^"]+)"'},
+                },
+            },
+            # NETIO Discover: 01 EC 00 to UDP 62387, answered by broadcast to
+            # UDP 62386 whatever the web server is set to (HTTP, HTTPS or
+            # another port). The answer is tagged fields, each a tag byte, a
+            # length byte and the value: 09 the product, 01 the firmware, 13
+            # the device name. It carries no serial number (a PowerPDU 4KB on
+            # 5.3.2), so the Serial row fills only when the greeting answers.
+            "udp_probe": {
+                "port": 62387,
+                "send_hex": "01 EC 00",
+                "expect_hex": "02 EC 00",
+                "reply_port": 62386,
+                "timeout_ms": 2000,
+                "extract": {
+                    "model": {"regex": r"\x09[\s\S]([A-Za-z][\x20-\x7e]{2,})"},
+                    "firmware": {"regex": r"\x01[\s\S](\d+\.\d+\.\d+)"},
+                    "device_name": {"regex": r"\x13[\s\S]([\x20-\x7e]+)"},
                 },
             },
             # NETIO products a.s. (IEEE MA-L 24A42C). Every demo unit's MAC and

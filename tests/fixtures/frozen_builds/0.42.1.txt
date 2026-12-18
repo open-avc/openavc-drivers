@@ -177,16 +177,12 @@ _md5
 _multibytecodec
 _multiprocessing
 _opcode
-_osx_support
 _pickle
-_posixshmem
-_posixsubprocess
 _py_abc
 _pydatetime
 _pydecimal
 _queue
 _random
-_scproxy
 _sha1
 _sha2
 _sha3
@@ -196,7 +192,6 @@ _ssl
 _statistics
 _strptime
 _struct
-_sysconfigdata__darwin_darwin
 _threading_local
 _uuid
 _weakrefset
@@ -788,7 +783,6 @@ fastapi.telemetry._runtime
 fastapi.types
 fastapi.utils
 fastapi.websockets
-fcntl
 fnmatch
 fractions
 frozenlist
@@ -812,7 +806,6 @@ gmqtt.mqtt.protocol
 gmqtt.mqtt.utils
 gmqtt.storage
 gmqtt.subscription
-grp
 gzip
 h11
 h11._abnf
@@ -1715,7 +1708,6 @@ pathlib
 pickle
 pkgutil
 platform
-plistlib
 posixpath
 pprint
 propcache
@@ -1732,7 +1724,6 @@ psutil._pslinux
 psutil._psosx
 psutil._psposix
 psutil._pssunos
-psutil._psutil_osx
 psutil._pswindows
 py_compile
 pycparser
@@ -1872,9 +1863,7 @@ re._casefix
 re._compiler
 re._constants
 re._parser
-readline
 reprlib
-resource
 runpy
 secrets
 select
@@ -1954,7 +1943,6 @@ subprocess
 sysconfig
 tarfile
 tempfile
-termios
 textwrap
 threading
 token
@@ -2053,12 +2041,6 @@ uvicorn.supervisors.multiprocess
 uvicorn.supervisors.statreload
 uvicorn.supervisors.watchfilesreload
 uvicorn.workers
-uvloop
-uvloop._noop
-uvloop._testbase
-uvloop._version
-uvloop.includes
-uvloop.loop
 warnings
 watchfiles
 watchfiles._rust_notify

@@ -8,8 +8,10 @@ and the Pi and failed to load on those two. From 0.42.0
 every package a driver may import ships whole (``driver_packages``, vendored
 from openavc); the standard library still ships as far as the platform uses it.
 
-``tests/fixtures/frozen_builds/<release>.txt`` lists what each released build
-holds (``scripts/frozen_build_modules.py``, run once per release). A driver, its
+``tests/fixtures/frozen_builds/<release>.txt`` lists what each release's two
+builds both hold (``scripts/frozen_build_modules.py``, run once per release;
+the lists before 0.42.1 are the macOS app's alone). The two differ: the macOS
+app holds ``plistlib`` and the Windows installer does not. A driver, its
 simulator and its discovery companion are held to the list of every listed
 release the catalog offers the driver to (``min_platform_version`` on; a
 release older than the oldest list is taken to hold what that one does). A
@@ -121,7 +123,7 @@ def problems(source: str, floor: str | None) -> list[str]:
         if release is not None:
             found.append(
                 f"line {line}: imports '{module}', which the {release} Windows installer "
-                f"and macOS app do not include (it is offered to {release}: "
+                f"and macOS app do not both include (it is offered to {release}: "
                 f"min_platform_version {floor or 'none'}). Import what "
                 f"tests/fixtures/frozen_builds/{release}.txt lists, or write that part yourself"
             )
@@ -150,6 +152,13 @@ def test_the_lists_are_real_bundles():
         assert len(LISTS[release]) > 1000
         assert "openavc.drivers.base" in LISTS[release]
         assert not LISTS[release] & FROZEN_BUILD_EXCLUDES
+
+
+def test_a_module_only_one_of_the_two_builds_holds_is_caught():
+    """The macOS app holds ``plistlib``; the Windows installer does not."""
+    found = "\n".join(problems("import plistlib\n", "0.40.0"))
+    assert "'plistlib'" in found and "0.42.1 Windows installer" in found
+    assert problems("import struct\nimport math\nimport zlib\n", "0.40.0") == []
 
 
 def test_the_check_catches_what_a_frozen_build_lacks():

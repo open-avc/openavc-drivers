@@ -347,7 +347,7 @@ class CrestronOneBeyondCameraDriver(BaseDriver):
         "name": "Crestron 1 Beyond Camera",
         "manufacturer": "Crestron",
         "category": "camera",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "author": "OpenAVC",
         "min_platform_version": "0.36.0",
         "description": (
@@ -531,7 +531,7 @@ class CrestronOneBeyondCameraDriver(BaseDriver):
             "credentials_in_stream_url": {
                 "type": "boolean", "default": False,
                 "label": "Login in Stream Address", "advanced": True,
-                "help": "Put admin and the Camera Password in the published RTSP addresses so the Video Panel can play them without adding the stream by hand. The address, login included, is then visible in Live State and to a paired cloud account. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
+                "help": "Put admin and the Camera Password in the published RTSP addresses so the Video Panel can play them without adding the stream by hand. The address, login included, then shows in Live State. A paired cloud account gets the address with the password hidden on OpenAVC 0.40.0 and later; an earlier version sends the password too. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
             },
         },
         "state_variables": {

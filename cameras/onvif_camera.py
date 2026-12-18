@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.11",
+        "version": "2.0.12",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -660,7 +660,7 @@ class OnvifCameraDriver(BaseDriver):
                 "label": "Login in Stream Address",
                 "default": False,
                 "advanced": True,
-                "help": "Embed the ONVIF login in the published stream and snapshot addresses so the Video Panel can play them without adding the stream by hand. The address, login included, is then visible in Live State and to a paired cloud account. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
+                "help": "Embed the ONVIF login in the published stream and snapshot addresses so the Video Panel can play them without adding the stream by hand. The address, login included, then shows in Live State. A paired cloud account gets the address with the password hidden on OpenAVC 0.40.0 and later; an earlier version sends the password too. Off keeps the login out of state; add the stream under Video Streams with its login instead.",
             },
             "poll_interval": {
                 "type": "integer",

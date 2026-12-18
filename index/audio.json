@@ -3951,16 +3951,16 @@
       "name": "TOA 9000M2 Matrix Mixer",
       "manufacturer": "TOA",
       "category": "audio",
-      "version": "1.0.4",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "serial",
-      "description": "Controls the TOA M-9000M2 Digital Matrix Mixer and protocol-compatible A-9000M2 Series mixer/amplifiers over RS-232C. 8 mixing inputs x 8 outputs: input/output fader gain, the 8x8 crosspoint matrix, channel on/off, tone, parametric EQ, loudness, HPF/LPF, input sensitivity, phantom power, preset / paging-event recall, speaker presets, and ANC. The device is write-then-echo with no live readback except channel names and ANC reference, so state is tracked optimistically from the confirmations it returns.",
+      "description": "Controls the TOA M-9000M2 Digital Matrix Mixer and protocol-compatible A-9000M2 Series mixer/amplifiers over RS-232C. 8 mixing inputs x 8 outputs: input/output fader gain, the 8x8 crosspoint matrix, channel on/off, tone, parametric EQ, loudness, HPF/LPF, input sensitivity, phantom power, preset / paging-event recall, speaker presets, and ANC. The device is write-then-echo: input and output fader levels are read when it connects, channel names and ANC reference are read, and everything else is tracked from the confirmations it returns.",
       "source_url": "https://www.toaelectronics.com/toa-assets/9000M2_PROTOCOL_MANUAL_EN.pdf",
       "file": "audio/toa_9000m2.py",
       "format": "python",
       "files": {
-        "audio/toa_9000m2.py": "891f97e08d342620e465c1bc290daf3e6c0f7e0ad2dd2c419128457fe0ca76fa",
-        "audio/toa_9000m2_sim.py": "d20b771fcff119b8c8f638f80f028060912a62cd2fb40b8180feb7cf8c4a9f47"
+        "audio/toa_9000m2.py": "bcc58e3cfe7153f20273786a0694fa0082f8f2a3d436ae670ae93f314d36ca50",
+        "audio/toa_9000m2_sim.py": "ba7dba502091ba30c52b8b508de4ca06e0894c4bccbb3a8cb2c7791d9e78ea6b"
       },
       "protocols": [
         "toa_9000m2"
@@ -3977,7 +3977,7 @@
         "rs232"
       ],
       "help": {
-        "overview": "The TOA 9000M2 Series speaks a compact binary RS-232C protocol: every message is <command byte> <length> <data...>. This driver exposes the full control surface for the 8x8 matrix mixer -- faders, the crosspoint matrix, mutes, tone, parametric EQ, filters, loudness, input sensitivity, phantom power, presets, paging events, speaker presets, and ANC.\n\nIMPORTANT -- feedback is limited. The hardware confirms each command by echoing it back, so the driver knows a change was accepted and mirrors it in state. But the protocol has NO way to read most current values back; the only true reads are channel names and the ANC reference level. As a result, changes made at the unit's front panel or by a scene recall will not appear in OpenAVC. Drive the mixer entirely from OpenAVC (or re-send known values on connect) for state to stay accurate. Fader 'nudge' commands are the exception -- the device returns the resulting level, which is read back exactly.",
+        "overview": "The TOA 9000M2 Series speaks a compact binary RS-232C protocol: every message is <command byte> <length> <data...>. This driver exposes the full control surface for the 8x8 matrix mixer -- faders, the crosspoint matrix, mutes, tone, parametric EQ, filters, loudness, input sensitivity, phantom power, presets, paging events, speaker presets, and ANC.\n\nIMPORTANT -- feedback is limited. The hardware confirms each command by echoing it back, so the driver knows a change was accepted and mirrors it in state. But the protocol has NO way to ask for most current values; the reads are channel names, the ANC reference level and the input and output fader levels.\n\nFader levels are read when the mixer connects: each fader is moved one step down and straight back up, and the mixer reports where it landed. A fader never goes above its level, and a fader that is off stays off. A fader set to exactly -70 dB reads as off and is left off. Turn off 'Read Fader Levels on Connect' to leave the faders untouched.\n\nChannel on/off, crosspoints, tone, EQ and the other settings cannot be read. Changes made to them at the unit's front panel or by a preset recall will not appear in OpenAVC, and fader changes made there appear at the next connect. Fader 'nudge' commands also report the resulting level, which is read back exactly.",
         "setup": "1. Wire RS-232C to the unit's D-sub 9-pin port with a STRAIGHT cable (pin 2 = TX, pin 3 = RX, pin 5 = GND).\n2. Set the serial port path in the device config (e.g. COM3 on Windows, /dev/ttyUSB0 on Linux) and pick the baud rate that matches the unit (9600 / 19200 / 38400 / 57600; 8 data bits, no parity, 1 stop bit).\n3. To route the mixer over the network, connect it to an IP-to-serial bridge (e.g. Global Cache iTach) and bind this device to the bridge's serial port -- OpenAVC carries the bytes through transparently.\n\nCommands cannot be received while the unit is powered off (send Power On first)."
       },
       "compatible_models": [

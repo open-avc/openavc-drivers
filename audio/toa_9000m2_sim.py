@@ -5,7 +5,12 @@ The 9000M2 is write-then-echo: it confirms almost every command by echoing the
 received frame back verbatim. The exceptions this simulator reproduces:
 
   * Fader step (0x93) echoes the RESULTING absolute position, not the step, so
-    the sim tracks each fader's position and returns the new one.
+    the sim tracks each fader's position and returns the new one.  A step
+    moves one position per step ("One position varies per step"), so a step
+    down and one back up land where they started, held to off .. +10 dB.
+    The input and output faders are state with a slider each, so a fader
+    moved in the Simulator UI stands in for one moved at the unit itself,
+    which the driver reads when it connects.
   * Channel name request (F0) returns a C0 name response.
   * ANC get-reference (F3) returns a C2 level response.
   * ANC adjust (AE) returns a C1 OK/NG response.
@@ -36,6 +41,8 @@ ATTR_INPUT = 0x00
 ATTR_OUTPUT = 0x01
 
 FADER_0DB = 0x6A       # position for 0 dB
+FADER_MAX_POS = 0x7E   # +10 dB
+MUTE_DB = -80.0        # how the driver shows a fader at off (-inf)
 ANC_REF_0DB = 0x32     # reference level byte for 0 dB
 
 
@@ -73,25 +80,41 @@ _FADER_DB = _build_fader_db_table()
 _FADER_FINITE = {p: db for p, db in _FADER_DB.items() if p != 0x00}
 
 
-def _fader_step_delta_db(step_byte: int) -> float:
-    """0x41-0x5F -> +0.5..+15.5 dB, 0x61-0x7F -> -0.5..-15.5 dB."""
+def _fader_steps(step_byte: int) -> int:
+    """0x41-0x5F -> 1..31 positions up, 0x61-0x7F -> 1..31 positions down."""
     if 0x41 <= step_byte <= 0x5F:
-        return (step_byte - 0x40) * 0.5
+        return step_byte - 0x40
     if 0x61 <= step_byte <= 0x7F:
-        return -(step_byte - 0x60) * 0.5
-    return 0.0
+        return -(step_byte - 0x60)
+    return 0
 
 
 def _fader_apply_step(current_pos: int, step_byte: int) -> int:
     """Return the resulting position after applying a step to current_pos."""
-    if current_pos == 0x00:
-        current_db = _FADER_FINITE[0x01]
-    else:
-        current_db = _FADER_DB.get(current_pos, 0.0)
-    target = current_db + _fader_step_delta_db(step_byte)
-    if target < _FADER_FINITE[0x01]:
+    return max(0x00, min(FADER_MAX_POS, current_pos + _fader_steps(step_byte)))
+
+
+def _fader_db_to_pos(db: float) -> int:
+    """dB -> nearest position; below the lowest finite step is off."""
+    if db < _FADER_FINITE[0x01]:
         return 0x00
-    return min(_FADER_FINITE, key=lambda p: abs(_FADER_FINITE[p] - target))
+    return min(_FADER_FINITE, key=lambda p: abs(_FADER_FINITE[p] - db))
+
+
+def _fader_pos_to_db(pos: int) -> float:
+    return _FADER_FINITE.get(pos, MUTE_DB)
+
+
+def _fader_key(attr: int, ch: int) -> str | None:
+    """The state key of a fader, or None for one the unit lacks."""
+    if attr not in (ATTR_INPUT, ATTR_OUTPUT) or not 0 <= ch < NUM_INPUTS:
+        return None
+    return f"{'input' if attr == ATTR_INPUT else 'output'}_{ch + 1}_fader_db"
+
+
+def _fader_slider(prefix: str, n: int) -> dict:
+    return {"type": "slider", "key": f"{prefix}_{n}_fader_db", "label": f"{prefix.title()} {n} Fader",
+            "min": MUTE_DB, "max": 10.0, "step": 0.5, "unit": "dB"}
 
 
 class TOA9000M2Simulator(TCPSimulator):
@@ -109,24 +132,24 @@ class TOA9000M2Simulator(TCPSimulator):
             f"input_{i}_name": f"INPUT{i}" for i in range(1, NUM_INPUTS + 1)
         } | {
             f"output_{o}_name": f"OUTPUT{o}" for o in range(1, NUM_OUTPUTS + 1)
+        } | {
+            f"input_{i}_fader_db": 0.0 for i in range(1, NUM_INPUTS + 1)
+        } | {
+            f"output_{o}_fader_db": 0.0 for o in range(1, NUM_OUTPUTS + 1)
         } | {"power": True},
         "controls": [
             {"type": "indicator", "key": "power", "label": "Power"},
         ] + [
             {"type": "indicator", "key": f"input_{i}_name", "label": f"Input {i} Name"}
             for i in range(1, NUM_INPUTS + 1)
-        ],
+        ] + [_fader_slider("input", i) for i in range(1, NUM_INPUTS + 1)]
+          + [_fader_slider("output", o) for o in range(1, NUM_OUTPUTS + 1)],
         "delays": {"command_response": 0.005},
     }
 
     def __init__(self, device_id: str, config: dict | None = None) -> None:
         super().__init__(device_id, config)
         self._rx = bytearray()
-        # Fader positions default to 0 dB.
-        self._fader = {
-            (ATTR_INPUT, ch): FADER_0DB for ch in range(NUM_INPUTS)
-        }
-        self._fader.update({(ATTR_OUTPUT, ch): FADER_0DB for ch in range(NUM_OUTPUTS)})
         self._paging_fader = {ch: FADER_0DB for ch in range(NUM_OUTPUTS)}
         self._anc_ref = {ch: ANC_REF_0DB for ch in range(NUM_INPUTS)}
 
@@ -151,8 +174,7 @@ class TOA9000M2Simulator(TCPSimulator):
 
         if command == CMD_FADER_POSITION and len(body) == 3:
             attr, ch, val = body
-            if (attr, ch) in self._fader:
-                self._fader[(attr, ch)] = val
+            self._set_fader_pos(attr, ch, val)
             return frame  # echo
 
         if command == CMD_PAGING_FADER_POSITION and len(body) == 3:
@@ -162,13 +184,7 @@ class TOA9000M2Simulator(TCPSimulator):
             return frame
 
         if command == CMD_FADER_STEP and len(body) == 3:
-            attr, ch, step = body
-            key = (attr, ch)
-            if key in self._fader:
-                new_pos = _fader_apply_step(self._fader[key], step)
-                self._fader[key] = new_pos
-                return _build_frame(CMD_FADER_STEP, attr, ch, new_pos)
-            return frame
+            return self._step_fader(*body)
 
         if command == CMD_NAME_REQUEST and len(body) >= 3:
             # F0 40 <attr> <ch> -> C0 09 <attr> <ch> <7 ASCII bytes, NUL-padded>
@@ -190,3 +206,26 @@ class TOA9000M2Simulator(TCPSimulator):
 
         # Everything else: the device confirms by echoing the frame back.
         return frame
+
+    def fader_pos(self, attr: int, ch: int) -> int | None:
+        """A fader's position, from its state value (dB)."""
+        key = _fader_key(attr, ch)
+        if key is None:
+            return None
+        db = self.state.get(key)
+        return _fader_db_to_pos(float(db)) if isinstance(db, (int, float)) else FADER_0DB
+
+    def _set_fader_pos(self, attr: int, ch: int, pos: int) -> None:
+        key = _fader_key(attr, ch)
+        if key is not None:
+            self.set_state(key, _fader_pos_to_db(pos))
+
+    def _step_fader(self, attr: int, ch: int, step: int) -> bytes:
+        """Move a fader by the step and report the position it lands on;
+        a channel the unit lacks comes back with its number inverted."""
+        current = self.fader_pos(attr, ch)
+        if current is None:
+            return _build_frame(CMD_FADER_STEP, attr, (~ch) & 0x7F, step)
+        new_pos = _fader_apply_step(current, step)
+        self._set_fader_pos(attr, ch, new_pos)
+        return _build_frame(CMD_FADER_STEP, attr, ch, new_pos)

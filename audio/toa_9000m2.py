@@ -23,12 +23,29 @@ Feedback model (important):
     recall to unreadable parameters cannot be reflected back -- a limitation of
     the hardware protocol, not the driver.
 
+Fader read at connect:
+    The step reply is the one way to learn a fader's level, so on connect the
+    driver steps each input and output fader one position down and, once the
+    reply arrives, one position back up; the second reply is the fader's
+    level.  The manual says "One position varies per step", so the pair always
+    lands where it started, and the down step comes first so a fader never
+    goes above its level (one position is 0.5 dB above -40 dB, 1 dB below it,
+    2 dB below -60 dB).  A down reply of position 0 (off) means the fader was
+    off or at -70 dB; the two cannot be told apart, so it is left off and the
+    up step never sent.  The read waits for the mixer to answer something on
+    the connection first, and stops at the first step left unanswered, so a
+    link that carries only commands to the mixer moves no more than one fader
+    one position.  Crosspoint (0x95) and tone (0xAA) steps echo the step byte,
+    not the result, and paging volume (0x96) has no step, so faders are the
+    only values this reads.  `read_faders_on_connect` turns it off.
+
 Source:
     https://www.toaelectronics.com/toa-assets/9000M2_PROTOCOL_MANUAL_EN.pdf
 """
 
 from __future__ import annotations
 
+import asyncio
 from collections import deque
 from typing import Any
 
@@ -77,6 +94,16 @@ ATTR_INPUT = 0x00
 ATTR_OUTPUT = 0x01
 
 NAME_REQUEST_SUBCODE = 0x40     # F0 sub-code that selects "channel name"
+
+# Fader read at connect: one position down, then one back up (0x93 steps).
+STEP_DOWN_ONE = 0x61
+STEP_UP_ONE = 0x41
+FADER_OFF_POS = 0x00
+# How long the read waits for the mixer's first word, and for each step reply.
+FADER_READ_TIMEOUT_S = 2.0
+# A step reply whose channel byte comes back inverted: the unit has no such
+# channel (manual section 4, "outside of the range ... inverted").
+_STEP_REFUSED = -1
 
 
 # ── Value <-> byte lookup tables ────────────────────────────────────────────
@@ -489,7 +516,7 @@ class TOA9000M2Driver(BaseDriver):
         "name": "TOA 9000M2 Matrix Mixer",
         "manufacturer": "TOA",
         "category": "audio",
-        "version": "1.0.4",
+        "version": "1.1.0",
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
         "description": (
@@ -499,9 +526,9 @@ class TOA9000M2Driver(BaseDriver):
             "crosspoint matrix, channel on/off, tone, parametric EQ, "
             "loudness, HPF/LPF, input sensitivity, phantom power, preset / "
             "paging-event recall, speaker presets, and ANC. The device is "
-            "write-then-echo with no live readback except channel names and "
-            "ANC reference, so state is tracked optimistically from the "
-            "confirmations it returns."
+            "write-then-echo: input and output fader levels are read when it "
+            "connects, channel names and ANC reference are read, and "
+            "everything else is tracked from the confirmations it returns."
         ),
         "source_url": "https://www.toaelectronics.com/toa-assets/9000M2_PROTOCOL_MANUAL_EN.pdf",
         "tags": ["dsp", "matrix-mixer", "mixer-amplifier", "paging", "install-audio", "serial", "rs232"],
@@ -532,11 +559,16 @@ class TOA9000M2Driver(BaseDriver):
                 "ANC.\n\n"
                 "IMPORTANT -- feedback is limited. The hardware confirms each command by echoing it back, "
                 "so the driver knows a change was accepted and mirrors it in state. But the protocol has NO "
-                "way to read most current values back; the only true reads are channel names and the ANC "
-                "reference level. As a result, changes made at the unit's front panel or by a scene recall "
-                "will not appear in OpenAVC. Drive the mixer entirely from OpenAVC (or re-send known values "
-                "on connect) for state to stay accurate. Fader 'nudge' commands are the exception -- the "
-                "device returns the resulting level, which is read back exactly."
+                "way to ask for most current values; the reads are channel names, the ANC reference level "
+                "and the input and output fader levels.\n\n"
+                "Fader levels are read when the mixer connects: each fader is moved one step down and "
+                "straight back up, and the mixer reports where it landed. A fader never goes above its "
+                "level, and a fader that is off stays off. A fader set to exactly -70 dB reads as off and "
+                "is left off. Turn off 'Read Fader Levels on Connect' to leave the faders untouched.\n\n"
+                "Channel on/off, crosspoints, tone, EQ and the other settings cannot be read. Changes "
+                "made to them at the unit's front panel or by a preset recall will not appear in OpenAVC, "
+                "and fader changes made there appear at the next connect. Fader 'nudge' commands also "
+                "report the resulting level, which is read back exactly."
             ),
             "setup": (
                 "1. Wire RS-232C to the unit's D-sub 9-pin port with a STRAIGHT cable "
@@ -555,6 +587,7 @@ class TOA9000M2Driver(BaseDriver):
             "baudrate": 9600,
             "poll_interval": 30,
             "inter_command_delay": 0.05,
+            "read_faders_on_connect": True,
         },
         "config_schema": {
             "port": {"type": "string", "required": True, "label": "Serial Port",
@@ -564,6 +597,14 @@ class TOA9000M2Driver(BaseDriver):
             "poll_interval": {"type": "integer", "default": 30, "min": 0, "label": "Poll Interval (sec)",
                               "description": "Liveness check + channel-name refresh. 0 disables polling."},
             "inter_command_delay": {"type": "number", "default": 0.05, "min": 0.0, "label": "Inter-Command Delay (sec)"},
+            "read_faders_on_connect": {
+                "type": "boolean", "default": True, "label": "Read Fader Levels on Connect",
+                "description": (
+                    "Reads each input and output fader's level when the mixer connects, by moving it one "
+                    "step down and back up. Turn off to leave the faders untouched; their levels then show "
+                    "once a fader is set."
+                ),
+            },
         },
         # populated per-instance in __init__ by _build_commands()
         "commands": {},
@@ -582,6 +623,10 @@ class TOA9000M2Driver(BaseDriver):
         # channel. Serial responses are ordered, so we queue each requested
         # channel (0-based) here and pair it with the next C2 that arrives.
         self._anc_pending: deque[int] = deque()
+        # Fader read at connect: the step reply each (attr, ch) is waiting on,
+        # and whether the mixer has said anything on this connection yet.
+        self._fader_waiters: dict[tuple[int, int], asyncio.Future[int]] = {}
+        self._heard = asyncio.Event()
 
     # --- Framing ---
 
@@ -801,6 +846,7 @@ class TOA9000M2Driver(BaseDriver):
 
     async def _post_connect(self) -> None:
         """Read every channel name (and ANC reference) so the UI populates."""
+        self._heard.clear()
         for attr in (ATTR_INPUT, ATTR_OUTPUT):
             for ch in range(NUM_INPUTS):
                 try:
@@ -813,6 +859,78 @@ class TOA9000M2Driver(BaseDriver):
                 await self._send(build_frame(CMD_ANC_REFERENCE, ch))
             except ConnectionError:
                 return
+
+    async def _initial_sync(self) -> None:
+        """Read the fader levels once the device is connected.
+
+        Never raises for a mixer that does not answer: one in standby, or a
+        link that carries only commands to it, still connects, and the poll
+        then judges whether it is there."""
+        await super()._initial_sync()
+        if not self.config.get("read_faders_on_connect", True):
+            return
+        try:
+            await self._read_fader_levels()
+        except (ConnectionError, OSError):
+            log.debug("[%s] Connection lost during the fader read", self.device_id)
+
+    async def _read_fader_levels(self) -> None:
+        """Step every input and output fader down one position and back up,
+        reading its level from the replies (module docstring)."""
+        try:
+            await asyncio.wait_for(self._heard.wait(), FADER_READ_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            log.info("[%s] The mixer has not answered; fader levels not read", self.device_id)
+            return
+        for attr, count in ((ATTR_INPUT, NUM_INPUTS), (ATTR_OUTPUT, NUM_OUTPUTS)):
+            for ch in range(count):
+                if not await self._read_one_fader(attr, ch):
+                    log.info("[%s] A fader step went unanswered; fader read stopped", self.device_id)
+                    return
+
+    async def _read_one_fader(self, attr: int, ch: int) -> bool:
+        """Read one fader. False when the mixer left a step unanswered, which
+        ends the read; True otherwise, the level read or not."""
+        down = await self._step_and_wait(attr, ch, STEP_DOWN_ONE)
+        if down is None:
+            return False
+        if down == _STEP_REFUSED:
+            return True
+        if down == FADER_OFF_POS:
+            # Off or -70 dB before the step; either way it stays off.
+            self._set_fader(attr, ch, down)
+            return True
+        up = await self._step_and_wait(attr, ch, STEP_UP_ONE)
+        if up is None:
+            return False
+        if up == down + 1:
+            self._set_fader(attr, ch, up)
+        else:
+            # Something else moved it between the steps (a command from a
+            # panel, the front panel): the replies do not say where it is.
+            log.debug("[%s] Fader %d/%d read %02x then %02x; level left unread",
+                      self.device_id, attr, ch + 1, down, up)
+        return True
+
+    async def _step_and_wait(self, attr: int, ch: int, step: int) -> int | None:
+        """Send one fader step and return the position the mixer reports,
+        _STEP_REFUSED for a channel the unit lacks, or None when no reply
+        comes. The reply is matched by command, side and channel, so a name
+        or ANC reply still arriving from the connect cannot stand in for it."""
+        key = (attr, ch)
+        waiter: asyncio.Future[int] = asyncio.get_running_loop().create_future()
+        self._fader_waiters[key] = waiter
+        try:
+            await self._send(build_frame(CMD_FADER_STEP, attr, ch, step))
+            return await asyncio.wait_for(waiter, FADER_READ_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            return None
+        finally:
+            self._fader_waiters.pop(key, None)
+
+    def _set_fader(self, attr: int, ch: int, pos: int) -> None:
+        prefix = "input" if attr == ATTR_INPUT else "output"
+        self._set_channel(prefix, ch, "fader_db", fader_pos_to_db(pos))
 
     async def poll(self) -> None:
         """Liveness probe + name refresh.
@@ -842,6 +960,7 @@ class TOA9000M2Driver(BaseDriver):
         """
         if len(data) < 2:
             return
+        self._heard.set()
         command = data[0]
         length = data[1]
         body = data[2:2 + length]
@@ -859,10 +978,7 @@ class TOA9000M2Driver(BaseDriver):
             _attr, ch, val = body
             self._set_channel("paging_output", ch, "fader_db", fader_pos_to_db(val))
         elif command == CMD_FADER_STEP and len(body) == 3:
-            # The step command echoes the RESULTING absolute position.
-            attr, ch, val = body
-            prefix = "input" if attr == ATTR_INPUT else "output"
-            self._set_channel(prefix, ch, "fader_db", fader_pos_to_db(val))
+            self._apply_fader_step(*body)
         elif command == CMD_CROSSPOINT and len(body) == 5:
             _sa, src, _da, dst, val = body
             if val <= 0x51:
@@ -919,6 +1035,20 @@ class TOA9000M2Driver(BaseDriver):
             if self._anc_pending:
                 ch = self._anc_pending.popleft()
                 self.set_state(f"anc_{ch + 1}_reference_db", anc_ref_byte_to_db(body[0]))
+
+    def _apply_fader_step(self, attr: int, ch: int, val: int) -> None:
+        """A step reply carries the RESULTING absolute position. One the fader
+        read is waiting on goes to it (the read decides what to record);
+        any other is the fader's level."""
+        waiter = self._fader_waiters.get((attr, ch))
+        if waiter is not None and not waiter.done():
+            waiter.set_result(val)
+            return
+        refused = self._fader_waiters.get((attr, (~ch) & 0x7F))
+        if refused is not None and not refused.done():
+            refused.set_result(_STEP_REFUSED)
+            return
+        self._set_fader(attr, ch, val)
 
     # --- State helpers ---
 

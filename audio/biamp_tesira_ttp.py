@@ -910,7 +910,7 @@ class BiampTesiraTTPDriver(BaseDriver):
         "name": "Biamp Tesira TTP",
         "manufacturer": "Biamp",
         "category": "audio",
-        "version": "3.2.5",
+        "version": "3.2.6",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -940,11 +940,38 @@ class BiampTesiraTTPDriver(BaseDriver):
         "transport": "tcp",
         "transports": ["tcp", "ssh"],
         "discovery": {
+            # A Telnet probe and an mDNS instance name are read from platform
+            # 0.42.1. An older platform skips this block and the device is
+            # added by hand there.
+            "requires": "0.42.1",
             # The TTP banner on TCP/23 comes only after the client has
-            # answered every Telnet option the server offers, and Telnet is
-            # off by default, so a scan sees no banner to match. Biamp's
-            # MAC block gives a "possible" match until a banner probe that
-            # answers the negotiation can be relied on.
+            # declined every Telnet option the server offers, which a Telnet
+            # probe does. A unit can take a few seconds after the last option
+            # to send it. The serial number is then asked for; a new session
+            # answers in the verbose form (+OK "value":"01842224").
+            "tcp_probe": {
+                "port": 23,
+                "telnet": True,
+                "expect": "Welcome to the Tesira Text Protocol Server",
+                "timeout_ms": 5000,
+                "then": {
+                    "send_ascii": "DEVICE get serialNumber\n",
+                    "expect_regex": r'\+OK "value":"[^"]*"',
+                    "timeout_ms": 2000,
+                },
+                "extract": {
+                    "serial_number": {"regex": r'\+OK "value":"([^"]+)"', "group": 1},
+                },
+            },
+            # Telnet is off by default, so a factory-default unit is found by
+            # its announcement alone. The whole Tesira family announces this
+            # service type, the remote devices that take no control session
+            # included, so it is claimed only for the instance name a
+            # TesiraFORTE announces (TesiraForte03117051). A Server, Server IO
+            # or amplifier's instance name has not been seen: those are found
+            # by the banner probe.
+            "mdns": [{"service": "_biamp-boa._tcp.local.", "instance_pattern": "^TesiraForte"}],
+            # Biamp's MAC block: a "possible" match when neither answers.
             "oui": ["78:45:01"],
         },
         "compatible_models": [

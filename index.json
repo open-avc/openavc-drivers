@@ -3265,7 +3265,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.5",
+      "version": "3.2.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -3273,7 +3273,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "ef05c3e19e9845616bd13f1a6c6b5515f908b49ff15b192eaf0c101aceade41b",
+        "audio/biamp_tesira_ttp.py": "c32ef96864adda22e0c5ff5263d667e4672dfd76cfdbe9b09fb32830de2853a9",
         "audio/biamp_tesira_ttp_sim.py": "5a6b545586e3039e9c1a89bac1540e65ab14ee3f29693b7240e2c69b2ae42877"
       },
       "ports": [
@@ -3320,6 +3320,30 @@
         }
       ],
       "discovery": {
+        "requires": "0.42.1",
+        "tcp_probe": {
+          "port": 23,
+          "telnet": true,
+          "expect": "Welcome to the Tesira Text Protocol Server",
+          "timeout_ms": 5000,
+          "then": {
+            "send_ascii": "DEVICE get serialNumber\n",
+            "expect_regex": "\\+OK \"value\":\"[^\"]*\"",
+            "timeout_ms": 2000
+          },
+          "extract": {
+            "serial_number": {
+              "regex": "\\+OK \"value\":\"([^\"]+)\"",
+              "group": 1
+            }
+          }
+        },
+        "mdns": [
+          {
+            "service": "_biamp-boa._tcp.local.",
+            "instance_pattern": "^TesiraForte"
+          }
+        ],
         "oui": [
           "78:45:01"
         ]
@@ -13530,7 +13554,7 @@
       "name": "Sony VISCA-IP PTZ Camera",
       "manufacturer": "Sony",
       "category": "camera",
-      "version": "1.3.6",
+      "version": "1.3.7",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Dedicated Sony SRG / BRC / EVI VISCA-over-IP driver (UDP port 52381). Adds Sony picture profiles, R/B gain, color matrix, defog, visibility enhancer, low-light, chroma suppress, PRESET MODE + PTZ TRACE (BRC-X400/X401), tally, IR correction, ICR, AF mode, AE speed, min/max shutter, high sensitivity, and OSD on/off \u2014 on top of the standard PTZ + AE/WB command set.",
@@ -13538,7 +13562,7 @@
       "file": "cameras/sony_visca.py",
       "format": "python",
       "files": {
-        "cameras/sony_visca.py": "7447945bd0066e3f55ba64e7f4e77f90239cfc86f12012a71ad14c38407d2e2d",
+        "cameras/sony_visca.py": "9d919bdd831275d14ca5cc9bf05cb2e1135f6aaba7e1151520d17fc5b2d9ee16",
         "cameras/sony_visca_sim.py": "a7f7224b3127909f777db7874b69bccf97f58f2c75bfbffe71ed1a71def02c30"
       },
       "ports": [
@@ -13574,6 +13598,21 @@
         }
       ],
       "discovery": {
+        "requires": "0.42.1",
+        "udp_probe": {
+          "port": 52380,
+          "send_hex": "02454e513a6e6574776f726bff03",
+          "reply_port": 52380,
+          "expect_regex": "^\\x02MAC:[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}\\xff",
+          "timeout_ms": 3000,
+          "cross_vendor": true,
+          "extract": {
+            "firmware": {
+              "regex": "\\xffSOFTVERSION:([^\\xff]+)\\xff",
+              "group": 1
+            }
+          }
+        },
         "manufacturer_alias": [
           "sony"
         ],

@@ -242,7 +242,7 @@ class SonyVISCADriver(BaseDriver):
         "name": "Sony VISCA-IP PTZ Camera",
         "manufacturer": "Sony",
         "category": "camera",
-        "version": "1.3.6",
+        "version": "1.3.7",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -265,16 +265,36 @@ class SonyVISCADriver(BaseDriver):
         "ports": [52381],
         "transport": "udp",
         "discovery": {
-            # Sony PTZ cameras come up via the cross-vendor visca_ip
-            # companion (TCP/10500 CAM_VersionInq) — that probe lifts
-            # vendor_code 0x0020 to manufacturer="Sony" which the
-            # manufacturer_alias hint here narrows to this driver.
-            # Skip oui — Sony has dozens of OUI blocks across consumer /
-            # pro / mobile / appliance gear; declaring them surfaces
-            # every Sony PlayStation as a "possible PTZ." Hostnames are
-            # the SRG / BRC / EVI families, less the SRG-A auto framing
-            # cameras (SRG-A40 / A12), which have a command list and a
-            # driver of their own (sony_srg_a).
+            # A UDP probe's reply_port and the matching this probe relies on
+            # are read from platform 0.42.1. An older platform skips this
+            # block and the camera is added by hand there.
+            "requires": "0.42.1",
+            # Sony's Camera IP Setting inquiry: "ENQ:network" between 02 and
+            # FF 03, broadcast to UDP 52380. Each camera answers by broadcast
+            # on the same port with its MAC, software version, address and
+            # name. The reply's MODEL field is the same word on every model,
+            # so the answer says "a Sony camera that takes this setting
+            # protocol" and not which one: cross_vendor leaves the choice
+            # between this driver and sony_srg_a to the hostname rules. No
+            # maker name is extracted: it would bring Sony's projector and
+            # display drivers into the match.
+            "udp_probe": {
+                "port": 52380,
+                "send_hex": "02454e513a6e6574776f726bff03",
+                "reply_port": 52380,
+                "expect_regex": r"^\x02MAC:[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}\xff",
+                "timeout_ms": 3000,
+                "cross_vendor": True,
+                "extract": {
+                    "firmware": {"regex": r"\xffSOFTVERSION:([^\xff]+)\xff", "group": 1},
+                },
+            },
+            # Skip oui: Sony holds dozens of MAC blocks across consumer, pro,
+            # mobile and appliance gear, and declaring them offers every Sony
+            # PlayStation as a "possible PTZ". Hostnames are the SRG / BRC /
+            # EVI families, less the SRG-A auto framing cameras (SRG-A40 /
+            # A12), which have a command list and a driver of their own
+            # (sony_srg_a).
             "manufacturer_alias": ["sony"],
             "hostname": ["^SRG-(?!A)", "^BRC-", "^EVI-"],
         },

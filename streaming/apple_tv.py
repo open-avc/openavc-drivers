@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import datetime
 import hashlib
 import hmac
 import json
 import math
-import plistlib
 import re
 import secrets
 import struct
@@ -604,8 +604,283 @@ def string_field(fields, key):
     return first(fields, key).decode("utf-8", errors="replace")
 
 
+# Binary property lists, read and written here: the Windows installer's Python
+# leaves the standard library's property list module out. The writer lays a
+# value out exactly as that module does (keys sorted, each object numbered
+# before its children, equal text, numbers and data written once), so a
+# request's bytes are the same on every install.
+PLIST_SCALARS = (str, int, float, bytes)
+PLIST_EPOCH = datetime.datetime(2001, 1, 1)
+
+
+class PlistError(ValueError):
+    """A property list the driver could not read."""
+
+
+class PlistUID:
+    """A keyed archive's reference to one of its objects, by number."""
+
+    __slots__ = ("data",)
+
+    def __init__(self, data):
+        self.data = data
+
+    def __eq__(self, other):
+        return isinstance(other, PlistUID) and other.data == self.data
+
+    def __hash__(self):
+        return hash(self.data)
+
+    def __repr__(self):
+        return f"PlistUID({self.data})"
+
+
+def plist_width(count):
+    """The bytes a count needs: 1, 2, 4 or 8."""
+    if count < 0:
+        raise ValueError("A property list count cannot be negative")
+    for width in (1, 2, 4, 8):
+        if count < 1 << (8 * width):
+            return width
+    raise OverflowError(count)
+
+
+def plist_sized(token, size):
+    if size < 15:
+        return bytes([token | size])
+    width = plist_width(size)
+    return bytes([token | 0x0F, 0x10 | (width.bit_length() - 1)]) + size.to_bytes(width, "big")
+
+
+def plist_int(value):
+    if value < 0:
+        return b"\x13" + value.to_bytes(8, "big", signed=True)
+    if value < 1 << 63:
+        width = plist_width(value)
+        return bytes([0x10 | (width.bit_length() - 1)]) + value.to_bytes(width, "big")
+    if value < 1 << 64:
+        return b"\x14" + value.to_bytes(16, "big")
+    raise OverflowError(value)
+
+
+def plist_text(value):
+    try:
+        return plist_sized(0x50, len(value)) + value.encode("ascii")
+    except UnicodeEncodeError:
+        raw = value.encode("utf-16be")
+        return plist_sized(0x60, len(raw) // 2) + raw
+
+
+def plist_uid(value):
+    width = plist_width(value.data)
+    return bytes([0x80 | (width - 1)]) + value.data.to_bytes(width, "big")
+
+
+def plist_items(value):
+    items = sorted(value.items())
+    if not all(isinstance(key, str) for key, _ in items):
+        raise TypeError("Property list keys must be text")
+    return items
+
+
+def plist_children(value):
+    if isinstance(value, dict):
+        items = plist_items(value)
+        return [key for key, _ in items] + [child for _, child in items]
+    return value if isinstance(value, (list, tuple)) else ()
+
+
+class PlistWriter:
+    """Numbers every object of a value, then writes each one."""
+
+    def __init__(self):
+        self.objects = []
+        self.scalars = {}
+        self.others = {}
+        self.ref_width = 1
+
+    def slot(self, value):
+        if isinstance(value, PLIST_SCALARS):
+            return self.scalars, (type(value), value)
+        return self.others, id(value)
+
+    def ref(self, value):
+        table, key = self.slot(value)
+        return table[key]
+
+    def add(self, value):
+        table, key = self.slot(value)
+        if key in table:
+            return
+        table[key] = len(self.objects)
+        self.objects.append(value)
+        for child in plist_children(value):
+            self.add(child)
+
+    def refs(self, values):
+        return b"".join(self.ref(value).to_bytes(self.ref_width, "big") for value in values)
+
+    def array(self, value):
+        return plist_sized(0xA0, len(value)) + self.refs(value)
+
+    def mapping(self, value):
+        items = plist_items(value)
+        keys = self.refs(key for key, _ in items)
+        return plist_sized(0xD0, len(items)) + keys + self.refs(child for _, child in items)
+
+    def encoded(self, value):
+        if value is None:
+            return b"\x00"
+        for kinds, encode in PLIST_ENCODERS:
+            if isinstance(value, kinds):
+                return encode(self, value)
+        raise TypeError(f"A property list cannot hold {type(value).__name__}")
+
+    def document(self, value):
+        self.add(value)
+        self.ref_width = plist_width(len(self.objects))
+        out = bytearray(b"bplist00")
+        offsets = []
+        for item in self.objects:
+            offsets.append(len(out))
+            out += self.encoded(item)
+        table = len(out)
+        width = plist_width(table)
+        out += b"".join(offset.to_bytes(width, "big") for offset in offsets)
+        out += struct.pack(">5xBBBQQQ", 0, width, self.ref_width, len(self.objects), self.ref(value), table)
+        return bytes(out)
+
+
+# A truth value is a number to Python, so it is asked first.
+PLIST_ENCODERS = (
+    (bool, lambda writer, value: b"\x09" if value else b"\x08"),
+    (int, lambda writer, value: plist_int(value)),
+    (float, lambda writer, value: b"\x23" + struct.pack(">d", value)),
+    ((bytes, bytearray), lambda writer, value: plist_sized(0x40, len(value)) + bytes(value)),
+    (str, lambda writer, value: plist_text(value)),
+    (PlistUID, lambda writer, value: plist_uid(value)),
+    ((list, tuple), PlistWriter.array),
+    (dict, PlistWriter.mapping),
+)
+
+
 def plist_bytes(body):
-    return plistlib.dumps(body, fmt=plistlib.FMT_BINARY)
+    return PlistWriter().document(body)
+
+
+def plist_table(data):
+    """A binary property list's reference width, its top object and where each object starts."""
+    if len(data) < 40 or data[:8] != b"bplist00":
+        raise PlistError("Not a binary property list")
+    width, ref_width, count, top, table = struct.unpack(">6xBBQQQ", data[-32:])
+    end = table + count * width
+    if 0 in (width, ref_width) or end > len(data) - 32:
+        raise PlistError("Invalid property list table")
+    return ref_width, top, [int.from_bytes(data[at : at + width], "big") for at in range(table, end, width)]
+
+
+class PlistReader:
+    """Reads the objects of a binary property list by number, each one once."""
+
+    SINGLE = {0x00: None, 0x08: False, 0x09: True, 0x0F: b""}
+    REAL = {2: ">f", 3: ">d"}
+
+    def __init__(self, data):
+        self.data = data
+        self.ref_width, self.top, self.offsets = plist_table(data)
+        self.objects = {}
+
+    def take(self, pos, size):
+        chunk = self.data[pos : pos + size]
+        if len(chunk) != size:
+            raise PlistError("Property list ends early")
+        return chunk
+
+    def sized(self, pos, low):
+        """An object's count and where its contents start."""
+        if low != 0x0F:
+            return low, pos
+        width = 1 << (self.data[pos] & 0x03)
+        return int.from_bytes(self.take(pos + 1, width), "big"), pos + 1 + width
+
+    def refs(self, pos, count):
+        raw = self.take(pos, count * self.ref_width)
+        return [
+            int.from_bytes(raw[index : index + self.ref_width], "big")
+            for index in range(0, len(raw), self.ref_width)
+        ]
+
+    def single(self, ref, pos, low):
+        if low not in self.SINGLE:
+            raise PlistError("Unknown property list value")
+        return self.SINGLE[low]
+
+    def integer(self, ref, pos, low):
+        return int.from_bytes(self.take(pos, 1 << low), "big", signed=low >= 3)
+
+    def real(self, ref, pos, low):
+        code = self.REAL[low]
+        return struct.unpack(code, self.take(pos, struct.calcsize(code)))[0]
+
+    def date(self, ref, pos, low):
+        if low != 3:
+            raise PlistError("Unknown property list date")
+        return PLIST_EPOCH + datetime.timedelta(seconds=struct.unpack(">d", self.take(pos, 8))[0])
+
+    def data_value(self, ref, pos, low):
+        size, start = self.sized(pos, low)
+        return self.take(start, size)
+
+    def ascii(self, ref, pos, low):
+        size, start = self.sized(pos, low)
+        return self.take(start, size).decode("ascii")
+
+    def utf16(self, ref, pos, low):
+        size, start = self.sized(pos, low)
+        return self.take(start, size * 2).decode("utf-16be")
+
+    def uid(self, ref, pos, low):
+        return PlistUID(int.from_bytes(self.take(pos, low + 1), "big"))
+
+    def array(self, ref, pos, low):
+        size, start = self.sized(pos, low)
+        # Kept before its items are read, so an object that names itself ends.
+        value = self.objects[ref] = []
+        value.extend(self.object(item) for item in self.refs(start, size))
+        return value
+
+    def mapping(self, ref, pos, low):
+        size, start = self.sized(pos, low)
+        keys = self.refs(start, size)
+        items = self.refs(start + size * self.ref_width, size)
+        value = self.objects[ref] = {}
+        for key, item in zip(keys, items, strict=True):
+            value[self.object(key)] = self.object(item)
+        return value
+
+    KINDS = {
+        0x0: single, 0x1: integer, 0x2: real, 0x3: date, 0x4: data_value,
+        0x5: ascii, 0x6: utf16, 0x8: uid, 0xA: array, 0xD: mapping,
+    }
+
+    def object(self, ref):
+        if ref in self.objects:
+            return self.objects[ref]
+        pos = self.offsets[ref]
+        token = self.data[pos]
+        value = self.KINDS[token >> 4](self, ref, pos + 1, token & 0x0F)
+        self.objects[ref] = value
+        return value
+
+
+def plist_loads(data):
+    try:
+        reader = PlistReader(bytes(data))
+        return reader.object(reader.top)
+    except PlistError:
+        raise
+    except (LookupError, TypeError, ValueError, OverflowError, RecursionError, struct.error) as exc:
+        raise PlistError("Invalid property list") from exc
 
 
 class AirStream:
@@ -701,7 +976,7 @@ class AirStream:
 
 
 def frame_messages(body):
-    packet = plistlib.loads(body)
+    packet = plist_loads(body)
     data = packet.get("params", {}).get("data", b"")
     pos = 0
     while pos < len(data):
@@ -771,14 +1046,14 @@ class AirControl(Wire):
 
 SET_CONNECTION_STATE = 38
 
-MEDIA_FAILURES = (OSError, EOFError, ValueError, KeyError, IndexError, InvalidTag, plistlib.InvalidFileException)
+MEDIA_FAILURES = (OSError, EOFError, ValueError, KeyError, IndexError, InvalidTag, PlistError)
 
 MEDIA_PROBLEMS = (
     (TimeoutError, "The Apple TV did not answer the media connection."),
     (ConnectionRefusedError, "The Apple TV refused the media connection. Check that AirPlay is on."),
     ((EOFError, ConnectionResetError, BrokenPipeError), "The Apple TV closed the media connection."),
     (
-        (InvalidTag, ValueError, KeyError, IndexError, plistlib.InvalidFileException),
+        (InvalidTag, ValueError, KeyError, IndexError, PlistError),
         "The Apple TV sent media data the driver could not read.",
     ),
 )
@@ -1190,7 +1465,7 @@ class URLPlayback:
             "osName": "OpenAVC",
             "osVersion": "1.0",
         }
-        reply = plistlib.loads(await self.control.request("SETUP", target, plist_bytes(hello)))
+        reply = plist_loads(await self.control.request("SETUP", target, plist_bytes(hello)))
         clock.port = reply.get("timingPort")
         reader, writer = await asyncio.wait_for(
             asyncio.open_connection(peer, reply["eventPort"], local_addr=(local, 0)), 5
@@ -1216,7 +1491,7 @@ class URLPlayback:
             "clientUUID": str(uuid.uuid4()).upper(),
             "clientTypeUUID": "A6B27562-B43A-4F2D-B75F-82391E250194",
         }
-        response = plistlib.loads(
+        response = plist_loads(
             await self.control.request("SETUP", target, plist_bytes({"streams": [stream]}))
         )
         stream_id = str(response["streams"][0]["streamID"])
@@ -1307,7 +1582,7 @@ class MediaSession:
             "osName": "OpenAVC",
             "osVersion": "1.0",
         }
-        reply = plistlib.loads(await self.control.request("SETUP", target, plist_bytes(hello)))
+        reply = plist_loads(await self.control.request("SETUP", target, plist_bytes(hello)))
         if reply.get("eventPort"):
             events = await self.channel(
                 reply["eventPort"],
@@ -1327,7 +1602,7 @@ class MediaSession:
             "wantsDedicatedSocket": True,
             "clientTypeUUID": "1910A70F-DBC0-4242-AF95-115DB30604E1",
         }
-        reply = plistlib.loads(await self.control.request("SETUP", target, plist_bytes({"streams": [spec]})))
+        reply = plist_loads(await self.control.request("SETUP", target, plist_bytes({"streams": [spec]})))
         port = reply["streams"][0]["dataPort"]
         self.data = await self.channel(
             port,
@@ -1575,9 +1850,9 @@ def playback_command(command, params):
 
 
 def text_session_id(data):
-    archive = plistlib.loads(data)
+    archive = plist_loads(data)
     session = archive["$top"]["sessionUUID"]
-    if isinstance(session, plistlib.UID):
+    if isinstance(session, PlistUID):
         session = archive["$objects"][session.data]
     if isinstance(session, dict):
         session = session.get("NS.uuidbytes")
@@ -1591,7 +1866,7 @@ def text_archive(session, text):
 
     def ref(value):
         objects.append(value)
-        return plistlib.UID(len(objects) - 1)
+        return PlistUID(len(objects) - 1)
 
     def instance(name, attrs):
         kind = ref({"$classname": name, "$classes": [name, "NSObject"]})
@@ -1619,7 +1894,7 @@ class AppleTVDriver(BaseDriver):
         "name": "Apple TV",
         "manufacturer": "Apple",
         "category": "streaming",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "min_platform_version": "0.40.0",
         "author": "OpenAVC",
         "description": "Pair directly with tvOS for room control, text entry, app and profile selection. "

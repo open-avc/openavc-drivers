@@ -123,7 +123,7 @@ class SimulatedMedia:
         return listener.sockets[0].getsockname()[1]
 
     async def setup(self, body):
-        request = protocol.plistlib.loads(body)
+        request = protocol.plist_loads(body)
         if "streams" not in request:
             port = await self.listen(
                 "events",
@@ -159,7 +159,7 @@ class SimulatedMedia:
             await asyncio.gather(*self.tasks, return_exceptions=True)
 
     def play_url_command(self, body):
-        command = protocol.plistlib.loads(protocol.plistlib.loads(body)["params"]["data"])
+        command = protocol.plist_loads(protocol.plist_loads(body)["params"]["data"])
         if command["type"] == "insertPlayQueueItem":
             self.tv.set_state("track", "URL playback")
         if command["type"] == "setRate":

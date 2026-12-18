@@ -1006,7 +1006,7 @@
       "name": "ONVIF Camera",
       "manufacturer": "ONVIF",
       "category": "camera",
-      "version": "2.0.12",
+      "version": "2.0.13",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls any ONVIF Profile S or Profile T camera or video encoder: pan, tilt, zoom and focus, presets and home, image settings, relay outputs and digital inputs, plus the camera's RTSP stream and snapshot addresses for the Video Panel. Motion, tamper, signal-loss and input changes arrive as events. Use a brand's own driver when the catalog has one; this one covers everything else.",
@@ -1014,7 +1014,7 @@
       "file": "cameras/onvif_camera.py",
       "format": "python",
       "files": {
-        "cameras/onvif_camera.py": "9b3537f8e7a5a54a799202f44aa00ffc33303dec124cac8da989eaab9b307804",
+        "cameras/onvif_camera.py": "4f085dfc8efa574059bd07ff1cba91cd0074b01dcb826aee464e90608088cf20",
         "cameras/onvif_camera_discovery.py": "603d479e24b1a6a140e8a697d687c56e832f7f80186cfdc5676cd59cfa6dcc76",
         "cameras/onvif_camera_sim.py": "39b2055e43a5d825942a0c40e3f6bd659060cd216cc9e004b2e35373610fc2b3"
       },
@@ -1059,6 +1059,12 @@
         }
       ],
       "discovery": {
+        "requires": "0.42.1",
+        "ws_discovery": {
+          "type": "NetworkVideoTransmitter",
+          "namespace": "http://www.onvif.org/ver10/network/wsdl",
+          "cross_vendor": true
+        },
         "python": {
           "file": "./onvif_camera_discovery.py",
           "cross_vendor": true

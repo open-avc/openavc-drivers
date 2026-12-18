@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.12",
+        "version": "2.0.13",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -509,10 +509,22 @@ class OnvifCameraDriver(BaseDriver):
         "ports": [80],
         "transport": "http",
         "discovery": {
-            # The sibling onvif_camera_discovery.py answers the WS-Discovery
-            # multicast probe. cross_vendor: a brand driver that matches the
-            # camera by manufacturer or OUI is offered first and this generic
-            # one second.
+            # A scan asks the WS-Discovery question itself from OpenAVC
+            # 0.42.1. An older release skips this block, and a camera is
+            # added by hand there.
+            "requires": "0.42.1",
+            # Every ONVIF camera answers a WS-Discovery Probe for the network
+            # video transmitter type, on multicast 239.255.255.250:3702 or
+            # sent to it directly. cross_vendor: a brand driver that matches
+            # the camera by manufacturer or OUI is offered first and this
+            # generic one second.
+            "ws_discovery": {
+                "type": "NetworkVideoTransmitter",
+                "namespace": "http://www.onvif.org/ver10/network/wsdl",
+                "cross_vendor": True,
+            },
+            # The sibling onvif_camera_discovery.py sends the same Probe for
+            # an installed copy of this driver.
             "python": {
                 "file": "./onvif_camera_discovery.py",
                 "cross_vendor": True,

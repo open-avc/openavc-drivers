@@ -130,7 +130,7 @@
       "name": "Allen & Heath AHM",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control an AHM-16, AHM-32 or AHM-64 audio matrix by zone, channel and source name. Includes room combining, presets and selectable audio sends.",
@@ -138,12 +138,12 @@
       "file": "audio/allenheath_ahm.py",
       "format": "python",
       "files": {
-        "audio/allenheath_ahm.py": "973f112c86bb3a0b0a0e7501505974fb41933c19c5d360ea9bd4c8ea4a80cabb",
-        "audio/allenheath_ahm_sim.py": "62b052e4904cb86cae75e2b55dc7e1e6a0fca7ac953dcb8159cbf0fd7f9bfc18"
+        "audio/allenheath_ahm.py": "9b15a5008d5ef96f19f4c8ee54544293eb29936e9b8283aef825480e716e8788",
+        "audio/allenheath_ahm_sim.py": "d8b65692bee195c18d049da8184c887bef0ec254243150c2ae3d1a9166228720"
       },
       "ports": [
-        51327,
-        51325
+        51325,
+        51327
       ],
       "protocols": [
         "midi-over-tcp"
@@ -158,7 +158,7 @@
       ],
       "help": {
         "overview": "Control the channels and zones designed in AHM System Manager. A zone always controls that zone. A combiner room follows the primary room when spaces are combined.",
-        "setup": "Choose the processor model and enter its Network socket address. Match the External Control mode in System Manager. For SSL, enter the profile number and password. Refresh controls after changing the AHM project. Add favorite presets or named audio sends only if you use them.",
+        "setup": "Choose the processor model and enter its Network socket address. Match Configure > Security in AHM System Manager: leave Secure connection off for No Security, or turn it on for SSL and enter the profile number and password. Refresh controls after changing the AHM project. Add favorite presets or named audio sends only if you use them.",
         "connection": "Bind a zone fader to Fader position and a mute button to Muted. Select a named zone source lists each source with its zone. A source binding keeps its zone and slot number if the label changes. Preset, combiner source and divider indicators start unknown until the processor reports a change. A fader position is a native step, with 0 at silence and 127 at +10 dB."
       },
       "compatible_models": [

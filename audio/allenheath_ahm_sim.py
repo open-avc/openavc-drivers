@@ -104,7 +104,7 @@ class AllenHeathAHMSimulator(TCPSimulator):
         "driver_id": "allenheath_ahm",
         "name": "Allen & Heath AHM",
         "transport": "tcp",
-        "default_port": 51327,
+        "default_port": 51325,
         "initial_state": {
             "last_preset": None,
             "zone_1_level": 105,
@@ -122,7 +122,7 @@ class AllenHeathAHMSimulator(TCPSimulator):
         self._size = {"AHM-16": 16, "AHM-32": 32, "AHM-64": 64}.get(
             self.config.get("model"), 16
         )
-        self._secure = bool(self.config.get("ssl", config is not None))
+        self._secure = bool(self.config.get("ssl", False))
         self.SIMULATOR_INFO = {**self.SIMULATOR_INFO, "tls": self._secure}
         self._cert = None
         self._crosspoints = {}

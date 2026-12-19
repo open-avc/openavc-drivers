@@ -1,7 +1,7 @@
 """Allen & Heath AHM audio matrices over the rear Network socket.
 
 Python assembles MIDI running status, interleaved NRPN messages and variable-length
-SysEx source lists on one stream. A TLS login precedes the MIDI exchange.
+SysEx source lists on one stream. With SSL on, a TLS login precedes the MIDI exchange.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ SWITCHES = {"muted", "pad", "phantom"}
 MISSING = object()
 PLAYERS = ("Mono 1", "Mono 2", "Stereo")
 MODEL_SIZE = {"AHM-16": 16, "AHM-32": 32, "AHM-64": 64}
+PLAIN_PORT, SECURE_PORT = 51325, 51327
 
 
 def sysex(*data):
@@ -167,7 +168,7 @@ class AllenHeathAHM(BaseDriver):
         "name": "Allen & Heath AHM",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "min_platform_version": "0.37.2",
         "author": "OpenAVC",
         "source_url": "https://www.allen-heath.com/content/uploads/2024/10/AHM-TCP-Protocol-V1.5.pdf",
@@ -185,7 +186,7 @@ class AllenHeathAHM(BaseDriver):
             }
         ],
         "transport": "tcp",
-        "ports": [51327, 51325],
+        "ports": [51325, 51327],
         "protocols": ["midi-over-tcp"],
         "tags": ["dsp", "audio-matrix", "zone-control", "room-combining"],
         "discovery": {
@@ -201,8 +202,8 @@ class AllenHeathAHM(BaseDriver):
         },
         "default_config": {
             "host": "",
-            "port": 51327,
-            "ssl": True,
+            "port": 51325,
+            "ssl": False,
             "verify_ssl": True,
             "model": "AHM-16",
             "profile": 0,
@@ -225,9 +226,10 @@ class AllenHeathAHM(BaseDriver):
             "ssl": {
                 "type": "boolean",
                 "label": "Secure connection (TLS)",
-                "default": True,
-                "description": "Match External Control security in AHM System Manager. The driver uses "
-                "51327 for SSL and 51325 for No Security.",
+                "default": False,
+                "description": "Match Configure > Security in AHM System Manager. Leave off for No "
+                "Security (port 51325). Turn on for SSL (port 51327), which works only after a "
+                "certificate and key are uploaded to the AHM.",
             },
             "verify_ssl": {
                 "type": "boolean",
@@ -241,7 +243,7 @@ class AllenHeathAHM(BaseDriver):
                 "label": "TCP port",
                 "min": 1,
                 "max": 65535,
-                "default": 51327,
+                "default": 51325,
                 "description": "Leave at the default to follow the security setting. Enter another "
                 "port for a forwarded connection.",
             },
@@ -315,8 +317,9 @@ class AllenHeathAHM(BaseDriver):
         "help": {
             "overview": "Control the channels and zones designed in AHM System Manager. A zone always controls that "
             "zone. A combiner room follows the primary room when spaces are combined.",
-            "setup": "Choose the processor model and enter its Network socket address. Match the External Control "
-            "mode in System Manager. For SSL, enter the profile number and password. Refresh controls "
+            "setup": "Choose the processor model and enter its Network socket address. Match Configure > Security "
+            "in AHM System Manager: leave Secure connection off for No Security, or turn it on for SSL and "
+            "enter the profile number and password. Refresh controls "
             "after changing the AHM project. Add favorite presets or named audio sends only if you use "
             "them.",
             "connection": "Bind a zone fader to Fader position and a mute button to Muted. Select a named zone "
@@ -1276,8 +1279,10 @@ class AllenHeathAHM(BaseDriver):
         return None
 
     def _transport_kwargs(self, transport_type, kwargs):
-        if not kwargs["ssl"] and kwargs["port"] == 51327:
-            kwargs["port"] = 51325
+        """Either standard port follows the security setting; any other port is kept."""
+        secure = bool(kwargs["ssl"])
+        if kwargs["port"] == (PLAIN_PORT if secure else SECURE_PORT):
+            kwargs["port"] = SECURE_PORT if secure else PLAIN_PORT
         return kwargs
 
     def _bounds(self):

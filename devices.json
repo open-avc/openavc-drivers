@@ -8524,7 +8524,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8548,7 +8548,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8572,7 +8572,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8596,7 +8596,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8620,7 +8620,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8668,7 +8668,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8692,7 +8692,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8716,7 +8716,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8740,7 +8740,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },
@@ -8764,7 +8764,7 @@
         {
           "id": "lea_connect",
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ]
     },

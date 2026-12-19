@@ -2155,7 +2155,7 @@
       "name": "LEA Connect Series Amplifier",
       "manufacturer": "LEA Professional",
       "category": "audio",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LEA Professional Connect Series smart amplifiers (Network Connect and Dante Connect) over the LEA Open API on TCP 4321. Each amplifier channel is a child entity with output mute, gain, Hi-Z/Lo-Z mode, input source selection with backup/override, crossover, RMS and peak limiters, load monitoring, and live meters. Amp-wide auto-standby, signal generator, power-supply monitoring, and fault reporting. State is push-driven: the driver subscribes to every element and the amp reports changes as they happen, including changes made from its own web UI.\n",
@@ -2163,7 +2163,7 @@
       "file": "audio/lea_connect.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/lea_connect.avcdriver": "0b5a27a72a1f3c6c462ccf4cdc62b49f5234df3358b81237cb4efb11dba7f19f"
+        "audio/lea_connect.avcdriver": "4a64383f1cb3c19be3cf42cdd5dc1ed93e2dfe50eca4897fb57b5fe92305f351"
       },
       "ports": [
         4321
@@ -2237,7 +2237,7 @@
             "Connect Series 168D"
           ],
           "confidence": "untested",
-          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources (all eight are available on every Dante model regardless of channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
+          "notes": "Dante Connect Series. Same API as the verified 352D; adds the eight Dante input sources, Digital 1-8 (all eight are available on every Dante model regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or later \u2014 earlier firmware supports only the WebSocket API, not this TCP one.\n"
         }
       ],
       "discovery": {

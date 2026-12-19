@@ -7,16 +7,21 @@
 # that are available for all Dante Connect Series and Network Connect Series
 # models". The differences are which values an element accepts, not which
 # elements exist:
-#   - Dante models add the "Dante 1".."Dante 7+8" input sources (all 8 Dante
+#   - Dante models add the "Digital 1".."Digital 7+8" input sources (all 8 Dante
 #     inputs are available on every Dante model) and the Dante On Ramp control.
+#     "Digital N" is the amp's Dante receive channel N. LEA's 2020 doc names
+#     these sources "Dante 1".."Dante 7+8"; a Connect 352D on 3.1.7.0 drops
+#     those names silently and takes "Digital N" on both primary and secondary.
 #   - Network Connect models expose only analog sources, and only as many as the
 #     amp has channels (a 354 has no Analog 5-8).
 # Selecting a source the amp doesn't have is benign, but what the amp says about
 # it depends on its firmware. A Connect 352D on 3.1.7.0 drops a bad enum value
 # silently: no error, no change. A Connect 702N on 3.0.2.15 answers it the way the
 # 2020 doc shows ("error:  unsupported value: Dante 1 (/amp/.../primary)"), which
-# lands in last_error. The source picker lists every source the family has (Dante
-# 1-8 and Analog 1-8 on every model), so the wrong one is reachable from it.
+# lands in last_error. The source picker lists every source the family has (Digital
+# 1-8 and Analog 1-8 on every model), so the wrong one is reachable from it. The
+# 352D also drops Analog 3 and up (it has two channels), and "None" as a primary
+# source: None is a secondary source only.
 # The power supply's lineWarning is a warning flag: a Connect 352D on firmware
 # 3.1.7.0 reports false at a healthy 121 V. The 2020 doc titles it "AC Line Voltage
 # Ok" (true = OK), so psu_line_warning is labelled as the warning it is.
@@ -80,7 +85,7 @@ id: lea_connect
 name: LEA Connect Series Amplifier
 manufacturer: LEA Professional
 category: audio
-version: "1.1.5"
+version: "1.1.6"
 author: OpenAVC
 transport: tcp
 delimiter: "\n"
@@ -153,8 +158,8 @@ compatible_models:
     confidence: untested
     notes: >
       Dante Connect Series. Same API as the verified 352D; adds the eight Dante
-      input sources (all eight are available on every Dante model regardless of
-      channel count) and the Dante On Ramp control. Requires firmware 1.1.0.x or
+      input sources, Digital 1-8 (all eight are available on every Dante model
+      regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or
       later — earlier firmware supports only the WebSocket API, not this TCP one.
 
 help:
@@ -1029,8 +1034,8 @@ commands:
     sets: { primary_source: "{source}" }
     help: >
       Route an input to a channel. The list holds every source in the series:
-      Dante sources exist only on D models, and analog sources only up to the
-      amp's channel count. Picking one the amp doesn't have changes nothing.
+      the Digital sources (the amp's Dante inputs) exist only on D models, and
+      analog sources only up to the amp's channel count. Picking one the amp doesn't have changes nothing.
       Depending on its firmware, the amp says so in Last Error or ignores it.
     params:
       channel:
@@ -1055,18 +1060,18 @@ commands:
           - "Analog 7"
           - "Analog 8"
           - "Analog 7+8"
-          - "Dante 1"
-          - "Dante 2"
-          - "Dante 1+2"
-          - "Dante 3"
-          - "Dante 4"
-          - "Dante 3+4"
-          - "Dante 5"
-          - "Dante 6"
-          - "Dante 5+6"
-          - "Dante 7"
-          - "Dante 8"
-          - "Dante 7+8"
+          - "Digital 1"
+          - "Digital 2"
+          - "Digital 1+2"
+          - "Digital 3"
+          - "Digital 4"
+          - "Digital 3+4"
+          - "Digital 5"
+          - "Digital 6"
+          - "Digital 5+6"
+          - "Digital 7"
+          - "Digital 8"
+          - "Digital 7+8"
 
   set_secondary_source:
     label: "Set Secondary Source"
@@ -1097,18 +1102,18 @@ commands:
           - "Analog 7"
           - "Analog 8"
           - "Analog 7+8"
-          - "Dante 1"
-          - "Dante 2"
-          - "Dante 1+2"
-          - "Dante 3"
-          - "Dante 4"
-          - "Dante 3+4"
-          - "Dante 5"
-          - "Dante 6"
-          - "Dante 5+6"
-          - "Dante 7"
-          - "Dante 8"
-          - "Dante 7+8"
+          - "Digital 1"
+          - "Digital 2"
+          - "Digital 1+2"
+          - "Digital 3"
+          - "Digital 4"
+          - "Digital 3+4"
+          - "Digital 5"
+          - "Digital 6"
+          - "Digital 5+6"
+          - "Digital 7"
+          - "Digital 8"
+          - "Digital 7+8"
 
   set_primary_fader:
     label: "Set Primary Input Level"
@@ -2513,14 +2518,21 @@ simulator:
                 "/loadMonitor/status": ["Ok", "Short", "Open", "Low Signal"],
                 "/amp/signalGenerator/type": ["Pink Noise", "White Noise", "Tone"],
             }
-            SOURCES = ["None"]
-            for _fam in ("Analog", "Dante"):
-                for _n in (1, 2, 3, 4, 5, 6, 7, 8):
-                    SOURCES.append(_fam + " " + str(_n))
-                for _p in ("1+2", "3+4", "5+6", "7+8"):
-                    SOURCES.append(_fam + " " + _p)
+            # The sources a 352D on 3.1.7.0 takes: Analog 1 up to its channel
+            # count (and the pairs it has both halves of), all eight Digital
+            # (Dante) inputs and their pairs, and None as a secondary only.
+            SOURCES = []
+            for _n in range(1, 9):
+                if _n <= _count:
+                    SOURCES.append("Analog " + str(_n))
+                if _n % 2 == 0 and _n <= _count:
+                    SOURCES.append("Analog " + str(_n - 1) + "+" + str(_n))
+            for _n in range(1, 9):
+                SOURCES.append("Digital " + str(_n))
+                if _n % 2 == 0:
+                    SOURCES.append("Digital " + str(_n - 1) + "+" + str(_n))
             ENUMS["/inputSelector/primary"] = SOURCES
-            ENUMS["/inputSelector/secondary"] = SOURCES
+            ENUMS["/inputSelector/secondary"] = ["None"] + SOURCES
             FILTERS = [
                 "Butterworth 6dB/oct", "Butterworth 12dB/oct",
                 "Butterworth 18dB/oct", "Butterworth 24dB/oct",

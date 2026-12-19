@@ -42,13 +42,16 @@
 # Hardware-validated against an EIKI EK-307W (CR5 model read returns
 # "Coral-EK-307W"): two-way comms at 19200 8N1 over a Global Cache iTach
 # IP2SL with a crossover cable. Power on/off, input/lamp/temperature reads,
-# and the ACK reply all verified.
+# and the ACK reply all verified. With Setting > Standby mode on Normal it
+# answers status reads in standby (power reads 80); on Eco, the factory
+# setting, it stopped answering 150 to 180 s after Power Off (cooling 20 for
+# about 90 s first) and read offline until it was turned on.
 
 id: sanyo_serial_projector
 name: Sanyo / EIKI / Boxlight Projector (RS-232 Serial)
 manufacturer: Sanyo
 category: projector
-version: 1.1.4
+version: 1.1.5
 author: OpenAVC
 description: >-
   Controls Sanyo-built projectors that use Sanyo's "Basic Serial Command"
@@ -129,6 +132,10 @@ help:
     2. Serial settings are 19200 baud, 8 data bits, no parity, 1 stop bit, no flow control.
 
     3. Through a bridge, the binding's 19200 8N1 is applied to the line automatically.
+
+    4. On an EIKI projector, set Setting > Standby mode to Normal in the projector's menu.
+    In Eco, the factory setting, it stops answering once it is off, so OpenAVC cannot
+    show its state until it is turned on.
   connection: >-
     The protocol requires a crossover (null-modem) cable between the
     controller/bridge and the projector. Status reads return on/standby,

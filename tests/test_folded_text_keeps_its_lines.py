@@ -29,25 +29,27 @@ def _indent(line: str) -> int:
     return len(line) - len(line.lstrip(" "))
 
 
+def _block_body(lines: list[str], at: int, key_column: int) -> list[tuple[int, str]]:
+    """The non-blank lines of the block whose key is on line ``at`` (counted
+    from 0), as (line number from 1, text): every line indented past the key."""
+    body = []
+    for number, line in enumerate(lines[at + 1:], start=at + 2):
+        if line.strip() and _indent(line) <= key_column:
+            break
+        if line.strip():
+            body.append((number, line))
+    return body
+
+
 def deeper_lines(text: str) -> list[tuple[int, str]]:
     """Each folded block's lines indented deeper than its first line, as
     (line number, key)."""
     lines = text.splitlines()
     found: list[tuple[int, str]] = []
-    for number, line in enumerate(lines):
+    for at, line in enumerate(lines):
         match = FOLDED_KEY.match(line)
-        if not match:
-            continue
-        key_column = len(match.group("lead"))
-        block = []
-        for following in lines[number + 1:]:
-            if following.strip() and _indent(following) <= key_column:
-                break
-            block.append(following)
-        body = [(n, ln) for n, ln in enumerate(block, start=number + 2) if ln.strip()]
-        if not body:
-            continue
-        base = _indent(body[0][1])
+        body = _block_body(lines, at, len(match.group("lead"))) if match else []
+        base = _indent(body[0][1]) if body else 0
         found += [(n, match.group("key")) for n, ln in body if _indent(ln) > base]
     return found
 

@@ -11677,7 +11677,7 @@
       "name": "Sennheiser Spectera",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Discover paired SEK bodypacks and SKM handhelds on a Spectera Base Station. Follow batteries, RF health, microphone and IEM links, command-button output mutes and DAD antennas live.",
@@ -11685,7 +11685,7 @@
       "file": "audio/sennheiser_spectera.py",
       "format": "python",
       "files": {
-        "audio/sennheiser_spectera.py": "b7154bbbd0a768226aced38f2b7c7e4a7819c4b099b74aba1c39e8c103163725",
+        "audio/sennheiser_spectera.py": "9e7620ae410d0bd62b708fc2aca59ebe95a08e84e40f8b1822fdc940ab891c96",
         "audio/sennheiser_spectera_sim.py": "37c0daa9472ef44788352e80ef1d5cc13663fe6ea4b7173e31274f44d66af1c7"
       },
       "ports": [
@@ -11706,7 +11706,7 @@
       "help": {
         "overview": "The paired device list follows each bodypack or handheld by its permanent radio ID. Each audio output shows the mute determined by its source's command button and its own AoIP and MADI routing settings. A missing or ambiguous source leaves the result unknown. Interface-wide mutes are reported separately.",
         "setup": "Commission the station and pair the radios in LinkDesk or the Spectera WebUI. Enter the station address and the device password configured there. OpenAVC uses the controlSennheiser account. Check the password in LinkDesk after a refusal because repeated failures can temporarily block access.",
-        "connection": "HTTPS on port 443. Enable certificate verification when the station's certificate is trusted by OpenAVC. Subscriptions follow external changes. Every reconnect reads the complete roster and current settings. A periodic refresh also works while event delivery is unavailable."
+        "connection": "HTTPS on port 443, with the self-signed certificate the base station ships with. Subscriptions follow external changes. Every reconnect reads the complete roster and current settings. A periodic refresh also works while event delivery is unavailable."
       },
       "compatible_models": [
         {
@@ -13731,7 +13731,7 @@
       "name": "SpinetiX iBX440",
       "manufacturer": "SpinetiX",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Monitor four HDMI outputs and the signage player, request a content update, and control named project variables on SYSTEMS players.",
@@ -13739,7 +13739,7 @@
       "file": "streaming/spinetix_ibx440.py",
       "format": "python",
       "files": {
-        "streaming/spinetix_ibx440.py": "176325928553e546da4016a61ac73667cda0c7821b58150246c45dec6cc077c7",
+        "streaming/spinetix_ibx440.py": "49dbe96f373cd25d6142959c6ce06ea7a4f676a0d1ff75d3fc3d35425c3ba078",
         "streaming/spinetix_ibx440_sim.py": "23be4955d76b210c0f0ce15def1a69b530e67379eef2ebfc8440fd66b5992bba"
       },
       "ports": [
@@ -13761,7 +13761,7 @@
       "help": {
         "overview": "Read the iBX440's HDMI connector and display reports, temperature and content errors. On a SYSTEMS player, bind a project variable to a control or a trigger.",
         "setup": "Enter the local player address and credentials from Control Center. A monitoring account can read player and output status. For that feedback plus variable control, use an account with the monitoring and content rights or an admin account. Content downloads and restart require admin rights.",
-        "connection": "Use the player\u2019s HTTPS service and certificate. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read."
+        "connection": "Uses the player\u2019s HTTPS service, with the self-signed certificate the player ships with. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read."
       },
       "compatible_models": [
         {

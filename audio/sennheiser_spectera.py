@@ -340,7 +340,7 @@ class SennheiserSpecteraDriver(BaseDriver):
         "name": "Sennheiser Spectera",
         "manufacturer": "Sennheiser",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.37.2",
         "author": "OpenAVC",
         "transport": "http",
@@ -370,8 +370,8 @@ class SennheiserSpecteraDriver(BaseDriver):
             "station address and the device password configured there. OpenAVC uses the controlSennheiser "
             "account. Check the password in LinkDesk after a refusal because repeated failures can "
             "temporarily block access.",
-            "connection": "HTTPS on port 443. Enable certificate verification when the station's certificate is "
-            "trusted by OpenAVC. Subscriptions follow external changes. Every reconnect reads the "
+            "connection": "HTTPS on port 443, with the self-signed certificate the base station ships with. "
+            "Subscriptions follow external changes. Every reconnect reads the "
             "complete roster and current settings. A periodic refresh also works while event delivery "
             "is unavailable.",
         },
@@ -393,7 +393,7 @@ class SennheiserSpecteraDriver(BaseDriver):
             "host": "",
             "port": 443,
             "ssl": True,
-            "verify_ssl": True,
+            "verify_ssl": False,
             "username": "controlSennheiser",
             "auth_type": "basic",
             "password": "",
@@ -423,11 +423,11 @@ class SennheiserSpecteraDriver(BaseDriver):
             },
             "verify_ssl": {
                 "type": "boolean",
-                "default": True,
+                "default": False,
                 "advanced": True,
                 "label": "Verify TLS Certificate",
-                "help": "Turn this off only for a station whose device certificate you trust "
-                "but OpenAVC cannot validate.",
+                "help": "Off for the self-signed certificate the base station ships with. On only "
+                "if the station presents a certificate this system already trusts.",
             },
             "poll_interval": {
                 "type": "integer",

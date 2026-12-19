@@ -140,7 +140,7 @@ def _write_accepted(result, name):
 class SpinetixIBX440Driver(BaseDriver):
     DRIVER_INFO = {
         "id": "spinetix_ibx440", "name": "SpinetiX iBX440", "manufacturer": "SpinetiX",
-        "category": "streaming", "version": "1.0.0", "author": "OpenAVC",
+        "category": "streaming", "version": "1.0.1", "author": "OpenAVC",
         "description": "Monitor four HDMI outputs and the signage player, request a content update, and control named project variables on SYSTEMS players.",
         "transport": "http", "ports": [443, 80], "protocols": ["http", "json-rpc"],
         "source_url": "https://support.spinetix.com/w/images/3/3a/SpinetiX_Tech_RPC_API.pdf",
@@ -151,14 +151,14 @@ class SpinetixIBX440Driver(BaseDriver):
             "hostname": ["^spx-dsos-001d5023[0-9a-f]{4}([.]local[.]?)?$"],
             "manufacturer_alias": ["SpinetiX", "SpinetiX SA"],
         },
-        "default_config": {"host": "", "port": 443, "ssl": True, "verify_ssl": True,
+        "default_config": {"host": "", "port": 443, "ssl": True, "verify_ssl": False,
                            "username": "admin", "password": "", "auth_type": "basic", "poll_interval": 10},
         "config_schema": {
             "host": {"type": "string", "label": "Player Address", "required": True},
             "port": {"type": "integer", "label": "Port", "default": 443, "min": 1, "max": 65535},
             "ssl": {"type": "boolean", "label": "Use HTTPS", "default": True},
-            "verify_ssl": {"type": "boolean", "label": "Verify TLS Certificate", "default": True,
-                           "help": "Use a trusted certificate or turn verification off for a self-signed player."},
+            "verify_ssl": {"type": "boolean", "label": "Verify TLS Certificate", "default": False,
+                           "help": "Off for the self-signed certificate the player ships with. On if you installed a certificate this system trusts."},
             "username": {"type": "string", "label": "Username", "default": "admin"},
             "password": {"type": "string", "label": "Password", "secret": True},
             "poll_interval": {"type": "integer", "label": "Feedback Interval (s)", "default": 10, "min": 1},
@@ -166,7 +166,7 @@ class SpinetixIBX440Driver(BaseDriver):
         "help": {
             "overview": "Read the iBX440's HDMI connector and display reports, temperature and content errors. On a SYSTEMS player, bind a project variable to a control or a trigger.",
             "setup": "Enter the local player address and credentials from Control Center. A monitoring account can read player and output status. For that feedback plus variable control, use an account with the monitoring and content rights or an admin account. Content downloads and restart require admin rights.",
-            "connection": "Use the player’s HTTPS service and certificate. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read.",
+            "connection": "Uses the player’s HTTPS service, with the self-signed certificate the player ships with. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read.",
         },
         "state_variables": {
             "model": {"type": "string", "label": "Model"},

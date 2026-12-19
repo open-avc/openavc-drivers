@@ -1202,7 +1202,7 @@
       "name": "SpinetiX iBX440",
       "manufacturer": "SpinetiX",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Monitor four HDMI outputs and the signage player, request a content update, and control named project variables on SYSTEMS players.",
@@ -1210,7 +1210,7 @@
       "file": "streaming/spinetix_ibx440.py",
       "format": "python",
       "files": {
-        "streaming/spinetix_ibx440.py": "176325928553e546da4016a61ac73667cda0c7821b58150246c45dec6cc077c7",
+        "streaming/spinetix_ibx440.py": "49dbe96f373cd25d6142959c6ce06ea7a4f676a0d1ff75d3fc3d35425c3ba078",
         "streaming/spinetix_ibx440_sim.py": "23be4955d76b210c0f0ce15def1a69b530e67379eef2ebfc8440fd66b5992bba"
       },
       "ports": [
@@ -1232,7 +1232,7 @@
       "help": {
         "overview": "Read the iBX440's HDMI connector and display reports, temperature and content errors. On a SYSTEMS player, bind a project variable to a control or a trigger.",
         "setup": "Enter the local player address and credentials from Control Center. A monitoring account can read player and output status. For that feedback plus variable control, use an account with the monitoring and content rights or an admin account. Content downloads and restart require admin rights.",
-        "connection": "Use the player\u2019s HTTPS service and certificate. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read."
+        "connection": "Uses the player\u2019s HTTPS service, with the self-signed certificate the player ships with. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read."
       },
       "compatible_models": [
         {

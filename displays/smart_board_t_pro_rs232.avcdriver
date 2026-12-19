@@ -52,7 +52,7 @@ id: smart_board_t_pro_rs232
 name: SMART Board T Pro (RS-232)
 manufacturer: SMART Technologies
 category: display
-version: 1.0.0
+version: 1.0.1
 author: OpenAVC
 description: >-
   SMART Board T Pro interactive displays over RS-232: power, input, volume and
@@ -83,12 +83,13 @@ help:
     OpenAVC as soon as they happen; everything is also read every 15 seconds,
     with the screen on or off.
   setup: >-
-    1. Connect the display's RS-232 port with a standard (straight-through)
-       RS-232 cable, not a null-modem cable, to a serial port on this computer
-       or to a serial bridge (choose "Through a bridge" and pick the bridge's
-       port).
-    2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through
-       a bridge they are applied to the bridge's port for you.
+    1. Connect the display's RS-232 port with a standard (straight-through) RS-232 cable, not a
+    null-modem cable, to a serial port on this computer or to a serial bridge (choose "Through a
+    bridge" and pick the bridge's port).
+
+    2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through a bridge they are
+    applied to the bridge's port for you.
+
     3. No login.
   connection: >-
     The display is read in every power state: Power Off (Ready) and Power Save

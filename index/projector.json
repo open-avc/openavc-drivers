@@ -94,7 +94,7 @@
       "name": "BenQ Projector",
       "manufacturer": "BenQ",
       "category": "projector",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls BenQ projectors using BenQ's RS232 Command Control protocol over the network (TCP 8000) or direct RS-232. Covers the install and large-venue families (LK / LU / LH / PU / PW / PX / L series) and the wider BenQ line that shares the same command table. Power, source select, volume and mute, picture mode, picture adjustment steps, color temperature, aspect ratio, blank, freeze, OSD menu navigation, light source mode and custom light level, lens memories, and installer settings (direct power on, quick auto search, high altitude, standby network). Polls for status.",
@@ -102,7 +102,7 @@
       "file": "projectors/benq_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/benq_projector.avcdriver": "7fb683ef90928190b97058bcfb53dff489493ffe31c47bd090118022fca586eb"
+        "projectors/benq_projector.avcdriver": "fea34ae35619cc740a0edfc19cc7b2a7054c965a4f1b3cb7b3cc53e4ad73d473"
       },
       "ports": [
         8000
@@ -119,7 +119,7 @@
       ],
       "help": {
         "overview": "BenQ projectors speaking the BenQ RS232 Command Control protocol \u2014 the install / large-venue LK, LU, LH, PU, PW, PX, and L series and most other BenQ models with a LAN or RS-232 control port. Power, source, audio, picture controls, blank/freeze, OSD navigation, light source (lamp/laser) modes, lens memories, and installer settings. Polls every 30 seconds. For commands not exposed here, use Send Raw Command with the command table from your model's \"RS232 Command Control Installation Guide\" on BenQ's support site.",
-        "setup": "1. Network control: connect the projector's LAN port, note its IP\n   address from the Network menu, and add it here with TCP port\n   8000.\n2. To keep network control available while the projector is off,\n   turn on Standby Settings > Network on the projector (or write\n   the Standby Network device setting once connected).\n3. Serial control: connect the RS-232 port (or a serial bridge) at\n   the baud rate shown in the projector's OSD (9600 default on most\n   models), 8 data bits, no parity, 1 stop bit.\n4. Volume and custom light level ranges vary by model \u2014 check your\n   model's guide or the OSD for the valid span.",
+        "setup": "1. Network control: connect the projector's LAN port, note its IP address from the Network menu, and add it here with TCP port 8000.\n2. To keep network control available while the projector is off, turn on Standby Settings > Network on the projector (or write the Standby Network device setting once connected).\n3. Serial control: connect the RS-232 port (or a serial bridge) at the baud rate shown in the projector's OSD (9600 default on most models), 8 data bits, no parity, 1 stop bit.\n4. Volume and custom light level ranges vary by model \u2014 check your model's guide or the OSD for the valid span.",
         "connection": "If the projector is powered off, its LAN control port only answers when Standby Settings > Network is On in the projector's menu."
       },
       "compatible_models": [
@@ -173,7 +173,7 @@
       "name": "Christie Korus Series Projector",
       "manufacturer": "Christie",
       "category": "projector",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Christie Korus Series 1DLP laser projectors (4K1000-KS, 4K1000A-KS, 4K1400-KS, 4K1400A-KS) over the network (TCP 3002) or RS-232. Power, shutter, input select, picture mode, brightness, contrast, color, sharpness, color temperature, gamma, image size, freeze, test patterns, light source mode and power, lens focus, zoom, shift and memories, OSD, warp and blend selection, standby mode and remote key emulation. Polls power, shutter, the active source and signal, and light source information.",
@@ -181,7 +181,7 @@
       "file": "projectors/christie_korus.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/christie_korus.avcdriver": "d5c5d49a7b9c008984c9c682ac5e91c43db3a47485b0223f9c4bbf28fed59eb7"
+        "projectors/christie_korus.avcdriver": "959eb099ea3482ca5d133f580419127394df75938f0c7bcb6e2498382d7b80a5"
       },
       "ports": [
         3002
@@ -200,7 +200,7 @@
       ],
       "help": {
         "overview": "Christie Korus Series laser projectors (4K1000-KS, 4K1000A-KS, 4K1400-KS, 4K1400A-KS). Power, shutter, inputs (HDMI 1, HDMI 2, DisplayPort, 12G-SDI, HDBaseT), picture controls, test patterns, light source, lens, OSD, warp and blend selection. Power and shutter are read every 15 seconds; the active source, signal and light source hours are read while the projector is on. Brightness, contrast, input and the other picture controls are sent but not read back. For a command not listed here, use Send Raw Command with the Korus Series Serial Commands reference.",
-        "setup": "1. Network: connect the projector's RJ-45 port (or its HDBaseT port) and\n   note its IP address (Menu > Configuration > Communications > LAN).\n   Control uses TCP port 3002. No login.\n2. To turn the projector on from OpenAVC, leave Menu > Configuration >\n   Power Management > Standby Mode at Communication mode, the default.\n   In ECO mode the projector leaves the network while it is off.\n3. RS-232: connect the RS232 IN port with a null-modem cable (pins 2-3,\n   3-2 and 5-5). The default is 115200 baud, 8 data bits, no parity, 1\n   stop bit; match Baud Rate to Menu > Configuration > Communications >\n   Serial Port Baud rate.",
+        "setup": "1. Network: connect the projector's RJ-45 port (or its HDBaseT port) and note its IP address (Menu > Configuration > Communications > LAN). Control uses TCP port 3002. No login.\n2. To turn the projector on from OpenAVC, leave Menu > Configuration > Power Management > Standby Mode at Communication mode, the default. In ECO mode the projector leaves the network while it is off.\n3. RS-232: connect the RS232 IN port with a null-modem cable (pins 2-3, 3-2 and 5-5). The default is 115200 baud, 8 data bits, no parity, 1 stop bit; match Baud Rate to Menu > Configuration > Communications > Serial Port Baud rate.",
         "connection": "A projector in ECO standby does not answer on the network until it is turned on at the projector or with its remote. If the projector stops answering for about a minute it shows offline, and comes back as soon as it answers again."
       },
       "compatible_models": [
@@ -240,7 +240,7 @@
       "name": "Christie Projector",
       "manufacturer": "Christie",
       "category": "projector",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Christie commercial projectors using the Christie Serial API on TCP 3002. Supports the M, J, HS, H, GS, G, and E series families and their derivatives. Power, shutter, fade-to-black, input select, test patterns, brightness/contrast, freeze, orientation, lamp mode, lamp intensity, and lens focus. Polls for status; the projector also reports model, firmware, and projector hours.",
@@ -248,7 +248,7 @@
       "file": "projectors/christie_serial.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/christie_serial.avcdriver": "b3fd77b0351bd4e16c4b41b6df7267a18b7d64d866553dd97c36036160628c23"
+        "projectors/christie_serial.avcdriver": "5e7b010d5c965a88270ccf26da3dcb1cd0894a8534e2d3956bd6cd1fb400fa52"
       },
       "ports": [
         3002
@@ -263,7 +263,7 @@
       ],
       "help": {
         "overview": "Christie commercial projectors that speak the Christie Serial API (M Series, J Series, HS / H Series, GS / G Series, E Series, Roadie). Power, shutter, fade-to-black, input select, brightness, contrast, freeze, orientation, test patterns, lamp mode, lamp intensity, and lens focus. Polls every 30 seconds for status. For commands not exposed here, use Send Raw Command \u2014 the full command list is in the Christie Serial API Technical Reference for your projector series. For a Korus Series projector, use the Christie Korus Series Projector driver instead.",
-        "setup": "1. Connect the projector to your network. 2. On the projector menu, enable Ethernet and note the IP address. 3. The Christie Serial API listens on TCP 3002 by default and does\n   not require authentication.\n4. Set the projector's \"Serial Mode\" / \"Serial API\" to enabled if\n   it is not already on. (M Series MENU > Configuration >\n   Communications > Network Settings.)\n5. The Input Select command takes a two-digit slot+input code\n   (e.g. 12 = slot 1 input 2). The slot/input map is on the back\n   panel of the projector."
+        "setup": "1. Connect the projector to your network.\n2. On the projector menu, enable Ethernet and note the IP address.\n3. The Christie Serial API listens on TCP 3002 by default and does not require authentication.\n4. Set the projector's \"Serial Mode\" / \"Serial API\" to enabled if it is not already on. (M Series MENU > Configuration > Communications > Network Settings.)\n5. The Input Select command takes a two-digit slot+input code (e.g. 12 = slot 1 input 2). The slot/input map is on the back panel of the projector."
       },
       "compatible_models": [
         {
@@ -744,7 +744,7 @@
       "name": "Sanyo / EIKI / Boxlight Projector (RS-232 Serial)",
       "manufacturer": "Sanyo",
       "category": "projector",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Controls Sanyo-built projectors that use Sanyo's \"Basic Serial Command\" RS-232 protocol: Sanyo PLC, EIKI EK / LC, and Boxlight (Eco / Boston / ProjectoWrite) lines. Works on a direct serial port or through a serial bridge. Power, input select, blank, freeze, image modes, audio, zoom, keystone, on-screen navigation, and power management, with polled power / input / lamp-hours / temperature / model status. Baud and cable type vary by model (commonly 19200; both configurable).",
@@ -752,7 +752,7 @@
       "file": "projectors/sanyo_serial_projector.avcdriver",
       "format": "avcdriver",
       "files": {
-        "projectors/sanyo_serial_projector.avcdriver": "5f191b30fea0386eba3209009de34c855c36ef0b18c8d81e0ff2841a2cae57da"
+        "projectors/sanyo_serial_projector.avcdriver": "e520b75888e4e633bd1c6654a395653f55fde4da09c3964a773d7936bffd53d4"
       },
       "simulated": true,
       "verified": true,
@@ -772,7 +772,7 @@
       ],
       "help": {
         "overview": "EIKI EK-series projector over RS-232 (the compact \"C-command\" protocol: \"C\" + a 2-character code + carriage return). Works on a direct serial port or through a serial bridge (choose \"Through a bridge\" in Connection settings and pick the bridge's RS-232 port). Power, inputs, blank, freeze, image modes, audio, zoom, keystone, navigation, power management, and polled status.",
-        "setup": "1. Connect the projector's RS-232 port (or wire it to a serial bridge)\n   with an RS-232 CROSS (null-modem) cable.\n2. Serial settings are 19200 baud, 8 data bits, no parity, 1 stop bit,\n   no flow control.\n3. Through a bridge, the binding's 19200 8N1 is applied to the line\n   automatically.",
+        "setup": "1. Connect the projector's RS-232 port (or wire it to a serial bridge) with an RS-232 CROSS (null-modem) cable.\n2. Serial settings are 19200 baud, 8 data bits, no parity, 1 stop bit, no flow control.\n3. Through a bridge, the binding's 19200 8N1 is applied to the line automatically.",
         "connection": "The protocol requires a crossover (null-modem) cable between the controller/bridge and the projector. Status reads return on/standby, current input, lamp hours, internal temperatures, and the model name."
       },
       "compatible_models": [

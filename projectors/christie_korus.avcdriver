@@ -65,7 +65,7 @@ id: christie_korus
 name: Christie Korus Series Projector
 manufacturer: Christie
 category: projector
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 description: >-
   Controls Christie Korus Series 1DLP laser projectors (4K1000-KS,
@@ -115,16 +115,16 @@ help:
     listed here, use Send Raw Command with the Korus Series Serial Commands
     reference.
   setup: >-
-    1. Network: connect the projector's RJ-45 port (or its HDBaseT port) and
-       note its IP address (Menu > Configuration > Communications > LAN).
-       Control uses TCP port 3002. No login.
-    2. To turn the projector on from OpenAVC, leave Menu > Configuration >
-       Power Management > Standby Mode at Communication mode, the default.
-       In ECO mode the projector leaves the network while it is off.
-    3. RS-232: connect the RS232 IN port with a null-modem cable (pins 2-3,
-       3-2 and 5-5). The default is 115200 baud, 8 data bits, no parity, 1
-       stop bit; match Baud Rate to Menu > Configuration > Communications >
-       Serial Port Baud rate.
+    1. Network: connect the projector's RJ-45 port (or its HDBaseT port) and note its IP address
+    (Menu > Configuration > Communications > LAN). Control uses TCP port 3002. No login.
+
+    2. To turn the projector on from OpenAVC, leave Menu > Configuration > Power Management >
+    Standby Mode at Communication mode, the default. In ECO mode the projector leaves the network
+    while it is off.
+
+    3. RS-232: connect the RS232 IN port with a null-modem cable (pins 2-3, 3-2 and 5-5). The
+    default is 115200 baud, 8 data bits, no parity, 1 stop bit; match Baud Rate to Menu >
+    Configuration > Communications > Serial Port Baud rate.
   connection: >-
     A projector in ECO standby does not answer on the network until it is
     turned on at the projector or with its remote. If the projector stops

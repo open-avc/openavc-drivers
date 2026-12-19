@@ -68,7 +68,7 @@ id: atlona_uhd_pro3
 name: Atlona AT-UHD-PRO3 Matrix
 manufacturer: Atlona
 category: switcher
-version: 1.5.1
+version: 1.5.2
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -119,18 +119,20 @@ help:
     follow an HDBaseT output. Save up to 50 routing presets.
   setup: >
     1. Set a static IP on the matrix via its web UI (or DHCP reservation).
-    2. If IPLogin is enabled (factory default), enter the Username and
-       Password configured on the matrix in this driver's config — the
-       driver handles the "Login:" / "Password:" handshake automatically.
-       Leave both blank if you've turned IPLogin off (per KB01392).
-    3. Match Output IDs and Audio Zone IDs to the model (the defaults
-       describe the 88M) — each ID becomes a child entity that is polled
-       for state.
-    4. Atlona requires a 500 ms minimum delay between commands; the
-       driver sends commands at that rate by default.
-    5. To activate a routing preset from a macro: configure the routing
-       you want via individual Route commands, then send the Save Preset
-       command with a preset number. Recall later with Recall Preset.
+
+    2. If IPLogin is enabled (factory default), enter the Username and Password configured on the
+    matrix in this driver's config — the driver handles the "Login:" / "Password:" handshake
+    automatically. Leave both blank if you've turned IPLogin off (per KB01392).
+
+    3. Match Output IDs and Audio Zone IDs to the model (the defaults describe the 88M) — each ID
+    becomes a child entity that is polled for state.
+
+    4. Atlona requires a 500 ms minimum delay between commands; the driver sends commands at that
+    rate by default.
+
+    5. To activate a routing preset from a macro: configure the routing you want via individual
+    Route commands, then send the Save Preset command with a preset number. Recall later with Recall
+    Preset.
 
 discovery:
   # Atlona UHD-PRO3 series matrices announce on mDNS per KB01625, but

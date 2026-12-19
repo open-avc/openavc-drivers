@@ -85,7 +85,7 @@ id: sennheiser_tcbar
 name: Sennheiser TeamConnect Bar
 manufacturer: Sennheiser
 category: video
-version: 1.0.1
+version: 1.0.2
 # Computed by the contract check: a device setting's `map` (the JSON
 # true / false the bar expects for a boolean) arrived in 0.37.0.
 min_platform_version: "0.37.0"
@@ -133,17 +133,16 @@ help:
     Everything the bar changes, from its remote, Control Cockpit or its web
     page, shows up here as it happens.
   setup: >
-    1. Open the bar's Local Web UI (https:// and its IP address), DeviceHub
-       or Sennheiser Control Cockpit, and go to Access & Security (Control
-       Cockpit: Devices > TC Bar > Access).
-    2. Under 3rd Party Access, turn access on and set a password: at least
-       ten characters with a lowercase letter, a capital, a number and a
-       symbol.
-    3. Enter the bar's IP address and that password here. The user name is
-       always "api".
-    4. Turn on "Report Talker Position" if a macro follows who is talking,
-       and "Report Level Meters" if a panel shows levels. Both are
-       continuous feeds, so they stay off unless needed.
+    1. Open the bar's Local Web UI (https:// and its IP address), DeviceHub or Sennheiser Control
+    Cockpit, and go to Access & Security (Control Cockpit: Devices > TC Bar > Access).
+
+    2. Under 3rd Party Access, turn access on and set a password: at least ten characters with a
+    lowercase letter, a capital, a number and a symbol.
+
+    3. Enter the bar's IP address and that password here. The user name is always "api".
+
+    4. Turn on "Report Talker Position" if a macro follows who is talking, and "Report Level Meters"
+    if a panel shows levels. Both are continuous feeds, so they stay off unless needed.
   connection: >
     HTTPS on port 443 with the third-party password. The bar's own
     certificate is self-signed, so certificate verification is off unless

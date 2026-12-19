@@ -44,7 +44,7 @@ id: turtle_bt_wallplate
 name: Turtle AV Dante Bluetooth Wallplate
 manufacturer: TurtleAV
 category: audio
-version: 1.2.3
+version: 1.2.4
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -87,15 +87,19 @@ help:
     and transport, audio bridging mode, and per-channel EQ. Audio routing,
     sample rate, and Dante latency are configured in Dante Controller.
   setup: >
-    1. Connect the wall plate's DANTE (PoE) port to your network switch and
-       power it (PoE or 12 V DC).
+    1. Connect the wall plate's DANTE (PoE) port to your network switch and power it (PoE or 12 V
+    DC).
+
     2. Find the device's IP address in Dante Controller (Device Info tab).
-    3. Enter that IP address here. The control port defaults to 23 (Telnet).
-       If you moved control to the raw TCP/IP port, set the port to 8000.
-    4. Pair a phone or laptop: press "Pairing On" (or the front-panel button)
-       and select the wall plate in the source device's Bluetooth settings.
-    5. The wall plate has no control-channel password — credentials in the
-       Dante Web GUI protect that web interface only.
+
+    3. Enter that IP address here. The control port defaults to 23 (Telnet). If you moved control to
+    the raw TCP/IP port, set the port to 8000.
+
+    4. Pair a phone or laptop: press "Pairing On" (or the front-panel button) and select the wall
+    plate in the source device's Bluetooth settings.
+
+    5. The wall plate has no control-channel password — credentials in the Dante Web GUI protect
+    that web interface only.
 
 discovery:
   # Active identify probe. The wall plate answers "get type" on Telnet 23 with

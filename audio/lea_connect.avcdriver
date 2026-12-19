@@ -80,7 +80,7 @@ id: lea_connect
 name: LEA Connect Series Amplifier
 manufacturer: LEA Professional
 category: audio
-version: "1.1.4"
+version: "1.1.5"
 author: OpenAVC
 transport: tcp
 delimiter: "\n"
@@ -171,21 +171,23 @@ help:
     panel. Faults (channel fault, thermal, power supply, load short/open) arrive
     the moment they occur rather than on the next poll.
   setup: >
-    1. Give the amplifier a static IP (or a DHCP reservation) — the amp's web UI
-       or the LEA Cloud app both do this.
-    2. Enter the IP here. The control port is 4321 and needs no username or
-       password; the amp accepts control commands on it directly.
-    3. That's it for channels: the amp reports its own channel count, so the
-       roster fills in automatically once it connects (a 352 shows 2 channels, a
-       704 shows 4), and the count is saved in the "Channels" setting. Set that
-       setting yourself only to build a project before the amp is reachable
-       (the last digit of the model number).
-    4. Leave Enable Level Meters off unless you want live audio metering on a
-       panel. Those per-channel level meters push while enabled; with meters off
-       they refresh on the poll instead. (Power readings — AC voltage, current,
-       watts — always push live regardless of this setting.)
-    5. Firmware must be 1.1.0.x or newer. Older firmware only speaks the
-       WebSocket API, which this driver does not use.
+    1. Give the amplifier a static IP (or a DHCP reservation) — the amp's web UI or the LEA Cloud
+    app both do this.
+
+    2. Enter the IP here. The control port is 4321 and needs no username or password; the amp
+    accepts control commands on it directly.
+
+    3. That's it for channels: the amp reports its own channel count, so the roster fills in
+    automatically once it connects (a 352 shows 2 channels, a 704 shows 4), and the count is saved
+    in the "Channels" setting. Set that setting yourself only to build a project before the amp is
+    reachable (the last digit of the model number).
+
+    4. Leave Enable Level Meters off unless you want live audio metering on a panel. Those
+    per-channel level meters push while enabled; with meters off they refresh on the poll instead.
+    (Power readings — AC voltage, current, watts — always push live regardless of this setting.)
+
+    5. Firmware must be 1.1.0.x or newer. Older firmware only speaks the WebSocket API, which this
+    driver does not use.
 
 default_config:
   host: ""

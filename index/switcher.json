@@ -548,7 +548,7 @@
       "name": "Atlona AT-UHD-PRO3 Matrix",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Atlona AT-UHD-PRO3 series of HDBaseT matrix switchers (PRO3-44M / 66M / 88M / 1616M) via Telnet on port 23. Every output is a child entity tracking its routed source, and every HDBaseT audio zone a child with volume and mute \u2014 the Output IDs / Audio Zone IDs config lists match the roster to the model (defaults describe the 88M, including its HDMI mirror outputs). Also covers power, presets (save / recall / clear), HDMI output mirroring, front-panel lock, and identify.\n",
@@ -556,7 +556,7 @@
       "file": "switchers/atlona_uhd_pro3.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/atlona_uhd_pro3.avcdriver": "35d7041930cbce234bc5821262aae397c32a1637c4a1cf009b03a6816589d926"
+        "switchers/atlona_uhd_pro3.avcdriver": "fe75343f39074fe7c84d383bff0997bc8a7bf513afac05e6396dd5d6099478e1"
       },
       "ports": [
         23
@@ -575,7 +575,7 @@
       ],
       "help": {
         "overview": "Atlona PRO3 matrices route HDMI sources to HDBaseT extender outputs over a Cat5e/6 link to remote receivers. Each output is a child entity showing its routed source; each HDBaseT audio zone is a child with volume and mute. Use the Route command to send a source to a specific output, the Route to All command to send one source everywhere, and the HDMI mirror commands to make an HDMI output follow an HDBaseT output. Save up to 50 routing presets.\n",
-        "setup": "1. Set a static IP on the matrix via its web UI (or DHCP reservation). 2. If IPLogin is enabled (factory default), enter the Username and\n   Password configured on the matrix in this driver's config \u2014 the\n   driver handles the \"Login:\" / \"Password:\" handshake automatically.\n   Leave both blank if you've turned IPLogin off (per KB01392).\n3. Match Output IDs and Audio Zone IDs to the model (the defaults\n   describe the 88M) \u2014 each ID becomes a child entity that is polled\n   for state.\n4. Atlona requires a 500 ms minimum delay between commands; the\n   driver sends commands at that rate by default.\n5. To activate a routing preset from a macro: configure the routing\n   you want via individual Route commands, then send the Save Preset\n   command with a preset number. Recall later with Recall Preset.\n"
+        "setup": "1. Set a static IP on the matrix via its web UI (or DHCP reservation).\n2. If IPLogin is enabled (factory default), enter the Username and Password configured on the matrix in this driver's config \u2014 the driver handles the \"Login:\" / \"Password:\" handshake automatically. Leave both blank if you've turned IPLogin off (per KB01392).\n3. Match Output IDs and Audio Zone IDs to the model (the defaults describe the 88M) \u2014 each ID becomes a child entity that is polled for state.\n4. Atlona requires a 500 ms minimum delay between commands; the driver sends commands at that rate by default.\n5. To activate a routing preset from a macro: configure the routing you want via individual Route commands, then send the Save Preset command with a preset number. Recall later with Recall Preset.\n"
       },
       "compatible_models": [
         {
@@ -2037,7 +2037,7 @@
       "name": "Lightware LW3",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.6.6",
+      "version": "1.6.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Lightware switchers and matrix routers via Protocol #3 (LW3) over TCP port 6107. Covers UCX, Taurus UCX, MMX2, MMX, and MX2M products. Each configured output and input is a child entity tracking its routed source, mute, lock, HDCP, 5V and signal-type state per port, updated in real time via change-notification subscriptions with a keep-alive watchdog guarding the link. Provides video and audio crosspoint switching, EDID switching, analog audio level/mute/balance, and CEC command sending. For a UCX-4x3-HC40, MMX2-4x1-H20 or MMX2-4x3-H20, choose the matching model driver for its physical port layout and two-way serial bridges.\n",
@@ -2045,7 +2045,7 @@
       "file": "switchers/lightware_lw3.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/lightware_lw3.avcdriver": "b52a620ecc83a1c7afe3866b3f5b536ce0bdb26eef1a299f8d5931c7d5a93dee"
+        "switchers/lightware_lw3.avcdriver": "14040a060f42959191b14f4eb2c9fb711c3c948738cd5b19e90d9929eae0b9b7"
       },
       "ports": [
         6107
@@ -2066,7 +2066,7 @@
       ],
       "help": {
         "overview": "For UCX-4x3-HC40, MMX2-4x1-H20 and MMX2-4x3-H20, choose the matching model driver when adding a new device. Those drivers include the physical RS-232 connectors as two-way bridges with automatic serial line setup. Lightware LW3 is the unified ASCII control protocol used across Lightware's matrix switchers, extenders, and modular routers. Commands target a tree of nodes (e.g. /V1/MEDIA/VIDEO/XP) using GET, SET, and CALL operations. The driver exposes the most-used runtime control surface: video and audio routing, mute, HDCP, output power, EDID, analog audio level, and CEC.\n",
-        "setup": "1. Connect the Lightware device to the network via Ethernet. 2. Confirm the device's IP address using LDC (Lightware Device Controller)\n   or the front-panel display.\n3. In LDC's Network tab, ensure the LW3 service on port 6107 is enabled\n   and that authentication (IPLogin) is OFF \u2014 this driver does not\n   authenticate.\n4. Enter the IP address and port 6107 in the device config. 5. Set Input Count and Output Count to the frame size (default 4/4\n   covers UCX, Taurus, and MMX2) \u2014 each port becomes a child entity\n   with per-port routing, mute, lock, HDCP, 5V and signal state.\n6. Use input/output port numbers as integers (I3 \u2192 input=3, O2 \u2192 output=2).\n   Setting input=0 disconnects an output.\n"
+        "setup": "1. Connect the Lightware device to the network via Ethernet.\n2. Confirm the device's IP address using LDC (Lightware Device Controller) or the front-panel display.\n3. In LDC's Network tab, ensure the LW3 service on port 6107 is enabled and that authentication (IPLogin) is OFF \u2014 this driver does not authenticate.\n4. Enter the IP address and port 6107 in the device config.\n5. Set Input Count and Output Count to the frame size (default 4/4 covers UCX, Taurus, and MMX2) \u2014 each port becomes a child entity with per-port routing, mute, lock, HDCP, 5V and signal state.\n6. Use input/output port numbers as integers (I3 \u2192 input=3, O2 \u2192 output=2). Setting input=0 disconnects an output.\n"
       },
       "compatible_models": [
         {

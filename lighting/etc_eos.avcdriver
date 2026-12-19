@@ -32,7 +32,7 @@ id: etc_eos
 name: ETC Eos Family Console
 manufacturer: ETC
 category: lighting
-version: 1.3.1
+version: 1.3.2
 author: OpenAVC
 description: >-
   Controls ETC Eos family lighting consoles (Apex, Ti, Gio, Ion Xe, Element 2,
@@ -89,20 +89,20 @@ help:
     active cue text, pending cue text, Live/Blind state, and active cue
     progress percentage automatically.
   setup: >-
-    1. On the console: Setup > System > Show Control > OSC.
-       Enable both OSC RX and OSC TX. Set OSC UDP RX to 8000 and OSC UDP
-       TX to 8001 (or any pair you prefer, then mirror the values in
-       this driver's config).
-    2. Set OSC TX IP to the OpenAVC server's IP address. Eos will send
-       all /eos/out/... status to that address on the OSC TX port.
-    3. In OpenAVC: enter the console's IP address as Host. Leave Port
-       at 8000 and Listen Port at 8001 unless you changed them on the
-       console.
-    4. Hardkey names for the press_key command match the labels printed
-       on the console face panel, in lowercase, with spaces replaced
-       by underscores (e.g. "go", "stop", "go_to_cue", "live", "blind",
-       "select_last", "clear_cmd_line"). The full list lives in the
-       Eos Family Online Help under "OSC Key Names".
+    1. On the console: Setup > System > Show Control > OSC. Enable both OSC RX and OSC TX. Set OSC
+    UDP RX to 8000 and OSC UDP TX to 8001 (or any pair you prefer, then mirror the values in this
+    driver's config).
+
+    2. Set OSC TX IP to the OpenAVC server's IP address. Eos will send all /eos/out/... status to
+    that address on the OSC TX port.
+
+    3. In OpenAVC: enter the console's IP address as Host. Leave Port at 8000 and Listen Port at
+    8001 unless you changed them on the console.
+
+    4. Hardkey names for the press_key command match the labels printed on the console face panel,
+    in lowercase, with spaces replaced by underscores (e.g. "go", "stop", "go_to_cue", "live",
+    "blind", "select_last", "clear_cmd_line"). The full list lives in the Eos Family Online Help
+    under "OSC Key Names".
 
 discovery:
   # Eos consoles speak OSC over UDP only. No deterministic mDNS / SSDP

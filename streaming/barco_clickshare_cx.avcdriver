@@ -62,7 +62,7 @@ id: barco_clickshare_cx
 name: Barco ClickShare CX
 manufacturer: Barco
 category: streaming
-version: 1.3.0
+version: 1.3.1
 # SSE push (push: {type: sse}) and require-scoped json responses.
 min_platform_version: "0.23.0"
 author: OpenAVC
@@ -128,21 +128,20 @@ help:
     the room shutdown macro fires, send `standby`; when the room comes up,
     send `wakeup` (or rely on the Base Unit's auto-wake on first share).
   setup: >
-    1. Set a static IP (or DHCP reservation) on the Base Unit — its
-       Ethernet MAC is on the bottom label. Leave port 4003 open between
-       the OpenAVC server and the Base Unit.
-    2. In the Base Unit's web Configurator (https://<base-unit>), open
-       Security → Pin Code / API and confirm the API is enabled. Default
-       credentials are integrator / integrator. Change them and supply
-       the new ones below.
-    3. (Recommended) Replace the self-signed HTTPS certificate with one
-       trusted by the OpenAVC host, then flip "Verify SSL Certificate"
-       on. The driver works either way; verifying is just defense in
-       depth.
-    4. Click Save. State changes stream in live over the API's event
-       subscriptions — someone starting to share shows up immediately.
-       The 30-second poll is a background resync; there is no need to
-       shorten it.
+    1. Set a static IP (or DHCP reservation) on the Base Unit — its Ethernet MAC is on the bottom
+    label. Leave port 4003 open between the OpenAVC server and the Base Unit.
+
+    2. In the Base Unit's web Configurator (https://<base-unit>), open Security → Pin Code / API and
+    confirm the API is enabled. Default credentials are integrator / integrator. Change them and
+    supply the new ones below.
+
+    3. (Recommended) Replace the self-signed HTTPS certificate with one trusted by the OpenAVC host,
+    then flip "Verify SSL Certificate" on. The driver works either way; verifying is just defense in
+    depth.
+
+    4. Click Save. State changes stream in live over the API's event subscriptions — someone
+    starting to share shows up immediately. The 30-second poll is a background resync; there is no
+    need to shorten it.
 
 discovery:
   # ClickShare Base Units do not advertise a Barco-specific SSDP URN.

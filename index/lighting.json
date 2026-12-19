@@ -12,7 +12,7 @@
       "name": "ETC Eos Family Console",
       "manufacturer": "ETC",
       "category": "lighting",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "OpenAVC",
       "transport": "osc",
       "description": "Controls ETC Eos family lighting consoles (Apex, Ti, Gio, Ion Xe, Element 2, Nomad/Eos PC) via OSC. Fire cues, fire macros, recall snapshots and presets, fire palettes, set channel/group/submaster levels, send raw command-line strings, press hardkeys/softkeys. Status pushed by Eos: current/pending cue text, command line, Live/Blind state, active cue progress.",
@@ -20,7 +20,7 @@
       "file": "lighting/etc_eos.avcdriver",
       "format": "avcdriver",
       "files": {
-        "lighting/etc_eos.avcdriver": "1e719d70ceadd654f6780ce6efebeb4b120c4c66c5b3a24f50f65a604661276b"
+        "lighting/etc_eos.avcdriver": "f4302431cbdb20c543e8800c53cf77c0d0860c407ffa41280ca75eec13df6a3f"
       },
       "ports": [
         8000,
@@ -38,7 +38,7 @@
       ],
       "help": {
         "overview": "Controls an ETC Eos family lighting console (Apex, Ti, Gio, Ion Xe, Element 2, Nomad, Eos PC) over OSC (Open Sound Control) via UDP. Fire cues, fire macros, recall snapshots and presets, fire palettes, set channel/group/submaster levels, send raw command-line strings, or press any hardkey/softkey. Eos pushes the current command line, active cue text, pending cue text, Live/Blind state, and active cue progress percentage automatically.",
-        "setup": "1. On the console: Setup > System > Show Control > OSC.\n   Enable both OSC RX and OSC TX. Set OSC UDP RX to 8000 and OSC UDP\n   TX to 8001 (or any pair you prefer, then mirror the values in\n   this driver's config).\n2. Set OSC TX IP to the OpenAVC server's IP address. Eos will send\n   all /eos/out/... status to that address on the OSC TX port.\n3. In OpenAVC: enter the console's IP address as Host. Leave Port\n   at 8000 and Listen Port at 8001 unless you changed them on the\n   console.\n4. Hardkey names for the press_key command match the labels printed\n   on the console face panel, in lowercase, with spaces replaced\n   by underscores (e.g. \"go\", \"stop\", \"go_to_cue\", \"live\", \"blind\",\n   \"select_last\", \"clear_cmd_line\"). The full list lives in the\n   Eos Family Online Help under \"OSC Key Names\"."
+        "setup": "1. On the console: Setup > System > Show Control > OSC. Enable both OSC RX and OSC TX. Set OSC UDP RX to 8000 and OSC UDP TX to 8001 (or any pair you prefer, then mirror the values in this driver's config).\n2. Set OSC TX IP to the OpenAVC server's IP address. Eos will send all /eos/out/... status to that address on the OSC TX port.\n3. In OpenAVC: enter the console's IP address as Host. Leave Port at 8000 and Listen Port at 8001 unless you changed them on the console.\n4. Hardkey names for the press_key command match the labels printed on the console face panel, in lowercase, with spaces replaced by underscores (e.g. \"go\", \"stop\", \"go_to_cue\", \"live\", \"blind\", \"select_last\", \"clear_cmd_line\"). The full list lives in the Eos Family Online Help under \"OSC Key Names\"."
       },
       "compatible_models": [
         {
@@ -524,7 +524,7 @@
       "name": "Lutron HomeWorks QS",
       "manufacturer": "Lutron",
       "category": "lighting",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Lutron HomeWorks QS Processors (HQP6-2, HQP7) over Telnet using the Lutron Integration Protocol (LIP). Supports zone level control (OUTPUT), keypad/phantom button presses and LED control (DEVICE), area occupancy queries (AREA), and shade group control (SHADEGRP). Use phantom keypad button presses to activate scenes.\n",
@@ -532,7 +532,7 @@
       "file": "lighting/lutron_homeworks_qs.avcdriver",
       "format": "avcdriver",
       "files": {
-        "lighting/lutron_homeworks_qs.avcdriver": "8d2d49e72a34a99a04a4d60d7f061c8b4685f8a016fc5f105e1bc69bd1c1375a"
+        "lighting/lutron_homeworks_qs.avcdriver": "122c8a034e5abc21be04b1ae9b840580ea6cdfee602f992eb65cdb96466be19d"
       },
       "ports": [
         23
@@ -554,7 +554,7 @@
       ],
       "help": {
         "overview": "Lutron HomeWorks QS is a residential and small-commercial lighting, shade, and HVAC control system. The HomeWorks QS Processor exposes a Telnet integration protocol (LIP) on port 23 that lets external controllers raise/lower lights and shades, press phantom keypad buttons (which activate scenes programmed in the Lutron design software), and monitor occupancy.\n",
-        "setup": "1. Confirm the HomeWorks QS Processor's IP address (set a static\n   reservation on the network).\n2. In the HomeWorks QS Design software, on the Integration tab,\n   assign Integration IDs to the outputs, devices (keypads), areas,\n   and shade groups you want to control. Note them down \u2014 you'll\n   reference them in macros and triggers.\n3. Confirm a Telnet login exists for integration use. Defaults are\n   \"lutron\" / \"integration\" but the integrator may have changed\n   them in the design software. Enter the username and password\n   in the device config below.\n4. To activate a scene: program a phantom keypad in the design\n   software, assign each button to a scene, then use the\n   \"Press Button\" command with that keypad's Integration ID and\n   the button's Component Number.\n5. Zone (OUTPUT) levels are 0-100 percent. Fade and Delay times\n   are optional and accept SS.ss, SS, MM:SS, or HH:MM:SS formats.\n"
+        "setup": "1. Confirm the HomeWorks QS Processor's IP address (set a static reservation on the network).\n2. In the HomeWorks QS Design software, on the Integration tab, assign Integration IDs to the outputs, devices (keypads), areas, and shade groups you want to control. Note them down \u2014 you'll reference them in macros and triggers.\n3. Confirm a Telnet login exists for integration use. Defaults are \"lutron\" / \"integration\" but the integrator may have changed them in the design software. Enter the username and password in the device config below.\n4. To activate a scene: program a phantom keypad in the design software, assign each button to a scene, then use the \"Press Button\" command with that keypad's Integration ID and the button's Component Number.\n5. Zone (OUTPUT) levels are 0-100 percent. Fade and Delay times are optional and accept SS.ss, SS, MM:SS, or HH:MM:SS formats.\n"
       },
       "compatible_models": [
         {

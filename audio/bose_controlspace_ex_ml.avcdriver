@@ -61,7 +61,7 @@ id: bose_controlspace_ex_ml
 name: Bose ControlSpace EX-4ML / EX-8ML Endpoint
 manufacturer: Bose Professional
 category: audio
-version: "1.0.0"
+version: "1.0.1"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -99,21 +99,21 @@ help:
     here. Identify flashes the endpoint's power LED until it is turned off;
     Find Unit flashes it for 5 seconds.
   setup: >
-    1. Give the endpoint a static IP address or a DHCP reservation (Dante
-       Controller or ControlSpace Designer sets it), and note it.
-    2. Enter that address here. Control uses UDP port 49494; leave the port
-       alone.
-    3. Choose Channels: 4 for an EX-4ML, 8 for an EX-8ML. Once connected,
-       the endpoint's own report sets Channels and Logic Outputs and saves
-       them here.
-    4. If the endpoint is part of a ControlSpace design, the EX processor's
-       settings can replace gain, phantom power and logic output changes
-       made here. Make those changes in ControlSpace Designer, and use this
-       driver to read them and to see the logic inputs.
-    5. Logic inputs are read at the start of every poll, and a poll of an
-       EX-8ML takes about 2 seconds, so a change shows within the Poll
-       Interval plus 2 seconds. A press on a button wired to a logic input
-       that is shorter than that may not show.
+    1. Give the endpoint a static IP address or a DHCP reservation (Dante Controller or ControlSpace
+    Designer sets it), and note it.
+
+    2. Enter that address here. Control uses UDP port 49494; leave the port alone.
+
+    3. Choose Channels: 4 for an EX-4ML, 8 for an EX-8ML. Once connected, the endpoint's own report
+    sets Channels and Logic Outputs and saves them here.
+
+    4. If the endpoint is part of a ControlSpace design, the EX processor's settings can replace
+    gain, phantom power and logic output changes made here. Make those changes in ControlSpace
+    Designer, and use this driver to read them and to see the logic inputs.
+
+    5. Logic inputs are read at the start of every poll, and a poll of an EX-8ML takes about 2
+    seconds, so a change shows within the Poll Interval plus 2 seconds. A press on a button wired to
+    a logic input that is shorter than that may not show.
   connection: >
     The endpoint answers on UDP port 49494. If ControlSpace Designer or Dante
     Controller sees it and OpenAVC does not, a firewall between the server and

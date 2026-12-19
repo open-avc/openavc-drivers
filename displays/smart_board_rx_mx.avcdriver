@@ -57,7 +57,7 @@ id: smart_board_rx_mx
 name: SMART Board RX / MX
 manufacturer: SMART Technologies
 category: display
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 description: >-
   SMART Board RX and MX (V2 to V5) interactive displays over RS-232: power,
@@ -102,14 +102,14 @@ help:
     15 seconds while the display is on. Nothing is sent to the display while
     it reports Standby or Off, because any command would wake it.
   setup: >-
-    1. Connect the display's RS-232 In port with a standard (straight-through)
-       RS-232 cable, not a null-modem cable, to a serial port on this computer
-       or to a serial bridge (choose "Through a bridge" and pick the bridge's
-       port).
-    2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through
-       a bridge they are applied to the bridge's port for you.
-    3. No login. The display has no network control: RS-232 is the only way
-       in.
+    1. Connect the display's RS-232 In port with a standard (straight-through) RS-232 cable, not a
+    null-modem cable, to a serial port on this computer or to a serial bridge (choose "Through a
+    bridge" and pick the bridge's port).
+
+    2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through a bridge they are
+    applied to the bridge's port for you.
+
+    3. No login. The display has no network control: RS-232 is the only way in.
   connection: >-
     The display answers only while it is on or in Standby, and a command sent
     in Standby turns it on. After Turn Off it answers nothing until someone

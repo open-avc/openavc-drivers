@@ -429,7 +429,7 @@
       "name": "Cisco Webex Codec / Room Series (xAPI)",
       "manufacturer": "Cisco",
       "category": "video",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Cisco Webex video-conferencing endpoints (Codec Pro / Plus / EQ, Room Bar, Room Kit family, Room 55/70 family, Board Pro, Desk family) via the RoomOS xAPI over HTTPS. Standby, volume, mute, dial / hangup, DND, presentation, camera presets, on-screen messaging, reboot. State changes arrive instantly \u2014 the codec pushes them over HttpFeedback, with polling as the resync baseline.\n",
@@ -437,7 +437,7 @@
       "file": "video/cisco_roomos_xapi.avcdriver",
       "format": "avcdriver",
       "files": {
-        "video/cisco_roomos_xapi.avcdriver": "9cb409d09e31f23ad1311fc89ac3f03b7ce403b5bac0ff491a3865b1d902f92f"
+        "video/cisco_roomos_xapi.avcdriver": "ecdd2b9671fbca9ccd10ca9296bfc5fc22433f0df8622df0c2afe949cead5cbc"
       },
       "ports": [
         443
@@ -461,7 +461,7 @@
       ],
       "help": {
         "overview": "Cisco Webex video-conferencing endpoints \u2014 the Codec Pro / Plus, Room Kit family, Room 55 / 70 series, Board Pro, and Desk Pro \u2014 all expose the same xAPI over HTTPS. This driver covers the controls an AV integrator actually wires to a touch panel: standby on / off, volume, mute, dial, hangup, do-not-disturb, presentation start / stop, camera presets, and on-screen messages. Standby, audio, DND, presentation, and occupancy changes are pushed by the codec the moment they happen (HttpFeedback); polling every 30 seconds keeps everything in sync as a fallback. xConfiguration writes are intentionally NOT included \u2014 settings belong in the Cisco web UI at install time, not on a control surface where they can be changed by accident.\n",
-        "setup": "1. Set a static IP (or DHCP reservation) on the codec. 2. In the codec's web UI (https://<codec-ip>) go to Users and create\n   (or note) a local user with the \"Admin\" role. The default \"admin\"\n   user works. The codec's HTTP API accepts only Admin users: a user\n   with only the \"Integrator\" role is refused, and the device shows a\n   sign-in fault. This driver uses HTTP Basic auth, so SSO\n   (single sign-on) users will not work.\n3. Confirm xAPI over HTTPS is enabled. In the web UI: Settings ->\n   Configurations -> NetworkServices -> HTTP Mode. Default is\n   HTTP+HTTPS, which is fine. (HTTP-only is also supported by toggling\n   the Use HTTPS field on this device.)\n4. Add the codec in OpenAVC: enter the IP, leave port 443 / HTTPS on,\n   enter the username and password from step 2.\n5. Push updates need the codec to reach the OpenAVC server over the\n   network (it posts to OpenAVC's web port). If a firewall sits\n   between them, allow that direction too. The Feedback Slot field\n   only matters if another system also registers feedback on this\n   codec: Cisco TMS uses slot 3, so pick a different one there.\n6. Polling refreshes system info, standby, audio, DND, presentation,\n   and people-presence every 30 seconds as a resync baseline \u2014 with\n   push active, panels update in about a second.\n"
+        "setup": "1. Set a static IP (or DHCP reservation) on the codec.\n2. In the codec's web UI (https://<codec-ip>) go to Users and create (or note) a local user with the \"Admin\" role. The default \"admin\" user works. The codec's HTTP API accepts only Admin users: a user with only the \"Integrator\" role is refused, and the device shows a sign-in fault. This driver uses HTTP Basic auth, so SSO (single sign-on) users will not work.\n3. Confirm xAPI over HTTPS is enabled. In the web UI: Settings -> Configurations -> NetworkServices -> HTTP Mode. Default is HTTP+HTTPS, which is fine. (HTTP-only is also supported by toggling the Use HTTPS field on this device.)\n4. Add the codec in OpenAVC: enter the IP, leave port 443 / HTTPS on, enter the username and password from step 2.\n5. Push updates need the codec to reach the OpenAVC server over the network (it posts to OpenAVC's web port). If a firewall sits between them, allow that direction too. The Feedback Slot field only matters if another system also registers feedback on this codec: Cisco TMS uses slot 3, so pick a different one there.\n6. Polling refreshes system info, standby, audio, DND, presentation, and people-presence every 30 seconds as a resync baseline \u2014 with push active, panels update in about a second.\n"
       },
       "compatible_models": [
         {
@@ -751,7 +751,7 @@
       "name": "Novastar H Series Video Wall Splicer",
       "manufacturer": "Novastar",
       "category": "video",
-      "version": "1.6.4",
+      "version": "1.6.5",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls Novastar H series video wall splicers via UDP JSON commands. Covers layer operations, preset management, input switching, brightness, fade-to-black, freeze, volume, test patterns, screen color, OSD, and device management. Compatible with H2, H5, H9, H15, H20, and similar models using the H Series Control Protocol.\n",
@@ -759,7 +759,7 @@
       "file": "video/novastar_h_series.avcdriver",
       "format": "avcdriver",
       "files": {
-        "video/novastar_h_series.avcdriver": "55c1b64f07126f70284c99898d37d9cecaf6a6ea913728421509aef2e14e4a21"
+        "video/novastar_h_series.avcdriver": "ed23afd7176c6f697077ae7ae993876fffd6a2328826b544a1f0d2bec23abccd"
       },
       "ports": [
         6000
@@ -774,7 +774,7 @@
       ],
       "help": {
         "overview": "Controls Novastar H series LED video wall splicers. These processors manage LED wall layouts, input routing, presets, and screen settings. Common in large-format LED installations including houses of worship, corporate lobbies, broadcast studios, and live event stages.\n",
-        "setup": "1. Connect the processor to the network via Ethernet. 2. Set the processor's IP address via the front panel or web interface. 3. Enter the IP address and port 6000 (default) in the device config. 4. Device ID defaults to 0. If using multiple processors, set the\n   device_id config field to match each unit's ID.\n5. Screen ID defaults to 0. Set screen_id for multi-screen setups.\n",
+        "setup": "1. Connect the processor to the network via Ethernet.\n2. Set the processor's IP address via the front panel or web interface.\n3. Enter the IP address and port 6000 (default) in the device config.\n4. Device ID defaults to 0. If using multiple processors, set the device_id config field to match each unit's ID.\n5. Screen ID defaults to 0. Set screen_id for multi-screen setups.\n",
         "connection": "If the device keeps going offline, check that the Device ID matches the processor's (0 unless you have set another).\n"
       },
       "compatible_models": [
@@ -1048,7 +1048,7 @@
       "name": "Sennheiser TeamConnect Bar",
       "manufacturer": "Sennheiser",
       "category": "video",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "TeamConnect Bar S and Bar M video bars over SSCv2, the HTTPS REST API with Server-Sent Events. Microphone mute, speaker volume, camera framing (auto framing, person tiling, pan, tilt, zoom, the stored preset), microphone and speaker equalizers, exclusion and priority zones, noise gate and suppression, Dante extension inputs, Bluetooth, LED ring, standby mode and the bar's own warnings. Talker position and level meters are opt-in feeds. Every change streams in as it happens.\n",
@@ -1056,7 +1056,7 @@
       "file": "video/sennheiser_tcbar.avcdriver",
       "format": "avcdriver",
       "files": {
-        "video/sennheiser_tcbar.avcdriver": "2024b63212fdd3f70f3f2a4ddd9f3213ab4a2c0152043cb2b1b6302f56ae935c"
+        "video/sennheiser_tcbar.avcdriver": "17a66927b09d5e564b9a71bd7f29efbc8adce983f98e7c4772316ebcc8e6a6ca"
       },
       "ports": [
         443
@@ -1079,7 +1079,7 @@
       ],
       "help": {
         "overview": "Controls a Sennheiser TeamConnect Bar S or Bar M. Mute the microphones, set the speaker volume, switch the camera between auto framing, person tiling and a manual view, move and zoom it, and recall its stored preset. Commissioning settings (equalizers, exclusion and priority zones, noise gate, Dante extension microphones, LED ring, standby) are under Device Settings. The bar's own warnings (lens cap on, overheating, a failed camera or microphone) show as on/off values a trigger can watch. Everything the bar changes, from its remote, Control Cockpit or its web page, shows up here as it happens.\n",
-        "setup": "1. Open the bar's Local Web UI (https:// and its IP address), DeviceHub\n   or Sennheiser Control Cockpit, and go to Access & Security (Control\n   Cockpit: Devices > TC Bar > Access).\n2. Under 3rd Party Access, turn access on and set a password: at least\n   ten characters with a lowercase letter, a capital, a number and a\n   symbol.\n3. Enter the bar's IP address and that password here. The user name is\n   always \"api\".\n4. Turn on \"Report Talker Position\" if a macro follows who is talking,\n   and \"Report Level Meters\" if a panel shows levels. Both are\n   continuous feeds, so they stay off unless needed.\n",
+        "setup": "1. Open the bar's Local Web UI (https:// and its IP address), DeviceHub or Sennheiser Control Cockpit, and go to Access & Security (Control Cockpit: Devices > TC Bar > Access).\n2. Under 3rd Party Access, turn access on and set a password: at least ten characters with a lowercase letter, a capital, a number and a symbol.\n3. Enter the bar's IP address and that password here. The user name is always \"api\".\n4. Turn on \"Report Talker Position\" if a macro follows who is talking, and \"Report Level Meters\" if a panel shows levels. Both are continuous feeds, so they stay off unless needed.\n",
         "connection": "HTTPS on port 443 with the third-party password. The bar's own certificate is self-signed, so certificate verification is off unless you turn it on. Turning third-party access off on the bar deletes the password; set a new one here after turning it back on.\n"
       },
       "compatible_models": [

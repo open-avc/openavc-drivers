@@ -27,7 +27,7 @@ id: christie_serial
 name: Christie Projector
 manufacturer: Christie
 category: projector
-version: 1.3.2
+version: 1.3.3
 author: OpenAVC
 description: >-
   Controls Christie commercial projectors using the Christie Serial API
@@ -88,15 +88,16 @@ help:
     Projector driver instead.
   setup: >-
     1. Connect the projector to your network.
+
     2. On the projector menu, enable Ethernet and note the IP address.
-    3. The Christie Serial API listens on TCP 3002 by default and does
-       not require authentication.
-    4. Set the projector's "Serial Mode" / "Serial API" to enabled if
-       it is not already on. (M Series MENU > Configuration >
-       Communications > Network Settings.)
-    5. The Input Select command takes a two-digit slot+input code
-       (e.g. 12 = slot 1 input 2). The slot/input map is on the back
-       panel of the projector.
+
+    3. The Christie Serial API listens on TCP 3002 by default and does not require authentication.
+
+    4. Set the projector's "Serial Mode" / "Serial API" to enabled if it is not already on. (M
+    Series MENU > Configuration > Communications > Network Settings.)
+
+    5. The Input Select command takes a two-digit slot+input code (e.g. 12 = slot 1 input 2). The
+    slot/input map is on the back panel of the projector.
 
 discovery:
   # Active fingerprint: the Christie Serial API answers a (PWR?) query on

@@ -850,7 +850,7 @@
       "name": "SMART Board GX Zero / NX",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "SMART Board GX Zero, NX and GX (V2) / (V3) interactive displays over RS-232: power, input, volume and mute, brightness, freeze and screen shade, with the display's own reports of changes made at the display.",
@@ -858,7 +858,7 @@
       "file": "displays/smart_board_gx_nx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/smart_board_gx_nx.avcdriver": "6ff2d416a0ebbc81fc90bef08cc20f29273c74f7905fdb1ee6aea7761420d9ac"
+        "displays/smart_board_gx_nx.avcdriver": "4d2418623650b498d71a382863810feb507a95647d5510a675fe9bec2237e4a4"
       },
       "protocols": [
         "smart_board_rs232"
@@ -876,7 +876,7 @@
       ],
       "help": {
         "overview": "SMART Board GX Zero, NX and GX (V2) / (V3) interactive displays over the RS-232 port: power, input, volume, mute, brightness, freeze and screen shade. Changes made with the display's buttons, Settings app or remote reach OpenAVC as soon as they happen; everything is also read every 15 seconds, with the screen on or off.",
-        "setup": "1. Connect the display's RS-232 In port with a standard (straight-through)\n   RS-232 cable, not a null-modem cable, to a serial port on this computer\n   or to a serial bridge (choose \"Through a bridge\" and pick the bridge's\n   port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through\n   a bridge they are applied to the bridge's port for you.\n3. No login. 4. NX only, for Wake (Wake-on-LAN): connect the display to the network,\n   turn on Wake On LAN in its settings, and type its MAC address (shown in\n   its network settings) under MAC Address.",
+        "setup": "1. Connect the display's RS-232 In port with a standard (straight-through) RS-232 cable, not a null-modem cable, to a serial port on this computer or to a serial bridge (choose \"Through a bridge\" and pick the bridge's port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through a bridge they are applied to the bridge's port for you.\n3. No login.\n4. NX only, for Wake (Wake-on-LAN): connect the display to the network, turn on Wake On LAN in its settings, and type its MAC address (shown in its network settings) under MAC Address.",
         "connection": "The display is read in every power state: Power Off (Ready) and Power Save turn the screen off, and OpenAVC reading it does not turn it back on. If the display stops answering for about a minute it shows offline, and comes back as soon as it answers again."
       },
       "compatible_models": [
@@ -917,7 +917,7 @@
       "name": "SMART Board RX / MX",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "SMART Board RX and MX (V2 to V5) interactive displays over RS-232: power, input, volume and mute, brightness, freeze, screen shade and microphone mute, with the display's own reports of changes made at the display.",
@@ -925,7 +925,7 @@
       "file": "displays/smart_board_rx_mx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/smart_board_rx_mx.avcdriver": "6a2a34c4976ec2f83c4b652ebaf89b5817afd5704cc8d6078a8c22a42f74446c"
+        "displays/smart_board_rx_mx.avcdriver": "9f4344fb090c3b32ebee12016d0667cc4599c0fa65ed29751a55639471e46e28"
       },
       "protocols": [
         "smart_board_rs232"
@@ -943,7 +943,7 @@
       ],
       "help": {
         "overview": "SMART Board RX and MX interactive displays over the RS-232 port: power, input, volume, mute, brightness, freeze, screen shade and the microphone mute. Changes made with the display's buttons, Settings app or remote reach OpenAVC as soon as they happen; everything is also read every 15 seconds while the display is on. Nothing is sent to the display while it reports Standby or Off, because any command would wake it.",
-        "setup": "1. Connect the display's RS-232 In port with a standard (straight-through)\n   RS-232 cable, not a null-modem cable, to a serial port on this computer\n   or to a serial bridge (choose \"Through a bridge\" and pick the bridge's\n   port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through\n   a bridge they are applied to the bridge's port for you.\n3. No login. The display has no network control: RS-232 is the only way\n   in.",
+        "setup": "1. Connect the display's RS-232 In port with a standard (straight-through) RS-232 cable, not a null-modem cable, to a serial port on this computer or to a serial bridge (choose \"Through a bridge\" and pick the bridge's port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through a bridge they are applied to the bridge's port for you.\n3. No login. The display has no network control: RS-232 is the only way in.",
         "connection": "The display answers only while it is on or in Standby, and a command sent in Standby turns it on. After Turn Off it answers nothing until someone presses its Power button. A display that stops answering while it reads On shows offline within about a minute, on a direct serial port or through a bridge."
       },
       "compatible_models": [
@@ -994,7 +994,7 @@
       "name": "SMART Board T Pro (Network)",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "SMART Board T Pro interactive displays over the network (TCP port 4664): power, input, volume, mute, the microphone array, the display's remote keys, and its picture, sound, touch and timer settings.",
@@ -1002,7 +1002,7 @@
       "file": "displays/smart_board_t_pro.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/smart_board_t_pro.avcdriver": "4fb3f9221bb843ee3049a52f96dbab6f3a9c9b066b0c22f069090b1852dbfd63"
+        "displays/smart_board_t_pro.avcdriver": "463a59518588c820e2ae36fb46e3c8ad90fad4ac8d9d58ce794f7faa7cd2f167"
       },
       "ports": [
         4664
@@ -1023,7 +1023,7 @@
       ],
       "help": {
         "overview": "SMART Board T Pro interactive displays over the network: power, input, volume, mute, the microphone array and the display's remote keys, plus treble, bass, balance, contrast, backlight, color temperature, language, speakers, touch, the screen timer, automatic brightness and the IR remote sensor as device settings. The display does not report changes by itself, so everything is read every 10 seconds.",
-        "setup": "1. Connect either of the display's RJ45 jacks to the network. On the\n   display, press Input, tap Network, and note the IP address (reserve\n   it in DHCP or set a static address). Ethernet must be Enabled in the\n   display's Network settings.\n\n2. Add the display here with that address. The port is 4664 and there\n   is no login.\n\n3. Keep the display out of Power Save. In Power Save the display does\n   not answer on the network, and only its Power button, the remote or a\n   video signal wakes it. Power Off (Ready) turns the screen off and keeps\n   network control working.\n\n4. Changing Eco mode turns the display's Ethernet off. After changing it\n   at the display, turn Ethernet back on in the display's Network\n   settings.\n\n5. This driver is for network control. The display's RS-232 port uses a\n   different set of commands.",
+        "setup": "1. Connect either of the display's RJ45 jacks to the network. On the display, press Input, tap Network, and note the IP address (reserve it in DHCP or set a static address). Ethernet must be Enabled in the display's Network settings.\n2. Add the display here with that address. The port is 4664 and there is no login.\n3. Keep the display out of Power Save. In Power Save the display does not answer on the network, and only its Power button, the remote or a video signal wakes it. Power Off (Ready) turns the screen off and keeps network control working.\n4. Changing Eco mode turns the display's Ethernet off. After changing it at the display, turn Ethernet back on in the display's Network settings.\n5. This driver is for network control. The display's RS-232 port uses a different set of commands.",
         "connection": "The display answers on the network while it is on or in Ready (screen off). In Power Save it answers nothing, so OpenAVC shows it offline until someone presses its Power button, uses the remote, or connects a video source."
       },
       "compatible_models": [
@@ -1051,7 +1051,7 @@
       "name": "SMART Board T Pro (RS-232)",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "SMART Board T Pro interactive displays over RS-232: power, input, volume and mute, brightness, freeze, screen shade and the microphone array, with the display's own reports of changes made at the display.",
@@ -1059,7 +1059,7 @@
       "file": "displays/smart_board_t_pro_rs232.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/smart_board_t_pro_rs232.avcdriver": "f7cf52a44579c98b6fc671147d8e4b51ab677dba7f0d2b5a4c766ffa20279f2c"
+        "displays/smart_board_t_pro_rs232.avcdriver": "81f5b51ed5c60c0aa79b1efb27e4b38e8a62d84abcaa94a6d6402938d5340606"
       },
       "protocols": [
         "smart_board_rs232"
@@ -1077,7 +1077,7 @@
       ],
       "help": {
         "overview": "SMART Board T Pro interactive displays over the RS-232 port: power, input, volume, mute, brightness, freeze, screen shade and the microphone array. Changes made with the display's buttons, Settings app or remote reach OpenAVC as soon as they happen; everything is also read every 15 seconds, with the screen on or off.",
-        "setup": "1. Connect the display's RS-232 port with a standard (straight-through)\n   RS-232 cable, not a null-modem cable, to a serial port on this computer\n   or to a serial bridge (choose \"Through a bridge\" and pick the bridge's\n   port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through\n   a bridge they are applied to the bridge's port for you.\n3. No login.",
+        "setup": "1. Connect the display's RS-232 port with a standard (straight-through) RS-232 cable, not a null-modem cable, to a serial port on this computer or to a serial bridge (choose \"Through a bridge\" and pick the bridge's port).\n2. The settings are 19200 baud, 8 data bits, no parity, 1 stop bit. Through a bridge they are applied to the bridge's port for you.\n3. No login.",
         "connection": "The display is read in every power state: Power Off (Ready) and Power Save turn the screen off, and OpenAVC reading it does not turn it back on. After Power Save the display does not answer for about 20 seconds. If it stops answering for about a minute it shows offline, and comes back as soon as it answers again."
       },
       "compatible_models": [
@@ -1162,7 +1162,7 @@
       "name": "ViewSonic Commercial Display",
       "manufacturer": "ViewSonic",
       "category": "display",
-      "version": "2.3.1",
+      "version": "2.3.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls ViewSonic CDE-series commercial displays, ViewBoard IFP62 and IFP110 interactive displays, and other ViewSonic large-format displays publishing the LFD RS-232 & LAN protocol, over the network (TCP port 5000, or 7142 on the IFP110) or direct RS-232. Power, input select, volume, mute, brightness, backlight, picture values, freeze and screen blank, PIP, video-wall tiling, keypad navigation, control locks, the display's clock, ambient sensor readings, and a Wake-on-LAN wake for displays whose standby closes the network port. Listens for the display's own status pushes and polls for the rest.",
@@ -1170,7 +1170,7 @@
       "file": "displays/viewsonic_cde.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/viewsonic_cde.avcdriver": "091be18a0ad4ac379cbb1b8c23513b372f2123661ee8e7c1faeb95156226fd85"
+        "displays/viewsonic_cde.avcdriver": "9fd984ffddfae57c22eb90b0f95bdfcfa9c03949f7f4bc6000dbb97ef6f47952"
       },
       "ports": [
         5000,
@@ -1197,7 +1197,7 @@
       ],
       "help": {
         "overview": "ViewSonic commercial displays speaking the LFD RS-232 & LAN protocol. Power, input, audio, picture controls, screen blank and freeze, PIP, video-wall tiling, and control locks. The display pushes power / input / brightness / backlight / volume / mute changes on its own; everything else is polled every 30 seconds.",
-        "setup": "1. Network control: connect the display's LAN port, note the IP address\n   from the network settings, and add it here (TCP port 5000, no\n   login; 7142 on the ViewBoard IFP110). Monitor ID stays 1 for LAN control. On the CDE31 series,\n   LAN Control must be On in the Advanced section of the display's\n   on-screen menu.\n\n2. Standby: on the CDE31 series set Power Save in the Advanced menu to\n   Sleep, or, where the menu lists numbered modes, to the one described\n   as TCP on. In that mode the display keeps answering in standby, and\n   Power On turns it on in about 3 seconds. In Hibernate it leaves the\n   network about 6 seconds after Power Off and has to be turned on with\n   its remote or power key. On other models, check the standby or\n   network-standby setting the same way, or use Wake (Wake-on-LAN) for\n   a model whose standby turns the network off (turn WOL on in the\n   display's settings; the MAC address is learned on every connection).\n\n3. Updates: on the CDE31 series turn off Online System Updates\n   (Settings, System, About). With it on, the display looks for an\n   update each time it is turned off, and while an update is waiting or\n   installing it stays on after Power Off.\n\n4. Serial control: connect the display's RS-232 port (9-pin male) with a\n   null-modem cable, or a straight cable plus the null-modem adapter\n   that comes with the display, at 9600 8N1 (fixed). On the CDE31\n   series turn RS232 On in the Advanced menu. On a daisy chain, set\n   each display's Monitor ID in its menu and match it here.",
+        "setup": "1. Network control: connect the display's LAN port, note the IP address from the network settings, and add it here (TCP port 5000, no login; 7142 on the ViewBoard IFP110). Monitor ID stays 1 for LAN control. On the CDE31 series, LAN Control must be On in the Advanced section of the display's on-screen menu.\n2. Standby: on the CDE31 series set Power Save in the Advanced menu to Sleep, or, where the menu lists numbered modes, to the one described as TCP on. In that mode the display keeps answering in standby, and Power On turns it on in about 3 seconds. In Hibernate it leaves the network about 6 seconds after Power Off and has to be turned on with its remote or power key. On other models, check the standby or network-standby setting the same way, or use Wake (Wake-on-LAN) for a model whose standby turns the network off (turn WOL on in the display's settings; the MAC address is learned on every connection).\n3. Updates: on the CDE31 series turn off Online System Updates (Settings, System, About). With it on, the display looks for an update each time it is turned off, and while an update is waiting or installing it stays on after Power Off.\n4. Serial control: connect the display's RS-232 port (9-pin male) with a null-modem cable, or a straight cable plus the null-modem adapter that comes with the display, at 9600 8N1 (fixed). On the CDE31 series turn RS232 On in the Advanced menu. On a daisy chain, set each display's Monitor ID in its menu and match it here.",
         "connection": "A display whose standby mode shuts the network down (Hibernate on the CDE31 series) does not answer on the network until it is turned on at the display. On models that wake over the network, Wake (Wake-on-LAN) turns it on; the display's MAC is learned automatically on every connection, or can be typed in under Edit Device for a display that has never connected."
       },
       "compatible_models": [

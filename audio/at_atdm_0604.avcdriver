@@ -77,7 +77,7 @@ id: at_atdm_0604
 name: Audio-Technica ATDM-0604
 manufacturer: Audio-Technica
 category: audio
-version: 2.1.1
+version: 2.1.2
 author: OpenAVC
 min_platform_version: "0.23.0"
 description: >
@@ -107,23 +107,23 @@ help:
     sound applications.
   setup: >
     1. Connect the ATDM-0604 to the network (default control port 17300).
+
     2. Configure the mixer's IP address via the front panel or Web Remote.
-    3. To let OpenAVC find the mixer in a network scan, enable
-       "Allow Discovery" (UPnP) in the mixer's network settings.
-    4. Input channels: 1-6 (mic/line) and ST (stereo).
-       Output channels: 1-2 and ST (stereo).
-    5. Front-panel and Web Remote changes appear in OpenAVC instantly:
-       the mixer multicasts change notices (factory default group
-       225.0.0.100, port 17000) and OpenAVC listens automatically. If you
-       changed the multicast address or port in Web Remote's network
-       settings, set the matching values in this device's Notification
-       Group / Notification Port fields. The mixer and the OpenAVC server
-       must be on the same VLAN, and switches with IGMP snooping need an
-       IGMP querier — if notices are filtered, control still works and
-       changes appear at the poll interval instead.
-    6. Enable Level Meters (off by default) streams live input/output
-       meters into OpenAVC at about two updates per second — bind panel
-       meter elements to the meter state values.
+
+    3. To let OpenAVC find the mixer in a network scan, enable "Allow Discovery" (UPnP) in the
+    mixer's network settings.
+
+    4. Input channels: 1-6 (mic/line) and ST (stereo). Output channels: 1-2 and ST (stereo).
+
+    5. Front-panel and Web Remote changes appear in OpenAVC instantly: the mixer multicasts change
+    notices (factory default group 225.0.0.100, port 17000) and OpenAVC listens automatically. If
+    you changed the multicast address or port in Web Remote's network settings, set the matching
+    values in this device's Notification Group / Notification Port fields. The mixer and the OpenAVC
+    server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier — if
+    notices are filtered, control still works and changes appear at the poll interval instead.
+
+    6. Enable Level Meters (off by default) streams live input/output meters into OpenAVC at about
+    two updates per second — bind panel meter elements to the meter state values.
 
 discovery:
   # The Audio-Technica control-unit family advertises one shared UPnP URN

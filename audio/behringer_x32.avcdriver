@@ -37,7 +37,7 @@ id: behringer_x32
 name: Behringer X32 Digital Mixer
 manufacturer: Behringer
 category: audio
-version: 2.1.1
+version: 2.1.2
 author: OpenAVC
 description: >-
   Controls Behringer X32 and X32 Compact digital mixing consoles via OSC.
@@ -74,11 +74,13 @@ help:
     the console's own scribble-strip name as the child label.
   setup: >-
     1. Connect the X32 to the same network as the OpenAVC server.
+
     2. On the X32, go to Setup > Network and note the IP address.
+
     3. Enter the IP address in the device config. The default port is 10023.
-    4. The driver will automatically subscribe to feedback and start
-       receiving fader/mute updates. Strip names load on connect and
-       become the child labels.
+
+    4. The driver will automatically subscribe to feedback and start receiving fader/mute updates.
+    Strip names load on connect and become the child labels.
 
 discovery:
   # X32 / M32 speak OSC and do NOT advertise on the network — the OSC

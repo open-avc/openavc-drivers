@@ -77,7 +77,7 @@ id: sennheiser_ewdx
 name: Sennheiser EW-DX Receiver
 manufacturer: Sennheiser
 category: audio
-version: 1.1.0
+version: 1.1.1
 # The push block's session handshake, its register list and the json
 # `contains` mapping all arrived in 0.34.0.
 min_platform_version: "0.37.0"
@@ -123,16 +123,17 @@ help:
     held to the receiver. Everything the receiver changes, from its front
     panel or Control Cockpit, shows up here as it happens.
   setup: >
-    1. Set the receiver up once in Sennheiser Control Cockpit and update it
-       to firmware 4.0 or newer (the API arrived with 4.0).
-    2. On the receiver's device page in Control Cockpit, enable third-party
-       access and set a third-party password.
-    3. Enter the receiver's IP address and that password here. The user name
-       is always "api". Set "Receiver Channels" to 4 for an EM 4; the
-       receiver corrects the count itself once connected.
-    4. Turn on "Report Level Meters" only if a panel shows RF or audio
-       levels. They are continuous feeds, so they stay off unless needed;
-       a macro can also switch them per channel.
+    1. Set the receiver up once in Sennheiser Control Cockpit and update it to firmware 4.0 or newer
+    (the API arrived with 4.0).
+
+    2. On the receiver's device page in Control Cockpit, enable third-party access and set a
+    third-party password.
+
+    3. Enter the receiver's IP address and that password here. The user name is always "api". Set
+    "Receiver Channels" to 4 for an EM 4; the receiver corrects the count itself once connected.
+
+    4. Turn on "Report Level Meters" only if a panel shows RF or audio levels. They are continuous
+    feeds, so they stay off unless needed; a macro can also switch them per channel.
   connection: >
     HTTPS on port 443 with the third-party password from Control Cockpit.
     The receiver's own certificate is self-signed, so certificate

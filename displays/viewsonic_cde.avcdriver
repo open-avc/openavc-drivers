@@ -107,7 +107,7 @@ id: viewsonic_cde
 name: ViewSonic Commercial Display
 manufacturer: ViewSonic
 category: display
-version: 2.3.1
+version: 2.3.2
 author: OpenAVC
 description: >-
   Controls ViewSonic CDE-series commercial displays, ViewBoard IFP62 and
@@ -226,32 +226,27 @@ help:
     / brightness / backlight / volume / mute changes on its own; everything
     else is polled every 30 seconds.
   setup: >-
-    1. Network control: connect the display's LAN port, note the IP address
-       from the network settings, and add it here (TCP port 5000, no
-       login; 7142 on the ViewBoard IFP110). Monitor ID stays 1 for LAN control. On the CDE31 series,
-       LAN Control must be On in the Advanced section of the display's
-       on-screen menu.
+    1. Network control: connect the display's LAN port, note the IP address from the network
+    settings, and add it here (TCP port 5000, no login; 7142 on the ViewBoard IFP110). Monitor ID
+    stays 1 for LAN control. On the CDE31 series, LAN Control must be On in the Advanced section of
+    the display's on-screen menu.
 
-    2. Standby: on the CDE31 series set Power Save in the Advanced menu to
-       Sleep, or, where the menu lists numbered modes, to the one described
-       as TCP on. In that mode the display keeps answering in standby, and
-       Power On turns it on in about 3 seconds. In Hibernate it leaves the
-       network about 6 seconds after Power Off and has to be turned on with
-       its remote or power key. On other models, check the standby or
-       network-standby setting the same way, or use Wake (Wake-on-LAN) for
-       a model whose standby turns the network off (turn WOL on in the
-       display's settings; the MAC address is learned on every connection).
+    2. Standby: on the CDE31 series set Power Save in the Advanced menu to Sleep, or, where the menu
+    lists numbered modes, to the one described as TCP on. In that mode the display keeps answering
+    in standby, and Power On turns it on in about 3 seconds. In Hibernate it leaves the network
+    about 6 seconds after Power Off and has to be turned on with its remote or power key. On other
+    models, check the standby or network-standby setting the same way, or use Wake (Wake-on-LAN) for
+    a model whose standby turns the network off (turn WOL on in the display's settings; the MAC
+    address is learned on every connection).
 
-    3. Updates: on the CDE31 series turn off Online System Updates
-       (Settings, System, About). With it on, the display looks for an
-       update each time it is turned off, and while an update is waiting or
-       installing it stays on after Power Off.
+    3. Updates: on the CDE31 series turn off Online System Updates (Settings, System, About). With
+    it on, the display looks for an update each time it is turned off, and while an update is
+    waiting or installing it stays on after Power Off.
 
-    4. Serial control: connect the display's RS-232 port (9-pin male) with a
-       null-modem cable, or a straight cable plus the null-modem adapter
-       that comes with the display, at 9600 8N1 (fixed). On the CDE31
-       series turn RS232 On in the Advanced menu. On a daisy chain, set
-       each display's Monitor ID in its menu and match it here.
+    4. Serial control: connect the display's RS-232 port (9-pin male) with a null-modem cable, or a
+    straight cable plus the null-modem adapter that comes with the display, at 9600 8N1 (fixed). On
+    the CDE31 series turn RS232 On in the Advanced menu. On a daisy chain, set each display's
+    Monitor ID in its menu and match it here.
   connection: >-
     A display whose standby mode shuts the network down (Hibernate on the
     CDE31 series) does not answer on the network until it is turned on at

@@ -48,7 +48,7 @@ id: sanyo_serial_projector
 name: Sanyo / EIKI / Boxlight Projector (RS-232 Serial)
 manufacturer: Sanyo
 category: projector
-version: 1.1.3
+version: 1.1.4
 author: OpenAVC
 description: >-
   Controls Sanyo-built projectors that use Sanyo's "Basic Serial Command"
@@ -123,12 +123,12 @@ help:
     freeze, image modes, audio, zoom, keystone, navigation, power management,
     and polled status.
   setup: >-
-    1. Connect the projector's RS-232 port (or wire it to a serial bridge)
-       with an RS-232 CROSS (null-modem) cable.
-    2. Serial settings are 19200 baud, 8 data bits, no parity, 1 stop bit,
-       no flow control.
-    3. Through a bridge, the binding's 19200 8N1 is applied to the line
-       automatically.
+    1. Connect the projector's RS-232 port (or wire it to a serial bridge) with an RS-232 CROSS
+    (null-modem) cable.
+
+    2. Serial settings are 19200 baud, 8 data bits, no parity, 1 stop bit, no flow control.
+
+    3. Through a bridge, the binding's 19200 8N1 is applied to the line automatically.
   connection: >-
     The protocol requires a crossover (null-modem) cable between the
     controller/bridge and the projector. Status reads return on/standby,

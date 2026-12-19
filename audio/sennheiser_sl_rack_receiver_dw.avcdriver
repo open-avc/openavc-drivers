@@ -60,7 +60,7 @@ id: sennheiser_sl_rack_receiver_dw
 name: Sennheiser SpeechLine SL Rack Receiver DW
 manufacturer: Sennheiser
 category: audio
-version: "1.0.0"
+version: "1.0.1"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -103,17 +103,17 @@ help:
     changes on the receiver, in Control Cockpit or on a transmitter shows up
     here as it happens.
   setup: >
-    1. Give the receiver a static IP address or a DHCP reservation, and note
-       it.
-    2. Enter that address here. Control uses UDP port 45; leave the port
-       alone.
-    3. The audio level meter is off by default. It makes the receiver stream
-       continuously, so turn on Enable Level Meter only when a panel shows
-       it. The Meter On and Meter Off commands switch it while running.
-    4. The receiver and the OpenAVC server must be able to exchange UDP
-       traffic on port 45 in both directions. If the receiver shows offline
-       while Control Cockpit still sees it, check for a firewall between the
-       two.
+    1. Give the receiver a static IP address or a DHCP reservation, and note it.
+
+    2. Enter that address here. Control uses UDP port 45; leave the port alone.
+
+    3. The audio level meter is off by default. It makes the receiver stream continuously, so turn
+    on Enable Level Meter only when a panel shows it. The Meter On and Meter Off commands switch it
+    while running.
+
+    4. The receiver and the OpenAVC server must be able to exchange UDP traffic on port 45 in both
+    directions. If the receiver shows offline while Control Cockpit still sees it, check for a
+    firewall between the two.
   connection: >
     The receiver answers on UDP port 45. If Control Cockpit sees it and
     OpenAVC does not, a firewall between the server and the receiver is

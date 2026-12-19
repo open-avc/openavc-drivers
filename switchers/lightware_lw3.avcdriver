@@ -60,7 +60,7 @@ id: lightware_lw3
 name: Lightware LW3
 manufacturer: Lightware
 category: switcher
-version: 1.6.6
+version: 1.6.7
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -115,17 +115,20 @@ help:
     routing, mute, HDCP, output power, EDID, analog audio level, and CEC.
   setup: >
     1. Connect the Lightware device to the network via Ethernet.
-    2. Confirm the device's IP address using LDC (Lightware Device Controller)
-       or the front-panel display.
-    3. In LDC's Network tab, ensure the LW3 service on port 6107 is enabled
-       and that authentication (IPLogin) is OFF — this driver does not
-       authenticate.
+
+    2. Confirm the device's IP address using LDC (Lightware Device Controller) or the front-panel
+    display.
+
+    3. In LDC's Network tab, ensure the LW3 service on port 6107 is enabled and that authentication
+    (IPLogin) is OFF — this driver does not authenticate.
+
     4. Enter the IP address and port 6107 in the device config.
-    5. Set Input Count and Output Count to the frame size (default 4/4
-       covers UCX, Taurus, and MMX2) — each port becomes a child entity
-       with per-port routing, mute, lock, HDCP, 5V and signal state.
-    6. Use input/output port numbers as integers (I3 → input=3, O2 → output=2).
-       Setting input=0 disconnects an output.
+
+    5. Set Input Count and Output Count to the frame size (default 4/4 covers UCX, Taurus, and MMX2)
+    — each port becomes a child entity with per-port routing, mute, lock, HDCP, 5V and signal state.
+
+    6. Use input/output port numbers as integers (I3 → input=3, O2 → output=2). Setting input=0
+    disconnects an output.
 
 discovery:
   # Lightware Device Controller (LDC) confirms mDNS is used for

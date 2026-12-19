@@ -46,7 +46,7 @@ id: panasonic_awhe
 name: Panasonic AW-HE/UE/UN PTZ Camera
 manufacturer: Panasonic
 category: camera
-version: 1.3.3
+version: 1.3.4
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -116,27 +116,29 @@ help:
     needed for live room control. Image quality settings (color, gain,
     white balance, scene files) are configured in the camera's web UI.
   setup: >
-    1. Set a static IP on the camera via its web UI (default credentials
-       are typically admin / 12345 — change them).
+    1. Set a static IP on the camera via its web UI (default credentials are typically admin / 12345
+    — change them).
+
     2. Enter the camera's IP address below. Default port is 80.
-    3. If you've enabled HTTP authentication on the camera, set Auth Type
-       to "basic" and enter the username and password.
-    4. Pan/tilt drive uses speed values 01..99 per axis (50 = stop, 50/50
-       both stop). The home position is APC8000/8000.
-    5. Presets are numbered 1..100 in the UI; the protocol uses 0..99
-       internally, but the driver exposes the 1..100 numbering.
-    6. Polling is set to 10 seconds by default. Keep this at or above 5 s
-       — the cameras throttle aggressive polling and have a 130 ms minimum
-       inter-command gap. Changes still show up instantly: the camera
-       pushes update notifications the moment anything changes, from any
-       controller.
-    7. Push notifications work by the camera connecting back to the OpenAVC
-       server on the Notification Port (31004 by default; several cameras
-       can share it). If the server runs a firewall, allow that port
-       inbound from the cameras. If the port is blocked, nothing breaks —
-       state simply updates at poll speed. Each camera accepts up to 5
-       registered receivers; OpenAVC uses one and releases it when the
-       device is removed.
+
+    3. If you've enabled HTTP authentication on the camera, set Auth Type to "basic" and enter the
+    username and password.
+
+    4. Pan/tilt drive uses speed values 01..99 per axis (50 = stop, 50/50 both stop). The home
+    position is APC8000/8000.
+
+    5. Presets are numbered 1..100 in the UI; the protocol uses 0..99 internally, but the driver
+    exposes the 1..100 numbering.
+
+    6. Polling is set to 10 seconds by default. Keep this at or above 5 s — the cameras throttle
+    aggressive polling and have a 130 ms minimum inter-command gap. Changes still show up instantly:
+    the camera pushes update notifications the moment anything changes, from any controller.
+
+    7. Push notifications work by the camera connecting back to the OpenAVC server on the
+    Notification Port (31004 by default; several cameras can share it). If the server runs a
+    firewall, allow that port inbound from the cameras. If the port is blocked, nothing breaks —
+    state simply updates at poll speed. Each camera accepts up to 5 registered receivers; OpenAVC
+    uses one and releases it when the device is removed.
 
 discovery:
   # Panasonic AW-HE/UE/UN cameras advertise via ONVIF when enabled in

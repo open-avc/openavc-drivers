@@ -49,7 +49,7 @@ id: benq_projector
 name: BenQ Projector
 manufacturer: BenQ
 category: projector
-version: 1.0.3
+version: 1.0.4
 author: OpenAVC
 description: >-
   Controls BenQ projectors using BenQ's RS232 Command Control protocol
@@ -113,17 +113,17 @@ help:
     use Send Raw Command with the command table from your model's
     "RS232 Command Control Installation Guide" on BenQ's support site.
   setup: >-
-    1. Network control: connect the projector's LAN port, note its IP
-       address from the Network menu, and add it here with TCP port
-       8000.
-    2. To keep network control available while the projector is off,
-       turn on Standby Settings > Network on the projector (or write
-       the Standby Network device setting once connected).
-    3. Serial control: connect the RS-232 port (or a serial bridge) at
-       the baud rate shown in the projector's OSD (9600 default on most
-       models), 8 data bits, no parity, 1 stop bit.
-    4. Volume and custom light level ranges vary by model — check your
-       model's guide or the OSD for the valid span.
+    1. Network control: connect the projector's LAN port, note its IP address from the Network menu,
+    and add it here with TCP port 8000.
+
+    2. To keep network control available while the projector is off, turn on Standby Settings >
+    Network on the projector (or write the Standby Network device setting once connected).
+
+    3. Serial control: connect the RS-232 port (or a serial bridge) at the baud rate shown in the
+    projector's OSD (9600 default on most models), 8 data bits, no parity, 1 stop bit.
+
+    4. Volume and custom light level ranges vary by model — check your model's guide or the OSD for
+    the valid span.
   connection: >-
     If the projector is powered off, its LAN control port only answers
     when Standby Settings > Network is On in the projector's menu.

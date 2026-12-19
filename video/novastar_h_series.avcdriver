@@ -28,7 +28,7 @@ id: novastar_h_series
 name: Novastar H Series Video Wall Splicer
 manufacturer: Novastar
 category: video
-version: 1.6.4
+version: 1.6.5
 author: OpenAVC
 description: >
   Controls Novastar H series video wall splicers via UDP JSON commands.
@@ -80,10 +80,14 @@ help:
     corporate lobbies, broadcast studios, and live event stages.
   setup: >
     1. Connect the processor to the network via Ethernet.
+
     2. Set the processor's IP address via the front panel or web interface.
+
     3. Enter the IP address and port 6000 (default) in the device config.
-    4. Device ID defaults to 0. If using multiple processors, set the
-       device_id config field to match each unit's ID.
+
+    4. Device ID defaults to 0. If using multiple processors, set the device_id config field to
+    match each unit's ID.
+
     5. Screen ID defaults to 0. Set screen_id for multi-screen setups.
   connection: >
     If the device keeps going offline, check that the Device ID matches

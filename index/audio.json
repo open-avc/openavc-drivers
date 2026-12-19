@@ -828,7 +828,7 @@
       "name": "Audio-Technica ATDM-0604",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-0604 Digital SmartMixer via TCP with real-time multicast push updates. Inputs and outputs are child entities with fader, gain, mute, and live meters, labelled by the mixer's own channel names. Preset recall, SmartMix and AEC configuration, USB output routing, and AT-LINK mode.\n",
@@ -836,7 +836,7 @@
       "file": "audio/at_atdm_0604.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_0604.avcdriver": "f10c566a3b8a160112101498bdb1941a30bf2065f0f1f4ff3a07df834215f193"
+        "audio/at_atdm_0604.avcdriver": "b6e1f4421be305792846fa1fb76f6c155b22681cc1558b49b323338d3b18c687"
       },
       "ports": [
         17300
@@ -851,7 +851,7 @@
       ],
       "help": {
         "overview": "Controls Audio-Technica ATDM-0604 Digital SmartMixer. The ATDM-0604 is a 6-input automatic mixer designed for conference and installed sound applications.\n",
-        "setup": "1. Connect the ATDM-0604 to the network (default control port 17300). 2. Configure the mixer's IP address via the front panel or Web Remote. 3. To let OpenAVC find the mixer in a network scan, enable\n   \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Input channels: 1-6 (mic/line) and ST (stereo).\n   Output channels: 1-2 and ST (stereo).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly:\n   the mixer multicasts change notices (factory default group\n   225.0.0.100, port 17000) and OpenAVC listens automatically. If you\n   changed the multicast address or port in Web Remote's network\n   settings, set the matching values in this device's Notification\n   Group / Notification Port fields. The mixer and the OpenAVC server\n   must be on the same VLAN, and switches with IGMP snooping need an\n   IGMP querier \u2014 if notices are filtered, control still works and\n   changes appear at the poll interval instead.\n6. Enable Level Meters (off by default) streams live input/output\n   meters into OpenAVC at about two updates per second \u2014 bind panel\n   meter elements to the meter state values.\n"
+        "setup": "1. Connect the ATDM-0604 to the network (default control port 17300).\n2. Configure the mixer's IP address via the front panel or Web Remote.\n3. To let OpenAVC find the mixer in a network scan, enable \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Input channels: 1-6 (mic/line) and ST (stereo). Output channels: 1-2 and ST (stereo).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly: the mixer multicasts change notices (factory default group 225.0.0.100, port 17000) and OpenAVC listens automatically. If you changed the multicast address or port in Web Remote's network settings, set the matching values in this device's Notification Group / Notification Port fields. The mixer and the OpenAVC server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier \u2014 if notices are filtered, control still works and changes appear at the poll interval instead.\n6. Enable Level Meters (off by default) streams live input/output meters into OpenAVC at about two updates per second \u2014 bind panel meter elements to the meter state values.\n"
       },
       "compatible_models": [
         {
@@ -888,7 +888,7 @@
       "name": "Audio-Technica ATDM-0604a",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.4.2",
+      "version": "2.4.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-0604a Digital SmartMixer via TCP with real-time multicast push updates. Inputs and outputs are child entities with fader, mute, preamp gain, source select, phantom power, and live meters, labelled by the mixer's own channel names. Preset recall, SmartMix and AEC configuration, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -896,7 +896,7 @@
       "file": "audio/at_atdm_0604a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_0604a.avcdriver": "8605976d70822a9975f0526106f1e96d5dac50bc628dae611dd313932b786a27"
+        "audio/at_atdm_0604a.avcdriver": "e6a39b89ebacba6aa7dd4303ca155e894c24340fb83633b74c6b6b53561799ee"
       },
       "ports": [
         17300
@@ -912,7 +912,7 @@
       ],
       "help": {
         "overview": "Controls the Audio-Technica ATDM-0604a Digital SmartMixer, a 6-input automatic mixer for conference and installed sound applications. Each input and output appears as a child entity carrying its fader, mute, gain, and settings, labelled with the channel name configured on the mixer.\n",
-        "setup": "1. Connect the ATDM-0604a to the network (default control port 17300). 2. Configure the mixer's IP address via Web Remote (http://<mixer-ip>/). 3. To let OpenAVC find the mixer in a network scan, enable\n   \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Inputs 1-6 and Input ST, Outputs 1-2 and Output ST appear as this\n   device's child entities, labelled by the channel names set on the\n   mixer (rename them with the Rename commands or in Web Remote).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly:\n   the mixer multicasts change notices (factory default group\n   239.0.0.100, port 17000) and OpenAVC listens automatically. If you\n   changed the multicast address or port in Web Remote's network\n   settings, set the matching values in this device's Notification\n   Group / Notification Port fields. The mixer and the OpenAVC server\n   must be on the same VLAN, and switches with IGMP snooping need an\n   IGMP querier \u2014 if notices are filtered, control still works and\n   changes appear at the poll interval instead. Channel names and\n   input settings have no change notice and refresh at the poll\n   interval.\n6. Enable Level Meters (off by default) streams live input/output\n   meters into OpenAVC at about two updates per second \u2014 bind panel\n   meter elements to the child meter values.\n7. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An\n   Extension refuses most commands, and this driver will show that as\n   AT-LINK Commands Blocked if you connect to one by mistake. Turn on\n   Enable AT-LINK Status to see what is actually on the chain \u2014 each\n   slot reports the connected device's name, serial and firmware.\n8. An ATND1061LK ceiling array microphone connected over Audio-Technica\n   LINK is not controlled through this mixer. It has its own network\n   connection, so add it to the project separately using the\n   Audio-Technica ATND1061 driver. LINK carries its audio and its power\n   only.\n"
+        "setup": "1. Connect the ATDM-0604a to the network (default control port 17300).\n2. Configure the mixer's IP address via Web Remote (http://<mixer-ip>/).\n3. To let OpenAVC find the mixer in a network scan, enable \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Inputs 1-6 and Input ST, Outputs 1-2 and Output ST appear as this device's child entities, labelled by the channel names set on the mixer (rename them with the Rename commands or in Web Remote).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly: the mixer multicasts change notices (factory default group 239.0.0.100, port 17000) and OpenAVC listens automatically. If you changed the multicast address or port in Web Remote's network settings, set the matching values in this device's Notification Group / Notification Port fields. The mixer and the OpenAVC server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier \u2014 if notices are filtered, control still works and changes appear at the poll interval instead. Channel names and input settings have no change notice and refresh at the poll interval.\n6. Enable Level Meters (off by default) streams live input/output meters into OpenAVC at about two updates per second \u2014 bind panel meter elements to the child meter values.\n7. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An Extension refuses most commands, and this driver will show that as AT-LINK Commands Blocked if you connect to one by mistake. Turn on Enable AT-LINK Status to see what is actually on the chain \u2014 each slot reports the connected device's name, serial and firmware.\n8. An ATND1061LK ceiling array microphone connected over Audio-Technica LINK is not controlled through this mixer. It has its own network connection, so add it to the project separately using the Audio-Technica ATND1061 driver. LINK carries its audio and its power only.\n"
       },
       "compatible_models": [
         {
@@ -950,7 +950,7 @@
       "name": "Audio-Technica ATDM-1012",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.2.3",
+      "version": "2.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-1012 and ATDM-1012DAN Digital SmartMixers via TCP with real-time multicast push updates. Inputs, sub-inputs, outputs, and SmartMix groups are child entities with fader, mute, gain, source select, bus routing, and live meters, labelled by the mixer's own channel names. Preset recall, operator faders, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -958,7 +958,7 @@
       "file": "audio/at_atdm_1012.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_1012.avcdriver": "bda2ae158b70fbe747c40571decaf73e4975ef102674ec0f4e8ab5c9c876c18c"
+        "audio/at_atdm_1012.avcdriver": "2417296ea718e4c50b315717b68111a6fcec9bcf9cb1fdf4a8f06690df36274a"
       },
       "ports": [
         17300
@@ -974,7 +974,7 @@
       ],
       "help": {
         "overview": "Controls Audio-Technica ATDM-1012 / ATDM-1012DAN Digital SmartMixers. The ATDM-1012 is a 10-input, 8-output automatic mixer with 12 mix buses, designed for conference rooms, courtrooms, and council chambers. The DAN variant adds Dante audio networking. Each input, sub-input, output, and SmartMix group appears as a child entity, labelled with the channel name configured on the mixer.\n",
-        "setup": "1. Connect the ATDM-1012 to the network (default control port 17300). 2. Configure the mixer's IP address via the front panel or Web Remote. 3. To let OpenAVC find the mixer in a network scan, enable\n   \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Inputs 1-10, ST1/ST2, Sub-inputs 1-8, Outputs 1-8 and ST1/ST2, and\n   SmartMix Groups 1-4 appear as this device's child entities, labelled\n   by the names set on the mixer (rename them with the Rename commands\n   or in Web Remote).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly:\n   the mixer multicasts change notices (factory default group\n   225.0.0.100, port 17000) and OpenAVC listens automatically. If you\n   changed the multicast address or port in Web Remote's network\n   settings, set the matching values in this device's Notification\n   Group / Notification Port fields. The mixer and the OpenAVC server\n   must be on the same VLAN, and switches with IGMP snooping need an\n   IGMP querier \u2014 if notices are filtered, control still works and\n   changes appear at the poll interval instead. Channel names and\n   input settings have no change notice and refresh at the poll\n   interval.\n6. Enable Level Meters (off by default) streams live input/output\n   meters into OpenAVC at about two updates per second \u2014 bind panel\n   meter elements to the child meter values.\n7. The ATDM-1012DAN uses the same protocol with added Dante settings. 8. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An\n   Extension refuses most commands, and this driver will show that as\n   AT-LINK Commands Blocked if you connect to one by mistake. Turn on\n   Enable AT-LINK Status to see what is actually on the chain \u2014 each\n   slot reports the connected device's name, serial and firmware.\n9. An ATND1061LK ceiling array microphone connected over Audio-Technica\n   LINK is not controlled through this mixer. It has its own network\n   connection, so add it to the project separately using the\n   Audio-Technica ATND1061 driver. LINK carries its audio and its power\n   only.\n"
+        "setup": "1. Connect the ATDM-1012 to the network (default control port 17300).\n2. Configure the mixer's IP address via the front panel or Web Remote.\n3. To let OpenAVC find the mixer in a network scan, enable \"Allow Discovery\" (UPnP) in the mixer's network settings.\n4. Inputs 1-10, ST1/ST2, Sub-inputs 1-8, Outputs 1-8 and ST1/ST2, and SmartMix Groups 1-4 appear as this device's child entities, labelled by the names set on the mixer (rename them with the Rename commands or in Web Remote).\n5. Front-panel and Web Remote changes appear in OpenAVC instantly: the mixer multicasts change notices (factory default group 225.0.0.100, port 17000) and OpenAVC listens automatically. If you changed the multicast address or port in Web Remote's network settings, set the matching values in this device's Notification Group / Notification Port fields. The mixer and the OpenAVC server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier \u2014 if notices are filtered, control still works and changes appear at the poll interval instead. Channel names and input settings have no change notice and refresh at the poll interval.\n6. Enable Level Meters (off by default) streams live input/output meters into OpenAVC at about two updates per second \u2014 bind panel meter elements to the child meter values.\n7. The ATDM-1012DAN uses the same protocol with added Dante settings.\n8. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An Extension refuses most commands, and this driver will show that as AT-LINK Commands Blocked if you connect to one by mistake. Turn on Enable AT-LINK Status to see what is actually on the chain \u2014 each slot reports the connected device's name, serial and firmware.\n9. An ATND1061LK ceiling array microphone connected over Audio-Technica LINK is not controlled through this mixer. It has its own network connection, so add it to the project separately using the Audio-Technica ATND1061 driver. LINK carries its audio and its power only.\n"
       },
       "compatible_models": [
         {
@@ -1022,7 +1022,7 @@
       "name": "Audio-Technica ATND1061",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATND1061DAN and ATND1061LK beamforming array microphones via TCP with real-time multicast push updates. The six beam channels and the analog input are child entities carrying fader, mute, gain, gain-share weight and live meters, labelled by the names set on the microphone. Device mute, presets, AEC, AGC, beam sensitivity, auto attenuation, Voice Lift, room type, the ring indicator colours and the camera interlock are all controllable, and the microphone's talker-position reporting can be surfaced as state for camera automation or read on demand. Live meters and talker position can each be switched on and off at runtime from a macro or panel button. Several microphones in one room can be linked so a mute, preset recall or power-save follows across all of them.\n",
@@ -1030,7 +1030,7 @@
       "file": "audio/at_atnd1061.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atnd1061.avcdriver": "8cbc69726eb2aed91c1ed5d0e54e855d4e29e7d910f009a0e74350e5bbbb8f14"
+        "audio/at_atnd1061.avcdriver": "406adc004e54a43112ebcd49894900c464bfbf03b766d0568a163c130dcba813"
       },
       "ports": [
         17300
@@ -1050,7 +1050,7 @@
       ],
       "help": {
         "overview": "Controls the Audio-Technica ATND1061 beamforming array microphone, a ceiling-mounted array that steers six independent pickup beams around a room. Each beam and the analog input appear as child entities with their own fader, mute, gain and meter, labelled with the channel names set on the microphone. The microphone also reports which beam is currently picking up a talker and where that talker is, which can drive camera presets from OpenAVC macros.\n",
-        "setup": "1. Connect the ATND1061 to the network. It ships set to Auto (DHCP), and\n   control uses TCP port 17300.\n2. Find its address from your DHCP server, from the Audio-Technica Digital\n   Microphone Manager, or by running a network scan in OpenAVC.\n3. Beam positions, beam shapes and camera areas are laid out in the\n   microphone's own web interface (browse to its IP address). This driver\n   controls levels, mutes, presets and processing; it does not reposition\n   beams.\n4. Beam Channels 1-6 and the Analog Input appear as this device's child\n   entities, labelled with the names set on the microphone. Outputs are\n   Analog Out and Auto Mix.\n5. Front-panel and web changes appear in OpenAVC instantly. The microphone\n   multicasts change notices (factory default group 239.0.0.100, port\n   17000) and OpenAVC listens automatically, arming the notices when it\n   connects. If the multicast address or port was changed on the\n   microphone, set the matching values in Notification Group and\n   Notification Port here. The microphone and the OpenAVC server must be on\n   the same VLAN, and switches with IGMP snooping need an IGMP querier \u2014 if\n   notices are filtered, control still works and changes appear at the poll\n   interval instead.\n6. Live Level Meters and Talker Position are both off by default. Each one\n   makes the microphone stream continuously (about 10 updates per second at\n   the factory interval), so turn them on only if you bind them, and raise\n   the matching interval if you want less traffic. The settings here decide\n   what happens on connect; the Level Meters On/Off and Talker Position\n   On/Off commands switch them at runtime, so a panel can start the stream\n   when a meter page opens and stop it when the page closes.\n7. A factory-fresh microphone has all notifications disabled. OpenAVC turns\n   on the ones it needs when it connects; nothing needs to be enabled by\n   hand first.\n8. ATND1061LK: connect BOTH cables. Audio-Technica LINK carries the audio\n   and the microphone's power to the mixer; the separate Network port is\n   what OpenAVC talks to, and it has to reach your switch. The microphone\n   is not controlled through the mixer, so add it here as its own device\n   alongside the mixer. Note that the LK is powered over the LINK cable\n   rather than by PoE, so if it drops offline in OpenAVC, check the LINK\n   run as well as the network one.\n9. Several microphones in one room can follow each other. Set the same\n   Sync Group number on each, turn on the Sync settings you want (mute,\n   preset recall, power save), and a change made to any one of them\n   applies to all. Gain Share Mode set to Link is the separate audio-side\n   version of the same idea and shares automixer gain across the units.\n"
+        "setup": "1. Connect the ATND1061 to the network. It ships set to Auto (DHCP), and control uses TCP port 17300.\n2. Find its address from your DHCP server, from the Audio-Technica Digital Microphone Manager, or by running a network scan in OpenAVC.\n3. Beam positions, beam shapes and camera areas are laid out in the microphone's own web interface (browse to its IP address). This driver controls levels, mutes, presets and processing; it does not reposition beams.\n4. Beam Channels 1-6 and the Analog Input appear as this device's child entities, labelled with the names set on the microphone. Outputs are Analog Out and Auto Mix.\n5. Front-panel and web changes appear in OpenAVC instantly. The microphone multicasts change notices (factory default group 239.0.0.100, port\n17000) and OpenAVC listens automatically, arming the notices when it connects. If the multicast address or port was changed on the microphone, set the matching values in Notification Group and Notification Port here. The microphone and the OpenAVC server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier \u2014 if notices are filtered, control still works and changes appear at the poll interval instead.\n6. Live Level Meters and Talker Position are both off by default. Each one makes the microphone stream continuously (about 10 updates per second at the factory interval), so turn them on only if you bind them, and raise the matching interval if you want less traffic. The settings here decide what happens on connect; the Level Meters On/Off and Talker Position On/Off commands switch them at runtime, so a panel can start the stream when a meter page opens and stop it when the page closes.\n7. A factory-fresh microphone has all notifications disabled. OpenAVC turns on the ones it needs when it connects; nothing needs to be enabled by hand first.\n8. ATND1061LK: connect BOTH cables. Audio-Technica LINK carries the audio and the microphone's power to the mixer; the separate Network port is what OpenAVC talks to, and it has to reach your switch. The microphone is not controlled through the mixer, so add it here as its own device alongside the mixer. Note that the LK is powered over the LINK cable rather than by PoE, so if it drops offline in OpenAVC, check the LINK run as well as the network one.\n9. Several microphones in one room can follow each other. Set the same Sync Group number on each, turn on the Sync settings you want (mute, preset recall, power save), and a change made to any one of them applies to all. Gain Share Mode set to Link is the separate audio-side version of the same idea and shares automixer gain across the units.\n"
       },
       "compatible_models": [
         {
@@ -1174,7 +1174,7 @@
       "name": "Behringer X32 Digital Mixer",
       "manufacturer": "Behringer",
       "category": "audio",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "author": "OpenAVC",
       "transport": "osc",
       "description": "Controls Behringer X32 and X32 Compact digital mixing consoles via OSC. 32 input channels, 8 aux ins, 8 FX returns, 16 mix buses, 6 matrices, 8 DCAs, and stereo/mono mains as child entities with fader, mute, and console-side names, plus scene recall and a liveness watchdog. Also compatible with Midas M32.",
@@ -1182,7 +1182,7 @@
       "file": "audio/behringer_x32.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/behringer_x32.avcdriver": "56fd7dd246fb5a123b6b431dd7c5fe6104fc255279f729930cb666e39c953d8e"
+        "audio/behringer_x32.avcdriver": "b30dbd376e51fad61e43b9b1f5859a6942e94fe536b35c03627912d016d5f53b"
       },
       "ports": [
         10023
@@ -1197,7 +1197,7 @@
       ],
       "help": {
         "overview": "Controls a Behringer X32 or X32 Compact digital mixer over the network using the OSC (Open Sound Control) protocol. Every strip is a child entity \u2014 all 32 input channels, 8 aux ins, 8 FX returns, 16 mix buses, 6 matrices, 8 DCAs, and the stereo/mono mains \u2014 with fader, mute, and the console's own scribble-strip name as the child label.",
-        "setup": "1. Connect the X32 to the same network as the OpenAVC server. 2. On the X32, go to Setup > Network and note the IP address. 3. Enter the IP address in the device config. The default port is 10023. 4. The driver will automatically subscribe to feedback and start\n   receiving fader/mute updates. Strip names load on connect and\n   become the child labels."
+        "setup": "1. Connect the X32 to the same network as the OpenAVC server.\n2. On the X32, go to Setup > Network and note the IP address.\n3. Enter the IP address in the device config. The default port is 10023.\n4. The driver will automatically subscribe to feedback and start receiving fader/mute updates. Strip names load on connect and become the child labels."
       },
       "compatible_models": [
         {
@@ -1328,7 +1328,7 @@
       "name": "Bose ControlSpace EX-4ML / EX-8ML Endpoint",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Bose Professional ControlSpace EX-4ML and EX-8ML mic/line Dante endpoints over UDP (port 49494). For every channel: input gain (0, +15, +30 or +45 dB), phantom power, the logic input and the signal level. Every logic output can be read and switched. Identify, Find Unit and factory defaults. The endpoint's model sets the channel and logic output counts.\n",
@@ -1336,7 +1336,7 @@
       "file": "audio/bose_controlspace_ex_ml.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/bose_controlspace_ex_ml.avcdriver": "d003a085d4b7f501cc8455ef2f84e69d4f803324edb59ff6d0a2fa07b66ed423"
+        "audio/bose_controlspace_ex_ml.avcdriver": "e921d70cf2e50778288d8a07b3f13302433eccaaa297e8b709798e899469acf1"
       },
       "ports": [
         49494
@@ -1356,7 +1356,7 @@
       ],
       "help": {
         "overview": "Shows each channel of a Bose ControlSpace EX-4ML or EX-8ML endpoint: its input gain, phantom power, logic input and signal level, and the state of every logic output. Gain, phantom power and logic outputs can be changed here. Identify flashes the endpoint's power LED until it is turned off; Find Unit flashes it for 5 seconds.\n",
-        "setup": "1. Give the endpoint a static IP address or a DHCP reservation (Dante\n   Controller or ControlSpace Designer sets it), and note it.\n2. Enter that address here. Control uses UDP port 49494; leave the port\n   alone.\n3. Choose Channels: 4 for an EX-4ML, 8 for an EX-8ML. Once connected,\n   the endpoint's own report sets Channels and Logic Outputs and saves\n   them here.\n4. If the endpoint is part of a ControlSpace design, the EX processor's\n   settings can replace gain, phantom power and logic output changes\n   made here. Make those changes in ControlSpace Designer, and use this\n   driver to read them and to see the logic inputs.\n5. Logic inputs are read at the start of every poll, and a poll of an\n   EX-8ML takes about 2 seconds, so a change shows within the Poll\n   Interval plus 2 seconds. A press on a button wired to a logic input\n   that is shorter than that may not show.\n",
+        "setup": "1. Give the endpoint a static IP address or a DHCP reservation (Dante Controller or ControlSpace Designer sets it), and note it.\n2. Enter that address here. Control uses UDP port 49494; leave the port alone.\n3. Choose Channels: 4 for an EX-4ML, 8 for an EX-8ML. Once connected, the endpoint's own report sets Channels and Logic Outputs and saves them here.\n4. If the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes made here. Make those changes in ControlSpace Designer, and use this driver to read them and to see the logic inputs.\n5. Logic inputs are read at the start of every poll, and a poll of an EX-8ML takes about 2 seconds, so a change shows within the Poll Interval plus 2 seconds. A press on a button wired to a logic input that is shorter than that may not show.\n",
         "connection": "The endpoint answers on UDP port 49494. If ControlSpace Designer or Dante Controller sees it and OpenAVC does not, a firewall between the server and the endpoint is blocking UDP 49494.\n"
       },
       "compatible_models": [
@@ -1389,7 +1389,7 @@
       "name": "Bose MSA12X Steerable Array",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls a Bose Professional MSA12X powered steerable array loudspeaker (one, two or three modules) over UDP (port 49494): standby and wake, the auto-standby wait, the input source and the analog and Dante input gains, and preset recall. Shows the backup strategy, whether a signal is present, clipping or limiting, and each module's warnings, faults and firmware.\n",
@@ -1397,7 +1397,7 @@
       "file": "audio/bose_msa12x.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/bose_msa12x.avcdriver": "a614257c59576b90c41e04af17445373b6868e0d5926f12c4bdee784280ea216"
+        "audio/bose_msa12x.avcdriver": "7bffde4e00615ba6c5a1aa900d52f381ec5f3e262d599ed96d4a13e88aa2c904"
       },
       "ports": [
         49494
@@ -1416,7 +1416,7 @@
       ],
       "help": {
         "overview": "Shows a Bose MSA12X array's standby state, input source, input gains, backup strategy, last preset loaded and whether a signal is present, clipping or limiting, plus each module's warnings, faults and firmware version. Standby, wake, the auto-standby wait, the input source, the input gains and presets can be changed here. Identify flashes a module's status LED until it is turned off; Find Unit flashes it for 5 seconds.\n",
-        "setup": "1. Give the array a static IP address or a DHCP reservation (ControlSpace\n   Designer or Dante Controller sets it), and note it.\n2. Enter that address here. Control uses UDP port 49494; leave the port\n   alone.\n3. Choose Array Modules: how many MSA12X modules make up the array. A\n   two-module array's modules are numbered 1 and 3. Once connected, the\n   array's own report sets it and saves it here.\n4. Bose lists one control connection for the MSA12X, so control it from\n   one system at a time.\n5. If the array is connected to an EX processor, the processor's settings\n   can replace changes made here. Make those changes in ControlSpace\n   Designer, and use this driver to read them.\n",
+        "setup": "1. Give the array a static IP address or a DHCP reservation (ControlSpace Designer or Dante Controller sets it), and note it.\n2. Enter that address here. Control uses UDP port 49494; leave the port alone.\n3. Choose Array Modules: how many MSA12X modules make up the array. A two-module array's modules are numbered 1 and 3. Once connected, the array's own report sets it and saves it here.\n4. Bose lists one control connection for the MSA12X, so control it from one system at a time.\n5. If the array is connected to an EX processor, the processor's settings can replace changes made here. Make those changes in ControlSpace Designer, and use this driver to read them.\n",
         "connection": "The array answers on UDP port 49494. If ControlSpace Designer sees it and OpenAVC does not, a firewall between the server and the array is blocking UDP 49494.\n"
       },
       "compatible_models": [
@@ -2155,7 +2155,7 @@
       "name": "LEA Connect Series Amplifier",
       "manufacturer": "LEA Professional",
       "category": "audio",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LEA Professional Connect Series smart amplifiers (Network Connect and Dante Connect) over the LEA Open API on TCP 4321. Each amplifier channel is a child entity with output mute, gain, Hi-Z/Lo-Z mode, input source selection with backup/override, crossover, RMS and peak limiters, load monitoring, and live meters. Amp-wide auto-standby, signal generator, power-supply monitoring, and fault reporting. State is push-driven: the driver subscribes to every element and the amp reports changes as they happen, including changes made from its own web UI.\n",
@@ -2163,7 +2163,7 @@
       "file": "audio/lea_connect.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/lea_connect.avcdriver": "c38038f780c9c3fd478e596c0e7638467d53a9b43afca4e3d20bbea6a9314d3b"
+        "audio/lea_connect.avcdriver": "0b5a27a72a1f3c6c462ccf4cdc62b49f5234df3358b81237cb4efb11dba7f19f"
       },
       "ports": [
         4321
@@ -2186,7 +2186,7 @@
       ],
       "help": {
         "overview": "LEA Connect Series amplifiers combine amplification with a full channel DSP: input selection with automatic backup/override, crossover, 8-band output EQ, RMS and peak limiters, and load monitoring on every channel. This driver exposes each amplifier channel as its own entity, so a panel can bind directly to \"channel 3 mute\" or \"channel 1 output level\" and macros can act on one channel without touching the others.\nThe amp pushes changes as they happen, so the panel stays right even when someone changes something from the amplifier's own web UI or its front panel. Faults (channel fault, thermal, power supply, load short/open) arrive the moment they occur rather than on the next poll.\n",
-        "setup": "1. Give the amplifier a static IP (or a DHCP reservation) \u2014 the amp's web UI\n   or the LEA Cloud app both do this.\n2. Enter the IP here. The control port is 4321 and needs no username or\n   password; the amp accepts control commands on it directly.\n3. That's it for channels: the amp reports its own channel count, so the\n   roster fills in automatically once it connects (a 352 shows 2 channels, a\n   704 shows 4), and the count is saved in the \"Channels\" setting. Set that\n   setting yourself only to build a project before the amp is reachable\n   (the last digit of the model number).\n4. Leave Enable Level Meters off unless you want live audio metering on a\n   panel. Those per-channel level meters push while enabled; with meters off\n   they refresh on the poll instead. (Power readings \u2014 AC voltage, current,\n   watts \u2014 always push live regardless of this setting.)\n5. Firmware must be 1.1.0.x or newer. Older firmware only speaks the\n   WebSocket API, which this driver does not use.\n"
+        "setup": "1. Give the amplifier a static IP (or a DHCP reservation) \u2014 the amp's web UI or the LEA Cloud app both do this.\n2. Enter the IP here. The control port is 4321 and needs no username or password; the amp accepts control commands on it directly.\n3. That's it for channels: the amp reports its own channel count, so the roster fills in automatically once it connects (a 352 shows 2 channels, a 704 shows 4), and the count is saved in the \"Channels\" setting. Set that setting yourself only to build a project before the amp is reachable (the last digit of the model number).\n4. Leave Enable Level Meters off unless you want live audio metering on a panel. Those per-channel level meters push while enabled; with meters off they refresh on the poll instead. (Power readings \u2014 AC voltage, current, watts \u2014 always push live regardless of this setting.)\n5. Firmware must be 1.1.0.x or newer. Older firmware only speaks the WebSocket API, which this driver does not use.\n"
       },
       "compatible_models": [
         {
@@ -2333,7 +2333,7 @@
       "name": "Onkyo / Integra / Pioneer AV Receiver (eISCP)",
       "manufacturer": "Onkyo",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Onkyo, Integra, and Pioneer A/V receivers over the network using eISCP (the Integra Serial Control Protocol over Ethernet, TCP 60128). Power, mute, master volume, input selection, and listening-mode (DSP) selection, with polled power / mute / input / listening mode / volume status. The \"!1\" ISCP header, the CR terminator, and the 16-byte eISCP packet header with its computed data length are declared once and wrap every command.",
@@ -2341,7 +2341,7 @@
       "file": "audio/onkyo_integra_eiscp.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/onkyo_integra_eiscp.avcdriver": "d250e65632cdb68f58c97fb9659336140c7e2af9b1ef39978f3a1919f6f17f32"
+        "audio/onkyo_integra_eiscp.avcdriver": "d7d9c784dc669f48e97f983569b6cc19c4c23866ae10ae549b110648c325c7ef"
       },
       "ports": [
         60128
@@ -2362,7 +2362,7 @@
       ],
       "help": {
         "overview": "Onkyo / Integra / Pioneer A/V receiver over the network (eISCP, the Integra Serial Control Protocol over Ethernet). Power, mute, master volume, input selection, and listening-mode (DSP) selection. Add it by IP address, or let device discovery find it on the network.",
-        "setup": "1. Connect the receiver to the same network as OpenAVC (Ethernet preferred). 2. In the receiver's network / hardware setup, enable network standby /\n   network control (some models only accept eISCP when this is on, and it\n   also lets you power the unit on from standby over the network).\n3. Add the device and enter its IP address (port 60128 is the eISCP\n   default), or run a discovery scan and pick it from the results.",
+        "setup": "1. Connect the receiver to the same network as OpenAVC (Ethernet preferred).\n2. In the receiver's network / hardware setup, enable network standby / network control (some models only accept eISCP when this is on, and it also lets you power the unit on from standby over the network).\n3. Add the device and enter its IP address (port 60128 is the eISCP default), or run a discovery scan and pick it from the results.",
         "connection": "eISCP is a bidirectional protocol: the receiver echoes its state after every command and answers the xxxQSTN queries, so power, mute, input, listening mode, and the (hex) master-volume level poll back automatically. If the unit won't respond, confirm network standby / network control is enabled in its setup menu."
       },
       "compatible_models": [
@@ -2422,7 +2422,7 @@
       "name": "Onkyo / Integra AV Receiver (ISCP Serial)",
       "manufacturer": "Onkyo",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Controls Onkyo and Integra A/V receivers over RS-232 using the Integra Serial Control Protocol (ISCP). Power, mute, master volume, input selection, and listening-mode (DSP) selection, with polled power / mute / input / listening mode / volume status. A constant \"!1\" packet header and CR terminator are declared once and wrap every command.",
@@ -2430,7 +2430,7 @@
       "file": "audio/onkyo_integra_iscp.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/onkyo_integra_iscp.avcdriver": "fb7c16efe2fca7ba396c7b7271bfb82915ba74dcb080b2a573a309978050d02f"
+        "audio/onkyo_integra_iscp.avcdriver": "b16221775ef1097bbc105d943c18ad26562509f8b07fe9dfbe5e8726a8535068"
       },
       "simulated": true,
       "min_platform_version": "0.24.0",
@@ -2448,7 +2448,7 @@
       ],
       "help": {
         "overview": "Onkyo / Integra A/V receiver over RS-232 (the Integra Serial Control Protocol). Power, mute, master volume, input selection, and listening-mode (DSP) selection. Works on a direct serial port or through an IP-to-serial bridge (choose \"Through a bridge\" in Connection settings and pick the bridge's RS-232 port).",
-        "setup": "1. Connect the receiver's RS-232 port (or wire it to a serial bridge). 2. Serial settings are 9600 baud, 8 data bits, no parity, 1 stop bit, no\n   flow control. Confirm the baud rate in the receiver's setup menu.\n3. In the receiver's setup, make sure serial / RS-232 control is enabled. 4. Add the device and pick its serial port (or the bridge's RS-232 port).",
+        "setup": "1. Connect the receiver's RS-232 port (or wire it to a serial bridge).\n2. Serial settings are 9600 baud, 8 data bits, no parity, 1 stop bit, no flow control. Confirm the baud rate in the receiver's setup menu.\n3. In the receiver's setup, make sure serial / RS-232 control is enabled.\n4. Add the device and pick its serial port (or the bridge's RS-232 port).",
         "connection": "ISCP is a bidirectional protocol: the receiver echoes its state after every command and answers the xxxQSTN queries, so power, mute, input, listening mode, and the (hex) master-volume level poll back automatically."
       },
       "compatible_models": [
@@ -2622,7 +2622,7 @@
       "name": "Sennheiser EW-DX Receiver",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Evolution Wireless Digital rack receivers (EW-DX EM 2, EM 2 Dante, EM 4 Dante) over SSCv2, the HTTPS REST API with Server-Sent Events. Per-channel mute, gain and output level, RF frequency and presets, warnings (no link, low signal, RF and AF peak, encryption), the linked transmitter's mute, battery and warnings, sync settings, opt-in RF and audio meters. Every change streams in as it happens.\n",
@@ -2630,7 +2630,7 @@
       "file": "audio/sennheiser_ewdx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_ewdx.avcdriver": "c90469c2f52cffcf6777b16b9788b1782d3440f95396b3cdce28e955affd41d9"
+        "audio/sennheiser_ewdx.avcdriver": "be013c7dfdd6a0fe7503f4ff2fe7d0ae3f20a998e9e6ceec65c54154c4a1a8f8"
       },
       "ports": [
         443
@@ -2651,7 +2651,7 @@
       ],
       "help": {
         "overview": "Controls a Sennheiser EW-DX rack receiver and shows what its wireless microphones are doing. Each receiver channel reports the linked transmitter's battery, RF signal and warnings, so a panel can show a rack at a glance and a trigger can alert on a flat battery or a lost link. Mute channels, set gain and output level, recall frequency presets, and write the sync settings a transmitter picks up when it is held to the receiver. Everything the receiver changes, from its front panel or Control Cockpit, shows up here as it happens.\n",
-        "setup": "1. Set the receiver up once in Sennheiser Control Cockpit and update it\n   to firmware 4.0 or newer (the API arrived with 4.0).\n2. On the receiver's device page in Control Cockpit, enable third-party\n   access and set a third-party password.\n3. Enter the receiver's IP address and that password here. The user name\n   is always \"api\". Set \"Receiver Channels\" to 4 for an EM 4; the\n   receiver corrects the count itself once connected.\n4. Turn on \"Report Level Meters\" only if a panel shows RF or audio\n   levels. They are continuous feeds, so they stay off unless needed;\n   a macro can also switch them per channel.\n",
+        "setup": "1. Set the receiver up once in Sennheiser Control Cockpit and update it to firmware 4.0 or newer (the API arrived with 4.0).\n2. On the receiver's device page in Control Cockpit, enable third-party access and set a third-party password.\n3. Enter the receiver's IP address and that password here. The user name is always \"api\". Set \"Receiver Channels\" to 4 for an EM 4; the receiver corrects the count itself once connected.\n4. Turn on \"Report Level Meters\" only if a panel shows RF or audio levels. They are continuous feeds, so they stay off unless needed; a macro can also switch them per channel.\n",
         "connection": "HTTPS on port 443 with the third-party password from Control Cockpit. The receiver's own certificate is self-signed, so certificate verification is off unless you turn it on. A receiver on firmware older than 4.0 has no HTTPS API at all.\n"
       },
       "compatible_models": [
@@ -2759,7 +2759,7 @@
       "name": "Sennheiser SpeechLine CHG 2N / CHG 4N Charger",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Monitors the Sennheiser SpeechLine CHG 2N and CHG 4N network chargers over Sennheiser Sound Control (JSON over UDP, port 45). For every bay: whether a transmitter is docked, its type, serial number and firmware, whether it is charging, its charge, time to full, battery bars, health and cycles, and the bay's error state (communication, update, overcurrent, charging voltage). Identify a bay, names, restart and factory reset. State is push-driven: the driver subscribes and the charger reports every change as it happens.\n",
@@ -2767,7 +2767,7 @@
       "file": "audio/sennheiser_sl_chg.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_sl_chg.avcdriver": "db935374a266209375118eba97c11f2ea0d96dbed2b86b9bb665b0fa38535e6e"
+        "audio/sennheiser_sl_chg.avcdriver": "54f674e2c5e8b9ec138a3f9e02f99e1ae878b31d1a55f138284f647a3baa3cd3"
       },
       "ports": [
         45
@@ -2787,7 +2787,7 @@
       ],
       "help": {
         "overview": "Shows each bay of a Sennheiser SpeechLine CHG 2N or CHG 4N charger: whether a transmitter is docked, its type and serial number, whether it is charging, its charge and time to full, its battery health and cycles, and any fault the bay reports. Everything that changes on the charger shows up here as it happens. Identify Bay flashes a bay's LEDs so it can be found.\n",
-        "setup": "1. Give the charger a static IP address or a DHCP reservation, and note\n   it.\n2. Enter that address here. Control uses UDP port 45; leave the port\n   alone.\n3. Choose the number of bays: 2 for a CHG 2N, 4 for a CHG 4N. Once\n   connected, the charger's model sets it, and it is saved here.\n4. The charger and the OpenAVC server must be able to exchange UDP traffic\n   on port 45 in both directions. If the charger shows offline while\n   Control Cockpit still sees it, check for a firewall between the two.\n",
+        "setup": "1. Give the charger a static IP address or a DHCP reservation, and note it.\n2. Enter that address here. Control uses UDP port 45; leave the port alone.\n3. Choose the number of bays: 2 for a CHG 2N, 4 for a CHG 4N. Once connected, the charger's model sets it, and it is saved here.\n4. The charger and the OpenAVC server must be able to exchange UDP traffic on port 45 in both directions. If the charger shows offline while Control Cockpit still sees it, check for a firewall between the two.\n",
         "connection": "The charger answers on UDP port 45. If Control Cockpit sees it and OpenAVC does not, a firewall between the server and the charger is blocking UDP 45.\n"
       },
       "compatible_models": [
@@ -2895,7 +2895,7 @@
       "name": "Sennheiser SpeechLine SL Rack Receiver DW",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Sennheiser SpeechLine SL Rack Receiver DW, the single-channel SpeechLine Digital Wireless receiver, over Sennheiser Sound Control (JSON over UDP, port 45). Mute and mute mode, output level, EQ preset and low cut, pairing, walk test and identify, the linked transmitter's type, capsule, battery, charging, sensitivity, locks and LED, RF quality and warnings, names, display brightness and restart. State is push-driven: the driver subscribes and the receiver reports every change as it happens, including changes made on the receiver, in Control Cockpit or on a transmitter.\n",
@@ -2903,7 +2903,7 @@
       "file": "audio/sennheiser_sl_rack_receiver_dw.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_sl_rack_receiver_dw.avcdriver": "8e40ea1fd4474727c193cfd5cbd81dbadda2efd6cf06e6df6e0c58c23b47a51f"
+        "audio/sennheiser_sl_rack_receiver_dw.avcdriver": "94d2bfa35261b504061604f39fcce1e78e0251ec2b202e5e279448bd1bed03f5"
       },
       "ports": [
         45
@@ -2922,7 +2922,7 @@
       ],
       "help": {
         "overview": "Controls the Sennheiser SpeechLine SL Rack Receiver DW: mute it, choose what the transmitter's mute switch does, set its output level, EQ preset and low cut, pair a transmitter, run a walk test, and read the linked transmitter's type, capsule, battery and warnings. Everything that changes on the receiver, in Control Cockpit or on a transmitter shows up here as it happens.\n",
-        "setup": "1. Give the receiver a static IP address or a DHCP reservation, and note\n   it.\n2. Enter that address here. Control uses UDP port 45; leave the port\n   alone.\n3. The audio level meter is off by default. It makes the receiver stream\n   continuously, so turn on Enable Level Meter only when a panel shows\n   it. The Meter On and Meter Off commands switch it while running.\n4. The receiver and the OpenAVC server must be able to exchange UDP\n   traffic on port 45 in both directions. If the receiver shows offline\n   while Control Cockpit still sees it, check for a firewall between the\n   two.\n",
+        "setup": "1. Give the receiver a static IP address or a DHCP reservation, and note it.\n2. Enter that address here. Control uses UDP port 45; leave the port alone.\n3. The audio level meter is off by default. It makes the receiver stream continuously, so turn on Enable Level Meter only when a panel shows it. The Meter On and Meter Off commands switch it while running.\n4. The receiver and the OpenAVC server must be able to exchange UDP traffic on port 45 in both directions. If the receiver shows offline while Control Cockpit still sees it, check for a firewall between the two.\n",
         "connection": "The receiver answers on UDP port 45. If Control Cockpit sees it and OpenAVC does not, a firewall between the server and the receiver is blocking UDP 45.\n"
       },
       "compatible_models": [
@@ -2962,7 +2962,7 @@
       "name": "Sennheiser TeamConnect Ceiling 2",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Sennheiser TeamConnect Ceiling 2 beamforming ceiling microphone over Sennheiser Sound Control (JSON over UDP, port 45). Mute, room activity, analog and Dante output levels, AEC reference gain, the 7-band equalizer, noise gate, Voice Lift, priority and exclusion zones, installation type, the LED ring colours and brightness, device naming, identify, restart and restore. The microphone reports where the active talker is (beam azimuth and elevation) and live input and reference meters; both feeds are opt-in and can be switched from a macro or panel. State is push-driven: the driver subscribes and the microphone reports every change as it happens, including changes made from Sennheiser Control Cockpit.\n",
@@ -2970,7 +2970,7 @@
       "file": "audio/sennheiser_tcc2.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_tcc2.avcdriver": "92e66776dd57dec5b860b5a4ac5cbe294e4f9c87284d8ec0d4c33fbd2a6fc133"
+        "audio/sennheiser_tcc2.avcdriver": "4f127d7110cf1e57b10554bcb330e6aad45cc1859b8d9d4b4a3ec48d7d21ac54"
       },
       "ports": [
         45
@@ -2992,7 +2992,7 @@
       ],
       "help": {
         "overview": "Controls the Sennheiser TeamConnect Ceiling 2, a ceiling microphone that steers one pickup beam at whoever is talking. Mute it, set its output levels and processing, change the LED ring, and read where the talker is (azimuth and elevation) to drive camera presets from a macro. Everything the microphone changes, from Control Cockpit or its own button, shows up here as it happens.\n",
-        "setup": "1. Set the microphone up once in Sennheiser Control Cockpit (it must be\n   configured there before any control system can talk to it) and note\n   its IP address.\n2. Enter that address here. Control uses UDP port 45; leave the port\n   alone unless Sennheiser support changed it.\n3. Talker Position and Level Meters are off by default. Each one makes\n   the microphone stream continuously, so turn one on only when you bind\n   it, and raise its interval if you want less traffic. The settings here\n   decide what happens on connect; the Talker Position On/Off and Level\n   Meters On/Off commands switch them while running, so a panel can start\n   the feed when a page opens and stop it when the page closes.\n4. Exclusion zones (where the beam must never point) and the priority\n   zone live in this device's settings, one value per angle, and follow\n   the same 5 degree steps as Control Cockpit. Zone on/off is also a\n   command for macros.\n5. The microphone and the OpenAVC server must be able to exchange UDP\n   traffic on port 45 in both directions. If the microphone shows offline\n   while Control Cockpit still sees it, check for a firewall between the\n   two.\n",
+        "setup": "1. Set the microphone up once in Sennheiser Control Cockpit (it must be configured there before any control system can talk to it) and note its IP address.\n2. Enter that address here. Control uses UDP port 45; leave the port alone unless Sennheiser support changed it.\n3. Talker Position and Level Meters are off by default. Each one makes the microphone stream continuously, so turn one on only when you bind it, and raise its interval if you want less traffic. The settings here decide what happens on connect; the Talker Position On/Off and Level Meters On/Off commands switch them while running, so a panel can start the feed when a page opens and stop it when the page closes.\n4. Exclusion zones (where the beam must never point) and the priority zone live in this device's settings, one value per angle, and follow the same 5 degree steps as Control Cockpit. Zone on/off is also a command for macros.\n5. The microphone and the OpenAVC server must be able to exchange UDP traffic on port 45 in both directions. If the microphone shows offline while Control Cockpit still sees it, check for a firewall between the two.\n",
         "connection": "The microphone answers UDP port 45 only after its first configuration in Sennheiser Control Cockpit. If Control Cockpit sees it and OpenAVC does not, a firewall between the server and the microphone is blocking UDP 45.\n"
       },
       "compatible_models": [
@@ -4009,7 +4009,7 @@
       "name": "Turtle AV Dante Bluetooth Wallplate",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV Dante Bluetooth Wallplate (WPD20BUS) over Telnet. Bridges a stereo Bluetooth source into Dante. Input gain/mute/stereo, Bluetooth pairing window, volume, mute, audio bridging mode, transport (play/pause/skip) with now-playing metadata, connection status, and per-channel parametric EQ.\n",
@@ -4017,7 +4017,7 @@
       "file": "audio/turtle_bt_wallplate.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_bt_wallplate.avcdriver": "628a9e65539d98a8f264e0fa87a6fe4879a7444ce1e4fac978b9377684db5dfb"
+        "audio/turtle_bt_wallplate.avcdriver": "2e1f108ae7afdc688e6ba699163df464c7024b8cc402707644b0e9d3d9d3569e"
       },
       "ports": [
         23
@@ -4034,7 +4034,7 @@
       ],
       "help": {
         "overview": "Controls the Turtle AV Dante Bluetooth Wallplate. The wall plate streams two channels of Bluetooth audio into a Dante network. Use this driver to manage input gain and mute, the Bluetooth pairing window, playback volume and transport, audio bridging mode, and per-channel EQ. Audio routing, sample rate, and Dante latency are configured in Dante Controller.\n",
-        "setup": "1. Connect the wall plate's DANTE (PoE) port to your network switch and\n   power it (PoE or 12 V DC).\n2. Find the device's IP address in Dante Controller (Device Info tab). 3. Enter that IP address here. The control port defaults to 23 (Telnet).\n   If you moved control to the raw TCP/IP port, set the port to 8000.\n4. Pair a phone or laptop: press \"Pairing On\" (or the front-panel button)\n   and select the wall plate in the source device's Bluetooth settings.\n5. The wall plate has no control-channel password \u2014 credentials in the\n   Dante Web GUI protect that web interface only.\n"
+        "setup": "1. Connect the wall plate's DANTE (PoE) port to your network switch and power it (PoE or 12 V DC).\n2. Find the device's IP address in Dante Controller (Device Info tab).\n3. Enter that IP address here. The control port defaults to 23 (Telnet). If you moved control to the raw TCP/IP port, set the port to 8000.\n4. Pair a phone or laptop: press \"Pairing On\" (or the front-panel button) and select the wall plate in the source device's Bluetooth settings.\n5. The wall plate has no control-channel password \u2014 credentials in the Dante Web GUI protect that web interface only.\n"
       },
       "compatible_models": [
         {
@@ -4086,7 +4086,7 @@
       "name": "Turtle AV JEF Dante Mic Preamp",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV JEF Dante Enabled Mic Preamp over its TCP control port. Input gain, mute, 48V phantom power and sensitivity; the 8-band parametric EQ, expander and compressor; presets 1-8 with names; and reboot.\n",
@@ -4094,7 +4094,7 @@
       "file": "audio/turtle_jef.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_jef.avcdriver": "14b293f4d105f096e9277d138b2ac0af0a7114d84aa61440c8c4ab2cd86868b8"
+        "audio/turtle_jef.avcdriver": "e26a0158f8804fd2e6f16db221c43c7b6c3f578fea6d694a7438d4a78bea1b54"
       },
       "ports": [
         8000
@@ -4111,7 +4111,7 @@
       ],
       "help": {
         "overview": "Controls the Turtle AV JEF, a Dante microphone preamp with one XLR input. Use it to set the input gain and sensitivity, mute the microphone, switch 48V phantom power, adjust the 8-band EQ, expander and compressor, and save, recall and name presets. Dante routing, sample rate and latency are set in Dante Controller.\n",
-        "setup": "1. Connect the JEF's Dante PRIMARY (PoE) port to a PoE network switch. 2. Find the JEF's IP address in Dante Controller (Device Info tab). The\n   JEF uses DHCP out of the box.\n3. Enter that IP address here. The control port is 8000 unless it was\n   changed on the JEF's Network page.\n4. No password is needed for control. The Admin and User logins protect\n   the JEF's web page only.\n"
+        "setup": "1. Connect the JEF's Dante PRIMARY (PoE) port to a PoE network switch.\n2. Find the JEF's IP address in Dante Controller (Device Info tab). The JEF uses DHCP out of the box.\n3. Enter that IP address here. The control port is 8000 unless it was changed on the JEF's Network page.\n4. No password is needed for control. The Admin and User logins protect the JEF's web page only.\n"
       },
       "compatible_models": [
         {
@@ -4275,7 +4275,7 @@
       "name": "Yamaha MTX/MRX/XMV",
       "manufacturer": "Yamaha",
       "category": "audio",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Yamaha install-audio processors (MTX3, MTX5-D, MRX7-D) and the XMV power amps + EXi8 / EXo8 audio expanders over the Remote Control Protocol (RCP) on TCP port 49280. Push-capable: NOTIFY messages from the device drive state immediately; polling backstops refresh and a liveness watchdog detects a silently dead link. MRX7-D parameters are addressed via Remote Control Setup List Index numbers (1..32); MTX/XMV use full parameter paths via generic set_param / get_param.\n",
@@ -4283,7 +4283,7 @@
       "file": "audio/yamaha_mtx_mrx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/yamaha_mtx_mrx.avcdriver": "d3186a6dd4a31339664a3c748da668fa776cfce9a10bda9e5769f9d737ffc234"
+        "audio/yamaha_mtx_mrx.avcdriver": "129dece8ffd24d42ed4e0d7a9e6e159c3ebd7c2074ea0b1420ead4535828425d"
       },
       "ports": [
         49280
@@ -4305,7 +4305,7 @@
       ],
       "help": {
         "overview": "Yamaha RCP is the unified ASCII control protocol used across the MTX, MRX, XMV, EXi8, and EXo8 product family. The protocol is push-capable - the device sends a NOTIFY message whenever a parameter changes, whether from this controller, the front panel, another remote controller, or a preset/snapshot recall.\nFor MRX7-D, integrators define a Remote Control Setup List in MTX-MRX Editor that maps each panel control (fader, mute, selector) to an Index number. This driver exposes 32 Index slots; bind your panel UI to the set_index / inc_index / query_index commands.\nFor MTX3 / MTX5-D / XMV / EXi8 / EXo8, addresses look like MTX:mem_512/60000/0/0/0/0/0 - the seven-element path identifies a specific channel/parameter. Look up addresses in section 7 (\"Parameter List\") of the RCP specification, then use set_param / get_param / inc_param.\n",
-        "setup": "1. Connect the Yamaha device(s) to the network via Ethernet. 2. In MTX-MRX Editor (or ProVisionaire Edit for newer firmware), open\n   System -> Remote Control. Enable network remote control on TCP port\n   49280. The device supports up to 8 simultaneous remote sessions.\n3. (MRX7-D only) In MTX-MRX Editor, open Remote Control Setup List.\n   Assign each panel control to an Index number 1..32. Synchronize the\n   project to the device.\n4. Enter the device's IP address in the OpenAVC device config. Leave\n   port at 49280.\n5. Optional: set keepalive_timeout > 0 to enable RCP keepalive for\n   unreliable networks. The device will drop the connection if no\n   command arrives within the configured timeout.\n"
+        "setup": "1. Connect the Yamaha device(s) to the network via Ethernet.\n2. In MTX-MRX Editor (or ProVisionaire Edit for newer firmware), open System -> Remote Control. Enable network remote control on TCP port\n49280. The device supports up to 8 simultaneous remote sessions.\n3. (MRX7-D only) In MTX-MRX Editor, open Remote Control Setup List. Assign each panel control to an Index number 1..32. Synchronize the project to the device.\n4. Enter the device's IP address in the OpenAVC device config. Leave port at 49280.\n5. Optional: set keepalive_timeout > 0 to enable RCP keepalive for unreliable networks. The device will drop the connection if no command arrives within the configured timeout.\n"
       },
       "compatible_models": [
         {

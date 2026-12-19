@@ -180,7 +180,7 @@ id: at_atnd1061
 name: Audio-Technica ATND1061
 manufacturer: Audio-Technica
 category: audio
-version: 1.4.6
+version: 1.4.7
 author: OpenAVC
 # The simulator's change notices fill their other fields with {state.<key>},
 # which simulators read from 0.37.0; the contract check cannot see that.
@@ -247,48 +247,48 @@ help:
     a talker and where that talker is, which can drive camera presets from
     OpenAVC macros.
   setup: >
-    1. Connect the ATND1061 to the network. It ships set to Auto (DHCP), and
-       control uses TCP port 17300.
-    2. Find its address from your DHCP server, from the Audio-Technica Digital
-       Microphone Manager, or by running a network scan in OpenAVC.
-    3. Beam positions, beam shapes and camera areas are laid out in the
-       microphone's own web interface (browse to its IP address). This driver
-       controls levels, mutes, presets and processing; it does not reposition
-       beams.
-    4. Beam Channels 1-6 and the Analog Input appear as this device's child
-       entities, labelled with the names set on the microphone. Outputs are
-       Analog Out and Auto Mix.
-    5. Front-panel and web changes appear in OpenAVC instantly. The microphone
-       multicasts change notices (factory default group 239.0.0.100, port
-       17000) and OpenAVC listens automatically, arming the notices when it
-       connects. If the multicast address or port was changed on the
-       microphone, set the matching values in Notification Group and
-       Notification Port here. The microphone and the OpenAVC server must be on
-       the same VLAN, and switches with IGMP snooping need an IGMP querier — if
-       notices are filtered, control still works and changes appear at the poll
-       interval instead.
-    6. Live Level Meters and Talker Position are both off by default. Each one
-       makes the microphone stream continuously (about 10 updates per second at
-       the factory interval), so turn them on only if you bind them, and raise
-       the matching interval if you want less traffic. The settings here decide
-       what happens on connect; the Level Meters On/Off and Talker Position
-       On/Off commands switch them at runtime, so a panel can start the stream
-       when a meter page opens and stop it when the page closes.
-    7. A factory-fresh microphone has all notifications disabled. OpenAVC turns
-       on the ones it needs when it connects; nothing needs to be enabled by
-       hand first.
-    8. ATND1061LK: connect BOTH cables. Audio-Technica LINK carries the audio
-       and the microphone's power to the mixer; the separate Network port is
-       what OpenAVC talks to, and it has to reach your switch. The microphone
-       is not controlled through the mixer, so add it here as its own device
-       alongside the mixer. Note that the LK is powered over the LINK cable
-       rather than by PoE, so if it drops offline in OpenAVC, check the LINK
-       run as well as the network one.
-    9. Several microphones in one room can follow each other. Set the same
-       Sync Group number on each, turn on the Sync settings you want (mute,
-       preset recall, power save), and a change made to any one of them
-       applies to all. Gain Share Mode set to Link is the separate audio-side
-       version of the same idea and shares automixer gain across the units.
+    1. Connect the ATND1061 to the network. It ships set to Auto (DHCP), and control uses TCP port
+    17300.
+
+    2. Find its address from your DHCP server, from the Audio-Technica Digital Microphone Manager,
+    or by running a network scan in OpenAVC.
+
+    3. Beam positions, beam shapes and camera areas are laid out in the microphone's own web
+    interface (browse to its IP address). This driver controls levels, mutes, presets and
+    processing; it does not reposition beams.
+
+    4. Beam Channels 1-6 and the Analog Input appear as this device's child entities, labelled with
+    the names set on the microphone. Outputs are Analog Out and Auto Mix.
+
+    5. Front-panel and web changes appear in OpenAVC instantly. The microphone multicasts change
+    notices (factory default group 239.0.0.100, port
+
+    17000) and OpenAVC listens automatically, arming the notices when it connects. If the multicast
+    address or port was changed on the microphone, set the matching values in Notification Group and
+    Notification Port here. The microphone and the OpenAVC server must be on the same VLAN, and
+    switches with IGMP snooping need an IGMP querier — if notices are filtered, control still works
+    and changes appear at the poll interval instead.
+
+    6. Live Level Meters and Talker Position are both off by default. Each one makes the microphone
+    stream continuously (about 10 updates per second at the factory interval), so turn them on only
+    if you bind them, and raise the matching interval if you want less traffic. The settings here
+    decide what happens on connect; the Level Meters On/Off and Talker Position On/Off commands
+    switch them at runtime, so a panel can start the stream when a meter page opens and stop it when
+    the page closes.
+
+    7. A factory-fresh microphone has all notifications disabled. OpenAVC turns on the ones it needs
+    when it connects; nothing needs to be enabled by hand first.
+
+    8. ATND1061LK: connect BOTH cables. Audio-Technica LINK carries the audio and the microphone's
+    power to the mixer; the separate Network port is what OpenAVC talks to, and it has to reach your
+    switch. The microphone is not controlled through the mixer, so add it here as its own device
+    alongside the mixer. Note that the LK is powered over the LINK cable rather than by PoE, so if
+    it drops offline in OpenAVC, check the LINK run as well as the network one.
+
+    9. Several microphones in one room can follow each other. Set the same Sync Group number on
+    each, turn on the Sync settings you want (mute, preset recall, power save), and a change made to
+    any one of them applies to all. Gain Share Mode set to Link is the separate audio-side version
+    of the same idea and shares automixer gain across the units.
 
 discovery:
   # The Audio-Technica control-unit family advertises one shared UPnP URN when

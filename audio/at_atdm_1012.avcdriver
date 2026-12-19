@@ -108,7 +108,7 @@ id: at_atdm_1012
 name: Audio-Technica ATDM-1012
 manufacturer: Audio-Technica
 category: audio
-version: 2.2.3
+version: 2.2.4
 author: OpenAVC
 min_platform_version: "0.27.0"
 description: >
@@ -144,38 +144,37 @@ help:
     channel name configured on the mixer.
   setup: >
     1. Connect the ATDM-1012 to the network (default control port 17300).
+
     2. Configure the mixer's IP address via the front panel or Web Remote.
-    3. To let OpenAVC find the mixer in a network scan, enable
-       "Allow Discovery" (UPnP) in the mixer's network settings.
-    4. Inputs 1-10, ST1/ST2, Sub-inputs 1-8, Outputs 1-8 and ST1/ST2, and
-       SmartMix Groups 1-4 appear as this device's child entities, labelled
-       by the names set on the mixer (rename them with the Rename commands
-       or in Web Remote).
-    5. Front-panel and Web Remote changes appear in OpenAVC instantly:
-       the mixer multicasts change notices (factory default group
-       225.0.0.100, port 17000) and OpenAVC listens automatically. If you
-       changed the multicast address or port in Web Remote's network
-       settings, set the matching values in this device's Notification
-       Group / Notification Port fields. The mixer and the OpenAVC server
-       must be on the same VLAN, and switches with IGMP snooping need an
-       IGMP querier — if notices are filtered, control still works and
-       changes appear at the poll interval instead. Channel names and
-       input settings have no change notice and refresh at the poll
-       interval.
-    6. Enable Level Meters (off by default) streams live input/output
-       meters into OpenAVC at about two updates per second — bind panel
-       meter elements to the child meter values.
+
+    3. To let OpenAVC find the mixer in a network scan, enable "Allow Discovery" (UPnP) in the
+    mixer's network settings.
+
+    4. Inputs 1-10, ST1/ST2, Sub-inputs 1-8, Outputs 1-8 and ST1/ST2, and SmartMix Groups 1-4 appear
+    as this device's child entities, labelled by the names set on the mixer (rename them with the
+    Rename commands or in Web Remote).
+
+    5. Front-panel and Web Remote changes appear in OpenAVC instantly: the mixer multicasts change
+    notices (factory default group 225.0.0.100, port 17000) and OpenAVC listens automatically. If
+    you changed the multicast address or port in Web Remote's network settings, set the matching
+    values in this device's Notification Group / Notification Port fields. The mixer and the OpenAVC
+    server must be on the same VLAN, and switches with IGMP snooping need an IGMP querier — if
+    notices are filtered, control still works and changes appear at the poll interval instead.
+    Channel names and input settings have no change notice and refresh at the poll interval.
+
+    6. Enable Level Meters (off by default) streams live input/output meters into OpenAVC at about
+    two updates per second — bind panel meter elements to the child meter values.
+
     7. The ATDM-1012DAN uses the same protocol with added Dante settings.
-    8. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An
-       Extension refuses most commands, and this driver will show that as
-       AT-LINK Commands Blocked if you connect to one by mistake. Turn on
-       Enable AT-LINK Status to see what is actually on the chain — each
-       slot reports the connected device's name, serial and firmware.
-    9. An ATND1061LK ceiling array microphone connected over Audio-Technica
-       LINK is not controlled through this mixer. It has its own network
-       connection, so add it to the project separately using the
-       Audio-Technica ATND1061 driver. LINK carries its audio and its power
-       only.
+
+    8. Audio-Technica LINK chains: point OpenAVC at the Primary mixer. An Extension refuses most
+    commands, and this driver will show that as AT-LINK Commands Blocked if you connect to one by
+    mistake. Turn on Enable AT-LINK Status to see what is actually on the chain — each slot reports
+    the connected device's name, serial and firmware.
+
+    9. An ATND1061LK ceiling array microphone connected over Audio-Technica LINK is not controlled
+    through this mixer. It has its own network connection, so add it to the project separately using
+    the Audio-Technica ATND1061 driver. LINK carries its audio and its power only.
 
 discovery:
   # Passive: the Audio-Technica control-unit family advertises one shared

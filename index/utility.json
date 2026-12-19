@@ -179,7 +179,7 @@
       "name": "Generic HTTP/REST Device",
       "manufacturer": "Generic",
       "category": "utility",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control any HTTP/REST device. Define commands and responses on the device page \u2014 no driver file needed. Supports configurable authentication (none, basic, bearer, API key, digest) and optional HTTPS with self-signed certs.\n",
@@ -187,7 +187,7 @@
       "file": "utility/generic_http.avcdriver",
       "format": "avcdriver",
       "files": {
-        "utility/generic_http.avcdriver": "43bd1439cbdbb99bf203aea25c4ef63f8776586c956645525352e7a0a1656737"
+        "utility/generic_http.avcdriver": "214779c480f935c07e94c28e4207aedff5ed32ef558a0c9b68ce672b39be2ba7"
       },
       "simulated": true,
       "tags": [
@@ -197,7 +197,7 @@
       ],
       "help": {
         "overview": "Control any device with an HTTP or REST API. Add the device, then define its commands, responses, and state variables right on the device page (Commands & Responses) \u2014 no driver file needed. Many modern AV devices expose REST APIs alongside traditional serial or TCP protocols.\n",
-        "setup": "1. Enter the device's IP address and HTTP port. 2. Configure authentication if the device requires it (basic, bearer,\n   API key, or digest).\n3. Enable HTTPS if the device uses TLS. Turn off certificate verification\n   only for self-signed certs (common on AV equipment).\n4. Open Commands & Responses on the device page to add commands, status\n   polling, and state variables for your specific device.\n"
+        "setup": "1. Enter the device's IP address and HTTP port.\n2. Configure authentication if the device requires it (basic, bearer, API key, or digest).\n3. Enable HTTPS if the device uses TLS. Turn off certificate verification only for self-signed certs (common on AV equipment).\n4. Open Commands & Responses on the device page to add commands, status polling, and state variables for your specific device.\n"
       }
     },
     {

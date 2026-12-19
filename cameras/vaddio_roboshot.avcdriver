@@ -54,7 +54,7 @@ id: vaddio_roboshot
 name: Vaddio RoboSHOT / ConferenceShot
 manufacturer: Vaddio
 category: camera
-version: 1.4.1
+version: 1.4.2
 author: OpenAVC
 min_platform_version: "0.15.0"   # the discovery probe's tls is read from 0.15.0
 description: >
@@ -126,31 +126,30 @@ help:
     The ConferenceShot AV is not this driver: its protocol has diverged
     far enough to need its own, `vaddio_conferenceshot_av`.
   setup: >
-    1. Turn Telnet on first. In the camera's web interface, open
-       Security and enable Telnet access. Vaddio ships it disabled on
-       every firmware issued after mid-December 2019, and nothing on
-       port 23 answers until you enable it.
-    2. Set a static IP on the camera in its web interface, or set a
-       DHCP reservation in your router.
-    3. On the same Security page, confirm (or change) the admin
-       password. The default is "password" — Vaddio strongly
-       recommends changing it.
-    4. Enter the camera's IP address, the username (default `admin`),
-       and the password below. Telnet sessions reuse the same admin
-       credentials as the web UI.
-    5. Pan / tilt / zoom commands are drive-style — they keep moving
-       until you send the matching stop. Use the per-axis "stop"
-       commands or the per-axis variable-speed drive commands with
-       speed=0 to halt.
-    6. The 16 pan/tilt/zoom presets (camera preset recall N) are
-       saved in the camera. Use Tri-Synchronous Motion (the optional
-       `tri-sync` speed parameter on store) for smooth simultaneous
-       pan/tilt/zoom moves between presets.
-    7. CCU (color / lighting) values follow Vaddio's documented ranges:
-       iris 0-11, gain 0-11, detail 0-15, chroma 0-14, red_gain and
-       blue_gain 0-255. red/blue gain are only writable when auto white
-       balance is off; iris and gain are only writable when auto-iris
-       is off; backlight compensation conflicts with wide dynamic range.
+    1. Turn Telnet on first. In the camera's web interface, open Security and enable Telnet access.
+    Vaddio ships it disabled on every firmware issued after mid-December 2019, and nothing on port
+    23 answers until you enable it.
+
+    2. Set a static IP on the camera in its web interface, or set a DHCP reservation in your router.
+
+    3. On the same Security page, confirm (or change) the admin password. The default is "password"
+    — Vaddio strongly recommends changing it.
+
+    4. Enter the camera's IP address, the username (default `admin`), and the password below. Telnet
+    sessions reuse the same admin credentials as the web UI.
+
+    5. Pan / tilt / zoom commands are drive-style — they keep moving until you send the matching
+    stop. Use the per-axis "stop" commands or the per-axis variable-speed drive commands with
+    speed=0 to halt.
+
+    6. The 16 pan/tilt/zoom presets (camera preset recall N) are saved in the camera. Use
+    Tri-Synchronous Motion (the optional `tri-sync` speed parameter on store) for smooth
+    simultaneous pan/tilt/zoom moves between presets.
+
+    7. CCU (color / lighting) values follow Vaddio's documented ranges: iris 0-11, gain 0-11, detail
+    0-15, chroma 0-14, red_gain and blue_gain 0-255. red/blue gain are only writable when auto white
+    balance is off; iris and gain are only writable when auto-iris is off; backlight compensation
+    conflicts with wide dynamic range.
 
 discovery:
   # RoboSHOT cameras speak Vaddio's Telnet CLI on port 23, not the

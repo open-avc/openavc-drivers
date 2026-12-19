@@ -50,7 +50,7 @@ id: onkyo_integra_eiscp
 name: Onkyo / Integra / Pioneer AV Receiver (eISCP)
 manufacturer: Onkyo
 category: audio
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 min_platform_version: "0.24.0"
 description: >-
@@ -137,11 +137,13 @@ help:
     device discovery find it on the network.
   setup: >-
     1. Connect the receiver to the same network as OpenAVC (Ethernet preferred).
-    2. In the receiver's network / hardware setup, enable network standby /
-       network control (some models only accept eISCP when this is on, and it
-       also lets you power the unit on from standby over the network).
-    3. Add the device and enter its IP address (port 60128 is the eISCP
-       default), or run a discovery scan and pick it from the results.
+
+    2. In the receiver's network / hardware setup, enable network standby / network control (some
+    models only accept eISCP when this is on, and it also lets you power the unit on from standby
+    over the network).
+
+    3. Add the device and enter its IP address (port 60128 is the eISCP default), or run a discovery
+    scan and pick it from the results.
   connection: >-
     eISCP is a bidirectional protocol: the receiver echoes its state after every
     command and answers the xxxQSTN queries, so power, mute, input, listening

@@ -69,7 +69,7 @@ id: cisco_roomos_xapi
 name: Cisco Webex Codec / Room Series (xAPI)
 manufacturer: Cisco
 category: video
-version: 1.3.2
+version: 1.3.3
 author: OpenAVC
 description: >
   Controls Cisco Webex video-conferencing endpoints (Codec Pro / Plus / EQ,
@@ -137,26 +137,26 @@ help:
     they can be changed by accident.
   setup: >
     1. Set a static IP (or DHCP reservation) on the codec.
-    2. In the codec's web UI (https://<codec-ip>) go to Users and create
-       (or note) a local user with the "Admin" role. The default "admin"
-       user works. The codec's HTTP API accepts only Admin users: a user
-       with only the "Integrator" role is refused, and the device shows a
-       sign-in fault. This driver uses HTTP Basic auth, so SSO
-       (single sign-on) users will not work.
-    3. Confirm xAPI over HTTPS is enabled. In the web UI: Settings ->
-       Configurations -> NetworkServices -> HTTP Mode. Default is
-       HTTP+HTTPS, which is fine. (HTTP-only is also supported by toggling
-       the Use HTTPS field on this device.)
-    4. Add the codec in OpenAVC: enter the IP, leave port 443 / HTTPS on,
-       enter the username and password from step 2.
-    5. Push updates need the codec to reach the OpenAVC server over the
-       network (it posts to OpenAVC's web port). If a firewall sits
-       between them, allow that direction too. The Feedback Slot field
-       only matters if another system also registers feedback on this
-       codec: Cisco TMS uses slot 3, so pick a different one there.
-    6. Polling refreshes system info, standby, audio, DND, presentation,
-       and people-presence every 30 seconds as a resync baseline — with
-       push active, panels update in about a second.
+
+    2. In the codec's web UI (https://<codec-ip>) go to Users and create (or note) a local user with
+    the "Admin" role. The default "admin" user works. The codec's HTTP API accepts only Admin users:
+    a user with only the "Integrator" role is refused, and the device shows a sign-in fault. This
+    driver uses HTTP Basic auth, so SSO (single sign-on) users will not work.
+
+    3. Confirm xAPI over HTTPS is enabled. In the web UI: Settings -> Configurations ->
+    NetworkServices -> HTTP Mode. Default is HTTP+HTTPS, which is fine. (HTTP-only is also supported
+    by toggling the Use HTTPS field on this device.)
+
+    4. Add the codec in OpenAVC: enter the IP, leave port 443 / HTTPS on, enter the username and
+    password from step 2.
+
+    5. Push updates need the codec to reach the OpenAVC server over the network (it posts to
+    OpenAVC's web port). If a firewall sits between them, allow that direction too. The Feedback
+    Slot field only matters if another system also registers feedback on this codec: Cisco TMS uses
+    slot 3, so pick a different one there.
+
+    6. Polling refreshes system info, standby, audio, DND, presentation, and people-presence every
+    30 seconds as a resync baseline — with push active, panels update in about a second.
 
 discovery:
   # The `_cisco-phone._tcp` candidate is widely associated with Cisco UC

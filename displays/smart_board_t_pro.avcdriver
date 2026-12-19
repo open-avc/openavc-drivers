@@ -57,7 +57,7 @@ id: smart_board_t_pro
 name: SMART Board T Pro (Network)
 manufacturer: SMART Technologies
 category: display
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 description: >-
   SMART Board T Pro interactive displays over the network (TCP port 4664):
@@ -89,25 +89,21 @@ help:
     sensor as device settings. The display does not report changes by itself,
     so everything is read every 10 seconds.
   setup: >-
-    1. Connect either of the display's RJ45 jacks to the network. On the
-       display, press Input, tap Network, and note the IP address (reserve
-       it in DHCP or set a static address). Ethernet must be Enabled in the
-       display's Network settings.
+    1. Connect either of the display's RJ45 jacks to the network. On the display, press Input, tap
+    Network, and note the IP address (reserve it in DHCP or set a static address). Ethernet must be
+    Enabled in the display's Network settings.
 
-    2. Add the display here with that address. The port is 4664 and there
-       is no login.
+    2. Add the display here with that address. The port is 4664 and there is no login.
 
-    3. Keep the display out of Power Save. In Power Save the display does
-       not answer on the network, and only its Power button, the remote or a
-       video signal wakes it. Power Off (Ready) turns the screen off and keeps
-       network control working.
+    3. Keep the display out of Power Save. In Power Save the display does not answer on the network,
+    and only its Power button, the remote or a video signal wakes it. Power Off (Ready) turns the
+    screen off and keeps network control working.
 
-    4. Changing Eco mode turns the display's Ethernet off. After changing it
-       at the display, turn Ethernet back on in the display's Network
-       settings.
+    4. Changing Eco mode turns the display's Ethernet off. After changing it at the display, turn
+    Ethernet back on in the display's Network settings.
 
-    5. This driver is for network control. The display's RS-232 port uses a
-       different set of commands.
+    5. This driver is for network control. The display's RS-232 port uses a different set of
+    commands.
   connection: >-
     The display answers on the network while it is on or in Ready (screen
     off). In Power Save it answers nothing, so OpenAVC shows it offline until

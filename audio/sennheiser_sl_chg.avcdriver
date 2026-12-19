@@ -59,7 +59,7 @@ id: sennheiser_sl_chg
 name: Sennheiser SpeechLine CHG 2N / CHG 4N Charger
 manufacturer: Sennheiser
 category: audio
-version: "1.0.1"
+version: "1.0.2"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -99,15 +99,16 @@ help:
     any fault the bay reports. Everything that changes on the charger shows up
     here as it happens. Identify Bay flashes a bay's LEDs so it can be found.
   setup: >
-    1. Give the charger a static IP address or a DHCP reservation, and note
-       it.
-    2. Enter that address here. Control uses UDP port 45; leave the port
-       alone.
-    3. Choose the number of bays: 2 for a CHG 2N, 4 for a CHG 4N. Once
-       connected, the charger's model sets it, and it is saved here.
-    4. The charger and the OpenAVC server must be able to exchange UDP traffic
-       on port 45 in both directions. If the charger shows offline while
-       Control Cockpit still sees it, check for a firewall between the two.
+    1. Give the charger a static IP address or a DHCP reservation, and note it.
+
+    2. Enter that address here. Control uses UDP port 45; leave the port alone.
+
+    3. Choose the number of bays: 2 for a CHG 2N, 4 for a CHG 4N. Once connected, the charger's
+    model sets it, and it is saved here.
+
+    4. The charger and the OpenAVC server must be able to exchange UDP traffic on port 45 in both
+    directions. If the charger shows offline while Control Cockpit still sees it, check for a
+    firewall between the two.
   connection: >
     The charger answers on UDP port 45. If Control Cockpit sees it and OpenAVC
     does not, a firewall between the server and the charger is blocking UDP 45.

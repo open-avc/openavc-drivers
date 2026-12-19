@@ -50,7 +50,7 @@ id: onkyo_integra_iscp
 name: Onkyo / Integra AV Receiver (ISCP Serial)
 manufacturer: Onkyo
 category: audio
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 min_platform_version: "0.24.0"
 description: >-
@@ -105,9 +105,12 @@ help:
     bridge's RS-232 port).
   setup: >-
     1. Connect the receiver's RS-232 port (or wire it to a serial bridge).
-    2. Serial settings are 9600 baud, 8 data bits, no parity, 1 stop bit, no
-       flow control. Confirm the baud rate in the receiver's setup menu.
+
+    2. Serial settings are 9600 baud, 8 data bits, no parity, 1 stop bit, no flow control. Confirm
+    the baud rate in the receiver's setup menu.
+
     3. In the receiver's setup, make sure serial / RS-232 control is enabled.
+
     4. Add the device and pick its serial port (or the bridge's RS-232 port).
   connection: >-
     ISCP is a bidirectional protocol: the receiver echoes its state after every

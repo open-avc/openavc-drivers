@@ -1076,7 +1076,7 @@
       "name": "Panasonic AW-HE/UE/UN PTZ Camera",
       "manufacturer": "Panasonic",
       "category": "camera",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Panasonic AW-HE, AW-UE, and AW-UN series professional PTZ cameras via the documented HTTP CGI protocol (port 80). Covers power, pan/tilt drive and absolute positioning, zoom, focus (auto/manual), iris (auto/ manual), 100 presets, tally, wireless remote enable, and zoom-linked pan/tilt speed, with state changes pushed instantly by the camera's update-notification channel. Image-quality controls (gain, white balance, scene files, gamma) are install-time setup left to the camera's web UI.\n",
@@ -1084,7 +1084,7 @@
       "file": "cameras/panasonic_awhe.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/panasonic_awhe.avcdriver": "13fe289ac55de82f26b13315853c0562c1a9b76caf5885a529584a7b45f3d6e0"
+        "cameras/panasonic_awhe.avcdriver": "927dc85ea3c71a39ff3209c5569c232f031ca19b8363a7524c884075395682e7"
       },
       "ports": [
         80
@@ -1106,7 +1106,7 @@
       ],
       "help": {
         "overview": "Panasonic AW-HE/UE/UN are professional PTZ cameras commonly used in broadcast, houses of worship, lecture capture, and corporate AV. The cameras are controlled over HTTP using a small CGI command set. This driver exposes the full pan/tilt/zoom/focus/iris/preset/tally surface needed for live room control. Image quality settings (color, gain, white balance, scene files) are configured in the camera's web UI.\n",
-        "setup": "1. Set a static IP on the camera via its web UI (default credentials\n   are typically admin / 12345 \u2014 change them).\n2. Enter the camera's IP address below. Default port is 80. 3. If you've enabled HTTP authentication on the camera, set Auth Type\n   to \"basic\" and enter the username and password.\n4. Pan/tilt drive uses speed values 01..99 per axis (50 = stop, 50/50\n   both stop). The home position is APC8000/8000.\n5. Presets are numbered 1..100 in the UI; the protocol uses 0..99\n   internally, but the driver exposes the 1..100 numbering.\n6. Polling is set to 10 seconds by default. Keep this at or above 5 s\n   \u2014 the cameras throttle aggressive polling and have a 130 ms minimum\n   inter-command gap. Changes still show up instantly: the camera\n   pushes update notifications the moment anything changes, from any\n   controller.\n7. Push notifications work by the camera connecting back to the OpenAVC\n   server on the Notification Port (31004 by default; several cameras\n   can share it). If the server runs a firewall, allow that port\n   inbound from the cameras. If the port is blocked, nothing breaks \u2014\n   state simply updates at poll speed. Each camera accepts up to 5\n   registered receivers; OpenAVC uses one and releases it when the\n   device is removed.\n"
+        "setup": "1. Set a static IP on the camera via its web UI (default credentials are typically admin / 12345 \u2014 change them).\n2. Enter the camera's IP address below. Default port is 80.\n3. If you've enabled HTTP authentication on the camera, set Auth Type to \"basic\" and enter the username and password.\n4. Pan/tilt drive uses speed values 01..99 per axis (50 = stop, 50/50 both stop). The home position is APC8000/8000.\n5. Presets are numbered 1..100 in the UI; the protocol uses 0..99 internally, but the driver exposes the 1..100 numbering.\n6. Polling is set to 10 seconds by default. Keep this at or above 5 s \u2014 the cameras throttle aggressive polling and have a 130 ms minimum inter-command gap. Changes still show up instantly: the camera pushes update notifications the moment anything changes, from any controller.\n7. Push notifications work by the camera connecting back to the OpenAVC server on the Notification Port (31004 by default; several cameras can share it). If the server runs a firewall, allow that port inbound from the cameras. If the port is blocked, nothing breaks \u2014 state simply updates at poll speed. Each camera accepts up to 5 registered receivers; OpenAVC uses one and releases it when the device is removed.\n"
       },
       "compatible_models": [
         {
@@ -1445,7 +1445,7 @@
       "name": "Vaddio RoboSHOT / ConferenceShot",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet Serial Command API on port 23. Covers pan/tilt/zoom, focus, 16 presets with Tri-Synchronous Motion, CCU (color / iris / gain / detail / white-balance) controls, factory & custom CCU scenes, and standby. One driver covers the RoboSHOT family \u2014 HDBT, HD-SDI, NDI, IW, USB. The ConferenceShot AV has its own driver.\n",
@@ -1453,7 +1453,7 @@
       "file": "cameras/vaddio_roboshot.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/vaddio_roboshot.avcdriver": "e66238ea6f41bf406b91fd576165b3c1fe6ebe4ac97d4ccc463c123b553c5804"
+        "cameras/vaddio_roboshot.avcdriver": "c8b5340235139c388452c922862a0a13c943dcbfcef7b3e85acad95d426993fe"
       },
       "ports": [
         23
@@ -1475,7 +1475,7 @@
       ],
       "help": {
         "overview": "The Vaddio (Legrand AV) RoboSHOT family is one of the most widely deployed PTZ camera lines in commercial AV \u2014 boardrooms, lecture capture, courtrooms, broadcast. The Telnet Serial Command API on port 23 lets external controllers drive pan/tilt/zoom, recall the 16 onboard presets (with optional Tri-Synchronous Motion for cinematic moves), tweak iris / gain / white balance, and put the camera in standby. Telnet is disabled on the camera out of the box \u2014 turn it on first, on the web interface's Security page.\nThe ConferenceShot AV is not this driver: its protocol has diverged far enough to need its own, `vaddio_conferenceshot_av`.\n",
-        "setup": "1. Turn Telnet on first. In the camera's web interface, open\n   Security and enable Telnet access. Vaddio ships it disabled on\n   every firmware issued after mid-December 2019, and nothing on\n   port 23 answers until you enable it.\n2. Set a static IP on the camera in its web interface, or set a\n   DHCP reservation in your router.\n3. On the same Security page, confirm (or change) the admin\n   password. The default is \"password\" \u2014 Vaddio strongly\n   recommends changing it.\n4. Enter the camera's IP address, the username (default `admin`),\n   and the password below. Telnet sessions reuse the same admin\n   credentials as the web UI.\n5. Pan / tilt / zoom commands are drive-style \u2014 they keep moving\n   until you send the matching stop. Use the per-axis \"stop\"\n   commands or the per-axis variable-speed drive commands with\n   speed=0 to halt.\n6. The 16 pan/tilt/zoom presets (camera preset recall N) are\n   saved in the camera. Use Tri-Synchronous Motion (the optional\n   `tri-sync` speed parameter on store) for smooth simultaneous\n   pan/tilt/zoom moves between presets.\n7. CCU (color / lighting) values follow Vaddio's documented ranges:\n   iris 0-11, gain 0-11, detail 0-15, chroma 0-14, red_gain and\n   blue_gain 0-255. red/blue gain are only writable when auto white\n   balance is off; iris and gain are only writable when auto-iris\n   is off; backlight compensation conflicts with wide dynamic range.\n"
+        "setup": "1. Turn Telnet on first. In the camera's web interface, open Security and enable Telnet access. Vaddio ships it disabled on every firmware issued after mid-December 2019, and nothing on port 23 answers until you enable it.\n2. Set a static IP on the camera in its web interface, or set a DHCP reservation in your router.\n3. On the same Security page, confirm (or change) the admin password. The default is \"password\" \u2014 Vaddio strongly recommends changing it.\n4. Enter the camera's IP address, the username (default `admin`), and the password below. Telnet sessions reuse the same admin credentials as the web UI.\n5. Pan / tilt / zoom commands are drive-style \u2014 they keep moving until you send the matching stop. Use the per-axis \"stop\" commands or the per-axis variable-speed drive commands with speed=0 to halt.\n6. The 16 pan/tilt/zoom presets (camera preset recall N) are saved in the camera. Use Tri-Synchronous Motion (the optional `tri-sync` speed parameter on store) for smooth simultaneous pan/tilt/zoom moves between presets.\n7. CCU (color / lighting) values follow Vaddio's documented ranges: iris 0-11, gain 0-11, detail 0-15, chroma 0-14, red_gain and blue_gain 0-255. red/blue gain are only writable when auto white balance is off; iris and gain are only writable when auto-iris is off; backlight compensation conflicts with wide dynamic range.\n"
       },
       "compatible_models": [
         {

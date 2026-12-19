@@ -57,7 +57,7 @@ id: lutron_homeworks_qs
 name: Lutron HomeWorks QS
 manufacturer: Lutron
 category: lighting
-version: 1.3.0
+version: 1.3.1
 author: OpenAVC
 # 0.22.0 ships the liveness watchdog runtime (the telnet_login auth block
 # needs 0.9.0); on older platforms the liveness block is silently inert.
@@ -98,22 +98,22 @@ help:
     buttons (which activate scenes programmed in the Lutron design
     software), and monitor occupancy.
   setup: >
-    1. Confirm the HomeWorks QS Processor's IP address (set a static
-       reservation on the network).
-    2. In the HomeWorks QS Design software, on the Integration tab,
-       assign Integration IDs to the outputs, devices (keypads), areas,
-       and shade groups you want to control. Note them down — you'll
-       reference them in macros and triggers.
-    3. Confirm a Telnet login exists for integration use. Defaults are
-       "lutron" / "integration" but the integrator may have changed
-       them in the design software. Enter the username and password
-       in the device config below.
-    4. To activate a scene: program a phantom keypad in the design
-       software, assign each button to a scene, then use the
-       "Press Button" command with that keypad's Integration ID and
-       the button's Component Number.
-    5. Zone (OUTPUT) levels are 0-100 percent. Fade and Delay times
-       are optional and accept SS.ss, SS, MM:SS, or HH:MM:SS formats.
+    1. Confirm the HomeWorks QS Processor's IP address (set a static reservation on the network).
+
+    2. In the HomeWorks QS Design software, on the Integration tab, assign Integration IDs to the
+    outputs, devices (keypads), areas, and shade groups you want to control. Note them down — you'll
+    reference them in macros and triggers.
+
+    3. Confirm a Telnet login exists for integration use. Defaults are "lutron" / "integration" but
+    the integrator may have changed them in the design software. Enter the username and password in
+    the device config below.
+
+    4. To activate a scene: program a phantom keypad in the design software, assign each button to a
+    scene, then use the "Press Button" command with that keypad's Integration ID and the button's
+    Component Number.
+
+    5. Zone (OUTPUT) levels are 0-100 percent. Fade and Delay times are optional and accept SS.ss,
+    SS, MM:SS, or HH:MM:SS formats.
 
 discovery:
   # HomeWorks QS uses the legacy CCO/LIP Telnet protocol on port 23,

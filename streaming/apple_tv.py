@@ -35,7 +35,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import (
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms
 
 from openavc.discovery.mdns_scanner import MDNSScanner
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandRefusedError, ConnectionFaultError
 from openavc.drivers.command_files import CommandFile, DeviceFile
 from openavc.utils.logger import get_logger
 
@@ -332,7 +332,12 @@ def srp_exchange(pin, salt, server_key):
     return a, proof, digest(a, proof, session), session
 
 
-class PeerError(ValueError):
+class Refused(CommandRefusedError, ValueError):
+    """A command the driver or the Apple TV turned down, with the sentence for
+    whoever sent it: Send Command and a Quick Action show that sentence."""
+
+
+class PeerError(Refused):
     """The peer returned an application error on an otherwise working link."""
 
 
@@ -1401,7 +1406,7 @@ class LocalMedia:
     async def open(self, file, local):
         suffix = Path(file.name).suffix.lower()
         if suffix not in (".mp4", ".m4v", ".mov", ".mp3", ".m4a", ".aac", ".wav"):
-            raise ValueError("Choose an MP4, M4V, MOV, MP3, M4A, AAC or WAV file.")
+            raise Refused("Choose an MP4, M4V, MOV, MP3, M4A, AAC or WAV file.")
         self.path = Path(self.folder.name) / ("media" + suffix)
         with self.path.open("wb") as dest:
             async for chunk in file.chunks(256 * 1024):
@@ -1840,7 +1845,7 @@ def playback_command(command, params):
     if command == "seek":
         seconds = float(params["seconds"])
         if not math.isfinite(seconds) or seconds < 0:
-            raise ValueError("Enter a nonnegative playback position.")
+            raise Refused("Enter a nonnegative playback position.")
         return 45, [(9, seconds)]
     if command == "set_repeat":
         return 46, [(10, REPEAT[params["mode"]])]
@@ -1894,7 +1899,7 @@ class AppleTVDriver(BaseDriver):
         "name": "Apple TV",
         "manufacturer": "Apple",
         "category": "streaming",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "min_platform_version": "0.40.0",
         "author": "OpenAVC",
         "description": "Pair directly with tvOS for room control, text entry, app and profile selection. "
@@ -1911,9 +1916,11 @@ class AppleTVDriver(BaseDriver):
                 "manufacturer": "Apple",
                 "models": ["Apple TV (A3593)"],
                 "confidence": "partial",
-                "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings, the remote, "
-                "apps, sleep and wake, Now Playing, mute and the playback times. Artwork, seek, "
-                "repeat, shuffle, output changes, text entry and URL or file playback not yet tried.",
+                "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media "
+                "re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, "
+                "artwork, seek, absolute volume and mute, adding and removing an AirPlay output, text "
+                "entry, and URL and local-file playback. Repeat and shuffle (no app tried offered "
+                "them) and an overnight sleep not yet tried.",
             },
             {
                 "manufacturer": "Apple",
@@ -2876,13 +2883,13 @@ class AppleTVDriver(BaseDriver):
     async def _profile(self, params):
         identifier = params.get("profile")
         if identifier not in self._profiles:
-            raise ValueError("Refresh profiles, then choose a profile on this TV.")
+            raise Refused("Refresh profiles, then choose a profile on this TV.")
         await self._wire.message("SwitchUserAccountEvent", {"SwitchAccountID": identifier})
 
     async def _link(self, params):
         link = str(params.get("url", "")).strip()
         if not urlsplit(link).scheme or len(link) > 4096:
-            raise ValueError("Enter a complete app link.")
+            raise Refused("Enter a complete app link.")
         await self._wire.message("_launchApp", {"_urlS": link})
 
     def _volume_flags(self, flags):
@@ -2930,7 +2937,7 @@ class AppleTVDriver(BaseDriver):
             return
         saved, self._unmute_to = self._unmute_to, None
         if not saved or saved[1] != self.get_state("audio_output"):
-            raise ValueError("The level before Mute is not known for this output. Set a volume.")
+            raise Refused("The level before Mute is not known for this output. Set a volume.")
         await self._set_volume({"level": saved[0]})
 
     async def _mute_toggle(self):
@@ -2942,7 +2949,7 @@ class AppleTVDriver(BaseDriver):
     async def _set_volume(self, params):
         level = float(params["level"])
         if not 0 <= level <= 100:
-            raise ValueError("Choose a volume from 0 to 100.")
+            raise Refused("Choose a volume from 0 to 100.")
         if not self._flags & 256:
             raise PeerError("This audio route does not offer absolute volume. Use the volume buttons.")
         await self._wire.message("_mcc", {"_mcc": 6, "_vol": level / 100})
@@ -2957,7 +2964,7 @@ class AppleTVDriver(BaseDriver):
     async def _text(self, command, params):
         text = str(params.get("text", ""))
         if len(text.encode()) > 8192:
-            raise ValueError("Enter a shorter text value.")
+            raise Refused("Enter a shorter text value.")
         async with self._keys:
             await self._wire.message("_tiStop", {})
             archive = await self._read_focus()
@@ -2976,7 +2983,7 @@ class AppleTVDriver(BaseDriver):
         key = params["key"].lower().replace("/", "_")
         gesture = params["gesture"]
         if gesture not in ("Tap", "Double tap", "Hold"):
-            raise ValueError("Choose a supported press gesture.")
+            raise Refused("Choose a supported press gesture.")
         await self._button(key, gesture)
 
     async def _swipe(self, params):
@@ -3017,13 +3024,13 @@ class AppleTVDriver(BaseDriver):
         raw = str(params.get("url", "")).strip()
         parsed = urlsplit(raw)
         if parsed.scheme not in ("https", "http") or not parsed.hostname:
-            raise ValueError("Enter a complete HTTP or HTTPS media URL that the Apple TV can reach.")
+            raise Refused("Enter a complete HTTP or HTTPS media URL that the Apple TV can reach.")
         await self._start_playback(raw)
 
     async def _play_file(self, params):
         file = params.get("file")
         if not isinstance(file, CommandFile):
-            raise ValueError("Choose a media file on the device page.")
+            raise Refused("Choose a media file on the device page.")
         await self._start_playback(file)
 
     async def _start_playback(self, source):
@@ -3078,7 +3085,7 @@ class AppleTVDriver(BaseDriver):
         session = self._media_ready()
         output = params.get("output")
         if output not in self._outputs:
-            raise ValueError("Find audio outputs and choose a receiver by name.")
+            raise Refused("Find audio outputs and choose a receiver by name.")
         adding = command == "add_output"
         async with self._keys:
             if (output in session.outputs) == adding:
@@ -3090,22 +3097,27 @@ class AppleTVDriver(BaseDriver):
                 proto([(1, 1), *((n, output) for n in fields)]),
                 str(uuid.uuid4()).upper(),
             )
-            async with asyncio.timeout(6):
-                while (output in session.outputs) != adding:
-                    session.route_update.clear()
-                    await session.route_update.wait()
+            try:
+                async with asyncio.timeout(6):
+                    while (output in session.outputs) != adding:
+                        session.route_update.clear()
+                        await session.route_update.wait()
+            except TimeoutError:
+                name = self._outputs[output]
+                change = f"add {name} to" if adding else f"take {name} off"
+                raise Refused(f"The Apple TV did not {change} its audio output. It may not group with that receiver.") from None
 
     async def _skip(self, command, params):
         seconds = int((params or {}).get("seconds", 10))
         if not 1 <= seconds <= 600:
-            raise ValueError("Choose a skip of 1 to 600 seconds.")
+            raise Refused("Choose a skip of 1 to 600 seconds.")
         offset = seconds if command == "skip_forward" else -seconds
         await self._wire.message("_mcc", {"_mcc": 7, "_skpS": float(offset)})
 
     async def _launch(self, params):
         app = (params or {}).get("app")
         if app not in self._apps:
-            raise ValueError("Choose an installed app. Refresh installed apps if the TV has changed.")
+            raise Refused("Choose an installed app. Refresh installed apps if the TV has changed.")
         await self._wire.message("_launchApp", {"_bundleID": app})
 
     async def _button(self, command, gesture="Tap"):

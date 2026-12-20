@@ -15,7 +15,7 @@
         {
           "id": "apple_tv",
           "confidence": "partial",
-          "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings, the remote, apps, sleep and wake, Now Playing, mute and the playback times. Artwork, seek, repeat, shuffle, output changes, text entry and URL or file playback not yet tried."
+          "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, artwork, seek, absolute volume and mute, adding and removing an AirPlay output, text entry, and URL and local-file playback. Repeat and shuffle (no app tried offered them) and an overnight sleep not yet tried."
         }
       ]
     },

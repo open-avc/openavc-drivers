@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 19,
+    "total_drivers": 20,
     "shards": null,
     "category": "streaming"
   },
@@ -561,6 +561,66 @@
           "Epiphan Systems",
           "Epiphan Systems Inc",
           "Epiphan Video"
+        ]
+      }
+    },
+    {
+      "id": "extron_sharelink_pro_2500",
+      "name": "Extron ShareLink Pro 2500",
+      "manufacturer": "Extron",
+      "category": "streaming",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "ssh",
+      "description": "Manage wireless presenters, switch to wired HDMI and control two displays. Monitor signal, content protection and audio.",
+      "source_url": "https://media.extron.com/public/download/files/userman/slp_2500_68-3824-01_B.pdf",
+      "file": "streaming/extron_sharelink_pro_2500.py",
+      "format": "python",
+      "files": {
+        "streaming/extron_sharelink_pro_2500.py": "64fcf2d0ae2c595d3325bf9a8dd02b25095684e7967999daf9f7ff37b7c8dd8e",
+        "streaming/extron_sharelink_pro_2500_sim.py": "1fc7e9ec308acb2622ee95f346a56d82d7be61132117d4d947088b7cec06b016"
+      },
+      "ports": [
+        22023
+      ],
+      "protocols": [
+        "extron_sis"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "wireless-presentation",
+        "screen-sharing",
+        "hdmi",
+        "sis"
+      ],
+      "help": {
+        "overview": "Show HDMI alongside wireless presentations or take over the displays with HDMI. Choose a presenter by name to go full screen, stop sharing or manage access.",
+        "setup": "Enter the ShareLink address and administrator login. The default SIS over SSH port is 22023. Connect the primary display to HDMI 1 before using HDMI 2. Open the web interface to commission wireless sharing.",
+        "connection": "Read status to check the model, HDMI signal and both displays. Presenter IDs change on reconnection. Use the current list for moderation. The receiver signals a change for share requests without identifying the requester. Confirm the name with the presenter before granting access."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Extron",
+          "models": [
+            "ShareLink Pro 2500"
+          ],
+          "confidence": "untested",
+          "notes": "SIS over SSH. Tested in simulation only."
+        }
+      ],
+      "discovery": {
+        "port_open": [
+          22023
+        ],
+        "oui": [
+          "00:05:a6"
+        ],
+        "hostname": [
+          "(?i)^sharelink-?pro(?:-?2500)?(?:-|$)"
+        ],
+        "manufacturer_alias": [
+          "extron"
         ]
       }
     },

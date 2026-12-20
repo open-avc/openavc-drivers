@@ -90,6 +90,7 @@ CONFIG: dict[str, dict] = {
     # simulator serves the identical SIS grammar on a plain socket. The driver's
     # own "transports" list allows tcp for exactly this.
     "extron_nav": {"transport": "tcp"},
+    "extron_sharelink_pro_2500": {"transport": "tcp"},
     # The DMP simulator serves its SSH/serial SIS session over a local TCP socket.
     "extron_dmp_128_plus": {"transport": "tcp"},
     "extron_in1808": {"transport": "tcp", "network_session": "Transparent serial server"},

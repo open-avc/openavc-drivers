@@ -1,0 +1,35 @@
+name: Refresh the equipment catalog on openavc.com
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.json'
+      - 'devices.json'
+  workflow_dispatch:
+
+# The site reads both files from the latest published revision at build time.
+permissions: {}
+concurrency:
+  group: equipment-catalog-rebuild
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    if: github.repository == 'open-avc/openavc-drivers' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Request a site build
+        env:
+          SITE_DEPLOY_HOOK: ${{ secrets.SITE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$SITE_DEPLOY_HOOK" ]; then
+            echo "::error::Set SITE_DEPLOY_HOOK to the Netlify build hook for openavc.com."
+            exit 1
+          fi
+          status=$(curl --silent --show-error --fail --output /dev/null \
+            --connect-timeout 5 --max-time 20 --retry 2 \
+            --write-out '%{http_code}' --request POST "$SITE_DEPLOY_HOOK")
+          echo "Netlify returned HTTP $status."
+          [[ "$status" == 2?? ]]

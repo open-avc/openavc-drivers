@@ -13,6 +13,9 @@ RESET handshake on connect) is the same as the generic ``visca_ip``
 simulator — duplicated here so the simulator stays a single, standalone
 file.
 
+It also answers Sony's Camera IP Setting inquiry, the question a network
+scan asks to find the camera (see SETTING_INQUIRY below).
+
 Driver side: ``cameras/sony_visca.py``.
 """
 
@@ -34,6 +37,40 @@ PAYLOAD_VISCA_INQUIRY = 0x0110
 PAYLOAD_VISCA_REPLY = 0x0111
 PAYLOAD_CONTROL_CMD = 0x0200
 PAYLOAD_CONTROL_REPLY = 0x0201
+
+
+# ── Camera IP Setting inquiry ──
+#
+# A controller broadcasts 02 "ENQ:network" FF 03 to UDP 52380, and each
+# camera broadcasts its network settings back to port 52380: 02, then one
+# ASCII field after another, each followed by FF, then 03. A camera hears the
+# inquiry on 52380, beside VISCA over IP on 52381. The simulator has one port
+# and hears it there, and since it listens on this computer alone it sends
+# the answer to port 52380 at the address the inquiry came from instead of
+# broadcasting it. Only the inquiry is answered; the setting command that
+# changes a camera's address is not.
+
+SETTING_INQUIRY = b"\x02ENQ:network\xff\x03"
+SETTING_PORT = 52380
+_SETTING_FIELDS = (
+    # A locally administered MAC address: no maker's block.
+    ("MAC", "02-00-00-00-00-01"),
+    # The same word on every model.
+    ("MODEL", "IPCARD"),
+    ("SOFTVERSION", "01.00.00"),
+    ("IPADR", "127.0.0.1"),
+    ("MASK", "255.0.0.0"),
+    ("GATEWAY", "0.0.0.0"),
+    # Up to 8 letters, digits and spaces.
+    ("NAME", "CAM1"),
+    # "off" refuses the setting command.
+    ("WRITE", "on"),
+)
+
+
+def _setting_inquiry_reply() -> bytes:
+    body = b"".join(f"{key}:{value}".encode("ascii") + b"\xff" for key, value in _SETTING_FIELDS)
+    return b"\x02" + body + b"\x03"
 
 
 def _wrap(payload: bytes, payload_type: int, sequence: int) -> bytes:
@@ -255,6 +292,12 @@ class SonyVISCASimulator(UDPSimulator):
         self._last_sequence = 0
 
     # ── Top-level wrap/unwrap ──
+
+    async def dispatch_datagram(self, data: bytes, addr: tuple[str, int]) -> None:
+        if data == SETTING_INQUIRY:
+            self.send_datagram(_setting_inquiry_reply(), (addr[0], SETTING_PORT))
+            return
+        await super().dispatch_datagram(data, addr)
 
     def handle_command(self, data: bytes) -> bytes | None:
         unwrapped = _unwrap(data)

@@ -1147,6 +1147,7 @@ class PlayerState:
         self.direct_id = None
         self.item_id = ""
         self.commands = None
+        self.modes = {}
 
     def replace_item(self):
         for key in (*ITEM_FIELDS.values(), *DIRECT_FIELDS.values()):
@@ -1198,6 +1199,7 @@ class PlayerState:
             self.values["playback_state"] = PLAY_STATES.get(first(state, 6), "Unknown")
         if 2 in state:
             self.commands = supported_commands(embedded(state, 2))
+            self.modes = command_modes(embedded(state, 2))
 
     def items_changed(self, update):
         current = self.queue[self.location] if self.location < len(self.queue) else ""
@@ -1210,6 +1212,21 @@ class PlayerState:
 def supported_commands(supported):
     commands = map(protobuf, supported.get(1, []))
     return {first(item, 1) for item in commands if first(item, 2, 0)}
+
+
+# tvOS reports the repeat and shuffle modes on the Change repeat (46) and
+# Change shuffle (47) entries of a player's supported commands, not in its
+# Now Playing fields: a player that offers neither reports no mode.
+COMMAND_MODES = {46: ("repeat_mode", 10, REPEAT), 47: ("shuffle_mode", 11, SHUFFLE)}
+
+
+def command_modes(supported):
+    modes = {}
+    for item in map(protobuf, supported.get(1, [])):
+        key, number, names = COMMAND_MODES.get(first(item, 1, 0), (None, None, None))
+        if key and number in item:
+            modes[key] = next((name for name, code in names.items() if code == first(item, number)), "Unknown")
+    return modes
 
 
 def clock_text(seconds):
@@ -1259,6 +1276,7 @@ class NowPlaying:
         self.names = {}
         self.selected = ("", "")
         self.defaults = {}
+        self.default_modes = {}
         self.active_players = {}
 
     def current_path(self):
@@ -1280,6 +1298,12 @@ class NowPlaying:
             return current.commands
         return self.defaults.get(self.selected[0])
 
+    def modes(self):
+        current = self.current()
+        if current and current.commands is not None:
+            return current.modes
+        return self.default_modes.get(self.selected[0], {})
+
     def item_key(self):
         player = self.current()
         return (self.current_path(), player.item_id, player.direct_id) if player else None
@@ -1294,6 +1318,7 @@ class NowPlaying:
         supported = self.supported()
         if supported is not None:
             values.update({label: code in supported for code, label in ROOM_CONTROLS.items()})
+        values.update(self.modes())
         values["media_app"] = self.names.get(app) or app
         return values
 
@@ -1345,6 +1370,7 @@ class NowPlaying:
         self.players = {k: v for k, v in self.players.items() if k[0] != app}
         self.names.pop(app, None)
         self.defaults.pop(app, None)
+        self.default_modes.pop(app, None)
         self.active_players.pop(app, None)
         if self.selected[0] == app:
             self.selected = ("", "")
@@ -1359,6 +1385,7 @@ class NowPlaying:
             self.names[key[0]] = name
         if kind == 72:
             self.defaults[key[0]] = supported_commands(embedded(state, 2))
+            self.default_modes[key[0]] = command_modes(embedded(state, 2))
             return
         player = self.player_for(key)
         if kind == 4:
@@ -1899,7 +1926,7 @@ class AppleTVDriver(BaseDriver):
         "name": "Apple TV",
         "manufacturer": "Apple",
         "category": "streaming",
-        "version": "1.2.2",
+        "version": "1.2.3",
         "min_platform_version": "0.40.0",
         "author": "OpenAVC",
         "description": "Pair directly with tvOS for room control, text entry, app and profile selection. "
@@ -1918,9 +1945,9 @@ class AppleTVDriver(BaseDriver):
                 "confidence": "partial",
                 "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media "
                 "re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, "
-                "artwork, seek, absolute volume and mute, adding and removing an AirPlay output, text "
-                "entry, and URL and local-file playback. Repeat and shuffle (no app tried offered "
-                "them) and an overnight sleep not yet tried.",
+                "artwork, seek, repeat and shuffle with their feedback (Music offers them for a "
+                "playlist), absolute volume and mute, adding and removing an AirPlay output, text "
+                "entry, and URL and local-file playback. An overnight sleep not yet tried.",
             },
             {
                 "manufacturer": "Apple",

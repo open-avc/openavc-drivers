@@ -1116,7 +1116,7 @@
       "name": "Apple TV",
       "manufacturer": "Apple",
       "category": "streaming",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Pair directly with tvOS for room control, text entry, app and profile selection. Optional media pairing adds live Now Playing feedback and playback controls.",
@@ -1124,8 +1124,8 @@
       "file": "streaming/apple_tv.py",
       "format": "python",
       "files": {
-        "streaming/apple_tv.py": "d6647c9d76fd5726ac02cb86fc13d7fd884f96a4bca66ee1dae069466327783f",
-        "streaming/apple_tv_sim.py": "872469cff7fc275c91c57970eed6d3f4c20940b8b57589a52971b55329b461b0"
+        "streaming/apple_tv.py": "03f3d6dbde941111335eb62e985956e593b944a427a7804cd9e5d7720ee3199d",
+        "streaming/apple_tv_sim.py": "f966104f9b272fb5d4fe46996fdd64089785d40a2256458fdbd52438dcbd4a07"
       },
       "protocols": [
         "companion_link",
@@ -1151,7 +1151,7 @@
             "Apple TV (A3593)"
           ],
           "confidence": "partial",
-          "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, artwork, seek, absolute volume and mute, adding and removing an AirPlay output, text entry, and URL and local-file playback. Repeat and shuffle (no app tried offered them) and an overnight sleep not yet tried."
+          "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, artwork, seek, repeat and shuffle with their feedback (Music offers them for a playlist), absolute volume and mute, adding and removing an AirPlay output, text entry, and URL and local-file playback. An overnight sleep not yet tried."
         },
         {
           "manufacturer": "Apple",

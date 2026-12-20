@@ -201,17 +201,17 @@ class SimulatedMedia:
             return [client]
         item = self.item(title, art)
         transport = 1 if self.tv.get_state("playing") else 2
-        direct = protocol.proto([(6, self.tv.get_state("repeat", 1)), (7, self.tv.get_state("shuffle", 1))])
+        # The modes ride on the Change repeat and Change shuffle entries of
+        # the supported commands, as tvOS sends them.
+        modes = {46: (10, self.tv.get_state("repeat", 1)), 47: (11, self.tv.get_state("shuffle", 1))}
+        commands = [
+            protocol.proto([(1, cmd), (2, 1), *([modes[cmd]] if cmd in modes else [])])
+            for cmd in protocol.ROOM_CONTROLS
+        ]
         state = protocol.proto(
             [
                 (9, path),
-                (
-                    2,
-                    protocol.proto(
-                        [(1, protocol.proto([(1, cmd), (2, 1)])) for cmd in protocol.ROOM_CONTROLS]
-                    ),
-                ),
-                (1, direct),
+                (2, protocol.proto([(1, entry) for entry in commands])),
                 (3, protocol.proto([(1, 0), (2, item)])),
                 (6, transport),
             ]

@@ -4,9 +4,10 @@ Biamp Tesira TTP — Simulator.
 Implements the Tesira Text Protocol on TCP port 23. Behaves like a real
 Tesira DSP for everything the driver does:
 
-- Sends a Telnet IAC option-negotiation sequence on connect, followed by
-  the canonical "Welcome to the Tesira Text Protocol Server" banner. The
-  driver under test exercises the full handshake path.
+- Offers Telnet options on connect, in two rounds, and sends the canonical
+  "Welcome to the Tesira Text Protocol Server" banner only once the client
+  has answered each one, as a unit does: a client that does not answer the
+  negotiation never sees the banner.
 - Accepts commands: <TAG> get/set/toggle/increment/decrement/subscribe/
   unsubscribe <attribute> [<index>] [<value>], plus DEVICE recallPreset,
   DEVICE recallPresetByName, SESSION set verbose, SESSION quit, etc.
@@ -35,9 +36,47 @@ logger = logging.getLogger(__name__)
 WELCOME_BANNER = b"Welcome to the Tesira Text Protocol Server\r\n"
 LINE_ENDING = b"\r\n"
 
-# Sample IAC option negotiation we send on connect to exercise the driver's
-# IAC handling. IAC=255, DO=253, ECHO=1; IAC, DO, SUPPRESS_GO_AHEAD=3.
-IAC_NEGOTIATION = bytes([0xFF, 0xFD, 0x01, 0xFF, 0xFD, 0x03])
+# Telnet option negotiation (RFC 854 / 855). Every command is three bytes:
+# IAC, the verb, the option.
+IAC = 0xFF
+WILL = 0xFB
+WONT = 0xFC
+DO = 0xFD
+DONT = 0xFE
+
+# The options offered on connect, round by round. The first round is the four
+# a unit opens with (terminal type, terminal speed, X display location, new
+# environment); the second adds a WILL, which a client answers with DONT
+# where it answers a DO with WONT. A round goes out once every option of the
+# one before it has an answer. Any answer settles an option: the simulator
+# does not model an option the client agrees to.
+OPTION_ROUNDS: tuple[tuple[tuple[int, int], ...], ...] = (
+    ((DO, 0x18), (DO, 0x20), (DO, 0x23), (DO, 0x27)),
+    ((DO, 0x24), (WILL, 0x03), (DO, 0x01)),
+)
+
+
+def _offers(round_: tuple[tuple[int, int], ...]) -> bytes:
+    return b"".join(bytes([IAC, verb, option]) for verb, option in round_)
+
+
+async def _read_answers(reader: asyncio.StreamReader, round_: tuple[tuple[int, int], ...]) -> bytes:
+    """Read until every option of ``round_`` has an answer, and return what
+    was read. A byte at a time, so nothing the client sends after its last
+    answer is taken from the command reader. Raises IncompleteReadError when
+    the client goes away first."""
+    pending = {option for _, option in round_}
+    received = bytearray()
+    while pending:
+        byte = await reader.readexactly(1)
+        received += byte
+        if byte[0] != IAC:
+            continue
+        verb, option = await reader.readexactly(2)
+        received += bytes([verb, option])
+        if verb in (WILL, WONT, DO, DONT):
+            pending.discard(option)
+    return bytes(received)
 
 # Default DSP state — enough blocks to demonstrate a typical conference room.
 # Drivers that override the blocks config will exercise different state
@@ -176,9 +215,32 @@ class BiampTesiraTTPSimulator(TCPSimulator):
         # Initialize per-client state
         self._client_subs[client_id] = []
         self._client_verbose[client_id] = True
-        # Send IAC negotiation followed by the welcome banner. The driver
-        # will reply WONT/DONT to our IAC and then look for the banner.
-        return IAC_NEGOTIATION + LINE_ENDING + WELCOME_BANNER
+        # The first round of options; authenticate_client plays the rest.
+        return _offers(OPTION_ROUNDS[0])
+
+    async def authenticate_client(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        client_id: str,
+    ) -> bool:
+        """The rest of the negotiation, then the banner, which a unit sends
+        with CR LF before and after it. A client that leaves before
+        answering every option is dropped."""
+        rounds = len(OPTION_ROUNDS)
+        for at in range(rounds):
+            try:
+                answers = await _read_answers(reader, OPTION_ROUNDS[at])
+            except (asyncio.IncompleteReadError, ConnectionError):
+                return False
+            self.log_protocol("in", answers, client_id)
+            following = _offers(OPTION_ROUNDS[at + 1]) if at + 1 < rounds else LINE_ENDING + WELCOME_BANNER
+            if self._client_silenced(client_id):
+                continue
+            writer.write(following)
+            await writer.drain()
+            self.log_protocol("out", following, client_id)
+        return True
 
     # ── Command dispatch ──
 

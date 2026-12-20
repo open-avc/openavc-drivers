@@ -3,9 +3,10 @@
 AXIS P3265-V on AXIS OS 10.12.165, factory fresh, at 192.168.1.122. This one
 is not byte-exact.
 
-- `ws_discovery_probe.response.txt`: the camera's ProbeMatch to the discovery
-  companion's WS-Discovery Probe (UDP 3702). **Trimmed** when it was first
-  written down, to the elements the companion reads: the SOAP header is left
+- `ws_discovery_probe.response.txt`: the camera's ProbeMatch to a WS-Discovery
+  Probe (UDP 3702), sent by the driver's discovery companion of the time, since
+  retired. **Trimmed** when it was first written down, to the elements that
+  companion read: the SOAP header is left
   empty (a ProbeMatches message carries Action, MessageID, RelatesTo, To and
   AppSequence there), the `tds` prefix used in `Types` has no namespace
   declaration, and the file is one line with no line ending (the camera's own

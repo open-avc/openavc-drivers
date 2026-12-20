@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.13",
+        "version": "2.0.14",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -521,12 +521,6 @@ class OnvifCameraDriver(BaseDriver):
             "ws_discovery": {
                 "type": "NetworkVideoTransmitter",
                 "namespace": "http://www.onvif.org/ver10/network/wsdl",
-                "cross_vendor": True,
-            },
-            # The sibling onvif_camera_discovery.py sends the same Probe for
-            # an installed copy of this driver.
-            "python": {
-                "file": "./onvif_camera_discovery.py",
                 "cross_vendor": True,
             },
         },

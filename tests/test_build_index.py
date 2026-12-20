@@ -1530,15 +1530,42 @@ def test_a_python_driver_is_held_to_the_same_floor(tmp_path: Path) -> None:
     _write_python_driver(
         tmp_path,
         info_overrides={
-            "min_platform_version": "0.22.0",
-            "push": {"type": "multicast", "group": "239.0.0.100", "port": 17000},
+            "min_platform_version": "0.36.0",
+            "state_variables": {"level": {"type": "number", "label": "Level", "scale": 0.1}},
         },
     )
 
     rc, _, err = _run(tmp_path, "--check")
 
     assert rc == 1
-    assert "min_platform_version" in err and "0.23.0" in err, err
+    assert "min_platform_version" in err and "0.37.0" in err, err
+
+
+def test_a_python_driver_declaring_a_release_it_cannot_load_on_is_refused(tmp_path: Path) -> None:
+    _write_manufacturers(tmp_path)
+    _write_python_driver(tmp_path, info_overrides={"min_platform_version": "0.24.0"})
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    assert 'a Python driver loads only on platform 0.25.0 or later. Raise it to "0.25.0"' in err, err
+
+
+def test_a_serial_setting_older_releases_misread_is_refused_below_their_floor(tmp_path: Path) -> None:
+    _write_manufacturers(tmp_path)
+    _write_python_driver(
+        tmp_path,
+        info_overrides={
+            "transport": "serial",
+            "min_platform_version": "0.40.0",
+            "default_config": {"port": "", "parity": "Even"},
+        },
+    )
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    assert 'can\'t read default_config.parity written "Even". Write it "E"' in err, err
 
 
 # --- simulated, worked out from the files -----------------------------------

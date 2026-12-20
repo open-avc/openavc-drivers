@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1437,
+    "total_devices": 1451,
     "shards": null
   },
   "devices": [
@@ -10736,6 +10736,174 @@
           "id": "netio",
           "confidence": "untested",
           "notes": "Same universal firmware, JSON API and web login as the units above; the outlet type in the model name (S, B, F, E, G, Z) does not change the API. Metering follows the model: K models meter every output, Q models the whole unit and output 1, P models switch without metering. Firmware 5.4 reads its outputs' states from a topic of its own over the web login; that path follows NETIO's library and has not been run on a 5.4 unit."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-4324-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-5524-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-6524-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-7524-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-8524-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "STV-9824-PLUS",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_stv_plus",
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-5524QPRO",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-6524QPRO",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-6525QELT",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro Elite. If Power reads off while the screen is lit, enable Reverse Elite Feedback."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-7524QPRO",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-7525QELT",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro Elite. If Power reads off while the screen is lit, enable Reverse Elite Feedback."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-8624QPRO",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-8625QELT",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro Elite. If Power reads off while the screen is lit, enable Reverse Elite Feedback."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Newline",
+      "model": "TT-9824QPRO",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "newline_q_pro",
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
         }
       ]
     },

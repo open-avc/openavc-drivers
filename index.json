@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 220,
+    "total_drivers": 222,
     "shards": null
   },
   "drivers": [
@@ -9904,6 +9904,139 @@
           "netio products",
           "netio products a.s."
         ]
+      }
+    },
+    {
+      "id": "newline_q_pro",
+      "name": "Newline Q Pro and Q Pro Elite",
+      "manufacturer": "Newline",
+      "category": "display",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Controls Newline Q Pro and Q Pro Elite interactive displays. Select HDMI, USB-C, DisplayPort or the internal PC, open the whiteboard, annotate and freeze the image. Adjust volume, mute, picture mode and backlight over TCP, UDP or RS-232.",
+      "source_url": "https://drive.google.com/file/d/1Ch7guC4xMfdwLYyz5dcpi5y_wo71Myjz/view?usp=sharing",
+      "file": "displays/newline_q_pro.py",
+      "format": "python",
+      "files": {
+        "displays/newline_q_pro.py": "e201b1978033cc15e19c47b066d44698b0825461eb9f69a850ae4ebb2b603a83",
+        "displays/newline_q_pro_sim.py": "ef208f351bd1102a843085e16d5c84b531ccbff0e7f5eb3557c79fdc6bbbe818"
+      },
+      "ports": [
+        6688
+      ],
+      "protocols": [
+        "newline_rs232_ip"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.41.0",
+      "tags": [
+        "display",
+        "newline",
+        "rs232",
+        "wake-on-lan",
+        "ifp",
+        "whiteboard",
+        "q-pro",
+        "q-pro-elite"
+      ],
+      "help": {
+        "overview": "Controls Newline Q Pro and Q Pro Elite interactive displays. Select HDMI, USB-C, DisplayPort or the internal PC, open the whiteboard, annotate and freeze the image. Adjust volume, mute, picture mode and backlight over TCP, UDP or RS-232. The display reports changes when queried. OpenAVC checks every 15 seconds by default.",
+        "setup": "Enable IP Control for network use. For TCP or UDP use the display\u2019s IP address and port 6688. For network power on, connect Ethernet, enable Wake on LAN and enter the wired MAC address. Allow UDP port 9 on the display subnet. For RS-232 select the serial port and use 19200 baud, 8 data bits, no parity and one stop bit. Cross transmit and receive and connect ground.",
+        "connection": "Turn the display on at the front panel before testing. OpenAVC checks the power reply. If Power On fails over the network, check the MAC address and whether broadcasts reach the display. Use Backlight Off to blank the picture while the display stays on. On Q Pro Elite, if Power reads off while lit, enable Reverse Elite Feedback."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Newline",
+          "models": [
+            "TT-5524QPRO",
+            "TT-6524QPRO",
+            "TT-7524QPRO",
+            "TT-8624QPRO",
+            "TT-9824QPRO"
+          ],
+          "confidence": "untested",
+          "notes": "Q Pro. Select inputs that are fitted to the panel."
+        },
+        {
+          "manufacturer": "Newline",
+          "models": [
+            "TT-6525QELT",
+            "TT-7525QELT",
+            "TT-8625QELT"
+          ],
+          "confidence": "untested",
+          "notes": "Q Pro Elite. If Power reads off while the screen is lit, enable Reverse Elite Feedback."
+        }
+      ],
+      "discovery": {
+        "tcp_probe": {
+          "port": 6688,
+          "send_hex": "7F0899A2B3C402FF0A00CF",
+          "expect_regex": "\\x7f\\x08\\x99\\xa2\\xb3\\xc4\\x02\\xff\\x0a\\x00[\\x00\\x01]{2}[\\x00\\x01\\x17\\x19\\x1e\\x1f\\x20\\x30][\\x00-\\x64][\\x00-\\x03][\\x01-\\x64][\\x00\\x01]{3,4}\\xcf",
+          "timeout_ms": 1800
+        }
+      }
+    },
+    {
+      "id": "newline_stv_plus",
+      "name": "Newline STV+",
+      "manufacturer": "Newline",
+      "category": "display",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Controls Newline STV+ commercial displays. Switch between three HDMI inputs, open Newline Cast or Broadcast and control sleep separately from power. Adjust volume, mute, picture mode and backlight over TCP, UDP or RS-232.",
+      "source_url": "https://newlineinteractive.sharepoint.com/:b:/s/HelpDesk-Public/IQAaSLBGWfmUR7sg4nieOv58AQfn-v0umT9YeFK_iBMDTy8?e=Ii0szp",
+      "file": "displays/newline_stv_plus.py",
+      "format": "python",
+      "files": {
+        "displays/newline_stv_plus.py": "09fd822a7c9b99f53e2c5a74342ddf0208ff95ec42f75e46603f23ab8b032065",
+        "displays/newline_stv_plus_sim.py": "41eccb05e75729c9711db9dd6cbf1d5fb70b7689ceb50dd6d9e00bce22e9243f"
+      },
+      "ports": [
+        6688
+      ],
+      "protocols": [
+        "newline_rs232_ip"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.41.0",
+      "tags": [
+        "display",
+        "newline",
+        "rs232",
+        "wake-on-lan",
+        "signage",
+        "stv-plus"
+      ],
+      "help": {
+        "overview": "Controls Newline STV+ commercial displays. Switch between three HDMI inputs, open Newline Cast or Broadcast and control sleep separately from power. Adjust volume, mute, picture mode and backlight over TCP, UDP or RS-232. The display reports changes when queried. OpenAVC checks every 15 seconds by default.",
+        "setup": "In Settings > System > Power & Energy > Power, enable IP Control or RS232. For TCP or UDP use the display\u2019s IP address and port 6688. For network power on, connect Ethernet, enable Wake on LAN and enter the wired MAC address. Allow UDP port 9 on the display subnet. For RS-232 select the serial port and use 19200 baud, 8 data bits, no parity and one stop bit. Cross transmit and receive and connect ground.",
+        "connection": "Turn the display on at the front panel before testing. OpenAVC checks the power reply. If Power On fails over the network, check the MAC address and whether broadcasts reach the display. Use Backlight Off to blank the picture while the display stays on."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Newline",
+          "models": [
+            "STV-4324-PLUS",
+            "STV-5524-PLUS",
+            "STV-6524-PLUS",
+            "STV-7524-PLUS",
+            "STV-8524-PLUS",
+            "STV-9824-PLUS"
+          ],
+          "confidence": "untested",
+          "notes": "STV+ with HDMI 1, 2 and 3. Accepts both sets of HDMI status codes."
+        }
+      ],
+      "discovery": {
+        "tcp_probe": {
+          "port": 6688,
+          "send_hex": "7F0899A2B3C402FF0A00CF",
+          "expect_regex": "\\x7f\\x08\\x99\\xa2\\xb3\\xc4\\x02\\xff\\x0a\\x00[\\x00\\x01]{2}[\\x01-\\x03\\x19\\x1e\\x1f][\\x00-\\x64][\\x00-\\x02][\\x01-\\x64][\\x00\\x01]{2}\\xcf",
+          "timeout_ms": 1800
+        }
       }
     },
     {

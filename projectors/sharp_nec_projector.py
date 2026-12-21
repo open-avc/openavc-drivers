@@ -37,6 +37,7 @@ Tested on: Sharp NEC PE456USL (NP-PE456USL).
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any, Optional
 
 from openavc.drivers.base import BaseDriver
@@ -114,24 +115,6 @@ INPUT_CODES: dict[str, int] = {
     # Short aliases
     "vga": 0x01,
     "dp": 0xA6,
-}
-
-INPUT_NAMES: dict[int, str] = {
-    0x01: "computer",
-    0x02: "computer2",
-    0x03: "computer3",
-    0x06: "video",
-    0x0B: "s-video",
-    0x10: "component",
-    0x1A: "hdmi1",
-    0x1B: "hdmi2",
-    0x1F: "usb_a",
-    0x20: "lan",
-    0x22: "slot",
-    0xA1: "hdmi1",
-    0xA2: "hdmi2",
-    0xA6: "displayport",
-    0xBF: "hdbaset",
 }
 
 # 305-3 BASIC INFO — operation status byte
@@ -570,6 +553,27 @@ _BASE_MODEL_FAMILY: dict[tuple[int, int, int, int], str] = {
     (0xFF, 0x2B, 0x00, 0x10): 'NP-VE303X',  # NP-VE303X
 }
 
+# How the Set Input picker names each input word.
+INPUT_LABELS: dict[str, str] = {
+    "computer": "Computer", "computer2": "Computer 2", "computer3": "Computer 3",
+    "bnc": "BNC", "bnc_cv": "BNC (CV)", "bnc_yc": "BNC (Y/C)",
+    "video": "Video", "s-video": "S-Video", "component": "Component",
+    "hdmi1": "HDMI 1", "hdmi2": "HDMI 2",
+    "displayport": "DisplayPort", "displayport2": "DisplayPort 2",
+    "slot": "Slot", "stereo_dvi": "Stereo DVI", "dvi-d": "DVI-D",
+    "viewer": "Viewer", "usb_a": "USB-A", "usb_b": "USB-B",
+    "usb_display": "USB Display", "apps": "Apps",
+    "network": "Network", "lan": "LAN", "ethernet": "Ethernet",
+    "hdbaset": "HDBaseT",
+    "sdi1": "SDI 1", "sdi2": "SDI 2", "sdi3": "SDI 3", "sdi4": "SDI 4",
+}
+
+# The picker for a model the tables do not list: the general table's inputs.
+GENERAL_INPUTS = [
+    "hdmi1", "hdmi2", "computer", "computer2", "displayport", "hdbaset",
+    "lan", "usb_a", "video", "s-video", "component", "dvi-d",
+]
+
 # A word one family's table holds under another name for the same input.
 _INPUT_SYNONYMS: dict[str, tuple[str, ...]] = {
     "vga": ("computer",),
@@ -627,6 +631,20 @@ GAIN_CONTRAST = 0x01
 
 
 # --- Protocol helpers ---
+
+def _input_options(words: list[str]) -> str:
+    """The Set Input picker's list, as the JSON its state variable holds."""
+    return json.dumps([{"value": w, "label": INPUT_LABELS.get(w, w)} for w in words])
+
+
+def _input_word(choice: str) -> str:
+    """Set Input's word for a choice given as a word or as its picker label."""
+    lowered = choice.strip().lower()
+    for word, label in INPUT_LABELS.items():
+        if label.lower() == lowered:
+            return word
+    return lowered
+
 
 def _family_input_code(word: str, family: str) -> int | None:
     """The code ``family`` switches to ``word`` with, or None when it has no
@@ -871,6 +889,14 @@ class SharpNECProjectorDriver(BaseDriver):
                 "type": "string",
                 "label": "Model Name",
             },
+            "input_options": {
+                "type": "string",
+                "label": "Input Options (picker)",
+                "help": (
+                    "JSON list of the inputs this projector's model has, in "
+                    "the Input reading's words. Backs the Set Input dropdown."
+                ),
+            },
             "serial_number": {
                 "type": "string",
                 "label": "Serial Number",
@@ -895,21 +921,13 @@ class SharpNECProjectorDriver(BaseDriver):
                 "label": "Set Input",
                 "params": {
                     "input": {
-                        "type": "enum",
-                        # The general table's words and every family's.
-                        "values": [
-                            "hdmi1", "hdmi2", "computer", "computer2",
-                            "computer3", "displayport", "displayport2",
-                            "hdbaset", "lan", "network", "ethernet", "usb_a",
-                            "viewer", "video", "s-video", "component", "bnc",
-                            "bnc_cv", "bnc_yc", "dvi-d", "stereo_dvi", "slot",
-                            "sdi1", "sdi2", "sdi3", "sdi4", "usb_display",
-                            "usb_b", "apps",
-                        ],
+                        "type": "string",
                         "required": True,
+                        "options_state": "input_options",
                         "help": (
-                            "The inputs a projector has vary by model; one "
-                            "this model does not have is not sent."
+                            "Choose one of this projector's inputs. The list "
+                            "follows the model the projector reports; an "
+                            "input this model does not have is not sent."
                         ),
                     },
                 },
@@ -1186,6 +1204,9 @@ class SharpNECProjectorDriver(BaseDriver):
         # The model family the 305-1 reply named, whose tables name the
         # inputs; None until it answers, or for a model not listed.
         self._input_family: str | None = None
+        # Whether a 305-1 reply has come this session; asked again on the
+        # slow poll until one does.
+        self._base_model_read = False
         super().__init__(device_id, config, state, events)
 
     # --- Transport hooks ---
@@ -1293,7 +1314,9 @@ class SharpNECProjectorDriver(BaseDriver):
         self._pending_gain.clear()
         try:
             # Base model type first (305-1): it names the model family whose
-            # tables the status reply's input is read from.
+            # tables the status reply's input is read from. Until it answers,
+            # the picker offers the general table's inputs.
+            self.set_state("input_options", _input_options(GENERAL_INPUTS))
             await self._send(0x00, CMD_BASIC_INFO, bytes([0x00]))
             # Basic status — power, input, mutes, freeze (305-3)
             await self._send(0x00, CMD_BASIC_INFO, bytes([0x02]))
@@ -1326,6 +1349,7 @@ class SharpNECProjectorDriver(BaseDriver):
         self._transition_task = None
         self._pending_gain.clear()
         self._input_family = None
+        self._base_model_read = False
 
     # --- Command interface ---
 
@@ -1347,7 +1371,7 @@ class SharpNECProjectorDriver(BaseDriver):
 
             # --- Input ---
             case "set_input":
-                await self._set_input(params.get("input", "").lower())
+                await self._set_input(_input_word(str(params.get("input", ""))))
 
             # --- Mute ---
             case "picture_mute_on":
@@ -1569,22 +1593,7 @@ class SharpNECProjectorDriver(BaseDriver):
     def _handle_status_response(self, cmd: int, payload: bytes) -> None:
         """Handle 20h responses (status queries)."""
         if cmd == CMD_BASIC_INFO and payload:
-            sub = payload[0]
-            if sub == 0x02 and len(payload) >= 10:
-                self._parse_basic_info(payload)
-            elif sub == 0x01 and len(payload) >= 4:
-                # 305-2 Serial number: payload = [01, 06, ...serial...]
-                serial = (
-                    payload[2:]
-                    .rstrip(b"\x00")
-                    .decode("ascii", errors="ignore")
-                    .strip()
-                )
-                if serial:
-                    self.set_state("serial_number", serial)
-                    log.info(f"[{self.device_id}] Serial: {serial}")
-            elif sub == 0x00 and len(payload) >= 14:
-                self._note_base_model(payload)
+            self._handle_305_reply(payload)
 
         elif cmd == CMD_STATUS_78 and len(payload) >= 16:
             # Model name (078-5) — 32 bytes of NUL-terminated string
@@ -1604,6 +1613,26 @@ class SharpNECProjectorDriver(BaseDriver):
             log.debug(
                 f"[{self.device_id}] Status 0x{cmd:02X} ({len(payload)}B)"
             )
+
+    def _handle_305_reply(self, payload: bytes) -> None:
+        """A 305-x reply, told apart by the sub-request it echoes first:
+        02h BASIC INFO, 01h serial number, 00h base model type."""
+        sub = payload[0]
+        if sub == 0x02 and len(payload) >= 10:
+            self._parse_basic_info(payload)
+        elif sub == 0x01 and len(payload) >= 4:
+            # 305-2 Serial number: payload = [01, 06, ...serial...]
+            serial = (
+                payload[2:]
+                .rstrip(b"\x00")
+                .decode("ascii", errors="ignore")
+                .strip()
+            )
+            if serial:
+                self.set_state("serial_number", serial)
+                log.info(f"[{self.device_id}] Serial: {serial}")
+        elif sub == 0x00 and len(payload) >= 14:
+            self._note_base_model(payload)
 
     def _handle_query_response(self, cmd: int, payload: bytes) -> None:
         """Handle 23h responses (adjust/query)."""
@@ -1685,8 +1714,15 @@ class SharpNECProjectorDriver(BaseDriver):
         """305-1 BASE MODEL TYPE reply: DATA01, DATA02, DATA12 and DATA13
         (payload[1], [2], [12], [13]) name the model family."""
         key = (payload[1], payload[2], payload[12], payload[13])
+        self._base_model_read = True
         self._input_family = _BASE_MODEL_FAMILY.get(key)
         named = " ".join(f"{b:02X}" for b in key)
+        words = (
+            list(_INPUT_FAMILIES[self._input_family][0])
+            if self._input_family
+            else GENERAL_INPUTS
+        )
+        self.set_state("input_options", _input_options(words))
         if self._input_family:
             log.info(
                 f"[{self.device_id}] Base model type {named}: inputs read "
@@ -1808,6 +1844,8 @@ class SharpNECProjectorDriver(BaseDriver):
             # Every 4th poll: lamp, filter, errors, eco
             self._poll_count += 1
             if self._poll_count % 4 == 0:
+                if not self._base_model_read:
+                    await self._send(0x00, CMD_BASIC_INFO, bytes([0x00]))
                 await self._send(0x03, CMD_LAMP_INFO, bytes([0x00, 0x01]))
                 await self._send(0x03, CMD_LAMP_INFO, bytes([0x00, 0x04]))
                 await self._send(0x03, CMD_FILTER_INFO)

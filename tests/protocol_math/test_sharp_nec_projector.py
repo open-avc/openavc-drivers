@@ -134,3 +134,18 @@ def test_a_model_the_tables_do_not_list_reads_as_before():
     assert _input_after(_basic_info_reply(0x01, 0x21)) == "hdmi1"
     assert _switch_code(unlisted, "hdbaset") == 0xBF
     assert _switch_code(None, "hdbaset") == 0xBF
+
+
+def test_set_input_offers_the_models_own_inputs():
+    """Input terminal, the NP-PA622U row: COMPUTER, BNC, BNC(CV), BNC(Y/C),
+    HDMI, HDMI2, DisplayPort and HDBaseT, and nothing else."""
+    import json
+
+    driver = _driver()
+
+    async def run():
+        await driver.on_data_received(PA622U)
+
+    asyncio.run(run())
+    offered = {option["value"] for option in json.loads(driver.get_state("input_options"))}
+    assert offered == {"computer", "bnc", "bnc_cv", "bnc_yc", "hdmi1", "hdmi2", "displayport", "hdbaset"}

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 224,
+    "total_drivers": 225,
     "shards": null
   },
   "drivers": [
@@ -8906,6 +8906,53 @@
           "lightware visual engineering"
         ]
       }
+    },
+    {
+      "id": "lumens_pc193",
+      "name": "Lumens PC193 Document Camera",
+      "manufacturer": "Lumens",
+      "category": "camera",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "serial",
+      "description": "Control a Lumens PC193 V01 classroom document camera over RS-232. Frame and focus a page, freeze the image, select the lights or switch to a computer. Read back lens position, brightness, sound levels and power.",
+      "source_url": "https://www.mylumens.com/Download/DC193_PC193_PS752-RS-232-Command-Set.zip",
+      "file": "cameras/lumens_pc193.py",
+      "format": "python",
+      "files": {
+        "cameras/lumens_pc193.py": "e9a92b62157d63ae8016a9bb499b468299f94047360aa918688050137ef2c237",
+        "cameras/lumens_pc193_sim.py": "dd76bf728259dafb86c7b3a0b8d0517179da3b66d9f69dda403162ce2df95f15"
+      },
+      "protocols": [
+        "lumens_rs093"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "document-camera",
+        "visualizer",
+        "lectern",
+        "classroom",
+        "education",
+        "rs232",
+        "pc193",
+        "ladibug"
+      ],
+      "help": {
+        "overview": "Control the PC193 V01 through the EXTENDER connector. Power and image settings update after changes and on each poll. Source, orientation, mask and image mode show the last command the camera accepted.",
+        "setup": "1. Check the V01 label and DGH firmware under Menu > Setting > Advanced. Use the Lumens EXTENDER to RS-232 adapter. Cross pins 2 and 3 between the two DB9 connectors and connect pin 5 to pin 5.\n\n2. Select the serial port or a supported serial bridge, set to 9600 baud, 8 data bits, no parity and 1 stop bit. USB video is separate.\n\n3. Check Power and Ready for commands. Try Auto tune and Freeze image. Pair each continuous lens button with its Stop command on release.",
+        "connection": "If the camera is silent, check power, the adapter, crossover wiring and 9600 8N1. Direct USB serial adapters are unverified on Windows, macOS, Linux, Raspberry Pi, Docker and appliance hardware. A container needs access to the serial device or a serial bridge."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Lumens",
+          "models": [
+            "PC193"
+          ],
+          "confidence": "untested",
+          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version. Tested in simulation."
+        }
+      ]
     },
     {
       "id": "luminex_gigacore_gen2",

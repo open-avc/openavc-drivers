@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1461,
+    "total_devices": 1462,
     "shards": null
   },
   "devices": [
@@ -8978,6 +8978,18 @@
           "id": "lightware_ucx_4x3_hc40",
           "confidence": "untested",
           "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Lumens",
+      "model": "PC193",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "lumens_pc193",
+          "confidence": "untested",
+          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version. Tested in simulation."
         }
       ]
     },

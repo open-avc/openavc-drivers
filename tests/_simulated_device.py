@@ -86,6 +86,7 @@ CONFIG: dict[str, dict] = {
     # pass-through and simulation connect it over.
     "promethean_activpanel_le": {"transport": "tcp"},
     "smart_board_gx_plus_v4": {"transport": "tcp"},
+    "lumens_pc193": {"transport": "tcp"},
     # Same case as the NETGEAR switch: the NAVigator's SIS interface is SSH on
     # 22023 and the SSH transport shells out to the OS client, while the
     # simulator serves the identical SIS grammar on a plain socket. The driver's

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 88,
+    "total_devices": 93,
     "shards": null,
     "category": "video"
   },
@@ -1035,6 +1035,66 @@
           "id": "yealink_avhub",
           "confidence": "untested",
           "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "MeetingBar A10",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_meetingbar",
+          "confidence": "untested",
+          "notes": "Socket or HTTPS. A10 has six camera modes. Available features depend on the installed apps and firmware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "MeetingBar A25",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_meetingbar",
+          "confidence": "untested",
+          "notes": "Socket only for room control. Excludes A25-BYOM."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "MeetingBar A30",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_meetingbar",
+          "confidence": "untested",
+          "notes": "Socket only for room control. Excludes A25-BYOM."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "MeetingBar A40",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_meetingbar",
+          "confidence": "untested",
+          "notes": "Socket or HTTPS. A10 has six camera modes. Available features depend on the installed apps and firmware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "MeetingBar A50",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_meetingbar",
+          "confidence": "untested",
+          "notes": "Socket or HTTPS. Use Socket for sleep, wake, restart, app listing and memory usage."
         }
       ]
     },

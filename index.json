@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 228,
+    "total_drivers": 229,
     "shards": null
   },
   "drivers": [
@@ -16106,6 +16106,80 @@
           ],
           "confidence": "untested",
           "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
+        }
+      ]
+    },
+    {
+      "id": "yealink_meetingbar",
+      "name": "Yealink MeetingBar",
+      "manufacturer": "Yealink",
+      "category": "video",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Use call status to automate the room. Control microphone mute, volume, camera framing, presets, apps and room interfaces on a networked MeetingBar.",
+      "source_url": "https://support.yealink.com/docs/a40/socket-api/6f03d9fd322d4d83a50dfb941d0d85bb",
+      "file": "video/yealink_meetingbar.py",
+      "format": "python",
+      "files": {
+        "video/yealink_meetingbar.py": "ef2bc97ef7baab02833f985f30fc0e47d71fea5681b5991b250090a38583a1c7",
+        "video/yealink_meetingbar_sim.py": "86802bbc655337d445fb1da275775ba5f4432de239484e23fe66f93eab8603ec"
+      },
+      "ports": [
+        6024,
+        443
+      ],
+      "protocols": [
+        "tcp",
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "meetingbar",
+        "meeting-bar",
+        "a10",
+        "a25",
+        "a30",
+        "a40",
+        "a50",
+        "call-state",
+        "conferencing",
+        "ptz",
+        "presets",
+        "central-control",
+        "byod"
+      ],
+      "help": {
+        "overview": "Use Call state to distinguish idle, incoming and incall. Call active includes ringing. In call starts when connected. Check Call status available before acting on the last reading. A meeting on a USB laptop may be invisible to the bar. For camera control choose Manual PTZ, then Nudge or send Move and Stop on press and release.",
+        "setup": "Enable Central Control on the MeetingBar and enter its LAN address. For A10, A25, A30, A40 or A50 use Socket on TCP 6024 on a trusted network. It sends the optional control password in plain text. A10, A40 and A50 also support HTTPS. Check the HTTPS port and enter the admin password. Use Refresh to check readings without changing the room. Confirm call state with your meeting app and firmware. In some modes the bar limits control. A25-BYOM is outside this driver."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "MeetingBar A10",
+            "MeetingBar A40"
+          ],
+          "confidence": "untested",
+          "notes": "Socket or HTTPS. A10 has six camera modes. Available features depend on the installed apps and firmware."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "MeetingBar A25",
+            "MeetingBar A30"
+          ],
+          "confidence": "untested",
+          "notes": "Socket only for room control. Excludes A25-BYOM."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "MeetingBar A50"
+          ],
+          "confidence": "untested",
+          "notes": "Socket or HTTPS. Use Socket for sleep, wake, restart, app listing and memory usage."
         }
       ]
     },

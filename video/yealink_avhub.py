@@ -38,6 +38,7 @@ _ERRORS = {
     10010: "AVHub has too many requests in progress.",
 }
 _LOGIN_ERROR = "Check the central control password in Yealink AVHub."
+_SESSION_ERRORS = (10008, 10009)
 _PREFIX = "/centralcontrol/"
 _SERIAL = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _AXES = {"x": "pan", "y": "tilt", "z": "zoom"}
@@ -105,10 +106,21 @@ def _rejection(data, status):
     return Refused(f"{reason} (Code {number or status})", number)
 
 
+def _check_api_error(body, status):
+    # A permission denial must not turn into a second attempt at a write.
+    for part in (body.get("data"), body):
+        if isinstance(part, dict) and "error-code" in part:
+            raise _rejection(part, status)
+
+
 def _response_body(response):
     body = response.json_data
-    if response.status_code in (401, 403):
+    if isinstance(body, dict):
+        _check_api_error(body, response.status_code)
+    if response.status_code == 401:
         raise Refused(_LOGIN_ERROR, 10009)
+    if response.status_code == 403:
+        raise Refused(_ERRORS[10006], 10006)
     if not isinstance(body, dict):
         raise Refused(f"Expected an AVHub response. Check the service port (HTTP {response.status_code}).")
     return body
@@ -121,9 +133,24 @@ def _payload(response):
         raise Refused("Unexpected AVHub response data.")
     if not response.ok or str(body.get("status")).strip() != "200":
         raise _rejection(data, response.status_code)
-    if "error-code" in data:
-        raise _rejection(data, response.status_code)
     return data
+
+
+def _mute_ack(response):
+    # Allow the bare status with a trailing comma only for mute. The
+    # following status query must still confirm the requested state.
+    if response.status_code != 200 or response.json_data is not None:
+        return False
+    return re.fullmatch(r'\s*\{\s*"status"\s*:\s*200\s*,\s*\}\s*', response.text) is not None
+
+
+def _connection_fault(exc):
+    # A meeting or request limit can clear without editing the project.
+    if exc.code in (10004, 10010):
+        return ConnectionFaultError(str(exc), code="connection_refused")
+    if exc.code == 10006:
+        return ConnectionFaultError(str(exc), code="auth_failed")
+    return ConnectionFaultError(f"Check the AVHub central control service. {exc}", code="invalid_config")
 
 
 def _check_target(body, response):
@@ -142,6 +169,8 @@ def _confirm_write(command, sent, reply):
 
 
 def _confirmed_value(expected, actual):
+    if isinstance(expected, list):
+        return _confirmed_list(expected, actual)
     if isinstance(expected, dict):
         return isinstance(actual, dict) and all(
             _confirmed_value(value, actual.get(key)) for key, value in expected.items()
@@ -149,6 +178,13 @@ def _confirmed_value(expected, actual):
     if isinstance(expected, str):
         return expected == _text(actual)
     return not isinstance(actual, bool) and actual == expected
+
+
+def _confirmed_list(expected, actual):
+    # Each camera rectangle must match. Plain list equality treats false as zero.
+    if not isinstance(actual, list) or len(expected) != len(actual):
+        return False
+    return all(_confirmed_value(item, echo) for item, echo in zip(expected, actual, strict=True))
 
 
 def _socket_result(line, command):
@@ -319,7 +355,8 @@ class YealinkAVHubDriver(BaseDriver):
         "name": "Yealink AVHub",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.0.2",
+        "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
@@ -333,13 +370,13 @@ class YealinkAVHubDriver(BaseDriver):
         "help": {
             "overview": "Choose a camera for movement, zoom, presets and framing. Set the active "
             "camera or show several together. OpenAVC reads the camera list, "
-            "positions and microphone mute. The hub does not report the active view, "
-            "framing mode or tracking settings. Available modes depend on the "
+            "positions and microphone mute. The control API has no status query for the "
+            "active view, framing mode or tracking settings. Available modes depend on the "
             "attached cameras.",
             "setup": "Enable Central Control on the AVHub and enter the hub address. Use Socket "
             "on port 6024 on a trusted network. It sends passwords in plain text. Enter "
             "the password if required. For HTTPS, enable that API, choose HTTPS and "
-            "enter the hub’s HTTPS port and password. Check the port on the hub before "
+            "enter the hub’s HTTPS port and admin password. Check the port on the hub before "
             "using 443. In Cameras, use Edit label to give each serial number a room "
             "name. For layouts, choose the canvas that matches the hub firmware.",
         },
@@ -392,9 +429,8 @@ class YealinkAVHubDriver(BaseDriver):
                 "label": "Control password",
                 "default": "",
                 "secret": True,
-                "description": "Use the password for the selected API. Leave "
-                "blank if Socket password authentication is "
-                "off.",
+                "description": "Use the AVHub admin password for HTTPS. For Socket, enter "
+                "the control password only if the hub requires one.",
             },
             "verify_ssl": {
                 "type": "boolean",
@@ -646,7 +682,9 @@ class YealinkAVHubDriver(BaseDriver):
             },
             "set_tracking": {
                 "label": "Set multi-camera tracking",
-                "help": "Changes how cameras track speakers across the space.",
+                "help": "Changes how cameras track speakers across the space. Multi-camera "
+                "IntelliFocus requires AVHub firmware 153.440.0.55 or later, compatible "
+                "cameras and calibration.",
                 "params": {
                     "mode": {
                         "type": "enum",
@@ -696,9 +734,9 @@ class YealinkAVHubDriver(BaseDriver):
             },
             "set_intellifocus": {
                 "label": "Arrange IntelliFocus speakers",
-                "help": "Enables multi-camera IntelliFocus and shows one or "
-                "four speakers horizontally or one to four "
-                "vertically. Calibrate the cameras first.",
+                "help": "Shows one or four speakers horizontally or one to four vertically. "
+                "Use AVHub firmware 153.440.0.55 or later. Set up camera coverage and "
+                "calibrate the cameras first.",
                 "params": {
                     "orientation": {
                         "type": "enum",
@@ -804,8 +842,10 @@ class YealinkAVHubDriver(BaseDriver):
         return kwargs
 
     async def on_data_received(self, data):
-        if self._socket and not self._greeting.is_set():
-            self._banner = data.decode("utf-8", "replace").strip()
+        if not self._socket or self._greeting.is_set():
+            return
+        self._banner = data.decode("utf-8", "replace").strip()
+        if self._banner:
             self._greeting.set()
 
     async def _post_connect(self):
@@ -817,9 +857,7 @@ class YealinkAVHubDriver(BaseDriver):
             try:
                 cameras = _serials(await self._request("cameras"))
             except Refused as exc:
-                raise ConnectionFaultError(
-                    f"Check the AVHub central control service. {exc}", code="invalid_config"
-                ) from exc
+                raise _connection_fault(exc) from exc
             self._initial_cameras = cameras
 
     async def _initial_sync(self):
@@ -854,6 +892,11 @@ class YealinkAVHubDriver(BaseDriver):
             raise
         return result.decode("utf-8", "replace").strip()
 
+    def _reject_login(self, exc):
+        self._token = ""
+        self._login_failed = True
+        raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
+
     async def _login(self):
         if self._login_failed:
             raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed")
@@ -863,10 +906,11 @@ class YealinkAVHubDriver(BaseDriver):
         try:
             token = _token_value(_payload(response))
         except Refused as exc:
-            if exc.code in (10007, 10008, 10009):
+            if exc.code == 10007 or exc.code in _SESSION_ERRORS:
+                self._reject_login(exc)
+            if exc.code == 10006:
                 self._login_failed = True
-                raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
-            raise ConnectionFaultError(str(exc), code="invalid_config") from exc
+            raise _connection_fault(exc) from exc
         self.redact_in_log(token)
         self._token = token
 
@@ -880,6 +924,8 @@ class YealinkAVHubDriver(BaseDriver):
             json_body=body,
             headers={"Authorization": "Bearer " + self._token},
         )
+        if (method, path) == _API["mute"][:2] and _mute_ack(response):
+            return {}
         return _payload(response)
 
     async def _request(self, operation, body=None):
@@ -904,20 +950,19 @@ class YealinkAVHubDriver(BaseDriver):
         return response
 
     async def _with_token(self, method, path, body):
-        try:
-            return await self._https(method, path, body)
-        except Refused as exc:
-            if exc.code not in (10007, 10008, 10009):
-                raise
-        # Only a rejected session is retried, never an ambiguous write.
-        await self._login()
-        try:
-            return await self._https(method, path, body)
-        except Refused as exc:
-            if exc.code not in (10007, 10008, 10009):
-                raise
-            self._login_failed = True
-            raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
+        # Renew a rejected session once. An incorrect password is final.
+        for renewed in (False, True):
+            if renewed:
+                await self._login()
+            try:
+                return await self._https(method, path, body)
+            except Refused as exc:
+                if exc.code == 10007:
+                    self._reject_login(exc)
+                if exc.code not in _SESSION_ERRORS:
+                    raise
+                if renewed:
+                    self._reject_login(exc)
 
     async def _refresh(self):
         async with self._io:
@@ -943,6 +988,8 @@ class YealinkAVHubDriver(BaseDriver):
         self.set_state("layout_options", json.dumps(choices))
 
     async def refresh_children(self):
+        # A camera can be listed even when it cannot report its position.
+        # Refresh from Device is concerned with the roster alone.
         await self._read_all(manual=True)
         return {"cameras": len(self._cameras)}
 
@@ -957,6 +1004,18 @@ class YealinkAVHubDriver(BaseDriver):
         muted = _switch(data.get("status")) == "on"
         self.set_state("mic_muted", muted)
         return muted
+
+    async def _set_mute(self, muted):
+        await self._request("mute", {"status": "on" if muted else "off"})
+        if await self._read_mute() == muted:
+            return muted
+        # Allow a delayed change to settle. Only repeat the query, never the write.
+        await asyncio.sleep(0.2)
+        actual = await self._read_mute()
+        if actual != muted:
+            status = "muted" if actual else "unmuted"
+            raise Refused(f"AVHub still reports the microphone is {status}.")
+        return actual
 
     async def _poll_read(self, serial, notes):
         # Let a stop command through between cameras on a large system.
@@ -976,17 +1035,23 @@ class YealinkAVHubDriver(BaseDriver):
     async def _read_all(self, *, manual):
         async with self._sync:
             notes = []
-            if manual or time.monotonic() >= self._refresh_at:
-                try:
-                    await self._refresh()
-                except Refused as exc:
-                    if manual:
-                        raise
-                    notes.append(str(exc))
+            if manual:
+                self._refresh_at = 0.0
+                await self._refresh()
+            elif time.monotonic() >= self._refresh_at:
+                await self._poll_roster(notes)
             await self._poll_read("", notes)
             for sn in self._cameras:
                 await self._poll_read(sn, notes)
-            self.set_state("last_error", " ".join(notes))
+            detail = " ".join(notes)
+            self.set_state("last_error", detail)
+            return detail
+
+    async def _poll_roster(self, notes):
+        try:
+            await self._refresh()
+        except Refused as exc:
+            notes.append(str(exc))
 
     async def _liveness_probe(self):
         async with self._io:
@@ -1029,8 +1094,7 @@ class YealinkAVHubDriver(BaseDriver):
         if op == "get_mute":
             return await self._read_mute()
         if op in ("mute_on", "mute_off"):
-            await self._request("mute", {"status": "on" if op == "mute_on" else "off"})
-            return await self._read_mute()
+            return await self._set_mute(op == "mute_on")
         if op in ("show_pair", "show_grid", "apply_layout"):
             return await self._layout(op, p)
         if op in ("set_tracking", "link_microphone", "set_intellifocus"):
@@ -1052,7 +1116,10 @@ class YealinkAVHubDriver(BaseDriver):
         self._validate(command, params)
         try:
             if command == "refresh":
-                return await self._read_all(manual=True)
+                detail = await self._read_all(manual=True)
+                if detail:
+                    raise Refused(detail)
+                return None
             async with self._io:
                 return await self._execute(command, params)
         except Refused as exc:

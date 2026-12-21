@@ -16064,7 +16064,7 @@
       "name": "Yealink AVHub",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall shots, arrange a split screen or grid, track speakers and mute microphones.",
@@ -16072,7 +16072,7 @@
       "file": "video/yealink_avhub.py",
       "format": "python",
       "files": {
-        "video/yealink_avhub.py": "ba0634e08d1f43f14e2b329de884db2ac79a7b95ceca8d7c31222af2a3ccd5a5",
+        "video/yealink_avhub.py": "84565ec3e372d8ecc3eb7718063fb769388f6f4ac7404753ce1288c0ca3157be",
         "video/yealink_avhub_sim.py": "e757d8eabcdb1749440293a33b656deeab2c786b4af40037e42c3318883ba912"
       },
       "ports": [
@@ -16095,8 +16095,8 @@
         "speaker-tracking"
       ],
       "help": {
-        "overview": "Choose a camera for movement, zoom, presets and framing. Set the active camera or show several together. OpenAVC reads the camera list, positions and microphone mute. The hub does not report the active view, framing mode or tracking settings. Available modes depend on the attached cameras.",
-        "setup": "Enable Central Control on the AVHub and enter the hub address. Use Socket on port 6024 on a trusted network. It sends passwords in plain text. Enter the password if required. For HTTPS, enable that API, choose HTTPS and enter the hub\u2019s HTTPS port and password. Check the port on the hub before using 443. In Cameras, use Edit label to give each serial number a room name. For layouts, choose the canvas that matches the hub firmware."
+        "overview": "Choose a camera for movement, zoom, presets and framing. Set the active camera or show several together. OpenAVC reads the camera list, positions and microphone mute. The control API has no status query for the active view, framing mode or tracking settings. Available modes depend on the attached cameras.",
+        "setup": "Enable Central Control on the AVHub and enter the hub address. Use Socket on port 6024 on a trusted network. It sends passwords in plain text. Enter the password if required. For HTTPS, enable that API, choose HTTPS and enter the hub\u2019s HTTPS port and admin password. Check the port on the hub before using 443. In Cameras, use Edit label to give each serial number a room name. For layouts, choose the canvas that matches the hub firmware."
       },
       "compatible_models": [
         {

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 226,
+    "total_drivers": 227,
     "shards": null
   },
   "drivers": [
@@ -16058,6 +16058,56 @@
           "00:a0:de"
         ]
       }
+    },
+    {
+      "id": "yealink_avhub",
+      "name": "Yealink AVHub",
+      "manufacturer": "Yealink",
+      "category": "video",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall shots, arrange a split screen or grid, track speakers and mute microphones.",
+      "source_url": "https://support.yealink.com/docs/avhub/socket-api/00e7df4d024f4cbf94d1228dac68474a",
+      "file": "video/yealink_avhub.py",
+      "format": "python",
+      "files": {
+        "video/yealink_avhub.py": "32d1383c7609163660188fec2c5f118cf897d35d8af5c8df71eb575f5644a9f9",
+        "video/yealink_avhub_sim.py": "a5a903a145138f09171d0b4c060a45b2ea48a771240077cb4d57037deabf056a"
+      },
+      "ports": [
+        6024,
+        443
+      ],
+      "protocols": [
+        "tcp",
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "avhub",
+        "mvc",
+        "multi-camera",
+        "ptz",
+        "intellifocus",
+        "intelliframe",
+        "speaker-tracking"
+      ],
+      "help": {
+        "overview": "Choose a camera for movement, zoom, presets and framing. Set the active camera or show several together. OpenAVC reads the camera list, positions and microphone mute. The hub does not report the active view, framing mode or tracking settings. Available modes depend on the attached cameras.",
+        "setup": "Enable Central Control on the AVHub and enter the hub address. Use Socket on port 6024 on a trusted network. It sends passwords in plain text. Enter the password if required. For HTTPS, enable that API, choose HTTPS and enter the hub\u2019s HTTPS port and password. Check the port on the hub before using 443. In Cameras, use Edit label to give each serial number a room name. For layouts, choose the canvas that matches the hub firmware."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "AVHub"
+          ],
+          "confidence": "untested",
+          "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
+        }
+      ]
     },
     {
       "id": "yealink_roomconnect",

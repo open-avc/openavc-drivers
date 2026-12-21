@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 225,
+    "total_drivers": 226,
     "shards": null
   },
   "drivers": [
@@ -16058,6 +16058,57 @@
           "00:a0:de"
         ]
       }
+    },
+    {
+      "id": "yealink_roomconnect",
+      "name": "Yealink RoomConnect",
+      "manufacturer": "Yealink",
+      "category": "video",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "http",
+      "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, change layouts and check BYOD extender status.",
+      "source_url": "https://support.yealink.com/docs/yealink-roomconnect/https-api/6fc84ab2190544f2ac6b6ee93c4e5cc8",
+      "file": "video/yealink_roomconnect.py",
+      "format": "python",
+      "files": {
+        "video/yealink_roomconnect.py": "d1da61115e8042502baed837d0d6badc4a6eedc55ff2a3e45871ed212017965c",
+        "video/yealink_roomconnect_sim.py": "5c2004cd5e29cc9b7b0a7b976a5dac4ec1594d77711f85f7b44e123812421963"
+      },
+      "ports": [
+        443,
+        6024
+      ],
+      "protocols": [
+        "https",
+        "tcp"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "roomconnect",
+        "mvc",
+        "zvc",
+        "mcore",
+        "teams-rooms",
+        "zoom-rooms",
+        "ptz",
+        "byod"
+      ],
+      "help": {
+        "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The microphone and volume controls apply to the input and output selected on the PC. Camera modes, layouts and room combining depend on the equipment and setup. They have no status readback.",
+        "setup": "Enable central control in RoomConnect on the Windows room PC. Enter that PC's address and the control password. Choose HTTPS and verify the service port and certificate. Choose Socket (TCP) only on a trusted network and change the port to 6024. Socket sends the password in plain text if requested. Use Refresh devices after changing cameras. Use the camera serial number to identify it if two names match."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "RoomConnect"
+          ],
+          "confidence": "untested",
+          "notes": "Windows room PC running Yealink RoomConnect. Connect to the PC for attached peripherals."
+        }
+      ]
     },
     {
       "id": "zeevee_zmp",

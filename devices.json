@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1463,
+    "total_devices": 1464,
     "shards": null
   },
   "devices": [
@@ -17613,6 +17613,18 @@
           "id": "yamaha_mtx_mrx",
           "confidence": "untested",
           "notes": "XMV power amps. Controlled via full parameter paths (set_param / get_param). RCP control is independent of any MTX/MRX in the system.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "RoomConnect",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "yealink_roomconnect",
+          "confidence": "untested",
+          "notes": "Windows room PC running Yealink RoomConnect. Connect to the PC for attached peripherals."
         }
       ]
     },

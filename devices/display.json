@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 182,
+    "total_devices": 185,
     "shards": null,
     "category": "display"
   },
@@ -1372,6 +1372,18 @@
     },
     {
       "manufacturer": "SMART Technologies",
+      "model": "SBID-GX065N-V4",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "smart_board_gx_plus_v4",
+          "confidence": "untested",
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SMART Technologies",
       "model": "SBID-GX075-V2",
       "category": "display",
       "drivers": [
@@ -1396,6 +1408,18 @@
     },
     {
       "manufacturer": "SMART Technologies",
+      "model": "SBID-GX075N-V4",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "smart_board_gx_plus_v4",
+          "confidence": "untested",
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SMART Technologies",
       "model": "SBID-GX086-V2",
       "category": "display",
       "drivers": [
@@ -1415,6 +1439,18 @@
           "id": "smart_board_gx_nx",
           "confidence": "untested",
           "notes": "SMART Board GX Zero (current) and GX (V3) (discontinued), which report the same model number. The GX Zero has no built-in operating system, so it refuses the Android input."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SMART Technologies",
+      "model": "SBID-GX086N-V4",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "smart_board_gx_plus_v4",
+          "confidence": "untested",
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
         }
       ]
     },

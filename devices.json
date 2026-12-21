@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1471,
+    "total_devices": 1478,
     "shards": null
   },
   "devices": [
@@ -17618,6 +17618,30 @@
     },
     {
       "manufacturer": "Yealink",
+      "model": "AP08",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Room division, GPIO readings, audio channels, presets, traditional noise reduction and AI bypass."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "AVBridge",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Channel controls, presets and call and USB events."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
       "model": "AVHub",
       "category": "video",
       "drivers": [
@@ -17625,6 +17649,66 @@
           "id": "yealink_avhub",
           "confidence": "untested",
           "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CLS120",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CM20",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Channel controls, noise reduction, presets and LED colors."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CM50",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Also reports pickup channels and supports acoustic fence control. Check available areas on your firmware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CS10",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CS10-D",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "yealink_skysound",
+          "confidence": "untested",
+          "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
         }
       ]
     },

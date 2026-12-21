@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 59,
+    "total_drivers": 60,
     "shards": null,
     "category": "audio"
   },
@@ -4365,6 +4365,97 @@
           "00:a0:de"
         ]
       }
+    },
+    {
+      "id": "yealink_skysound",
+      "name": "Yealink SkySound",
+      "manufacturer": "Yealink",
+      "category": "audio",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust channels, recall presets and follow live feedback from compatible processors, bridges, microphones and speakers.",
+      "source_url": "https://support.yealink.com/docs/ap08/yealink-skysound-3rd-party-control-api/aa35f0c5086d4f7588cabad9c39ffb2a",
+      "file": "audio/yealink_skysound.py",
+      "format": "python",
+      "files": {
+        "audio/yealink_skysound.py": "fb05e70e8a5cf444216e93d9a4597b8e96f698f5ac794f8cb4c8bd54f24493d9",
+        "audio/yealink_skysound_sim.py": "312fda7be7784eb25c720c0fa6fd4b722fad4a0287ca253a34c2d5dfd0d6c53e"
+      },
+      "ports": [
+        6024
+      ],
+      "protocols": [
+        "tcp"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "skysound",
+        "sky-sound",
+        "dsp",
+        "dante",
+        "divisible-room",
+        "microphone",
+        "speaker",
+        "room-designer",
+        "audio-processor",
+        "ap08",
+        "avbridge",
+        "cm20",
+        "cm50",
+        "cs10",
+        "cs10-d",
+        "cls120"
+      ],
+      "help": {
+        "overview": "Add one device per address. Refresh loads the available channels and presets. Device mute and channel mutes are independent. Use Set layout and recall preset to change audio groups before applying an AP08 preset. Use the reported values to check changes. Locate, restart, reset and preset recall have no direct status check.",
+        "setup": "In Yealink Room Designer, open Device Manager, select the device, then turn on Command String under Settings \u2192 System \u2192 Service. Enter its IP address and TCP port 6024. Use a trusted AV network because commands and passwords travel in plain text. Enter the control password only when required. Check the model and available events after connection. USB and signal readings need live events."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "AP08"
+          ],
+          "confidence": "untested",
+          "notes": "Room division, GPIO readings, audio channels, presets, traditional noise reduction and AI bypass."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "AVBridge"
+          ],
+          "confidence": "untested",
+          "notes": "Channel controls, presets and call and USB events."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "CM20"
+          ],
+          "confidence": "untested",
+          "notes": "Channel controls, noise reduction, presets and LED colors."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "CM50"
+          ],
+          "confidence": "untested",
+          "notes": "Also reports pickup channels and supports acoustic fence control. Check available areas on your firmware."
+        },
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "CS10",
+            "CS10-D",
+            "CLS120"
+          ],
+          "confidence": "untested",
+          "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
+        }
+      ]
     }
   ]
 }

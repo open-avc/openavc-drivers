@@ -288,13 +288,13 @@ def _tracking(op, params):
         return {"type": "mic-camera-linkage", "miccamlinkage-program": params["program"]}
     if op == "set_intellifocus":
         orientation = params["orientation"]
+        count = _integer(params["count"], 1, 4)
+        if orientation == "horizontal" and count not in (1, 4):
+            raise Refused("For two or three speakers, select Vertical. Horizontal supports one or four.")
         count_key = "hor_display_number" if orientation == "horizontal" else "ver_display_number"
         return {
             "type": "multi-camera-intellifocus",
-            "multi-camera-intellifocus-info": {
-                "layout_ornt": orientation,
-                count_key: _integer(params["count"], 1, 4),
-            },
+            "multi-camera-intellifocus-info": {"layout_ornt": orientation, count_key: count},
         }
     return {"type": params["mode"]}
 
@@ -319,7 +319,7 @@ class YealinkAVHubDriver(BaseDriver):
         "name": "Yealink AVHub",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
@@ -696,13 +696,17 @@ class YealinkAVHubDriver(BaseDriver):
             },
             "set_intellifocus": {
                 "label": "Arrange IntelliFocus speakers",
-                "help": "Enables multi-camera IntelliFocus and sets how "
-                "many speakers appear in a row or column.",
+                "help": "Enables multi-camera IntelliFocus and shows one or "
+                "four speakers horizontally or one to four "
+                "vertically. Calibrate the cameras first.",
                 "params": {
                     "orientation": {
                         "type": "enum",
                         "label": "Orientation",
-                        "values": ["horizontal", "vertical"],
+                        "values": [
+                            {"value": "horizontal", "label": "Horizontal (1 or 4)"},
+                            {"value": "vertical", "label": "Vertical (1 to 4)"},
+                        ],
                         "required": True,
                     },
                     "count": {"type": "integer", "label": "Speakers", "min": 1, "max": 4, "required": True},

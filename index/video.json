@@ -1299,7 +1299,7 @@
       "name": "Yealink AVHub",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall shots, arrange a split screen or grid, track speakers and mute microphones.",
@@ -1307,8 +1307,8 @@
       "file": "video/yealink_avhub.py",
       "format": "python",
       "files": {
-        "video/yealink_avhub.py": "32d1383c7609163660188fec2c5f118cf897d35d8af5c8df71eb575f5644a9f9",
-        "video/yealink_avhub_sim.py": "a5a903a145138f09171d0b4c060a45b2ea48a771240077cb4d57037deabf056a"
+        "video/yealink_avhub.py": "ba0634e08d1f43f14e2b329de884db2ac79a7b95ceca8d7c31222af2a3ccd5a5",
+        "video/yealink_avhub_sim.py": "e757d8eabcdb1749440293a33b656deeab2c786b4af40037e42c3318883ba912"
       },
       "ports": [
         6024,

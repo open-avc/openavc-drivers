@@ -307,6 +307,9 @@ class YealinkAVHubSimulator(HTTPSimulator, TCPSimulator):
             info = p["multi-camera-intellifocus-info"]
             orientation = info["layout_ornt"]
             key = {"horizontal": "hor_display_number", "vertical": "ver_display_number"}[orientation]
+            choices = (1, 4) if orientation == "horizontal" else (1, 2, 3, 4)
+            if info[key] not in choices:
+                raise ValueError("Unsupported speaker count")
             return f"IntelliFocus {orientation} {info[key]}"
         return mode
 

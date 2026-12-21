@@ -1,9 +1,10 @@
-"""Lumens PC193 V01 simulator. The loopback stream carries six-byte packets."""
+"""Lumens PC193 V01 and DC193 simulator. The loopback stream carries six-byte packets."""
 
 from __future__ import annotations
 
 import asyncio
 import time
+from copy import deepcopy
 
 from openavc.simulator.tcp_simulator import TCPSimulator
 
@@ -45,14 +46,22 @@ _LENS = {
     0x1A: "focus",
     0x1B: "focus",
 }
-_LIMITS = {"focus": 536, "zoom": 864}
+# Position limits at the camera's selected output, in DGH / DGC order.
+_ZOOM = {
+    "1080p": (864, 1201),
+    "XGA": (874, 1211),
+    "SXGA": (871, 1208),
+    "WXGA": (871, 1208),
+    "NTSC": (879, 1216),
+    "PAL": (879, 1216),
+}
 _PRESET = ("picture", "image_mode", "brightness", "auto_exposure", "rotation")
 
 
 class LumensPC193Simulator(TCPSimulator):
     SIMULATOR_INFO = {
         "driver_id": "lumens_pc193",
-        "name": "Lumens PC193 Simulator",
+        "name": "Lumens PC193 / DC193 Simulator",
         "transport": "tcp",
         "default_port": 0,
         "delimiter": "",
@@ -101,7 +110,7 @@ class LumensPC193Simulator(TCPSimulator):
             {
                 "type": "slider",
                 "key": "zoom",
-                "label": "Optical and pixel zoom",
+                "label": "Zoom position",
                 "min": 0,
                 "max": 879,
             },
@@ -158,9 +167,35 @@ class LumensPC193Simulator(TCPSimulator):
     }
 
     def __init__(self, device_id, config=None):
+        self._configure_lens(config or {})
         super().__init__(device_id, config)
         self._motion = {}
         self._save_preset()
+
+    def _configure_lens(self, config):
+        original = config.get("model") == "DC193 (DGC)"
+        output = config.get("output_format")
+        # Use the shared direct range for moves if the output was not set.
+        zoom = _ZOOM.get(output, _ZOOM["1080p"])[int(original)]
+        self._limits = {"zoom": zoom, "focus": 632 if original else 536}
+        self._total = 1261 if original else 924
+        self._read_limits = {
+            **self._limits,
+            "zoom": zoom if output in _ZOOM else _ZOOM["PAL"][int(original)],
+            "digital_zoom": self._total - zoom,
+        }
+        self.SIMULATOR_INFO = deepcopy(type(self).SIMULATOR_INFO)
+        if original:
+            self.SIMULATOR_INFO["initial_state"]["firmware"] = "102"
+        for control in self.SIMULATOR_INFO["controls"]:
+            key = control["key"]
+            if key in self._read_limits:
+                control["max"] = self._read_limits[key]
+
+    def set_state(self, key, value):
+        if key in self._read_limits and isinstance(value, (int, float)):
+            value = min(self._read_limits[key], max(0, value))
+        super().set_state(key, value)
 
     async def _read_messages(self, reader, buffer=None):
         # Read the complete packet even if a position contains the end byte.
@@ -177,14 +212,14 @@ class LumensPC193Simulator(TCPSimulator):
 
     def _advance(self):
         for key, (start, when, rate) in list(self._motion.items()):
-            maximum = _LIMITS[key]
+            maximum = self._limits[key]
             value = start + int((time.monotonic() - when) * rate)
             self.set_state(key, min(max(value, 0), maximum))
             if value < 0 or value > maximum:
                 self._stop(key)
         self.set_state(
             "total_zoom",
-            min(924, self.get_state("zoom") + self.get_state("digital_zoom")),
+            min(self._total, self.get_state("zoom") + self.get_state("digital_zoom")),
         )
 
     def _stop(self, key):
@@ -201,7 +236,7 @@ class LumensPC193Simulator(TCPSimulator):
         return self._start_lens(key, p1, p2)
 
     def _position(self, key, position, speed):
-        if position > _LIMITS[key] or speed > 6:
+        if position > self._limits[key] or speed > 6:
             return 1
         self._stop(key)
         self.set_state(key, position)

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 172,
+    "total_devices": 173,
     "shards": null,
     "category": "camera"
   },
@@ -938,6 +938,18 @@
           "id": "jvc_ptz",
           "confidence": "untested",
           "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Lumens",
+      "model": "DC193",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "lumens_pc193",
+          "confidence": "untested",
+          "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range. Tested in simulation."
         }
       ]
     },

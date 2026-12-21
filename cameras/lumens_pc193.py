@@ -1,4 +1,4 @@
-"""Lumens PC193 V01 document camera using the DGH serial protocol.
+"""Lumens PC193 V01 and DC193 document cameras using RS093 over RS-232.
 
 Python matches the six-byte replies on a half-duplex link, decodes the motion
 bits alongside the result, and handles version replies whose last data byte
@@ -8,6 +8,7 @@ replaces the status byte. There is no subscription. Poll and read back writes.
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 
 from openavc.drivers.base import BaseDriver
 from openavc.transport.frame_parsers import CallableFrameParser
@@ -82,6 +83,33 @@ _AFTER = {
 }
 
 
+# The two hardware revisions share command bytes. Their combined zoom
+# ceilings differ, and each video mode reserves part of the range for
+# digital zoom. The serial version response has no reliable model ID.
+_DIGITAL = {"XGA": 50, "SXGA": 53, "WXGA": 53, "1080p": 60, "NTSC": 45, "PAL": 45}
+
+
+def _lens_info(base, config):
+    info = deepcopy(base)
+    original = config.get("model") == "DC193 (DGC)"
+    total = 1261 if original else 924
+    focus = 632 if original else 536
+    digital = _DIGITAL.get(config.get("output_format"))
+    # Without a DIP switch selection, only write positions valid in every
+    # mode, but accept any position this camera can report.
+    variables = info["state_variables"]
+    variables["focus"]["max"] = focus
+    variables["zoom"]["max"] = total - (digital or min(_DIGITAL.values()))
+    variables["digital_zoom"]["max"] = digital or max(_DIGITAL.values())
+    variables["total_zoom"]["max"] = total
+    commands = info["commands"]
+    commands["set_zoom"]["params"]["position"]["max"] = (
+        total - variables["digital_zoom"]["max"]
+    )
+    commands["set_focus"]["params"]["position"]["max"] = focus
+    return info
+
+
 def _frame(buffer):
     # AF and A0 are legal position bytes. Inspect only the frame boundaries.
     start = buffer.find(b"\xa0")
@@ -105,7 +133,7 @@ def _number(params, fields, key):
     maximum = field["max"]
     if not raw.isascii() or not raw.isdecimal():
         raise CommandRefusedError(f"Enter a whole number from 0 to {maximum}.")
-    if len(raw) > 3 or int(raw) > maximum:
+    if len(raw) > 4 or int(raw) > maximum:
         raise CommandRefusedError(f"Choose a value from 0 to {maximum}.")
     return int(raw)
 
@@ -141,12 +169,12 @@ def _reading(field, low, high):
 class LumensPC193Driver(BaseDriver):
     DRIVER_INFO = {
         "id": "lumens_pc193",
-        "name": "Lumens PC193 Document Camera",
+        "name": "Lumens PC193 / DC193 Document Camera",
         "manufacturer": "Lumens",
         "category": "camera",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "author": "OpenAVC",
-        "description": "Control a Lumens PC193 V01 classroom document camera over RS-232. Frame and "
+        "description": "Control Lumens PC193 V01 and DC193 document cameras over RS-232. Frame and "
         "focus a page, freeze the image, select the lights or switch to a computer. "
         "Read back lens position, brightness, sound levels and power.",
         "source_url": "https://www.mylumens.com/Download/DC193_PC193_PS752-RS-232-Command-Set.zip",
@@ -158,6 +186,7 @@ class LumensPC193Driver(BaseDriver):
             "education",
             "rs232",
             "pc193",
+            "dc193",
             "ladibug",
         ],
         "verified": False,
@@ -171,23 +200,32 @@ class LumensPC193Driver(BaseDriver):
                 "confidence": "untested",
                 "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > "
                 "Advanced > Firmware Version. Tested in simulation.",
-            }
+            },
+            {
+                "manufacturer": "Lumens",
+                "models": ["DC193"],
+                "confidence": "untested",
+                "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). "
+                "Select the camera revision and video output to match the lens range. Tested in simulation.",
+            },
         ],
         "protocols": ["lumens_rs093"],
         "transport": "serial",
         "delimiter": "",
         "help": {
-            "overview": "Control the PC193 V01 through the EXTENDER connector. Power and image "
+            "overview": "Connect the document camera through its EXTENDER port. Power and image "
             "settings update after changes and on each poll. Source, orientation, "
             "mask and image mode show the last command the camera accepted.",
-            "setup": "1. Check the V01 label and DGH firmware under Menu > Setting > Advanced. "
-            "Use the Lumens EXTENDER to RS-232 adapter. Cross pins 2 and 3 between the "
+            "setup": "1. Check Menu > Setting > Advanced > Firmware Version on the camera. "
+            "Choose DC193 for DGC firmware. For DGH firmware, choose DC193 V01 or PC193 V01 "
+            "to match the camera label. Match Video output to the DIP switches for the full zoom range.\n\n"
+            "2. Use the Lumens DC-A16 adapter on the EXTENDER port. Cross pins 2 and 3 between the "
             "two DB9 connectors and connect pin 5 to pin 5.\n"
             "\n"
-            "2. Select the serial port or a supported serial bridge, set to 9600 baud, "
+            "3. Select the serial port or a supported serial bridge, set to 9600 baud, "
             "8 data bits, no parity and 1 stop bit. USB video is separate.\n"
             "\n"
-            "3. Check Power and Ready for commands. Try Auto tune and Freeze image. "
+            "4. Check Power and Ready for commands. Try Auto tune and Freeze image. "
             "Pair each continuous lens button with its Stop command on release.",
             "connection": "If the camera is silent, check power, the adapter, crossover wiring "
             "and 9600 8N1. Direct USB serial adapters are unverified on Windows, "
@@ -201,6 +239,8 @@ class LumensPC193Driver(BaseDriver):
             "bytesize": 8,
             "stopbits": 1,
             "poll_interval": 5,
+            "model": "PC193 V01 (DGH)",
+            "output_format": "Unspecified",
         },
         "config_schema": {
             "port": {
@@ -210,11 +250,35 @@ class LumensPC193Driver(BaseDriver):
                 "description": "Serial port connected to the Lumens adapter, such "
                 "as COM3 or /dev/ttyUSB0.",
             },
+            "model": {
+                "type": "enum",
+                "label": "Camera model and firmware",
+                "default": "PC193 V01 (DGH)",
+                "values": ["PC193 V01 (DGH)", "DC193 V01 (DGH)", "DC193 (DGC)"],
+                "description": "Check the firmware prefix on the camera under Menu > Setting > Advanced. "
+                "The original DC193 uses a longer zoom and focus range.",
+            },
+            "output_format": {
+                "type": "enum",
+                "label": "Video output",
+                "default": "Unspecified",
+                "values": [
+                    "Unspecified",
+                    "XGA",
+                    "SXGA",
+                    "WXGA",
+                    "1080p",
+                    "NTSC",
+                    "PAL",
+                ],
+                "description": "Match the camera's DIP switches. This sets the zoom range in OpenAVC. "
+                "Leave Unspecified to limit direct moves to positions supported at every resolution.",
+            },
             "baudrate": {
                 "type": "integer",
                 "default": 9600,
                 "label": "Baud rate",
-                "description": "Use 9600 for the PC193.",
+                "description": "Use 9600 for both camera models.",
             },
             "poll_interval": {
                 "type": "integer",
@@ -254,11 +318,11 @@ class LumensPC193Driver(BaseDriver):
             },
             "zoom": {
                 "type": "integer",
-                "label": "Optical and pixel zoom",
+                "label": "Zoom position",
                 "control": True,
-                "help": "The upper limit depends on the video output resolution.",
+                "help": "Optical zoom on the original DC193. V01 cameras include pixel zoom. The limit depends on the video output.",
                 "min": 0,
-                "max": 879,
+                "max": 1216,
                 "step": 1,
             },
             "focus": {
@@ -266,7 +330,7 @@ class LumensPC193Driver(BaseDriver):
                 "label": "Focus position",
                 "control": True,
                 "min": 0,
-                "max": 536,
+                "max": 632,
                 "step": 1,
             },
             "digital_zoom": {
@@ -280,9 +344,9 @@ class LumensPC193Driver(BaseDriver):
             "total_zoom": {
                 "type": "integer",
                 "label": "Combined zoom",
-                "help": "Optical, pixel and digital zoom together.",
+                "help": "Zoom position including digital zoom.",
                 "min": 0,
-                "max": 924,
+                "max": 1261,
                 "step": 1,
             },
             "brightness": {
@@ -418,15 +482,15 @@ class LumensPC193Driver(BaseDriver):
             },
             "set_zoom": {
                 "label": "Set zoom",
-                "help": "Set the optical and pixel position without autofocus. The "
-                "range up to 864 works across output resolutions.",
+                "help": "Move to a zoom position without autofocus. With Video output unspecified, "
+                "the maximum is 1201 for the original DC193 and 864 for V01 cameras.",
                 "params": {
                     "position": {
                         "type": "integer",
                         "label": "Position",
                         "required": True,
                         "min": 0,
-                        "max": 864,
+                        "max": 1216,
                     }
                 },
                 "sets": {"zoom": "{position}"},
@@ -462,14 +526,14 @@ class LumensPC193Driver(BaseDriver):
             "focus_stop": {"label": "Focus stop", "help": "Stop manual focus."},
             "set_focus": {
                 "label": "Set focus",
-                "help": "Move the lens to a specific focus position.",
+                "help": "Set a focus position up to 632 on the original DC193 or 536 on V01 cameras.",
                 "params": {
                     "position": {
                         "type": "integer",
                         "label": "Position",
                         "required": True,
                         "min": 0,
-                        "max": 536,
+                        "max": 632,
                     },
                     "speed": {
                         "type": "integer",
@@ -710,6 +774,7 @@ class LumensPC193Driver(BaseDriver):
 
     def __init__(self, device_id, config, state, events):
         super().__init__(device_id, config, state, events)
+        self.DRIVER_INFO = _lens_info(type(self).DRIVER_INFO, self.config)
         self._wire = asyncio.Lock()
         self._pending = None
         self._online = False
@@ -735,7 +800,7 @@ class LumensPC193Driver(BaseDriver):
         if self._pending:
             future = self._pending[1]
             if not future.done():
-                future.set_exception(ConnectionError("The PC193 disconnected."))
+                future.set_exception(ConnectionError("The camera disconnected."))
         task, self._tracking = self._tracking, None
         if task and task is not asyncio.current_task():
             task.cancel()
@@ -754,13 +819,13 @@ class LumensPC193Driver(BaseDriver):
         self._online = False
         self._force_disconnect(
             "no_response",
-            "No PC193 reply. Check the EXTENDER adapter, crossed serial cable and 9600 8N1.",
+            "No camera reply. Check the EXTENDER adapter, crossed serial cable and 9600 8N1.",
         )
 
     async def _exchange(self, code, *args):
         async with self._wire:
             if not self._online or not self.transport:
-                raise ConnectionError("The PC193 is disconnected.")
+                raise ConnectionError("The camera is disconnected.")
             data = await self._request(code, args)
             self._apply(data)
 
@@ -773,7 +838,7 @@ class LumensPC193Driver(BaseDriver):
         except TimeoutError as exc:
             self._lost_reply()
             raise ConnectionError(
-                "No PC193 reply. Check the serial port and 9600 8N1."
+                "No camera reply. Check the serial port and 9600 8N1."
             ) from exc
         except asyncio.CancelledError:
             if self._online and self.connected:
@@ -795,7 +860,7 @@ class LumensPC193Driver(BaseDriver):
             self._refusal(result)
         if code == _STATUS:
             if p1 > 1 or p2 > 1:
-                raise CommandRefusedError("Invalid PC193 power or readiness reply.")
+                raise CommandRefusedError("Invalid camera power or readiness reply.")
             self.set_state("ready", bool(p1))
             self.set_state("power", bool(p2))
         else:
@@ -803,9 +868,9 @@ class LumensPC193Driver(BaseDriver):
 
     def _refusal(self, result):
         messages = {
-            1: "The PC193 rejected the command. Check the value and camera settings.",
-            2: "The PC193 is busy or does not support this command.",
-            3: "The PC193 returned an unknown command status.",
+            1: "The camera rejected the command. Check the value and camera settings.",
+            2: "The camera is busy or does not support this command.",
+            3: "The camera returned an unknown command status.",
         }
         raise CommandRefusedError(messages[result])
 
@@ -895,7 +960,7 @@ class LumensPC193Driver(BaseDriver):
             return _LEVELS[command], _number(params, fields, "level")
         if command in ("set_zoom", "set_focus", "focus_near", "focus_far"):
             return _lens_command(command, params, fields)
-        raise CommandRefusedError("Unknown PC193 command.")
+        raise CommandRefusedError("Unknown camera command.")
 
     async def _after(self, code):
         if code == 0xB1:
@@ -911,7 +976,7 @@ class LumensPC193Driver(BaseDriver):
     async def _read_info(self):
         await self._exchange(_STATUS)
         if not self._ready():
-            raise CommandRefusedError("Turn the PC193 on and wait until it is ready.")
+            raise CommandRefusedError("Turn the camera on and wait until it is ready.")
         for code in _VERSIONS:
             await self._exchange(code)
 

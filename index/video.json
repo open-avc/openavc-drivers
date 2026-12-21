@@ -1299,7 +1299,7 @@
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, change layouts and check BYOD extender status.",
@@ -1307,8 +1307,8 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "38c5ac1b75c963659ae015bb4035f78ce9babd85d406a21fb97696bdb93d5113",
-        "video/yealink_roomconnect_sim.py": "f007db39967dd22ef3cd812634628630e366c3323fe7769164f8d9c9f6b6b334"
+        "video/yealink_roomconnect.py": "70f2806989821d44f34010f72c6fc428fdb06cd4c6658101a3a31a125d6f4da0",
+        "video/yealink_roomconnect_sim.py": "d7633d89ef37d021c03757232cd926ab352654dd60249f608f5abcf13b726794"
       },
       "ports": [
         6024,

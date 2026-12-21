@@ -13,6 +13,7 @@ import json
 import math
 import re
 import time
+from collections import Counter
 
 from openavc.drivers.base import BaseDriver, ConnectionFaultError
 
@@ -155,9 +156,28 @@ def _check_target(body, response):
         raise Refused("RoomConnect replied for a different device.")
 
 
+def _confirm_write(command, sent, reply):
+    # Socket echoes a write. A matching verb alone cannot tell a move from
+    # its stop, or one camera's preset from another's.
+    for key, expected in sent.items():
+        actual = reply.get(key)
+        if not _confirmed_value(expected, actual):
+            raise Refused(f"RoomConnect did not confirm {command} ({key}).")
+
+
+def _confirmed_value(expected, actual):
+    if isinstance(expected, dict):
+        return isinstance(actual, dict) and all(
+            _confirmed_value(value, actual.get(key)) for key, value in expected.items()
+        )
+    if isinstance(expected, str):
+        return expected == _text(actual)
+    return not isinstance(actual, bool) and actual == expected
+
+
 def _socket_result(line, command):
     prefix, opening, payload = line.partition("{")
-    if prefix.strip() != command or not opening:
+    if " ".join(prefix.split()) != command or not opening:
         raise Refused(f"RoomConnect did not confirm {command}.")
     try:
         data = json.loads(opening + payload)
@@ -188,6 +208,8 @@ def _choices(param):
 
 def _check_param(key, param, params):
     if key not in params:
+        if not param.get("required"):
+            return
         raise ValueError(f"Select {param['label']}.")
     if param["type"] == "enum" and params[key] not in _choices(param):
         raise ValueError(f"Choose a listed value for {param['label']}.")
@@ -202,6 +224,15 @@ def _audio_reading(op, data):
     if value not in ("available", "in_use", "disconnected", "unknown"):
         raise Refused("Unknown BYOD extender response.")
     return "byod_status", value
+
+
+def _inset_options(params):
+    options = {"small-screen-position": params["corner"], "small-screen-size": params["size"]}
+    for key, field in (("main_view", "main-screen-type"), ("inset_view", "second-screen-type")):
+        view = params.get(key, "unchanged")
+        if view != "unchanged":
+            options[field] = view
+    return options
 
 
 def _camera_mode(model, mode):
@@ -231,6 +262,13 @@ def _inventory(data):
     return {_sn(d.get("serialnumber")): d for d in devices if isinstance(d, dict) and d.get("serialnumber")}
 
 
+def _distinguish_cameras(cameras):
+    counts = Counter(c["name"].casefold() for c in cameras.values())
+    for serial, camera in cameras.items():
+        if counts[camera["name"].casefold()] > 1:
+            camera["name"] = f"{camera['name']} ({serial})"
+
+
 def _identity(serial, device):
     return {
         "model": _text(device.get("model")),
@@ -258,7 +296,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
@@ -764,8 +802,31 @@ class YealinkRoomConnectDriver(BaseDriver):
                     "size": {
                         "type": "enum",
                         "label": "Inset size",
-                        "values": ["one-fourth", "one-ninth"],
+                        "values": [
+                            {"value": "one-fourth", "label": "One quarter"},
+                            {"value": "one-ninth", "label": "One ninth"},
+                        ],
                         "required": True,
+                    },
+                    "main_view": {
+                        "type": "enum",
+                        "label": "Main view",
+                        "default": "unchanged",
+                        "values": [
+                            {"value": "unchanged", "label": "Use camera settings"},
+                            {"value": "panorama", "label": "Panorama"},
+                            {"value": "close-up", "label": "Close-up"},
+                        ],
+                    },
+                    "inset_view": {
+                        "type": "enum",
+                        "label": "Inset view",
+                        "default": "unchanged",
+                        "values": [
+                            {"value": "unchanged", "label": "Use camera settings"},
+                            {"value": "panorama", "label": "Panorama"},
+                            {"value": "auto-frame", "label": "Auto framing"},
+                        ],
                     },
                 },
             },
@@ -911,18 +972,21 @@ class YealinkRoomConnectDriver(BaseDriver):
             raise ConnectionError("RoomConnect is disconnected.")
         method, path, command = _API[operation]
         if self._socket:
-            response = await self._socket_command(command, body)
+            response = await self._socket_command(command, body, method)
         else:
             response = await self._with_token(method, path, body)
         _check_target(body, response)
         return response
 
-    async def _socket_command(self, command, body):
+    async def _socket_command(self, command, body, method):
         if body:
             command_line = command + " " + json.dumps(body, separators=(",", ":"))
         else:
             command_line = command
-        return _socket_result(await self._line(command_line), command)
+        response = _socket_result(await self._line(command_line), command)
+        if method == "POST":
+            _confirm_write(command, body, response)
+        return response
 
     async def _with_token(self, method, path, body):
         try:
@@ -974,13 +1038,14 @@ class YealinkRoomConnectDriver(BaseDriver):
             inventory, self._initial_inventory = self._initial_inventory, None
             if inventory is None:
                 inventory = _inventory(await self._request("devices"))
-            self._set_inventory(inventory)
             serials = _serials(await self._request("cameras"))
+            self._set_inventory(inventory)
         cameras = {}
         for sn in serials:
             async with self._io:
                 cameras[sn] = await self._camera_info(sn, notes)
         others = {sn: _identity(sn, d) for sn, d in self._devices.items() if sn not in cameras}
+        _distinguish_cameras(cameras)
         self._roster("camera", cameras)
         self._roster("peripheral", others)
         self._models = {sn: c["model"].upper().replace(" ", "") for sn, c in cameras.items()}
@@ -1020,9 +1085,15 @@ class YealinkRoomConnectDriver(BaseDriver):
                 notes.append(f"{sn or op}: {exc}")
 
     async def poll(self):
+        await self._read_all(manual=False)
+
+    async def _read_all(self, *, manual):
         async with self._sync:
             notes = []
-            if time.monotonic() >= self._refresh_at:
+            if manual:
+                self._refresh_at = 0.0
+                await self._refresh(notes)
+            elif time.monotonic() >= self._refresh_at:
                 try:
                     await self._refresh(notes)
                 except Refused as exc:
@@ -1080,7 +1151,7 @@ class YealinkRoomConnectDriver(BaseDriver):
             layout = {
                 "type": "pip",
                 "sn": inset,
-                "pip-param": {"small-screen-position": params["corner"], "small-screen-size": params["size"]},
+                "pip-param": _inset_options(params),
             }
         await self._request("set_layout", layout)
         await self._request("place_camera", {"sn": main, "position": 0})
@@ -1126,8 +1197,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         self._validate(command, params)
         try:
             if command == "refresh":
-                self._refresh_at = 0.0
-                return await self.poll()
+                return await self._read_all(manual=True)
             async with self._io:
                 return await self._execute(command, params)
         except Refused as exc:

@@ -1,7 +1,8 @@
 """RoomConnect with two USB cameras and an MVC-BYOD-Extender.
 
 Choose the control API in the device settings. HTTPS sessions can be
-expired from the simulator. The Socket prompt is optional. A configured
+expired from the simulator. Socket starts without a prompt when no
+password is configured. Its switch applies at the next connection. A configured
 password must match, and "invalid" always fails.
 """
 
@@ -96,7 +97,9 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
             "last_camera": "",
             "last_action": "",
             "last_preset": "",
-            "socket_auth": True,
+            "socket_auth": False,
+            "main_view": "",
+            "inset_view": "",
         },
         "controls": [
             {"type": "toggle", "key": "mic_muted", "label": "Microphone muted"},
@@ -115,6 +118,8 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
             {"type": "indicator", "key": "last_action", "label": "Last change"},
             {"type": "indicator", "key": "last_preset", "label": "Last preset"},
             {"type": "indicator", "key": "layout", "label": "Layout"},
+            {"type": "indicator", "key": "main_view", "label": "Main view"},
+            {"type": "indicator", "key": "inset_view", "label": "Inset view"},
             {"type": "indicator", "key": "tracking", "label": "Tracking"},
             {"type": "indicator", "key": "room_mode", "label": "Room mode"},
         ],
@@ -126,6 +131,7 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
         self._socket = (cfg.get("transport") or self.SIMULATOR_INFO["transport"]) == "tcp"
         cfg["tls"] = not self._socket
         super().__init__(device_id, cfg)
+        self.set_state("socket_auth", bool(cfg.get("password")))
         self._sessions = 0
         self._token = ""
         self._positions = {
@@ -349,6 +355,9 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
         if path == "camera-layout/type":
             if p["type"] == "pip":
                 self._slots[1] = self._named(p)
+            views = p.get("pip-param", {})
+            self.set_state("main_view", views.get("main-screen-type", ""))
+            self.set_state("inset_view", views.get("second-screen-type", ""))
             self.set_state("layout", p["type"])
         elif path == "camera/multi-camera-tracking-function":
             self.set_state("tracking", p["type"])

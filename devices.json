@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1465,
+    "total_devices": 1466,
     "shards": null
   },
   "devices": [
@@ -17637,6 +17637,18 @@
           "id": "yealink_roomconnect",
           "confidence": "untested",
           "notes": "Windows room PC running Yealink RoomConnect. Connect to the PC for attached peripherals."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "SmartVision 80",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "yealink_smartvision_80",
+          "confidence": "untested",
+          "notes": "Direct camera network control. No hub, serial number or room PC required."
         }
       ]
     },

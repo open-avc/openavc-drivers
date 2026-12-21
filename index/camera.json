@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 22,
+    "total_drivers": 23,
     "shards": null,
     "category": "camera"
   },
@@ -1640,6 +1640,58 @@
           "wolfvision gmbh"
         ]
       }
+    },
+    {
+      "id": "yealink_smartvision_80",
+      "name": "Yealink SmartVision 80",
+      "manufacturer": "Yealink",
+      "category": "camera",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Control the camera directly over the network. Frame a shot, save and recall presets, switch tracking modes and mute the microphone. Read pan, tilt, zoom and mute.",
+      "source_url": "https://support.yealink.com/docs/avhub/socket-api/00e7df4d024f4cbf94d1228dac68474a",
+      "file": "cameras/yealink_smartvision_80.py",
+      "format": "python",
+      "files": {
+        "cameras/yealink_smartvision_80.py": "e25af36c13b5c62c37f1b82df9bf5c8bf6ddd7f6ec0c9f0196a8861653397487",
+        "cameras/yealink_smartvision_80_sim.py": "2a7a674bffdda914e6df7fed53f9d07eefd4cd85062f06202281609617cf2e10"
+      },
+      "ports": [
+        6024,
+        443
+      ],
+      "protocols": [
+        "tcp",
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "smartvision80",
+        "smartvision-80",
+        "ptz",
+        "intellifocus",
+        "auto-framing",
+        "speaker-tracking",
+        "presenter-tracking",
+        "presets",
+        "central-control"
+      ],
+      "help": {
+        "overview": "Choose Manual PTZ before adjusting the shot. Try Nudge for a short step. For a press-and-hold button, send Move or Zoom on press and the matching stop on release. Get position reads the camera coordinates. The camera does not report its current mode or preset number over Central Control.",
+        "setup": "Use the camera\u2019s LAN address and enable Central Control on the camera. Use firmware with Socket and HTTPS support, such as 321.435.0.70. On a trusted network, choose Socket on port 6024 and enter the control password if required. Socket sends the password in plain text. For HTTPS, enable that API and enter the camera\u2019s HTTPS port and admin password. Check the port before using 443. Use Refresh to check the connection without moving the camera. For a camera controlled by an AVHub or a Windows room PC, use the corresponding Yealink AVHub or RoomConnect driver instead."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "SmartVision 80"
+          ],
+          "confidence": "untested",
+          "notes": "Direct camera network control. No hub, serial number or room PC required."
+        }
+      ]
     }
   ]
 }

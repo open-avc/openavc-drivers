@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 173,
+    "total_devices": 174,
     "shards": null,
     "category": "camera"
   },
@@ -2066,6 +2066,18 @@
           "id": "wolfvision_visualizer",
           "confidence": "untested",
           "notes": "WolfProt Visualizer 1.86d. Sources and preset slots are read from the connected camera."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "SmartVision 80",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "yealink_smartvision_80",
+          "confidence": "untested",
+          "notes": "Direct camera network control. No hub, serial number or room PC required."
         }
       ]
     }

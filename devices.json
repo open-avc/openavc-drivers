@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1452,
+    "total_devices": 1453,
     "shards": null
   },
   "devices": [
@@ -7849,6 +7849,18 @@
           "id": "pjlink_class1",
           "confidence": "untested",
           "notes": "PJLink is a JBMIA cross-vendor standard. Any projector advertising PJLink Class 1 (or Class 2) support in its datasheet should work with this driver. Brand-specific drivers (when available) generally expose more \u2014 lamp diagnostics, vendor-specific picture modes, faster polling, extended status \u2014 and should be preferred over PJLink."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Generic",
+      "model": "Any PJLink Class 2 compatible projector",
+      "category": "projector",
+      "drivers": [
+        {
+          "id": "pjlink_class1",
+          "confidence": "untested",
+          "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector."
         }
       ]
     },

@@ -1,32 +1,19 @@
-"""
-PJLink Class 1 Projector — Simulator
-
-Full-featured PJLink Class 1 simulator with:
-  - MD5 authentication (optional, via config["password"])
-  - Power state machine (off → warming → on → cooling → off)
-  - Input switching (rejects when power is off)
-  - AV mute control
-  - Lamp hours tracking
-  - Error status reporting
-  - Device info queries (name, manufacturer, product, class, inputs)
-  - A ``password_changed`` error mode: every command is answered
-    ``PJLINK ERRA``, as when the password is changed on the projector
-
-This is the reference implementation for Python TCP simulators.
-"""
+"""PJLink projector simulator with selectable class, sign-in and UDP feedback."""
 
 import asyncio
 import hashlib
+import re
 import secrets
+from contextvars import ContextVar
 
 from openavc.simulator.tcp_simulator import TCPSimulator
 
 
 class PjlinkClass1Simulator(TCPSimulator):
-
     SIMULATOR_INFO = {
         "driver_id": "pjlink_class1",
-        "name": "PJLink Class 1 Projector Simulator",
+        "name": "PJLink Class 1 and Class 2 Projector Simulator",
+        "push_state": True,
         "category": "projector",
         "transport": "tcp",
         "default_port": 4352,
@@ -34,10 +21,17 @@ class PjlinkClass1Simulator(TCPSimulator):
         "initial_state": {
             "power": "off",
             # PJLink input codes: 1x=RGB, 2x=Video, 3x=Digital, 5x=Network
-            "input": "31",       # 31 = HDMI 1
+            "input": "31",  # 31 = HDMI 1
             "mute_video": False,
             "mute_audio": False,
             "lamp_hours": 450,
+            "filter_hours": 320,
+            "freeze": False,
+            "signal": "1920x1080",
+            "speaker": 20,
+            "microphone": 10,
+            "accessories": True,
+            "link_ready": False,
             "error_status": "000000",
             "projector_name": "PJLink Simulator",
             "manufacturer": "OpenAVC",
@@ -45,12 +39,55 @@ class PjlinkClass1Simulator(TCPSimulator):
         },
         "controls": [
             {"type": "power", "key": "power"},
-            {"type": "select", "key": "input",
-             "options": ["11", "12", "31", "32", "51"],
-             "labels": {"11": "VGA 1", "12": "VGA 2", "31": "HDMI 1", "32": "HDMI 2", "51": "Network"},
-             "label": "Input"},
+            {
+                "type": "select",
+                "key": "input",
+                "options": ["11", "12", "31", "32", "51", "3A", "61"],
+                "labels": {
+                    "11": "VGA 1",
+                    "12": "VGA 2",
+                    "31": "HDMI 1",
+                    "32": "HDMI 2",
+                    "51": "Network",
+                    "3A": "HDBaseT (Class 2)",
+                    "61": "Internal (Class 2)",
+                },
+                "label": "Input",
+            },
             {"type": "toggle", "key": "mute_video", "label": "Video Mute"},
             {"type": "toggle", "key": "mute_audio", "label": "Audio Mute"},
+            {
+                "type": "select",
+                "key": "signal",
+                "label": "Class 2 input signal",
+                "options": ["1920x1080", "3840x2160", "1280x720", "-", "*"],
+                "labels": {"-": "No signal", "*": "Unknown signal"},
+            },
+            {"type": "toggle", "key": "freeze", "label": "Freeze image (Class 2)"},
+            {
+                "type": "toggle",
+                "key": "accessories",
+                "label": "Filter, freeze and audio controls (refresh information after changing)",
+            },
+            {
+                "type": "toggle",
+                "key": "link_ready",
+                "label": "Announce PJLink ready (Class 2)",
+            },
+            {
+                "type": "slider",
+                "key": "filter_hours",
+                "label": "Filter hours",
+                "min": 0,
+                "max": 20000,
+                "step": 1,
+            },
+            {"type": "indicator", "key": "speaker", "label": "Simulated speaker steps"},
+            {
+                "type": "indicator",
+                "key": "microphone",
+                "label": "Simulated microphone steps",
+            },
             {"type": "indicator", "key": "lamp_hours", "label": "Lamp Hours"},
             {"type": "indicator", "key": "error_status", "label": "Error Status"},
         ],
@@ -84,171 +121,246 @@ class PjlinkClass1Simulator(TCPSimulator):
         },
     }
 
-    # PJLink power states: 0=off, 1=on, 2=cooling, 3=warming
-    _POWER_MAP = {"off": 0, "on": 1, "cooling": 2, "warming": 3}
-    _POWER_REV = {0: "off", 1: "on", 2: "cooling", 3: "warming"}
-
-    # Available inputs
-    _AVAILABLE_INPUTS = ["11", "12", "31", "32", "51"]
+    _POWER_MAP = {"off": "0", "on": "1", "cooling": "2", "warming": "3"}
+    _INPUTS = {
+        "11": "VGA 1",
+        "12": "VGA 2",
+        "31": "HDMI 1",
+        "32": "HDMI 2",
+        "51": "Network",
+    }
+    _EXTENDED = {"3A": "HDBaseT", "61": "Internal player"}
+    _CONTROLS = {"FREZ": "freeze", "SVOL": "speaker", "MVOL": "microphone"}
 
     def __init__(self, device_id, config=None):
         super().__init__(device_id, config)
-        self._auth_random = ""
-        self._transition_task: asyncio.Task | None = None
+        self._session = ContextVar("pjlink_login", default=None)
+        self._transition_task = None
         self._warmup_time = 3.0
         self._cooldown_time = 2.0
-
-    async def on_client_connected(self, client_id: str) -> bytes | None:
-        """Send PJLink greeting on connect."""
-        password = self.config.get("password", "")
-        if password:
-            self._auth_random = secrets.token_hex(4)
-            return f"PJLINK 1 {self._auth_random}\r".encode()
-        return b"PJLINK 0\r"
-
-    def handle_command(self, data: bytes) -> bytes | None:
-        cmd = data.decode("ascii", errors="ignore").strip()
-        if not cmd:
-            return None
-
-        # A digest made with the old password no longer matches: the
-        # projector answers the invalid-password reply (spec 5.1, (1-4)).
-        if "password_changed" in self.active_errors:
-            return b"PJLINK ERRA\r"
-
-        # Handle authentication
-        password = self.config.get("password", "")
-        if password:
-            expected = hashlib.md5(
-                (self._auth_random + password).encode()
-            ).hexdigest()
-            if cmd.startswith(expected):
-                cmd = cmd[len(expected):]
-            else:
-                return b"PJLINK ERRA\r"
-
-        if not cmd.startswith("%1"):
-            return None
-
-        body = cmd[2:]
-        if " " in body:
-            code, param = body.split(" ", 1)
-        else:
-            code, param = body, ""
-
-        code = code.upper()
-        response = self._handle_code(code, param)
-
-        if response:
-            return response.encode("ascii") + b"\r"
-        return None
-
-    def _handle_code(self, code: str, param: str) -> str | None:
-        power_int = self._POWER_MAP.get(str(self.state.get("power", "off")), 0)
-
-        # ── Power ──
-        if code == "POWR":
-            if param == "?":
-                return f"%1POWR={power_int}"
-            elif param == "1":
-                if power_int in (0, 2):  # off or cooling
-                    self.set_state("power", "warming")
-                    self._schedule_transition("on", self._warmup_time)
-                return "%1POWR=OK"
-            elif param == "0":
-                if power_int in (1, 3):  # on or warming
-                    self.set_state("power", "cooling")
-                    self._schedule_transition("off", self._cooldown_time)
-                return "%1POWR=OK"
-
-        # ── Input (ERR2 when not on) ──
-        elif code == "INPT":
-            if power_int != 1:
-                return "%1INPT=ERR2"
-            if param == "?":
-                return f"%1INPT={self.state.get('input', '31')}"
-            elif param in self._AVAILABLE_INPUTS:
-                self.set_state("input", param)
-                return "%1INPT=OK"
-            else:
-                return "%1INPT=ERR2"
-
-        # ── AV Mute (ERR2 when not on) ──
-        elif code == "AVMT":
-            if power_int != 1:
-                return "%1AVMT=ERR2"
-            if param == "?":
-                mute_code = self._get_mute_code()
-                return f"%1AVMT={mute_code}"
-            elif param in ("10", "11", "20", "21", "30", "31"):
-                self._set_mute_from_code(param)
-                return "%1AVMT=OK"
-
-        # ── Lamp ──
-        elif code == "LAMP":
-            if param == "?":
-                lamp_on = 1 if power_int == 1 else 0
-                hours = self.state.get("lamp_hours", 0)
-                return f"%1LAMP={hours} {lamp_on}"
-
-        # ── Error Status ──
-        elif code == "ERST":
-            if param == "?":
-                return f"%1ERST={self.state.get('error_status', '000000')}"
-
-        # ── Device Info ──
-        elif code == "NAME":
-            if param == "?":
-                return f"%1NAME={self.state.get('projector_name', 'Simulator')}"
-        elif code == "INF1":
-            if param == "?":
-                return f"%1INF1={self.state.get('manufacturer', 'OpenAVC')}"
-        elif code == "INF2":
-            if param == "?":
-                return f"%1INF2={self.state.get('product_name', 'Virtual')}"
-        elif code == "CLSS":
-            if param == "?":
-                return "%1CLSS=1"
-        elif code == "INST":
-            if param == "?":
-                return f"%1INST={' '.join(self._AVAILABLE_INPUTS)}"
-
-        return f"%1{code}=ERR1"
-
-    def _get_mute_code(self) -> str:
-        mv = self.state.get("mute_video", False)
-        ma = self.state.get("mute_audio", False)
-        if mv and ma:
-            return "31"
-        elif mv:
-            return "11"
-        elif ma:
-            return "21"
-        return "30"
-
-    def _set_mute_from_code(self, code: str) -> None:
-        if code == "11":
-            self.set_state("mute_video", True)
-        elif code == "10":
-            self.set_state("mute_video", False)
-        elif code == "21":
-            self.set_state("mute_audio", True)
-        elif code == "20":
-            self.set_state("mute_audio", False)
-        elif code == "31":
-            self.set_state("mute_video", True)
-            self.set_state("mute_audio", True)
-        elif code == "30":
-            self.set_state("mute_video", False)
-            self.set_state("mute_audio", False)
-
-    def _schedule_transition(self, target: str, delay: float) -> None:
-        if self._transition_task and not self._transition_task.done():
-            self._transition_task.cancel()
-        self._transition_task = asyncio.ensure_future(
-            self._do_transition(target, delay)
+        self._class2 = str(self.config.get("simulated_class", "2")) == "2"
+        self._notifications = self._class2 and self.config.get("notifications", False)
+        self._inputs = (
+            {**self._INPUTS, **self._EXTENDED} if self._class2 else self._INPUTS
         )
 
-    async def _do_transition(self, target: str, delay: float) -> None:
+        if not self._class2:
+            self._class1_controls()
+
+    def _class1_controls(self):
+        keys = {
+            "power",
+            "input",
+            "mute_video",
+            "mute_audio",
+            "lamp_hours",
+            "error_status",
+        }
+        controls = []
+        for control in self.SIMULATOR_INFO["controls"]:
+            if control["key"] == "input":
+                control = dict(control, options=list(self._inputs), labels=self._inputs)
+            if control["key"] in keys:
+                controls.append(control)
+        self.SIMULATOR_INFO = dict(self.SIMULATOR_INFO, controls=controls)
+
+    async def stop(self):
+        if self._transition_task:
+            self._transition_task.cancel()
+            await asyncio.gather(self._transition_task, return_exceptions=True)
+            self._transition_task = None
+        await super().stop()
+
+    async def on_client_connected(self, client_id):
+        if self.config.get("password"):
+            challenge = secrets.token_hex(4)
+            self._session.set(challenge)
+            return f"PJLINK 1 {challenge}\r".encode()
+        self._session.set("")
+        return b"PJLINK 0\r"
+
+    def _authenticated(self, cmd):
+        challenge = self._session.get()
+        password = self.config.get("password", "")
+        if not password:
+            return cmd
+        if not challenge:
+            return ""
+        if len(challenge) == 8:
+            prefix = hashlib.md5((challenge + password).encode("ascii")).hexdigest()
+        else:
+            if not re.match("[0-9a-fA-F]{32}", cmd):
+                return ""
+            nonce = bytes.fromhex(cmd[:32])
+            mixed = bytes(a ^ b for a, b in zip(nonce, bytes.fromhex(challenge)))
+            prefix = (
+                cmd[:32]
+                + hashlib.sha256((mixed.hex() + password).encode("ascii")).hexdigest()
+            )
+        if secrets.compare_digest(prefix, cmd[: len(prefix)]):
+            return cmd[len(prefix) :]
+        return ""
+
+    def handle_command(self, data):
+        cmd = data.decode("ascii", "ignore").strip()
+        if "password_changed" in self.active_errors:
+            return b"PJLINK ERRA\r"
+        if cmd == "PJLINK 2" and self.config.get("password"):
+            challenge = secrets.token_hex(16)
+            self._session.set(challenge)
+            return f"PJLINK 2 {challenge}\r".encode()
+        cmd = self._authenticated(cmd)
+        if not cmd:
+            return b"PJLINK ERRA\r"
+        frame = re.fullmatch(r"(%[12][A-Za-z0-9]{4}) (.+)", cmd)
+        if not frame:
+            return None
+        tag, param = frame[1].upper(), frame[2]
+        result = self._reply(tag, param)
+        return f"{tag}={result}\r".encode("utf-8")
+
+    def _reply(self, tag, param):
+        level, code = tag[1], tag[2:]
+        if level == "2" and not self._class2:
+            return "ERR1"
+        if code in ("INST", "INPT", "INNM"):
+            return self._input(level, code, param)
+        if level == "2":
+            return self._extra(code, param)
+        action = {"POWR": self._power, "AVMT": self._mute}.get(code)
+        if action:
+            return action(param)
+        return self._info(code) if param == "?" else "ERR2"
+
+    def _info(self, code):
+        lamp_on = int(self.get_state("power") == "on")
+        return {
+            "NAME": self.get_state("projector_name"),
+            "INF1": self.get_state("manufacturer"),
+            "INF2": self.get_state("product_name"),
+            "CLSS": "2" if self._class2 else "1",
+            "INFO": "OpenAVC simulator",
+            "ERST": self.get_state("error_status"),
+            "LAMP": f"{self.get_state('lamp_hours')} {lamp_on}",
+        }.get(code, "ERR1")
+
+    def _input(self, level, code, param):
+        inputs = self._INPUTS if level == "1" else self._inputs
+        if code == "INST":
+            return " ".join(inputs) if param == "?" else "ERR2"
+        if code == "INNM":
+            if level == "1":
+                return "ERR1"
+            return inputs.get(param[1:], "ERR2") if param.startswith("?") else "ERR2"
+        if self.get_state("power") != "on":
+            return "ERR3"
+        if param == "?":
+            return self.get_state("input")
+        if param not in inputs:
+            return "ERR2"
+        self.set_state("input", param)
+        return "OK"
+
+    def _extra(self, code, param):
+        if code in self._CONTROLS:
+            return self._control(code, param)
+        if param != "?":
+            return "ERR2"
+        if code == "IRES":
+            return (
+                self.get_state("signal") if self.get_state("power") == "on" else "ERR3"
+            )
+        if code == "FILT":
+            return (
+                str(self.get_state("filter_hours"))
+                if self.get_state("accessories")
+                else "ERR1"
+            )
+        return {
+            "SNUM": "SIM-0002",
+            "SVER": "2.10",
+            "RRES": "1920x1080",
+            "RLMP": "SIM-L1 SIM-L2",
+            "RFIL": "SIM-F1" if self.get_state("accessories") else "",
+        }.get(code, "ERR1")
+
+    def _control(self, code, param):
+        if not self.get_state("accessories"):
+            return "ERR1"
+        if self.get_state("power") != "on":
+            return "ERR3"
+        if code == "FREZ" and param == "?":
+            return str(int(self.get_state("freeze")))
+        if param not in ("0", "1"):
+            return "ERR2"
+        key = self._CONTROLS[code]
+        if code == "FREZ":
+            self.set_state(key, param == "1")
+        else:
+            level = self.get_state(key) + (1 if param == "1" else -1)
+            self.set_state(key, max(0, min(level, 100)))
+        return "OK"
+
+    def _power(self, param):
+        power = self.get_state("power")
+        if param == "?":
+            return self._POWER_MAP[power]
+        if param not in ("0", "1"):
+            return "ERR2"
+        if param == "1" and power in ("off", "cooling"):
+            self.set_state("power", "warming")
+            self._schedule_transition("on", self._warmup_time)
+        elif param == "0" and power in ("on", "warming"):
+            self.set_state("power", "cooling")
+            self.set_state("freeze", False)
+            self._schedule_transition("off", self._cooldown_time)
+        return "OK"
+
+    def _mute(self, param):
+        if self.get_state("power") != "on":
+            return "ERR3"
+        if param == "?":
+            flags = int(self.get_state("mute_video")) + 2 * int(
+                self.get_state("mute_audio")
+            )
+            return ("30", "11", "21", "31")[flags]
+        if param not in ("10", "11", "20", "21", "30", "31"):
+            return "ERR2"
+        if param[0] in ("1", "3"):
+            self.set_state("mute_video", param[1] == "1")
+        if param[0] in ("2", "3"):
+            self.set_state("mute_audio", param[1] == "1")
+        return "OK"
+
+    def set_state(self, key, value):
+        if key == "input" and value not in self._inputs:
+            return
+        old = self.get_state(key)
+        super().set_state(key, value)
+        if self._notifications and old != value:
+            self._notify(key, value)
+
+    def _notify(self, key, value):
+        send = getattr(self, "send_to_listener", None)
+        if not send:
+            return
+        if key == "power":
+            command = "POWR=" + str(int(value in ("on", "warming")))
+        elif key == "error_status":
+            command = f"ERST={value}"
+        elif key == "input":
+            command = f"INPT={value}"
+        elif key == "link_ready" and value:
+            command = "LKUP=02:00:00:00:00:02"
+        else:
+            return
+        send(f"%2{command}\r".encode("ascii"), 4352)
+
+    def _schedule_transition(self, target, delay):
+        if self._transition_task and not self._transition_task.done():
+            self._transition_task.cancel()
+        self._transition_task = asyncio.create_task(self._do_transition(target, delay))
+
+    async def _do_transition(self, target, delay):
         await asyncio.sleep(delay)
         self.set_state("power", target)

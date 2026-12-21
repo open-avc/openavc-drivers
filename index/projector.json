@@ -385,20 +385,20 @@
     },
     {
       "id": "pjlink_class1",
-      "name": "PJLink Class 1 Projector",
+      "name": "PJLink Class 1 and Class 2 Projector",
       "manufacturer": "Generic",
       "category": "projector",
-      "version": "2.7.0",
+      "version": "2.8.0",
       "author": "OpenAVC",
       "transport": "tcp",
-      "description": "Controls any PJLink Class 1 compatible projector.",
-      "source_url": "https://pjlink.jbmia.or.jp/english/",
+      "description": "Control power, inputs and AV mute. On Class 2 projectors, read input names, resolution and service information, freeze video and adjust volume where supported.",
+      "source_url": "https://pjlink.jbmia.or.jp/english/data_cl2/PJLink_5-1.pdf",
       "file": "projectors/pjlink_class1.py",
       "format": "python",
       "files": {
-        "projectors/pjlink_class1.py": "f21cead62beacad99161c4ad5b33c69995d81e5c7ef90925aeff562a285eeab6",
+        "projectors/pjlink_class1.py": "515dfcd7707affb0e11d4948694d1e24f4b267069a8725ba9a49192ccd8ee2f4",
         "projectors/pjlink_class1_discovery.py": "7b15f6239b8c7cec2b313076237e2eff66f951d24998473b1fee397a13732a35",
-        "projectors/pjlink_class1_sim.py": "6adb58362f8a4d72f9301784697598d81a0b73d4922314ea30f7945ef83dcc5e"
+        "projectors/pjlink_class1_sim.py": "4c0cb25299f09e82cd57ce1ef89b0e9ec6e39f76d8e5ba4617a7ef69f21cac22"
       },
       "ports": [
         4352
@@ -415,8 +415,9 @@
         "generic"
       ],
       "help": {
-        "overview": "Universal projector control via the PJLink Class 1 standard. Works with 100+ models from Epson, NEC, Panasonic, Sony, Christie, Hitachi, BenQ, Optoma, Canon, Barco, Fujifilm, and Vivitek. Where a brand has its own dedicated driver in the catalog (Panasonic PT, Sharp NEC, Sony VPL, Epson ES/VP, Barco Pulse), prefer that driver \u2014 it generally exposes more capability than PJLink's universal subset.",
-        "setup": "1. Enable network control on the projector (varies by manufacturer)\n2. Assign a static IP address to the projector\n3. If authentication is enabled, set the PJLink password\n4. Default port is 4352 (PJLink standard)"
+        "overview": "The projector reports its PJLink class on connection. Class 2 adds named inputs, signal and maintenance information. Freeze and speaker or microphone volume depend on the hardware. Class 1 has been tested on equipment. Class 2 controls have been tested in simulation.",
+        "setup": "Enable PJLink and network control in standby. Enter the projector address, TCP port (normally 4352) and its PJLink password if required. Select SHA-256 for projectors set to the newer sign-in method. Read Device Information again after renaming inputs.",
+        "connection": "For live Class 2 alerts, register this controller's IP address as the notification destination on the projector, allow inbound UDP 4352 and enable Receive Notifications. Complete discovery first. While the listener uses this port, discovery still recognizes the TCP greeting but can miss broadcast replies. Keep polling enabled to recover missed changes."
       },
       "compatible_models": [
         {
@@ -426,6 +427,14 @@
           ],
           "confidence": "untested",
           "notes": "PJLink is a JBMIA cross-vendor standard. Any projector advertising PJLink Class 1 (or Class 2) support in its datasheet should work with this driver. Brand-specific drivers (when available) generally expose more \u2014 lamp diagnostics, vendor-specific picture modes, faster polling, extended status \u2014 and should be preferred over PJLink."
+        },
+        {
+          "manufacturer": "Generic",
+          "models": [
+            "Any PJLink Class 2 compatible projector"
+          ],
+          "confidence": "untested",
+          "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector."
         },
         {
           "manufacturer": "Panasonic",

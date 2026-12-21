@@ -1,22 +1,7 @@
-"""
-OpenAVC PJLink Class 1 Driver.
+"""PJLink Class 1 and Class 2 projector control.
 
-Controls any PJLink Class 1 compatible projector (Epson, NEC, Panasonic,
-Sony, Hitachi, Christie, and many others).
-
-Protocol spec: https://pjlink.jbmia.or.jp/english/
-TCP-based text protocol on port 4352.
-Command format: %1<CMD> <param>\r
-Response format: %1<CMD>=<response>\r
-
-Features:
-- Power on/off with warming/cooling state tracking
-- Input selection with auto-discovery (INST)
-- Video/audio mute control
-- Lamp hours monitoring (multi-lamp)
-- Error status monitoring (fan, lamp, temp, cover, filter, other)
-- PJLink authentication (MD5 challenge-response)
-- Device info queries (manufacturer, product, name, class)
+Python handles the session challenge, associates each unnumbered terminal
+name with its query and reconciles UDP changes with TCP status replies.
 """
 
 from __future__ import annotations
@@ -24,6 +9,8 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
+import secrets
 from typing import Any
 
 from openavc.drivers.base import BaseDriver, ConnectionFaultError
@@ -39,37 +26,96 @@ log = get_logger(__name__)
 # What the device card says when the projector refuses the password. PJLink's
 # refusal is "PJLINK ERRA" (spec 1.04, 5.1 (1-4)).
 _REFUSED_MESSAGE = "The projector refused the PJLink password (PJLINK ERRA)."
-_NO_PASSWORD_MESSAGE = (
-    "The projector requires a PJLink password and none is entered."
+_NO_PASSWORD_MESSAGE = "The projector requires a PJLink password and none is entered."
+
+
+_INFO = {
+    "NAME": "projector_name",
+    "INF1": "manufacturer",
+    "INF2": "product_name",
+    "INFO": "other_info",
+    "SNUM": "serial_number",
+    "SVER": "firmware",
+    "RLMP": "replacement_lamp",
+    "RFIL": "replacement_filter",
+}
+_CLASS2_STATIC = ("SNUM", "SVER", "RLMP", "RFIL", "RRES")
+_CLASS2_KEYS = (
+    "serial_number",
+    "firmware",
+    "replacement_lamp",
+    "replacement_filter",
+    "recommended_resolution",
+    "filter_hours",
+    "freeze",
+    "input_resolution",
+    "signal_status",
+    "freeze_supported",
+    "filter_hours_supported",
+    "speaker_volume_supported",
+    "microphone_volume_supported",
+    "notification_mac",
 )
+_SUPPORT = {
+    "FILT": "filter_hours_supported",
+    "FREZ": "freeze_supported",
+    "SVOL": "speaker_volume_supported",
+    "MVOL": "microphone_volume_supported",
+}
+_MUTES = {
+    "mute_video": "11",
+    "unmute_video": "10",
+    "mute_audio": "21",
+    "unmute_audio": "20",
+    "mute_all": "31",
+    "unmute_all": "30",
+}
+_STEPS = {
+    "volume_up": ("SVOL", "1"),
+    "volume_down": ("SVOL", "0"),
+    "mic_volume_up": ("MVOL", "1"),
+    "mic_volume_down": ("MVOL", "0"),
+}
+_ERRORS = {
+    "ERR1": "This function is not supported.",
+    "ERR2": "Check the selected input or value.",
+    "ERR3": "The projector is not ready. Wait for power or input switching to finish.",
+    "ERR4": "The projector reported a fault. Check its error status.",
+}
+
+
+def _sha256_prefix(challenge: str, nonce: str, password: str) -> str:
+    combined = int(challenge, 16) ^ int(nonce, 16)
+    return (
+        nonce + hashlib.sha256(f"{combined:032x}{password}".encode("ascii")).hexdigest()
+    )
 
 
 def _is_input_code(code: str) -> bool:
-    """A PJLink input code: a type digit and an index (1-9, or A-Z on a
-    Class 2 projector)."""
-    return len(code) == 2 and code[0].isdigit() and code[1].isalnum()
+    return re.fullmatch("[1-6][1-9A-Z]", code) is not None
 
 
 class PJLinkDriver(BaseDriver):
-    """PJLink Class 1 projector control driver."""
+    """PJLink projector control with automatic class detection."""
 
     DRIVER_INFO = {
         "id": "pjlink_class1",
-        "name": "PJLink Class 1 Projector",
+        "name": "PJLink Class 1 and Class 2 Projector",
         "manufacturer": "Generic",
         "category": "projector",
-        "version": "2.7.0",
+        "version": "2.8.0",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
-        "description": "Controls any PJLink Class 1 compatible projector.",
-        "source_url": "https://pjlink.jbmia.or.jp/english/",
+        "description": "Control power, inputs and AV mute. On Class 2 projectors, read input names, resolution and service information, freeze video and adjust volume where supported.",
+        "source_url": "https://pjlink.jbmia.or.jp/english/data_cl2/PJLink_5-1.pdf",
         "tags": ["pjlink", "projector", "generic"],
         "verified": True,
         "simulated": True,
         "protocols": ["pjlink"],
         "ports": [4352],
         "transport": "tcp",
+        "push": {"type": "udp_listener", "port": 4352},
         # ``cross_vendor: true`` marks this as the cross-vendor anchor, so
         # vendor-specific projector drivers (sharp_nec_projector,
         # epson_escvp, sony_vpl, panasonic_pt, ...) demote this entry to an
@@ -109,6 +155,12 @@ class PJLinkDriver(BaseDriver):
                     "diagnostics, vendor-specific picture modes, faster polling, "
                     "extended status — and should be preferred over PJLink."
                 ),
+            },
+            {
+                "manufacturer": "Generic",
+                "models": ["Any PJLink Class 2 compatible projector"],
+                "confidence": "untested",
+                "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector.",
             },
             {
                 "manufacturer": "Panasonic",
@@ -298,19 +350,23 @@ class PJLinkDriver(BaseDriver):
         ],
         "help": {
             "overview": (
-                "Universal projector control via the PJLink Class 1 standard. "
-                "Works with 100+ models from Epson, NEC, Panasonic, Sony, Christie, "
-                "Hitachi, BenQ, Optoma, Canon, Barco, Fujifilm, and Vivitek. Where "
-                "a brand has its own dedicated driver in the catalog (Panasonic PT, "
-                "Sharp NEC, Sony VPL, Epson ES/VP, Barco Pulse), prefer that driver "
-                "— it generally exposes more capability than PJLink's universal "
-                "subset."
+                "The projector reports its PJLink class on connection. Class 2 adds "
+                "named inputs, signal and maintenance information. Freeze and speaker "
+                "or microphone volume depend on the hardware. Class 1 has been tested "
+                "on equipment. Class 2 controls have been tested in simulation."
             ),
             "setup": (
-                "1. Enable network control on the projector (varies by manufacturer)\n"
-                "2. Assign a static IP address to the projector\n"
-                "3. If authentication is enabled, set the PJLink password\n"
-                "4. Default port is 4352 (PJLink standard)"
+                "Enable PJLink and network control in standby. Enter the projector address, "
+                "TCP port (normally 4352) and its PJLink password if required. Select SHA-256 "
+                "for projectors set to the newer sign-in method. Read Device Information "
+                "again after renaming inputs."
+            ),
+            "connection": (
+                "For live Class 2 alerts, register this controller's IP address as the "
+                "notification destination on the projector, allow inbound UDP 4352 and "
+                "enable Receive Notifications. Complete discovery first. While the listener "
+                "uses this port, discovery still recognizes the TCP greeting but can miss "
+                "broadcast replies. Keep polling enabled to recover missed changes."
             ),
         },
         "default_config": {
@@ -318,6 +374,9 @@ class PJLinkDriver(BaseDriver):
             "port": 4352,
             "password": "",
             "poll_interval": 15,
+            "authentication": "MD5",
+            "notifications": False,
+            "simulated_class": "2",
         },
         "config_schema": {
             "host": {"type": "string", "required": True, "label": "IP Address"},
@@ -328,11 +387,33 @@ class PJLinkDriver(BaseDriver):
                 "label": "Password",
                 "secret": True,
             },
+            "authentication": {
+                "type": "enum",
+                "default": "MD5",
+                "label": "PJLink Password Method",
+                "values": ["MD5", "SHA-256"],
+                "description": "Match the projector's PJLink security setting. SHA-256 requires a compatible projector and password. Older projects keep MD5.",
+            },
+            "notifications": {
+                "type": "boolean",
+                "default": False,
+                "label": "Receive Notifications",
+                "description": "Class 2 with OpenAVC 0.40.0 or newer. Set the projector to send to this controller on UDP 4352. Turn this off during a broadcast search for other projectors.",
+            },
+            "simulated_class": {
+                "type": "enum",
+                "default": "2",
+                "values": ["1", "2"],
+                "label": "PJLink Class for Simulation",
+                "learned_from": "pjlink_class",
+                "description": "Choose the class to simulate. A connected projector reports its own class.",
+            },
             "poll_interval": {
                 "type": "integer",
                 "default": 15,
                 "min": 0,
                 "label": "Poll Interval (sec)",
+                "description": "Zero keeps manual refresh, connection checks and enabled notifications. Other changes are read on request.",
             },
         },
         "state_variables": {
@@ -340,10 +421,13 @@ class PJLinkDriver(BaseDriver):
                 "type": "enum",
                 "values": ["off", "on", "warming", "cooling"],
                 "label": "Power State",
+                "control": True,
+                "cloud_priority": "high",
             },
             "input": {
                 "type": "string",
                 "label": "Input",
+                "control": True,
             },
             "available_inputs": {
                 "type": "string",
@@ -358,26 +442,77 @@ class PJLinkDriver(BaseDriver):
                     "Input dropdown."
                 ),
             },
-            "mute_video": {"type": "boolean", "label": "Video Mute"},
-            "mute_audio": {"type": "boolean", "label": "Audio Mute"},
-            "lamp_hours": {"type": "integer", "label": "Lamp Hours"},
-            "lamp_count": {"type": "integer", "label": "Number of Lamps"},
+            "mute_video": {"type": "boolean", "label": "Video Mute", "control": True},
+            "mute_audio": {"type": "boolean", "label": "Audio Mute", "control": True},
+            "lamp_hours": {
+                "type": "integer",
+                "label": "Lamp Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp_count": {
+                "type": "integer",
+                "label": "Number of Lamps",
+                "min": 0,
+                "max": 8,
+            },
             # Per-lamp hours. PJLink's LAMP reply carries up to 8 lamp/hour
             # pairs, and the parser writes one key per pair, so all eight are
             # declared even though most projectors report one. lamp_hours
             # above stays the first lamp's hours, which is what it has always
             # been. A single-lamp projector leaves lamp2..8 at 0.
-            "lamp1_hours": {"type": "integer", "label": "Lamp 1 Hours"},
-            "lamp2_hours": {"type": "integer", "label": "Lamp 2 Hours"},
-            "lamp3_hours": {"type": "integer", "label": "Lamp 3 Hours"},
-            "lamp4_hours": {"type": "integer", "label": "Lamp 4 Hours"},
-            "lamp5_hours": {"type": "integer", "label": "Lamp 5 Hours"},
-            "lamp6_hours": {"type": "integer", "label": "Lamp 6 Hours"},
-            "lamp7_hours": {"type": "integer", "label": "Lamp 7 Hours"},
-            "lamp8_hours": {"type": "integer", "label": "Lamp 8 Hours"},
+            "lamp1_hours": {
+                "type": "integer",
+                "label": "Lamp 1 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp2_hours": {
+                "type": "integer",
+                "label": "Lamp 2 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp3_hours": {
+                "type": "integer",
+                "label": "Lamp 3 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp4_hours": {
+                "type": "integer",
+                "label": "Lamp 4 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp5_hours": {
+                "type": "integer",
+                "label": "Lamp 5 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp6_hours": {
+                "type": "integer",
+                "label": "Lamp 6 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp7_hours": {
+                "type": "integer",
+                "label": "Lamp 7 Hours",
+                "unit": "h",
+                "min": 0,
+            },
+            "lamp8_hours": {
+                "type": "integer",
+                "label": "Lamp 8 Hours",
+                "unit": "h",
+                "min": 0,
+            },
             "error_status": {
                 "type": "string",
                 "label": "Error Status",
+                "cloud_priority": "high",
             },
             "error_fan": {
                 "type": "enum",
@@ -409,81 +544,184 @@ class PJLinkDriver(BaseDriver):
                 "values": ["ok", "warning", "error"],
                 "label": "Other Error Status",
             },
+            "input_name": {
+                "type": "string",
+                "label": "Input Terminal Name",
+                "help": "The projector's label, or the stable Input name when no label is reported.",
+            },
+            "input_resolution": {
+                "type": "string",
+                "label": "Input Resolution",
+                "help": "Current width and height in pixels when the projector recognizes the signal.",
+            },
+            "signal_status": {
+                "type": "enum",
+                "label": "Input Signal",
+                "cloud_priority": "high",
+                "values": ["Present", "No signal", "Unknown signal"],
+            },
+            "recommended_resolution": {
+                "type": "string",
+                "label": "Recommended Resolution",
+            },
+            "filter_hours": {
+                "type": "integer",
+                "min": 0,
+                "max": 99999,
+                "unit": "h",
+                "label": "Filter Hours",
+                "cloud_priority": "low",
+                "help": "Some projectors return zero when they do not track filter hours.",
+            },
+            "replacement_lamp": {"type": "string", "label": "Replacement Lamp Models"},
+            "replacement_filter": {
+                "type": "string",
+                "label": "Replacement Filter Models",
+            },
+            "serial_number": {"type": "string", "label": "Serial Number"},
+            "firmware": {"type": "string", "label": "Software Version"},
+            "other_info": {"type": "string", "label": "Additional Device Information"},
+            "freeze": {"type": "boolean", "label": "Image Frozen", "control": True},
+            "freeze_supported": {"type": "boolean", "label": "Freeze Supported"},
+            "filter_hours_supported": {
+                "type": "boolean",
+                "label": "Filter Hours Supported",
+            },
+            "speaker_volume_supported": {
+                "type": "boolean",
+                "label": "Speaker Volume Supported",
+                "help": "The projector reports support on the first adjustment.",
+            },
+            "microphone_volume_supported": {
+                "type": "boolean",
+                "label": "Microphone Volume Supported",
+                "help": "The projector reports support on the first adjustment.",
+            },
+            "notification_mac": {"type": "string", "label": "Last Link-Up MAC Address"},
             "projector_name": {"type": "string", "label": "Projector Name"},
             "manufacturer": {"type": "string", "label": "Manufacturer"},
             "product_name": {"type": "string", "label": "Product Name"},
             "pjlink_class": {"type": "string", "label": "PJLink Class"},
         },
         "commands": {
+            "read_info": {
+                "label": "Read Device Information",
+                "query_for": "pjlink_class",
+                "help": "Refresh identity, class, available inputs, terminal names and replacement parts.",
+            },
+            "freeze": {
+                "label": "Freeze Image",
+                "sets": {"freeze": True},
+                "help": "Class 2. Hold the current picture on a projector that supports freeze.",
+            },
+            "unfreeze": {
+                "label": "Unfreeze Image",
+                "sets": {"freeze": False},
+                "help": "Class 2. Resume the live picture.",
+            },
+            "volume_up": {
+                "label": "Speaker Volume Up",
+                "help": "Class 2. Raise the speaker by one step.",
+            },
+            "volume_down": {
+                "label": "Speaker Volume Down",
+                "help": "Class 2. Lower the speaker by one step.",
+            },
+            "mic_volume_up": {
+                "label": "Microphone Volume Up",
+                "help": "Class 2. Raise the microphone by one step.",
+            },
+            "mic_volume_down": {
+                "label": "Microphone Volume Down",
+                "help": "Class 2. Lower the microphone by one step.",
+            },
             "power_on": {
+                "sets": {"power": "on"},
                 "label": "Power On",
                 "params": {},
-                "help": "Turn on the projector. Enters warming state for 30-60 seconds.",
+                "help": "Turn on the projector and follow its reported warm-up state.",
             },
             "power_off": {
+                "sets": {"power": "off"},
                 "label": "Power Off",
                 "params": {},
                 "help": "Turn off the projector. Enters cooling state before fully powering down.",
             },
             "set_input": {
                 "label": "Set Input",
+                "sets": {"input": "{input}"},
                 "params": {
                     "input": {
                         "type": "string",
                         "required": True,
                         "options_state": "input_options",
                         "help": (
-                            "Input source name (e.g. digital1, hdmi1, rgb2) "
-                            "or PJLink code (e.g. 31, 11). The dropdown lists "
-                            "the inputs the projector reported via INST, by "
-                            "the names the Input reading uses; you can still "
-                            "type any value."
+                            "Choose a terminal or enter a name such as digital1, "
+                            "an alias such as hdmi1 or a code such as 31. Labels "
+                            "from Class 2 projectors keep the same Input values."
                         ),
                     }
                 },
                 "help": "Switch the projector's active input source.",
             },
             "mute_video": {
+                "sets": {"mute_video": True},
                 "label": "Video Mute On",
                 "params": {},
                 "help": "Blank the projected image (lamp stays on).",
             },
             "unmute_video": {
+                "sets": {"mute_video": False},
                 "label": "Video Mute Off",
                 "params": {},
                 "help": "Restore the projected image.",
             },
             "mute_audio": {
+                "sets": {"mute_audio": True},
                 "label": "Audio Mute On",
                 "params": {},
                 "help": "Mute the projector's built-in speaker.",
             },
             "unmute_audio": {
+                "sets": {"mute_audio": False},
                 "label": "Audio Mute Off",
                 "params": {},
                 "help": "Unmute the projector's built-in speaker.",
             },
             "mute_all": {
+                "sets": {"mute_audio": True, "mute_video": True},
                 "label": "AV Mute On",
                 "params": {},
                 "help": "Mute both audio and video.",
             },
             "unmute_all": {
+                "sets": {"mute_audio": False, "mute_video": False},
                 "label": "AV Mute Off",
                 "params": {},
                 "help": "Unmute both audio and video.",
             },
             "refresh": {
                 "label": "Refresh Status",
+                "query_for": "power",
                 "params": {},
                 "help": "Query all status from the projector immediately.",
             },
         },
-        # High-use one-tap controls. (No device_settings: PJLink Class 1 exposes
-        # only operational commands + read-only status — there is no persisted,
-        # device-reported writable value to model as a setting.)
+        "actions": [
+            {"id": "refresh"},
+            {"id": "read_info"},
+            {"id": "power_on"},
+            {"id": "power_off"},
+            {"id": "mute_video"},
+            {"id": "unmute_video"},
+            {"id": "freeze"},
+            {"id": "unfreeze"},
+        ],
         "quick_actions": [
-            "power_on", "power_off", "mute_video", "unmute_video",
+            "power_on",
+            "power_off",
+            "mute_video",
+            "unmute_video",
         ],
     }
 
@@ -491,39 +729,82 @@ class PJLinkDriver(BaseDriver):
     # Type 1x = RGB, 2x = VIDEO, 3x = DIGITAL, 4x = STORAGE, 5x = NETWORK
     INPUT_MAP = {
         # RGB / VGA
-        "rgb1": "11", "rgb2": "12", "rgb3": "13",
-        "vga1": "11", "vga2": "12",
+        "rgb1": "11",
+        "rgb2": "12",
+        "rgb3": "13",
+        "vga1": "11",
+        "vga2": "12",
         # Video (composite, S-Video)
-        "video1": "21", "video2": "22", "video3": "23",
-        "composite": "21", "svideo": "22",
+        "video1": "21",
+        "video2": "22",
+        "video3": "23",
+        "composite": "21",
+        "svideo": "22",
         # Digital (HDMI, DVI)
-        "digital1": "31", "digital2": "32", "digital3": "33",
-        "hdmi1": "31", "hdmi2": "32", "hdmi3": "33",
+        "digital1": "31",
+        "digital2": "32",
+        "digital3": "33",
+        "hdmi1": "31",
+        "hdmi2": "32",
+        "hdmi3": "33",
         "dvi": "31",
         # Storage (USB, internal)
-        "storage1": "41", "storage2": "42",
+        "storage1": "41",
+        "storage2": "42",
         "usb": "41",
         # Network
-        "network": "51", "network1": "51", "network2": "52",
+        "network": "51",
+        "network1": "51",
+        "network2": "52",
     }
 
     # Reverse mapping: PJLink code -> canonical friendly name
     INPUT_REVERSE = {
-        "11": "rgb1", "12": "rgb2", "13": "rgb3",
-        "14": "rgb4", "15": "rgb5", "16": "rgb6",
-        "17": "rgb7", "18": "rgb8", "19": "rgb9",
-        "21": "video1", "22": "video2", "23": "video3",
-        "24": "video4", "25": "video5", "26": "video6",
-        "27": "video7", "28": "video8", "29": "video9",
-        "31": "digital1", "32": "digital2", "33": "digital3",
-        "34": "digital4", "35": "digital5", "36": "digital6",
-        "37": "digital7", "38": "digital8", "39": "digital9",
-        "41": "storage1", "42": "storage2", "43": "storage3",
-        "44": "storage4", "45": "storage5", "46": "storage6",
-        "47": "storage7", "48": "storage8", "49": "storage9",
-        "51": "network1", "52": "network2", "53": "network3",
-        "54": "network4", "55": "network5", "56": "network6",
-        "57": "network7", "58": "network8", "59": "network9",
+        "11": "rgb1",
+        "12": "rgb2",
+        "13": "rgb3",
+        "14": "rgb4",
+        "15": "rgb5",
+        "16": "rgb6",
+        "17": "rgb7",
+        "18": "rgb8",
+        "19": "rgb9",
+        "21": "video1",
+        "22": "video2",
+        "23": "video3",
+        "24": "video4",
+        "25": "video5",
+        "26": "video6",
+        "27": "video7",
+        "28": "video8",
+        "29": "video9",
+        "31": "digital1",
+        "32": "digital2",
+        "33": "digital3",
+        "34": "digital4",
+        "35": "digital5",
+        "36": "digital6",
+        "37": "digital7",
+        "38": "digital8",
+        "39": "digital9",
+        "41": "storage1",
+        "42": "storage2",
+        "43": "storage3",
+        "44": "storage4",
+        "45": "storage5",
+        "46": "storage6",
+        "47": "storage7",
+        "48": "storage8",
+        "49": "storage9",
+        "51": "network1",
+        "52": "network2",
+        "53": "network3",
+        "54": "network4",
+        "55": "network5",
+        "56": "network6",
+        "57": "network7",
+        "58": "network8",
+        "59": "network9",
     }
 
     # Every word Set Input takes: each name the Input reading reports, then
@@ -540,466 +821,590 @@ class PJLinkDriver(BaseDriver):
     ERROR_POSITIONS = ["fan", "lamp", "temp", "cover", "filter", "other"]
     ERROR_LEVELS = {"0": "ok", "1": "warning", "2": "error"}
 
-    def __init__(
-        self,
-        device_id: str,
-        config: dict[str, Any],
-        state,
-        events,
-    ):
-        self._auth_prefix = ""
-        self._greeting_event = asyncio.Event()
-        # Auth verdict: PJLink verifies the MD5 digest on the FIRST command,
-        # not at the greeting, so connect() sends a probe and waits for the
-        # projector to accept it (a %1 reply) or reject it ("PJLINK ERRA").
-        self._auth_required = False
-        self._auth_failed = False
-        self._auth_verdict = asyncio.Event()
-        # True once connect() has finished its initial sync; until then a
-        # refusal is raised from the connect stage that met it.
-        self._session_up = False
-        self._transition_task: asyncio.Task | None = None
+    HEALTH_INTERVAL_S = 18
+    HEALTH_TIMEOUT_S = 7
+    HEALTH_MAX_FAILURES = 2
+    HEALTH_FAULT_MESSAGE = "The projector stopped answering PJLink commands."
+
+    def __init__(self, device_id: str, config: dict[str, Any], state, events):
         super().__init__(device_id, config, state, events)
-
-    async def _pre_connect(self) -> None:
-        # Arm the greeting capture before the transport exists — the
-        # projector speaks first (PJLINK 0 / PJLINK 1 <random>) and
-        # _handle_greeting_line resolves the event from on_data.
-        self._greeting_event.clear()
-        self._auth_verdict.clear()
+        self._wire = asyncio.Lock()
+        self._sync = asyncio.Lock()
+        self._greeting = asyncio.Event()
+        self._challenge = ""
         self._auth_prefix = ""
-        self._auth_required = False
         self._auth_failed = False
         self._session_up = False
-
-    async def _post_connect(self) -> None:
-        # Wait for PJLink greeting (with timeout)
-        try:
-            await asyncio.wait_for(self._greeting_event.wait(), timeout=5.0)
-        except asyncio.TimeoutError:
-            log.warning(
-                f"[{self.device_id}] No PJLink greeting received, proceeding without auth"
-            )
-
-        # PJLink checks auth on the first command, not at the greeting. When the
-        # projector requested auth, send a probe and wait for the verdict so a
-        # bad password fails the connect as auth_failed instead of staying
-        # "connected" while every command is rejected. (No auth requested ->
-        # skip; this path is unchanged.)
-        if self._auth_required:
-            if not self.config.get("password", ""):
-                # A projector greets "PJLINK 1" only when it has a password
-                # saved (spec 5.2), so a blank one cannot pass: send nothing.
-                raise ConnectionFaultError(_NO_PASSWORD_MESSAGE, code="auth_failed")
-            try:
-                await self._send_pjlink("%1POWR ?")
-                await asyncio.wait_for(self._auth_verdict.wait(), timeout=5.0)
-            except asyncio.TimeoutError:
-                log.warning(
-                    f"[{self.device_id}] No PJLink auth verdict within 5s; "
-                    "proceeding"
-                )
-            except ConnectionError:
-                pass
-            if self._auth_failed:
-                raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
-
-    async def _initial_sync(self) -> None:
-        # Query device info (name, manufacturer, product, class, available inputs)
-        await self._query_device_info()
-        if self._auth_failed:
-            # Refused while connect() was still running: fail the connect
-            # here, so the platform's own teardown runs once.
-            raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
-        self._session_up = True
-
-    async def _close_session(self) -> None:
-        # Runs on every teardown path: stop the power-transition monitor and
-        # disarm the auth state so a reconnect waits for a fresh greeting.
-        if self._transition_task and not self._transition_task.done():
-            self._transition_task.cancel()
-            try:
-                await self._transition_task
-            except asyncio.CancelledError:
-                pass
+        self._pending = None
         self._transition_task = None
+        self._notice_task = None
+        self._notices = set()
+        self._class2 = False
+        self._unsupported = set()
+        self._terminals = {}
+        self._active = ""
+        self._needs_info = True
+
+    async def _pre_connect(self):
+        self._greeting.clear()
+        self._challenge = ""
         self._auth_prefix = ""
-        self._auth_required = False
         self._auth_failed = False
         self._session_up = False
+        self._reset_class()
 
-    # --- Internal helpers ---
-
-    async def _send_pjlink(self, cmd: str) -> None:
-        """Send a PJLink command with optional auth prefix."""
-        if self._auth_failed:
-            # The projector refused this connection's digest and ignores
-            # everything after it (spec 5.1 step 5): send nothing more.
-            raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
-        if not self.transport or not self.transport.connected:
-            raise ConnectionError(f"[{self.device_id}] Not connected")
-        full_cmd = f"{self._auth_prefix}{cmd}\r"
-        await self.transport.send(full_cmd.encode("ascii"))
-
-    async def _query_device_info(self) -> None:
-        """Query manufacturer, product, name, class, and available inputs."""
-        try:
-            for cmd in ["%1NAME ?", "%1INF1 ?", "%1INF2 ?", "%1CLSS ?", "%1INST ?"]:
-                await self._send_pjlink(cmd)
-                await asyncio.sleep(0.2)
-        except ConnectionError:
-            log.warning(f"[{self.device_id}] Failed to query device info")
-
-    def _start_transition_monitor(self) -> None:
-        """Start fast polling during power transitions to track warming/cooling."""
-        if self._transition_task and not self._transition_task.done():
-            self._transition_task.cancel()
-
-        async def _monitor():
-            try:
-                # Poll power every 2 seconds for up to 60 seconds
-                for _ in range(30):
-                    await asyncio.sleep(2.0)
-                    power = self.get_state("power")
-                    if power in ("on", "off"):
-                        log.info(
-                            f"[{self.device_id}] Power transition complete: {power}"
-                        )
-                        return
-                    await self._send_pjlink("%1POWR ?")
-                log.warning(
-                    f"[{self.device_id}] Power transition monitor timed out"
-                )
-            except (asyncio.CancelledError, ConnectionError):
-                pass
-
-        self._transition_task = asyncio.create_task(_monitor())
-
-    # --- Command interface ---
-
-    async def send_command(
-        self, command: str, params: dict[str, Any] | None = None
-    ) -> Any:
-        """Send a named command to the projector."""
-        params = params or {}
-
-        match command:
-            case "power_on":
-                self.set_state("power", "warming")
-                await self._send_pjlink("%1POWR 1")
-                await asyncio.sleep(0.1)
-                await self._send_pjlink("%1POWR ?")
-                self._start_transition_monitor()
-            case "power_off":
-                self.set_state("power", "cooling")
-                await self._send_pjlink("%1POWR 0")
-                await asyncio.sleep(0.1)
-                await self._send_pjlink("%1POWR ?")
-                self._start_transition_monitor()
-            case "set_input":
-                input_name = params.get("input", "")
-                input_code = self._input_code(input_name)
-                if _is_input_code(input_code):
-                    await self._send_pjlink(f"%1INPT {input_code}")
-                else:
-                    # Nothing goes out, so the command must not read as sent.
-                    raise CommandRefusedError(
-                        f"'{input_name}' is not an input this projector knows. Use an "
-                        f"input name such as hdmi1, or its two-digit PJLink code."
-                    )
-            case "mute_video":
-                await self._send_pjlink("%1AVMT 11")
-            case "unmute_video":
-                await self._send_pjlink("%1AVMT 10")
-            case "mute_audio":
-                await self._send_pjlink("%1AVMT 21")
-            case "unmute_audio":
-                await self._send_pjlink("%1AVMT 20")
-            case "mute_all":
-                await self._send_pjlink("%1AVMT 31")
-            case "unmute_all":
-                await self._send_pjlink("%1AVMT 30")
-            case "refresh":
-                await self.poll()
-            case _:
-                log.warning(f"[{self.device_id}] Unknown command: {command}")
-
-    # --- Data parsing ---
-
-    async def on_data_received(self, data: bytes) -> None:
-        """Parse PJLink responses and update state."""
-        response = data.decode("ascii", errors="ignore").strip()
-
-        # Handle PJLink greeting. "PJLINK ERRA" (the auth-rejected reply) also
-        # begins with "PJLINK", so intercept it here BEFORE the greeting parser
-        # — otherwise it's misread as a no-auth greeting and the auth failure is
-        # swallowed (the device would stay "connected" while every command is
-        # rejected).
-        if response.startswith("PJLINK"):
-            if response == "PJLINK ERRA":
-                self._on_refused()
-                return
-            self._parse_greeting(response)
-            return
-
-        # Any non-greeting reply means the projector accepted our (authed)
-        # command — the auth verdict is success.
-        if not self._auth_verdict.is_set():
-            self._auth_verdict.set()
-
-        # Log OK acknowledgements
-        if response.endswith("=OK"):
-            log.info(f"[{self.device_id}] Response: {response}")
-            return
-
-        # Handle error responses with context
-        if "=ERR" in response:
-            self._handle_error_response(response)
-            return
-
-        # Find the %1 prefix (may be preceded by auth hash)
-        pj_idx = response.find("%1")
-        if pj_idx == -1 or "=" not in response[pj_idx:]:
-            return
-
-        # Parse: %1CODE=value
-        after_prefix = response[pj_idx + 2:]
-        code_part, value = after_prefix.split("=", 1)
-
-        if code_part == "POWR":
-            power_state = self.POWER_MAP.get(value, "unknown")
-            old_power = self.get_state("power")
-            self.set_state("power", power_state)
-            if power_state != old_power:
-                log.info(f"[{self.device_id}] Power: {power_state}")
-
-        elif code_part == "INPT":
-            input_name = self.INPUT_REVERSE.get(value, f"input_{value}")
-            old_input = self.get_state("input")
-            self.set_state("input", input_name)
-            if input_name != old_input:
-                log.info(f"[{self.device_id}] Input: {input_name}")
-
-        elif code_part == "AVMT":
-            if value in ("11", "31"):
-                self.set_state("mute_video", True)
-            elif value in ("10", "30"):
-                self.set_state("mute_video", False)
-            if value in ("21", "31"):
-                self.set_state("mute_audio", True)
-            elif value in ("20", "30"):
-                self.set_state("mute_audio", False)
-
-        elif code_part == "LAMP":
-            # Format: "hours1 on1 hours2 on2 ..." (multi-lamp support)
-            parts = value.split()
-            if len(parts) >= 2:
-                try:
-                    self.set_state("lamp_hours", int(parts[0]))
-                    lamp_count = len(parts) // 2
-                    self.set_state("lamp_count", lamp_count)
-                    # Bounded by the eight lamp{n}_hours variables declared in
-                    # DRIVER_INFO — PJLink itself caps the reply at 8 pairs, and
-                    # a longer one from a non-conforming projector must not
-                    # write a state key nothing declares.
-                    for i in range(min(lamp_count, 8)):
-                        hours = int(parts[i * 2])
-                        self.set_state(f"lamp{i + 1}_hours", hours)
-                except (ValueError, IndexError):
-                    pass
-
-        elif code_part == "ERST":
-            self._parse_error_status(value)
-
-        elif code_part == "NAME":
-            self.set_state("projector_name", value)
-            log.info(f"[{self.device_id}] Projector name: {value}")
-
-        elif code_part == "INF1":
-            self.set_state("manufacturer", value)
-            log.info(f"[{self.device_id}] Manufacturer: {value}")
-
-        elif code_part == "INF2":
-            self.set_state("product_name", value)
-            log.info(f"[{self.device_id}] Product: {value}")
-
-        elif code_part == "CLSS":
-            self.set_state("pjlink_class", value)
-            log.info(f"[{self.device_id}] PJLink Class: {value}")
-
-        elif code_part == "INST":
-            self._parse_available_inputs(value)
-
-    def _on_refused(self) -> None:
-        """The projector answered PJLINK ERRA: the password was refused.
-
-        While connecting, _post_connect (waiting on the verdict) or
-        _initial_sync raises the typed fault itself. Once connected, the
-        refusal arrives here, after the send that drew it returned, whether
-        that was a poll, a command or the warming/cooling monitor, so this is
-        where the connection drops, typed auth_failed. The projector waits for
-        the controller to close after a refusal (spec 5.1 step 5); every later
-        send is refused locally.
-        """
-        first = not self._auth_failed
-        self._auth_failed = True
-        self._auth_verdict.set()
-        if not first:
-            return
-        if self._session_up and self._connected:
-            log.warning(
-                f"[{self.device_id}] Projector refused the PJLink password "
-                "(PJLINK ERRA); dropping the connection"
-            )
-            self._force_disconnect("auth_failed", _REFUSED_MESSAGE)
-        else:
-            log.error(
-                f"[{self.device_id}] Projector refused the PJLink password "
-                "(PJLINK ERRA)"
-            )
-
-    def _parse_greeting(self, response: str) -> None:
-        """Parse PJLink greeting and set up authentication if needed."""
-        parts = response.split()
-        if len(parts) >= 3 and parts[1] == "1":
-            # Auth required: PJLINK 1 <random>
-            self._auth_required = True
-            random_key = parts[2]
-            password = self.config.get("password", "")
-            if password:
-                digest = hashlib.md5(
-                    (random_key + password).encode("ascii")
-                ).hexdigest()
-                self._auth_prefix = digest
-                log.info(f"[{self.device_id}] PJLink authentication enabled")
-            else:
-                log.warning(
-                    f"[{self.device_id}] Projector requires authentication "
-                    "but no password configured"
-                )
-        else:
-            log.debug(
-                f"[{self.device_id}] PJLink greeting: no auth required"
-            )
-        self._greeting_event.set()
-
-    def _handle_error_response(self, response: str) -> None:
-        """Handle PJLink error responses with appropriate log levels."""
-        pj_idx = response.find("%1")
-        if pj_idx == -1:
-            return
-        after_prefix = response[pj_idx + 2:]
-        if "=" not in after_prefix:
-            return
-
-        code_part, error = after_prefix.split("=", 1)
-        power_state = self.get_state("power")
-
-        # ERR2 on INPT/AVMT when powered off is expected — don't spam warnings
-        if (
-            error == "ERR2"
-            and code_part in ("INPT", "AVMT")
-            and power_state in ("off", "cooling", "warming", None)
-        ):
-            log.debug(
-                f"[{self.device_id}] {code_part} unavailable (projector not on)"
-            )
-            return
-
-        # ERR3 = unavailable time (during transitions) — expected
-        if error == "ERR3":
-            log.debug(
-                f"[{self.device_id}] {code_part} temporarily unavailable"
-            )
-            return
-
-        # ERR4 = projector/display failure
-        if error == "ERR4":
-            log.error(
-                f"[{self.device_id}] Projector reports failure on {code_part}"
-            )
-        else:
-            log.warning(f"[{self.device_id}] Error response: {response}")
-
-    def _parse_error_status(self, value: str) -> None:
-        """Parse ERST response into individual error state variables."""
-        # ERST format: 6 chars, each 0=ok, 1=warning, 2=error
-        # Positions: fan, lamp, temp, cover, filter, other
-        issues = []
-        for i, name in enumerate(self.ERROR_POSITIONS):
-            if i < len(value):
-                level = self.ERROR_LEVELS.get(value[i], "unknown")
-                self.set_state(f"error_{name}", level)
-                if level != "ok":
-                    issues.append(f"{name}:{level}")
-
-        # Summary string
-        self.set_state("error_status", ", ".join(issues) if issues else "ok")
-
-    def _input_code(self, name: Any) -> str:
-        """The PJLink code for a Set Input value: a name the Input reading
-        reports (``digital4``, ``input_1A``), an alias, or the code itself."""
-        word = str(name).strip()
-        if word.lower().startswith("input_"):
-            return word[len("input_"):].upper()
-        return self.INPUT_BY_NAME.get(word.lower(), word)
-
-    def _parse_available_inputs(self, value: str) -> None:
-        """Parse INST response into the display list + the picker options.
-
-        The Set Input dropdown (``options_state: input_options``) offers each
-        input by the name the Input reading reports, so a rule written from
-        the dropdown matches the reading. Set Input takes those names, and a
-        two-digit code saved by an older version still sends.
-        """
-        input_names = [
-            self.INPUT_REVERSE.get(c, f"input_{c}")
-            for c in (code.strip() for code in value.split())
-            if c
-        ]
-        self.set_state("available_inputs", ", ".join(input_names))
-        self.set_state("input_options", json.dumps(input_names))
-        log.info(
-            f"[{self.device_id}] Available inputs: {', '.join(input_names)}"
+    def _reset_class(self):
+        self._class2 = False
+        self._unsupported.clear()
+        self.DRIVER_INFO = type(self).DRIVER_INFO
+        self._terminals.clear()
+        self._active = ""
+        self._needs_info = True
+        self.set_states(dict.fromkeys(_CLASS2_KEYS))
+        self.set_states(
+            {
+                "pjlink_class": None,
+                "input_name": None,
+                "input": None,
+                "available_inputs": "",
+                "input_options": "[]",
+            }
         )
 
-    # --- Polling ---
+    async def _post_connect(self):
+        await self._wait_greeting()
+        password = self.config.get("password", "")
+        if self.config.get("authentication") == "SHA-256" or len(self._challenge) == 32:
+            await self._secure_login(password)
+        elif self._challenge:
+            if not password:
+                raise ConnectionFaultError(_NO_PASSWORD_MESSAGE, code="auth_failed")
+            self._auth_prefix = hashlib.md5(
+                (self._challenge + password).encode("ascii")
+            ).hexdigest()
+        # The first answer verifies the login before we start the listener.
+        await self._read_class()
 
-    async def poll(self) -> None:
-        """Query status, skipping input/mute when projector is off."""
-        if not self.transport or not self.transport.connected:
-            return
-
+    async def _wait_greeting(self):
         try:
-            # Always query power
-            await self._send_pjlink("%1POWR ?")
-            await asyncio.sleep(0.2)
+            await asyncio.wait_for(self._greeting.wait(), 5)
+        except TimeoutError as exc:
+            raise ConnectionError(
+                "No PJLink greeting. Check the address and TCP port."
+            ) from exc
+        if self._auth_failed:
+            raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
 
-            # Only query input/mute when projector is on
-            power = self.get_state("power")
-            if power == "on":
-                await self._send_pjlink("%1INPT ?")
-                await asyncio.sleep(0.2)
-                await self._send_pjlink("%1AVMT ?")
-                await asyncio.sleep(0.2)
+    async def _secure_login(self, password):
+        if not password:
+            raise ConnectionFaultError(_NO_PASSWORD_MESSAGE, code="auth_failed")
+        if len(self._challenge) == 8:
+            self._greeting.clear()
+            await self.transport.send(b"PJLINK 2\r")
+            await self._wait_greeting()
+        if len(self._challenge) != 32:
+            raise ConnectionFaultError(
+                "The projector did not offer SHA-256. Check its PJLink security setting.",
+                code="invalid_config",
+            )
+        self._auth_prefix = _sha256_prefix(
+            self._challenge, secrets.token_hex(16), password
+        )
 
-            # Lamp and errors can be queried any time
-            await self._send_pjlink("%1LAMP ?")
-            await asyncio.sleep(0.2)
-            await self._send_pjlink("%1ERST ?")
-        except ConnectionFaultError:
-            # The projector refused the password; _on_refused has already
-            # dropped the connection, typed. Nothing more to send.
+    async def _initial_sync(self):
+        async with self._sync:
+            await self._identity()
+            await self._status()
+            self._session_up = True
+            if self.get_state("power") in ("warming", "cooling"):
+                self._watch_power()
+
+    async def _close_session(self):
+        self._session_up = False
+        self._fail_pending(ConnectionError("PJLink disconnected."))
+        tasks = [
+            t
+            for t in (self._transition_task, self._notice_task)
+            if t and t is not asyncio.current_task()
+        ]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        self._transition_task = self._notice_task = None
+        self._notices.clear()
+        self._challenge = self._auth_prefix = ""
+        self._auth_failed = False
+
+    def _fail_pending(self, error):
+        if self._pending and not self._pending[1].done():
+            self._pending[1].set_exception(error)
+
+    def _on_refused(self):
+        if self._auth_failed:
             return
-        except ConnectionError:
-            if self._auth_failed or self.transport is None:
-                # Already taken down (a refused password drops it typed,
-                # and that teardown can land between this poll's sends).
+        self._auth_failed = True
+        self._greeting.set()
+        self._fail_pending(ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed"))
+        if self._session_up and self._connected:
+            self._force_disconnect("auth_failed", _REFUSED_MESSAGE)
+
+    async def on_data_received(self, data: bytes):
+        # The transport frames the stream on CR. UDP is a separate channel
+        # and must never satisfy a pending TCP request.
+        line = data.decode("utf-8", "replace").strip("\r\n")
+        if line == "PJLINK ERRA":
+            self._on_refused()
+        elif line == "PJLINK 0":
+            self._challenge = ""
+            self._greeting.set()
+        elif match := re.fullmatch(
+            r"PJLINK 1 ([0-9a-fA-F]{8})|PJLINK 2 ([0-9a-fA-F]{32})", line
+        ):
+            self._challenge = match[1] or match[2]
+            self._greeting.set()
+        elif self._pending:
+            self._reply(line)
+
+    def _reply(self, line):
+        expected, future = self._pending
+        if future.done():
+            return
+        if self._auth_prefix:
+            line = line.removeprefix(self._auth_prefix)
+        tag, sep, value = line.partition("=")
+        if sep and tag.upper() == expected:
+            future.set_result(value.strip())
+
+    def _require_session(self):
+        if self._auth_failed:
+            raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
+        if not self.transport or not self.transport.connected:
+            raise ConnectionError("The projector is disconnected.")
+
+    async def _request(self, tag, param="?"):
+        # INNM replies don't echo the input code. Only one command may be
+        # outstanding, including polling, the watchdog and power transitions.
+        async with self._wire:
+            self._require_session()
+            future = asyncio.get_running_loop().create_future()
+            self._pending = tag, future
+            try:
+                await self.transport.send(
+                    f"{self._auth_prefix}{tag} {param}\r".encode("ascii")
+                )
+                return await asyncio.wait_for(future, 3.0)
+            except TimeoutError as exc:
+                # A late answer must not become the next terminal's name.
+                message = (
+                    f"No response to PJLink {tag}. Check the projector and network."
+                )
+                if self._session_up:
+                    self._force_disconnect("no_response", message)
+                raise ConnectionError(message) from exc
+            finally:
+                self._pending = None
+                future.cancel()
+
+    async def _liveness_probe(self):
+        await self._read_power()
+
+    async def _read_class(self):
+        answer = await self._request("%1CLSS")
+        if answer not in ("1", "2"):
+            self._offer_controls()
+            return
+        if self._class2 and answer == "1":
+            await self._stop_push()
+            self._reset_class()
+        self._class2 = answer == "2"
+        self.set_state("pjlink_class", answer)
+        self._offer_controls()
+
+    def _offer_controls(self):
+        # Narrow only this connected instance. A saved action still gets
+        # an explicit refusal if the projector cannot perform it.
+        hidden = set()
+        if not self._class2 or "%2FREZ" in self._unsupported:
+            hidden.update(("freeze", "unfreeze"))
+        for name, (tag, _) in _STEPS.items():
+            if not self._class2 or "%2" + tag in self._unsupported:
+                hidden.add(name)
+        base = type(self).DRIVER_INFO
+        self.DRIVER_INFO = {
+            **base,
+            "commands": {k: v for k, v in base["commands"].items() if k not in hidden},
+            "actions": [a for a in base["actions"] if a["id"] not in hidden],
+        }
+
+    async def _query(self, tag, param="?"):
+        if tag in self._unsupported:
+            return None
+        value = await self._request(tag, param)
+        self._capability(tag, value)
+        if tag == "%2INNM" and value == "ERR3":
+            # Some projectors list terminals in standby before names are ready.
+            self._needs_info = True
+        if value in _ERRORS:
+            if value == "ERR4":
+                log.warning(f"[{self.device_id}] PJLink {tag} reported a device fault.")
+            return None
+        return value
+
+    def _capability(self, tag, value):
+        if value == "ERR1":
+            self._unsupported.add(tag)
+            self._offer_controls()
+        key = _SUPPORT.get(tag[2:])
+        if value in ("ERR2", "ERR3", "ERR4"):
+            return
+        if key:
+            self.set_state(key, value != "ERR1")
+
+    async def _write(self, tag, param):
+        label = tag[2:]
+        if tag in self._unsupported:
+            raise CommandRefusedError(f"{label}: {_ERRORS['ERR1']}")
+        result = await self._request(tag, param)
+        self._capability(tag, result)
+        if result != "OK":
+            reason = _ERRORS.get(result, "Unexpected projector response.")
+            raise CommandRefusedError(f"{label}: {reason}")
+
+    async def _identity(self):
+        for code in ("NAME", "INF1", "INF2", "INFO"):
+            value = await self._query("%1" + code)
+            self.set_state(_INFO[code], value)
+        await self._inventory()
+
+    async def _inventory(self):
+        self._needs_info = not self.get_state("pjlink_class")
+        await self._read_terminals()
+        if self._class2:
+            for code in _CLASS2_STATIC:
+                tag = "%2" + code
+                value = await self._query(tag)
+                if value is None and tag not in self._unsupported:
+                    self._needs_info = True
+                if code == "RRES":
+                    self.set_state("recommended_resolution", self._resolution(value))
+                else:
+                    self.set_state(_INFO[code], value or None)
+
+    def _input_tag(self, code):
+        if self._class2 and "%2" + code not in self._unsupported:
+            return "%2" + code
+        return "%1" + code
+
+    async def _input_query(self, code):
+        tag = self._input_tag(code)
+        result = await self._query(tag)
+        if tag.startswith("%2") and tag in self._unsupported:
+            return await self._query("%1" + code)
+        return result
+
+    async def _read_terminals(self):
+        value = await self._input_query("INST")
+        if value is None:
+            self._needs_info = True
+            return
+        codes = dict.fromkeys(c for c in value.split() if _is_input_code(c))
+        labels = {}
+        for code in list(codes)[:50]:
+            label = None
+            if self._class2:
+                label = await self._query("%2INNM", "?" + code)
+            labels[code] = label or ""
+        self._terminals = labels
+        self._publish_inputs()
+
+    def _publish_inputs(self):
+        options = []
+        names = []
+        for code, label in self._terminals.items():
+            name = self._input_word(code)
+            names.append(name)
+            if label:
+                options.append({"value": name, "label": f"{label} ({name})"})
+            elif self._class2:
+                options.append({"value": name, "label": name})
+            else:
+                options.append(name)
+        self.set_states(
+            {
+                "available_inputs": ", ".join(names),
+                "input_options": json.dumps(options, ensure_ascii=False),
+            }
+        )
+        if self._active:
+            self._input_reading(self._active)
+
+    def _input_word(self, code):
+        return self.INPUT_REVERSE.get(code, f"input_{code}")
+
+    def _input_reading(self, code):
+        if not code or not _is_input_code(code):
+            return
+        self._active = code
+        name = self._input_word(code)
+        self.set_states(
+            {"input": name, "input_name": self._terminals.get(code) or name}
+        )
+
+    def _input_code(self, name):
+        word = str(name).strip()
+        if word.lower().startswith("input_"):
+            return word[6:].upper()
+        if word.lower() in self.INPUT_BY_NAME:
+            return self.INPUT_BY_NAME[word.lower()]
+        if _is_input_code(word.upper()):
+            return word.upper()
+        matches = [
+            code
+            for code, label in self._terminals.items()
+            if label
+            and word.casefold()
+            in (label.casefold(), f"{label} ({self._input_word(code)})".casefold())
+        ]
+        return matches[0] if len(matches) == 1 else ""
+
+    async def _read_power(self):
+        raw = await self._query("%1POWR")
+        power = self.POWER_MAP.get(raw)
+        if power:
+            self.set_state("power", power)
+            if power != "on":
+                self.set_states(
+                    {"freeze": None, "signal_status": None, "input_resolution": None}
+                )
+        return power
+
+    @staticmethod
+    def _resolution(value):
+        return value if value and re.fullmatch(r"[0-9]+x[0-9]+", value) else None
+
+    async def _signal(self):
+        value = await self._query("%2IRES")
+        size = self._resolution(value)
+        status = {"-": "No signal", "*": "Unknown signal"}.get(value)
+        self.set_states(
+            {"input_resolution": size, "signal_status": "Present" if size else status}
+        )
+
+    async def _read_freeze(self):
+        value = await self._query("%2FREZ")
+        self.set_state("freeze", {"0": False, "1": True}.get(value))
+
+    async def _read_mute(self):
+        value = await self._query("%1AVMT")
+        if value in ("10", "20"):
+            self.set_state("mute_video" if value == "10" else "mute_audio", False)
+        elif value in ("11", "21", "30", "31"):
+            self.set_states(
+                {
+                    "mute_video": value in ("11", "31"),
+                    "mute_audio": value in ("21", "31"),
+                }
+            )
+
+    def _lamps(self, value):
+        fields = (value or "").split()
+        if len(fields) not in range(2, 17, 2):
+            return
+        if any(not re.fullmatch("[0-9]{1,6}", v) for v in fields[::2]):
+            return
+        hours = list(map(int, fields[::2]))
+        readings = {f"lamp{i}_hours": h for i, h in enumerate(hours, 1)}
+        self.set_states(dict(readings, lamp_hours=hours[0], lamp_count=len(hours)))
+
+    def _errors(self, value):
+        if not value or not re.fullmatch("[012]{6}", value):
+            return
+        issues = []
+        readings = {}
+        for name, digit in zip(self.ERROR_POSITIONS, value):
+            level = self.ERROR_LEVELS[digit]
+            readings["error_" + name] = level
+            if level != "ok":
+                issues.append(f"{name}:{level}")
+        readings["error_status"] = ", ".join(issues) or "ok"
+        self.set_states(readings)
+
+    async def _picture(self):
+        self._input_reading(await self._input_query("INPT"))
+        await self._read_mute()
+        if self._class2:
+            await self._signal()
+            await self._read_freeze()
+
+    async def _status(self):
+        power = await self._read_power()
+        if power == "on":
+            if self._needs_info:
+                await self._retry_inventory()
+            await self._picture()
+        self._lamps(await self._query("%1LAMP"))
+        self._errors(await self._query("%1ERST"))
+        if self._class2:
+            hours = await self._query("%2FILT")
+            self.set_state(
+                "filter_hours",
+                int(hours) if hours and re.fullmatch("[0-9]{1,5}", hours) else None,
+            )
+
+    async def _retry_inventory(self):
+        if not self.get_state("pjlink_class"):
+            await self._read_class()
+            if self._class2:
+                await self._start_push()
+        await self._inventory()
+
+    async def poll(self):
+        async with self._sync:
+            try:
+                await self._status()
+            except ConnectionFaultError:
+                # A password refusal already ended this session.
+                if not self._auth_failed:
+                    raise
+
+    def _spawn(self, coro):
+        return getattr(self, "spawn_task", asyncio.create_task)(coro)
+
+    def _watch_power(self):
+        if not self._transition_task or self._transition_task.done():
+            self._transition_task = self._spawn(self._transition())
+
+    async def _transition(self):
+        # The UDP power bit includes warming and cooling. Always use the
+        # four-state TCP reply before declaring it ready for a source.
+        for _ in range(30):
+            await asyncio.sleep(2)
+            try:
+                async with self._sync:
+                    power = await self._read_power()
+                    if power == "on":
+                        if self._needs_info:
+                            await self._retry_inventory()
+                        await self._picture()
+                    if power in ("on", "off"):
+                        return
+            except OSError:
                 return
-            # Let it out: the platform counts a poll that fails toward
-            # taking the device offline.
-            log.warning(f"[{self.device_id}] Poll failed: not connected")
-            raise
 
-    # --- Disconnect handler ---
+    async def _start_push(self):
+        if not self._class2 or not self.config.get("notifications", False):
+            return
+        if hasattr(self, "_start_push_udp_listener"):
+            await super()._start_push()
 
+    async def _handle_push_datagram(self, data, source):
+        if not self._class2 or not self._session_up:
+            return
+        for frame in data.split(b"\r"):
+            text = frame.decode("ascii", "replace").strip()
+            if match := re.fullmatch(r"%2([A-Z]{4})=(.+)", text):
+                self._notice(match[1], match[2])
+
+    def _notice(self, code, value):
+        if code == "ERST":
+            self._errors(value)
+        elif code == "INPT" and _is_input_code(value):
+            self._input_reading(value)
+            self._queue_notice("input")
+        elif code == "POWR" and value in ("0", "1"):
+            self._queue_notice("power")
+        elif code == "LKUP" and re.fullmatch(
+            r"(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}", value
+        ):
+            self.set_state("notification_mac", value.upper())
+            self._queue_notice("link")
+
+    def _queue_notice(self, kind):
+        self._notices.add(kind)
+        if not self._notice_task or self._notice_task.done():
+            self._notice_task = self._spawn(self._refresh_notices())
+
+    async def _refresh_notices(self):
+        while self._notices and self._session_up:
+            await asyncio.sleep(0.1)
+            try:
+                async with self._sync:
+                    changes, self._notices = self._notices, set()
+                    if "link" in changes:
+                        await self._identity()
+                    if changes == {"input"}:
+                        await self._signal()
+                    else:
+                        await self._status()
+                        self._watch_power()
+            except OSError:
+                return
+
+    async def _set_power(self, on):
+        await self._write("%1POWR", "1" if on else "0")
+        power = await self._read_power()
+        if power != ("on" if on else "off"):
+            self._watch_power()
+        elif on:
+            if self._needs_info:
+                await self._retry_inventory()
+            await self._picture()
+
+    async def _set_input(self, name):
+        code = self._input_code(name)
+        tag = self._input_tag("INPT")
+        if not _is_input_code(code):
+            raise CommandRefusedError(
+                "Select an available input or enter its PJLink code."
+            )
+        if tag == "%1INPT" and not re.fullmatch("[1-5][1-9]", code):
+            raise CommandRefusedError(
+                "This input needs PJLink Class 2 input switching."
+            )
+        await self._write(tag, code)
+        actual = await self._input_query("INPT")
+        self._input_reading(actual)
+        if actual != code:
+            # Switchers may acknowledge before the new source locks. Check
+            # the picture again once even if periodic polling is disabled.
+            self._watch_power()
+        if self._class2:
+            await self._signal()
+
+    async def _extra_control(self, command):
+        if not self._class2:
+            raise CommandRefusedError(
+                "This control requires a PJLink Class 2 projector."
+            )
+        if command in _STEPS:
+            code, param = _STEPS[command]
+            return await self._write("%2" + code, param)
+        await self._write("%2FREZ", "1" if command == "freeze" else "0")
+        await self._read_freeze()
+
+    async def _read_info(self):
+        self._unsupported.clear()
+        self.set_states(dict.fromkeys(_SUPPORT.values()))
+        was_class2 = self._class2
+        await self._read_class()
+        if self._class2 and not was_class2:
+            await self._start_push()
+        await self._identity()
+        await self._status()
+
+    async def send_command(self, command: str, params: dict[str, Any] | None = None):
+        params = params or {}
+        async with self._sync:
+            if command in _MUTES:
+                await self._write("%1AVMT", _MUTES[command])
+                return await self._read_mute()
+            if command in _STEPS.keys() | {"freeze", "unfreeze"}:
+                return await self._extra_control(command)
+            if command == "set_input":
+                return await self._set_input(params.get("input", ""))
+            if command in ("power_on", "power_off"):
+                return await self._set_power(command == "power_on")
+            read = {"read_info": self._read_info, "refresh": self._status}.get(command)
+            if not read:
+                raise CommandRefusedError("Unknown PJLink command.")
+            return await read()

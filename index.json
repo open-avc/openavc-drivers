@@ -12481,7 +12481,7 @@
       "name": "Sharp NEC Projector",
       "manufacturer": "Sharp NEC",
       "category": "projector",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Sharp NEC projectors via the NEC binary control protocol over TCP. Compatible with P, PA, PE, PV, PX, ME, and M series projectors.",
@@ -12489,8 +12489,8 @@
       "file": "projectors/sharp_nec_projector.py",
       "format": "python",
       "files": {
-        "projectors/sharp_nec_projector.py": "81d1e17a76a5345b3adff5bd51da7f280934fd542b5db2668079551bd3f3c569",
-        "projectors/sharp_nec_projector_sim.py": "2eb5a5fcd95342123d04baf4e8cc056438d2d14adb8b8ce419f51a462374f3bb"
+        "projectors/sharp_nec_projector.py": "1a2bb97f6f04055c8dbddc48f0b1da308f3ed8f355668a7667f07996c5e83d2e",
+        "projectors/sharp_nec_projector_sim.py": "8d5b86de4a32f6e02c176968d507a98c36a8505901200506ece0ff45a83534c4"
       },
       "ports": [
         7142
@@ -12507,7 +12507,7 @@
       ],
       "help": {
         "overview": "Full-featured Sharp NEC projector control using the proprietary binary protocol on TCP port 7142. Power, input selection, picture/sound/OSD mute, freeze, shutter, volume, brightness, contrast, sharpness, aspect ratio, eco mode, lens control (zoom/focus/shift), lens memory presets, lamp/laser hours, filter hours, and detailed error status.",
-        "setup": "1. Connect the projector to the network\n2. Enable LAN control in the projector's network settings\n3. Assign a static IP address to the projector\n4. Default control port is 7142\n5. This driver can coexist with PJLink (port 4352)\n6. Set Standby Mode to 'Network Standby' or 'Sleep' to allow power-on via network\n7. Input terminal codes vary by model \u2014 unsupported inputs are rejected gracefully"
+        "setup": "1. Connect the projector to the network\n2. Enable LAN control in the projector's network settings\n3. Assign a static IP address to the projector\n4. Default control port is 7142\n5. This driver can coexist with PJLink (port 4352)\n6. Set Standby Mode to 'Network Standby' or 'Sleep' to allow power-on via network\n7. The inputs a projector has vary by model; Set Input sends nothing for one this model does not have"
       },
       "compatible_models": [
         {

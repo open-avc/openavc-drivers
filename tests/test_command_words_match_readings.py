@@ -6,11 +6,16 @@ reading reports something else for the same input (the projector's own code
 ``30``, or the input's number) makes every such rule silently false. This runs
 each driver against its own simulator on the real platform, sends every choice
 of every command parameter that has a fixed list (or a picker the driver fills
-from the device), has the driver read the device back, and requires the
+from the device), has the driver read its simulator back, and requires the
 reading the command set to show the choice: its value or the label the picker
 shows for it (the command takes either), equal under the platform's own rule
 for a reading against a written value (``condition_eval.same_value``: letter
 case apart, booleans and numbers as such).
+
+What it proves is that a driver's command and its reading use the same words.
+It proves nothing about the device: the simulator is written from the same
+reading of the protocol as the driver, so what bytes a device sends for an
+input is settled on the equipment or from the manufacturer's document.
 
 Which reading a command sets: the one its ``sets`` names for the parameter;
 otherwise a reading whose name is made of the command's and the parameter's
@@ -22,7 +27,7 @@ are one input under two names, so either may read back as the other. A choice
 that reads back in another reading it moved is shown (a switcher's input
 channel, which reads back as the channel while Program Source names what is on
 it). A choice
-the simulated model refuses, or one the reading already held, moves nothing and
+the simulator refuses, or one the reading already held, moves nothing and
 says nothing.
 
 Runs on the real platform, so the module skips without one (and fails when
@@ -117,11 +122,6 @@ KNOWN_GAPS: dict[tuple[str, str], tuple[frozenset[str], str]] = {
         frozenset({"PGMLINK"}),
         "PGMLINK makes the AUX follow program, and the switcher reports the source "
         "on program, never PGMLINK",
-    ),
-    ("sharp_nec_projector", "set_input.input"): (
-        frozenset({"lan", "network", "dvi-d"}),
-        "the status reply names LAN by a pair other models use for HDBaseT, so "
-        "the reading cannot name LAN without knowing the model",
     ),
 }
 

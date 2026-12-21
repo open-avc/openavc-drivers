@@ -26,8 +26,10 @@ Implements the full NEC projector command set:
   (zoom/focus/shift), lens memory, lamp/laser hours, filter hours,
   error status, model name, serial number, and remote key emulation.
 
-Input terminal codes vary by model — unsupported inputs return an error
-from the projector and are handled gracefully.
+Each model family numbers its input terminals, and names the selected input
+in its status reply, its own way. The driver reads the projector's base model
+type at connect and uses that family's tables; a model the tables do not list
+uses the general ones.
 
 Tested on: Sharp NEC PE456USL (NP-PE456USL).
 """
@@ -166,6 +168,423 @@ SIGNAL_PAIRS: dict[tuple[int, int], str] = {
     (0x03, 0x06): "slot",
 }
 
+# --- Per-model input tables ---
+# Each model family numbers its terminals for 018 INPUT SW CHANGE, and names
+# the selected input in the 305-3 BASIC INFO signal-type pair, its own way:
+# 02h/07h is NETWORK on one family, LAN on another, HDBaseT on a third, and
+# 22h switches one family to USB DISPLAY and another to DisplayPort. The 305-1
+# BASE MODEL TYPE reply (DATA01, DATA02, DATA12, DATA13) names the model.
+# Each family, keyed by its first model: its terminals in Set Input's words
+# with their codes, then the status pairs in the same words.
+_INPUT_FAMILIES: dict[str, tuple[dict[str, int], dict[tuple[int, int], str]]] = {
+    # NP4100 / NP4100W
+    'NP4100': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x1A, 'video': 0x06, 's-video': 0x0B, 'component': 0x10},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'computer3', (0x02, 0x01): 'computer2', (0x03, 0x04): 'component'},
+    ),
+    # NP-M420X / NP-M420XV / NP-M350X / NP-M300X / NP-M260X / NP-M230X / NP-M300W / NP-M260W / NP-M350XS / NP-M300XS / NP-M260XS / NP-M300WS / NP-M260WS
+    'NP-M420X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'viewer': 0x1F, 'network': 0x20, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x07): 'network', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-M403X / NP-M363X / NP-M323X / NP-M283X / NP-M403W / NP-M363W / NP-M323W / NP-M333XS / NP-M353WS / NP-M303WS / NP-M403H / NP-M323H / NP-M353HS / NP-M323HS / NP-M303HS
+    'NP-M403X': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'lan': 0x20, 'usb_b': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x02, 0x07): 'lan', (0x02, 0x21): 'hdmi2', (0x04, 0x07): 'usb_b'},
+    ),
+    # NP-M402W / NP-M362W / NP-M402X / NP-M362X / NP-M322X / NP-M282X / NP-M322W / NP-M352WS / NP-M302WS / NP-M332XS
+    'NP-M402W': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'lan': 0x20, 'usb_b': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x02, 0x07): 'lan', (0x02, 0x21): 'hdmi2', (0x04, 0x07): 'usb_b'},
+    ),
+    # NP-M361X / NP-M311X / NP-M271X / NP-M311W / NP-M271W
+    'NP-M361X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'viewer': 0x1F, 'network': 0x20, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x07): 'network', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-ME401W / NP-ME361W / NP-ME331W / NP-ME301W / NP-ME401X / NP-ME361X / NP-ME331X / NP-ME301X
+    'NP-ME401W': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'lan': 0x20, 'usb_b': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x02, 0x07): 'lan', (0x02, 0x21): 'hdmi2', (0x04, 0x07): 'usb_b'},
+    ),
+    # NP-ME360X / NP-ME310X / NP-ME270X
+    'NP-ME360X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x02, 0x01): 'computer2'},
+    ),
+    # NP-P603X / NP-P523X / NP-PE523X
+    'NP-P603X': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-P554U / NP-P474U / NP-P554W / NP-P474W / NP-P604X
+    'NP-P554U': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'hdbaset': 0xBF},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x01, 0x27): 'hdbaset', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-P605UL / NP-P525UL / NP-P525WL
+    'NP-P605UL': (
+        {'computer': 0x01, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'lan': 0x20, 'hdbaset': 0xBF},
+        {(0x01, 0x01): 'computer', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x01, 0x27): 'hdbaset', (0x02, 0x07): 'lan', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-P506QL
+    'NP-P506QL': (
+        {'computer': 0x01, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'hdbaset': 0xBF},
+        {(0x01, 0x01): 'computer', (0x01, 0x21): 'hdmi1', (0x01, 0x27): 'hdbaset', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-P502HL / NP-P502WL / NP-P502H / NP-P502W / NP-P452H / NP-P452W
+    'NP-P502HL': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'hdbaset': 0xBF, 'apps': 0x23},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x21): 'hdmi1', (0x01, 0x27): 'hdbaset', (0x02, 0x21): 'hdmi2', (0x05, 0x07): 'apps'},
+    ),
+    # NP-P501X / NP-P451X / NP-P451W / NP-P401W
+    'NP-P501X': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'hdmi2': 0x1B, 'viewer': 0x1F, 'network': 0x20, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x06): 'hdmi2', (0x02, 0x07): 'network', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-P420X / NP-P350X / NP-P350W
+    'NP-P420X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'viewer': 0x1F, 'network': 0x20, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x07): 'network', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-PE501X
+    'NP-PE501X': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'hdmi2': 0x1B, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x02, 0x06): 'hdmi2', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-PE401H
+    'NP-PE401H': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'hdmi2': 0x1B},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x02, 0x06): 'hdmi2'},
+    ),
+    # NP-PA1004UL / NP-PA804UL
+    'NP-PA1004UL': (
+        {'computer': 0x01, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'hdbaset': 0xBF},
+        {(0x01, 0x01): 'computer', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x27): 'hdbaset', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-PA803UL / NP-PA703UL / NP-PA653UL / NP-PA803U / NP-PA723U / NP-PA653U / NP-PA853W / NP-PA703W / NP-PA903X
+    'NP-PA803UL': (
+        {'computer': 0x01, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'hdbaset': 0xBF},
+        {(0x01, 0x01): 'computer', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x27): 'hdbaset', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-PA622U / NP-PA522U / NP-PA672W / NP-PA572W / NP-PA722X / NP-PA622X
+    'NP-PA622U': (
+        {'computer': 0x01, 'bnc': 0x02, 'bnc_cv': 0x06, 'bnc_yc': 0x0B, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'hdbaset': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'bnc_cv', (0x01, 0x03): 'bnc_yc', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x02, 0x01): 'bnc', (0x02, 0x07): 'hdbaset', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-PA621U / NP-PA521U / NP-PA671W / NP-PA571W / NP-PA721X / NP-PA621X
+    'NP-PA621U': (
+        {'computer': 0x01, 'bnc': 0x02, 'bnc_cv': 0x06, 'bnc_yc': 0x0B, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'usb_a': 0x1F, 'ethernet': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'bnc_cv', (0x01, 0x03): 'bnc_yc', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x02, 0x01): 'bnc', (0x02, 0x07): 'ethernet', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-PA600X / NP-PA500X / NP-PA550W / NP-PA500U
+    'NP-PA600X': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x03, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'displayport': 0x1B, 'viewer': 0x1F, 'network': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x06): 'displayport', (0x02, 0x07): 'network', (0x03, 0x01): 'computer3'},
+    ),
+    # NP-PH3501QL / NP-PH2601QL
+    'NP-PH3501QL': (
+        {'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'displayport2': 0xA7, 'slot': 0xAB, 'hdbaset': 0xBF, 'sdi1': 0xC4, 'sdi2': 0xC5, 'sdi3': 0xC6, 'sdi4': 0xC7},
+        {(0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x23): 'slot', (0x01, 0x27): 'hdbaset', (0x01, 0x28): 'sdi1', (0x02, 0x21): 'hdmi2', (0x02, 0x22): 'displayport2', (0x02, 0x28): 'sdi2', (0x03, 0x28): 'sdi3', (0x04, 0x28): 'sdi4'},
+    ),
+    # NP-PH1400U
+    'NP-PH1400U': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x03, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'displayport': 0x1B, 'slot': 0x1C, 'stereo_dvi': 0x2E, 'viewer': 0x1F, 'network': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x01, 0x0A): 'stereo_dvi', (0x02, 0x01): 'computer2', (0x02, 0x06): 'displayport', (0x02, 0x07): 'network', (0x03, 0x01): 'computer3', (0x03, 0x06): 'slot'},
+    ),
+    # NP-PH1202HL / NP-PH1002HL
+    'NP-PH1202HL': (
+        {'computer': 0x01, 'bnc': 0x02, 'bnc_cv': 0x06, 'bnc_yc': 0x0B, 'hdmi1': 0xA1, 'displayport': 0xA6, 'slot': 0xAB, 'hdbaset': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'bnc_cv', (0x01, 0x03): 'bnc_yc', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x23): 'slot', (0x02, 0x01): 'bnc', (0x02, 0x07): 'hdbaset'},
+    ),
+    # NP-PH1000U
+    'NP-PH1000U': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x03, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'displayport': 0x1B, 'slot': 0x1C, 'viewer': 0x1F, 'network': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x06): 'displayport', (0x02, 0x07): 'network', (0x03, 0x01): 'computer3', (0x03, 0x06): 'slot'},
+    ),
+    # NP-PX2000UL
+    'NP-PX2000UL': (
+        {'computer': 0x01, 'bnc': 0x02, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'dvi-d': 0x9C, 'sdi1': 0xC4},
+        {(0x01, 0x01): 'computer', (0x01, 0x20): 'dvi-d', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x27): 'hdbaset', (0x01, 0x28): 'sdi1', (0x02, 0x01): 'bnc', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-PX1005QL
+    'NP-PX1005QL': (
+        {'hdmi1': 0xA1, 'hdmi2': 0xA2, 'displayport': 0xA6, 'displayport2': 0xA7, 'slot': 0xAB, 'hdbaset': 0xBF, 'sdi1': 0xC4, 'sdi2': 0xC5, 'sdi3': 0xC6, 'sdi4': 0xC7},
+        {(0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x23): 'slot', (0x01, 0x27): 'hdbaset', (0x01, 0x28): 'sdi1', (0x02, 0x21): 'hdmi2', (0x02, 0x22): 'displayport2', (0x02, 0x28): 'sdi2', (0x03, 0x28): 'sdi3', (0x04, 0x28): 'sdi4'},
+    ),
+    # NP-PX1004UL / NP-PX803UL
+    'NP-PX1004UL': (
+        {'computer': 0x01, 'bnc': 0x02, 'bnc_cv': 0x06, 'bnc_yc': 0x0B, 'hdmi1': 0xA1, 'displayport': 0xA6, 'slot': 0xAB, 'hdbaset': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'bnc_cv', (0x01, 0x03): 'bnc_yc', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x23): 'slot', (0x01, 0x27): 'hdbaset', (0x02, 0x01): 'bnc'},
+    ),
+    # NP-PX750U / NP-PX700W / NP-PX800X
+    'NP-PX750U': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x03, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'displayport': 0x1B, 'slot': 0x1C, 'viewer': 0x1F, 'network': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x01): 'computer2', (0x02, 0x06): 'displayport', (0x02, 0x07): 'network', (0x03, 0x01): 'computer3', (0x03, 0x06): 'slot'},
+    ),
+    # NP-PX651X / NP-PX581W
+    'NP-PX651X': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x9C, 'video': 0x06, 's-video': 0x0B, 'component': 0x10, 'hdmi1': 0xA1, 'hdbaset': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'component', (0x01, 0x22): 'computer3', (0x01, 0x23): 'hdmi1', (0x02, 0x06): 'computer2', (0x02, 0x21): 'hdbaset'},
+    ),
+    # NP-PX620X / NP-PX550W
+    'NP-PX620X': (
+        {'computer': 0x01, 'computer2': 0x02, 'computer3': 0x1A, 'video': 0x06, 's-video': 0x0B, 'component': 0x10},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'computer3', (0x02, 0x01): 'computer2', (0x03, 0x04): 'component'},
+    ),
+    # NP-PX602UL / NP-PX602WL
+    'NP-PX602UL': (
+        {'computer': 0x01, 'bnc': 0x02, 'bnc_cv': 0x06, 'bnc_yc': 0x0B, 'hdmi1': 0xA1, 'displayport': 0xA6, 'slot': 0xAB, 'hdbaset': 0x20},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'bnc_cv', (0x01, 0x03): 'bnc_yc', (0x01, 0x21): 'hdmi1', (0x01, 0x22): 'displayport', (0x01, 0x23): 'slot', (0x02, 0x01): 'bnc', (0x02, 0x07): 'hdbaset'},
+    ),
+    # NP-U321H
+    'NP-U321H': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x21): 'hdmi1', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-U300X / NP-U250X / NP-U310W / NP-U260W
+    'NP-U300X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x02, 0x01): 'computer2'},
+    ),
+    # NP-UM352W
+    'NP-UM352W': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_b': 0x22, 'apps': 0x23},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x21): 'hdmi1', (0x02, 0x21): 'hdmi2', (0x04, 0x07): 'usb_b', (0x05, 0x07): 'apps'},
+    ),
+    # NP-UM351W / NP-UM301W / NP-UM361X / NP-UM301X
+    'NP-UM351W': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2, 'usb_a': 0x1F, 'lan': 0x20, 'usb_b': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x07): 'usb_a', (0x01, 0x21): 'hdmi1', (0x02, 0x07): 'lan', (0x02, 0x21): 'hdmi2', (0x04, 0x07): 'usb_b'},
+    ),
+    # NP-UM330X / NP-UM280X / NP-UM330W / NP-UM280W
+    'NP-UM330X': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A, 'hdmi2': 0x1B, 'viewer': 0x1F, 'network': 0x20, 'usb_display': 0x22},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x01, 0x07): 'viewer', (0x02, 0x06): 'hdmi2', (0x02, 0x07): 'network', (0x04, 0x07): 'usb_display'},
+    ),
+    # NP-V332X / NP-V332W / NP-V302X / NP-V302W / NP-V302H
+    'NP-V332X': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1, 'hdmi2': 0xA2},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x21): 'hdmi1', (0x02, 0x21): 'hdmi2'},
+    ),
+    # NP-V311W / NP-V281W / NP-V311X
+    'NP-V311W': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x02, 0x01): 'computer2'},
+    ),
+    # NP-V300X / NP-V260X / NP-V300W / NP-V260W
+    'NP-V300X': (
+        {'computer': 0x01, 'computer2': 0x02, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1', (0x02, 0x01): 'computer2'},
+    ),
+    # NP-V230X / NP-V260 / NP-V230
+    'NP-V230X': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video'},
+    ),
+    # NP-V260R
+    'NP-V260R': (
+        {'computer': 0x01, 'video': 0x06, 's-video': 0x0B, 'hdmi1': 0x1A},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x03): 's-video', (0x01, 0x06): 'hdmi1'},
+    ),
+    # NP-VE303X / NP-VE303
+    'NP-VE303X': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0xA1},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x21): 'hdmi1'},
+    ),
+    # NP-VE281X / NP-VE281
+    'NP-VE281X': (
+        {'computer': 0x01, 'video': 0x06, 'hdmi1': 0x1A},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video', (0x01, 0x06): 'hdmi1'},
+    ),
+    # NP-VE280X / NP-VE280
+    'NP-VE280X': (
+        {'computer': 0x01, 'video': 0x06},
+        {(0x01, 0x01): 'computer', (0x01, 0x02): 'video'},
+    ),
+}
+
+_BASE_MODEL_FAMILY: dict[tuple[int, int, int, int], str] = {
+    (0x03, 0x08, 0x00, 0x10): 'NP4100',  # NP4100
+    (0x03, 0x08, 0x01, 0x10): 'NP4100',  # NP4100W
+    (0xFF, 0x13, 0x09, 0x10): 'NP-M420X',  # NP-M230X
+    (0xFF, 0x13, 0x06, 0x10): 'NP-M420X',  # NP-M260W
+    (0xFF, 0x13, 0x08, 0x10): 'NP-M420X',  # NP-M260WS
+    (0xFF, 0x13, 0x05, 0x10): 'NP-M420X',  # NP-M260X
+    (0xFF, 0x13, 0x07, 0x10): 'NP-M420X',  # NP-M260XS
+    (0xFF, 0x13, 0x04, 0x13): 'NP-M361X',  # NP-M271W
+    (0xFF, 0x13, 0x02, 0x13): 'NP-M361X',  # NP-M271X
+    (0xFF, 0x22, 0x03, 0x10): 'NP-M402W',  # NP-M282X
+    (0xFF, 0x22, 0x03, 0x12): 'NP-M403X',  # NP-M283X
+    (0xFF, 0x13, 0x02, 0x10): 'NP-M420X',  # NP-M300W
+    (0xFF, 0x13, 0x04, 0x10): 'NP-M420X',  # NP-M300WS
+    (0xFF, 0x13, 0x01, 0x10): 'NP-M420X',  # NP-M300X
+    (0xFF, 0x13, 0x03, 0x10): 'NP-M420X',  # NP-M300XS
+    (0xFF, 0x22, 0x09, 0x10): 'NP-M402W',  # NP-M302WS
+    (0xFF, 0x22, 0x04, 0x11): 'NP-M403X',  # NP-M303HS
+    (0xFF, 0x22, 0x09, 0x12): 'NP-M403X',  # NP-M303WS
+    (0xFF, 0x13, 0x01, 0x13): 'NP-M361X',  # NP-M311W
+    (0xFF, 0x13, 0x03, 0x13): 'NP-M361X',  # NP-M311X
+    (0xFF, 0x22, 0x06, 0x10): 'NP-M402W',  # NP-M322W
+    (0xFF, 0x22, 0x02, 0x10): 'NP-M402W',  # NP-M322X
+    (0xFF, 0x22, 0x0B, 0x12): 'NP-M403X',  # NP-M323H
+    (0xFF, 0x22, 0x03, 0x11): 'NP-M403X',  # NP-M323HS
+    (0xFF, 0x22, 0x06, 0x12): 'NP-M403X',  # NP-M323W
+    (0xFF, 0x22, 0x02, 0x12): 'NP-M403X',  # NP-M323X
+    (0xFF, 0x22, 0x07, 0x10): 'NP-M402W',  # NP-M332XS
+    (0xFF, 0x22, 0x07, 0x12): 'NP-M403X',  # NP-M333XS
+    (0xFF, 0x13, 0x00, 0x10): 'NP-M420X',  # NP-M350X
+    (0xFF, 0x13, 0x0C, 0x10): 'NP-M420X',  # NP-M350XS
+    (0xFF, 0x22, 0x08, 0x10): 'NP-M402W',  # NP-M352WS
+    (0xFF, 0x22, 0x02, 0x11): 'NP-M403X',  # NP-M353HS
+    (0xFF, 0x22, 0x08, 0x12): 'NP-M403X',  # NP-M353WS
+    (0xFF, 0x13, 0x00, 0x13): 'NP-M361X',  # NP-M361X
+    (0xFF, 0x22, 0x05, 0x10): 'NP-M402W',  # NP-M362W
+    (0xFF, 0x22, 0x01, 0x10): 'NP-M402W',  # NP-M362X
+    (0xFF, 0x22, 0x05, 0x12): 'NP-M403X',  # NP-M363W
+    (0xFF, 0x22, 0x01, 0x12): 'NP-M403X',  # NP-M363X
+    (0xFF, 0x22, 0x04, 0x10): 'NP-M402W',  # NP-M402W
+    (0xFF, 0x22, 0x00, 0x10): 'NP-M402W',  # NP-M402X
+    (0xFF, 0x22, 0x0A, 0x12): 'NP-M403X',  # NP-M403H
+    (0xFF, 0x22, 0x04, 0x12): 'NP-M403X',  # NP-M403W
+    (0xFF, 0x22, 0x00, 0x12): 'NP-M403X',  # NP-M403X
+    (0xFF, 0x13, 0x0A, 0x10): 'NP-M420X',  # NP-M420X
+    (0xFF, 0x13, 0x0B, 0x10): 'NP-M420X',  # NP-M420XV
+    (0xFF, 0x10, 0x02, 0x13): 'NP-ME360X',  # NP-ME270X
+    (0xFF, 0x20, 0x05, 0x14): 'NP-ME401W',  # NP-ME301W
+    (0xFF, 0x20, 0x04, 0x14): 'NP-ME401W',  # NP-ME301X
+    (0xFF, 0x10, 0x01, 0x13): 'NP-ME360X',  # NP-ME310X
+    (0xFF, 0x20, 0x03, 0x14): 'NP-ME401W',  # NP-ME331W
+    (0xFF, 0x20, 0x02, 0x14): 'NP-ME401W',  # NP-ME331X
+    (0xFF, 0x10, 0x00, 0x13): 'NP-ME360X',  # NP-ME360X
+    (0xFF, 0x20, 0x01, 0x14): 'NP-ME401W',  # NP-ME361W
+    (0xFF, 0x20, 0x00, 0x14): 'NP-ME401W',  # NP-ME361X
+    (0xFF, 0x13, 0x02, 0x11): 'NP-P420X',  # NP-P350W
+    (0xFF, 0x13, 0x01, 0x11): 'NP-P420X',  # NP-P350X
+    (0xFF, 0x20, 0x03, 0x10): 'NP-P501X',  # NP-P401W
+    (0xFF, 0x13, 0x00, 0x11): 'NP-P420X',  # NP-P420X
+    (0xFF, 0x20, 0x02, 0x10): 'NP-P501X',  # NP-P451W
+    (0xFF, 0x20, 0x01, 0x10): 'NP-P501X',  # NP-P451X
+    (0xFF, 0x22, 0x02, 0x14): 'NP-P502HL',  # NP-P452H
+    (0xFF, 0x22, 0x03, 0x14): 'NP-P502HL',  # NP-P452W
+    (0xFF, 0x20, 0x0A, 0x15): 'NP-P554U',  # NP-P474U
+    (0xFF, 0x20, 0x01, 0x15): 'NP-P554U',  # NP-P474W
+    (0xFF, 0x20, 0x00, 0x10): 'NP-P501X',  # NP-P501X
+    (0xFF, 0x22, 0x00, 0x14): 'NP-P502HL',  # NP-P502H
+    (0xFF, 0x22, 0x00, 0x13): 'NP-P502HL',  # NP-P502HL
+    (0xFF, 0x22, 0x01, 0x14): 'NP-P502HL',  # NP-P502W
+    (0xFF, 0x22, 0x01, 0x13): 'NP-P502HL',  # NP-P502WL
+    (0xFF, 0x33, 0x00, 0x10): 'NP-P506QL',  # NP-P506QL
+    (0xFF, 0x20, 0x04, 0x15): 'NP-P603X',  # NP-P523X
+    (0xFF, 0x32, 0x00, 0x10): 'NP-P605UL',  # NP-P525UL
+    (0xFF, 0x32, 0x01, 0x10): 'NP-P605UL',  # NP-P525WL
+    (0xFF, 0x20, 0x09, 0x15): 'NP-P554U',  # NP-P554U
+    (0xFF, 0x20, 0x00, 0x15): 'NP-P554U',  # NP-P554W
+    (0xFF, 0x20, 0x03, 0x15): 'NP-P603X',  # NP-P603X
+    (0xFF, 0x20, 0x02, 0x15): 'NP-P554U',  # NP-P604X
+    (0xFF, 0x32, 0x02, 0x10): 'NP-P605UL',  # NP-P605UL
+    (0xFF, 0x15, 0x03, 0x10): 'NP-PA600X',  # NP-PA500U
+    (0xFF, 0x15, 0x01, 0x10): 'NP-PA600X',  # NP-PA500X
+    (0xFF, 0x21, 0x01, 0x10): 'NP-PA621U',  # NP-PA521U
+    (0xFF, 0x21, 0x01, 0x11): 'NP-PA622U',  # NP-PA522U
+    (0xFF, 0x15, 0x02, 0x10): 'NP-PA600X',  # NP-PA550W
+    (0xFF, 0x21, 0x03, 0x10): 'NP-PA621U',  # NP-PA571W
+    (0xFF, 0x21, 0x03, 0x11): 'NP-PA622U',  # NP-PA572W
+    (0xFF, 0x15, 0x00, 0x10): 'NP-PA600X',  # NP-PA600X
+    (0xFF, 0x21, 0x00, 0x10): 'NP-PA621U',  # NP-PA621U
+    (0xFF, 0x21, 0x05, 0x10): 'NP-PA621U',  # NP-PA621X
+    (0xFF, 0x21, 0x00, 0x11): 'NP-PA622U',  # NP-PA622U
+    (0xFF, 0x21, 0x05, 0x11): 'NP-PA622U',  # NP-PA622X
+    (0xFF, 0x2E, 0x02, 0x10): 'NP-PA803UL',  # NP-PA653U
+    (0xFF, 0x2E, 0x00, 0x11): 'NP-PA803UL',  # NP-PA653UL
+    (0xFF, 0x21, 0x02, 0x10): 'NP-PA621U',  # NP-PA671W
+    (0xFF, 0x21, 0x02, 0x11): 'NP-PA622U',  # NP-PA672W
+    (0xFF, 0x2E, 0x02, 0x11): 'NP-PA803UL',  # NP-PA703UL
+    (0xFF, 0x2E, 0x05, 0x10): 'NP-PA803UL',  # NP-PA703W
+    (0xFF, 0x21, 0x04, 0x10): 'NP-PA621U',  # NP-PA721X
+    (0xFF, 0x21, 0x04, 0x11): 'NP-PA622U',  # NP-PA722X
+    (0xFF, 0x2E, 0x01, 0x10): 'NP-PA803UL',  # NP-PA723U
+    (0xFF, 0x2E, 0x00, 0x10): 'NP-PA803UL',  # NP-PA803U
+    (0xFF, 0x2E, 0x01, 0x11): 'NP-PA803UL',  # NP-PA803UL
+    (0xFF, 0x34, 0x01, 0x10): 'NP-PA1004UL',  # NP-PA804UL
+    (0xFF, 0x2E, 0x03, 0x10): 'NP-PA803UL',  # NP-PA853W
+    (0xFF, 0x2E, 0x06, 0x10): 'NP-PA803UL',  # NP-PA903X
+    (0xFF, 0x34, 0x00, 0x10): 'NP-PA1004UL',  # NP-PA1004UL
+    (0xFF, 0x14, 0x00, 0x11): 'NP-PE401H',  # NP-PE401H
+    (0xFF, 0x20, 0x04, 0x10): 'NP-PE501X',  # NP-PE501X
+    (0xFF, 0x20, 0x05, 0x15): 'NP-P603X',  # NP-PE523X
+    (0xFF, 0x19, 0x00, 0x10): 'NP-PH1000U',  # NP-PH1000U
+    (0xFF, 0x26, 0x01, 0x10): 'NP-PH1202HL',  # NP-PH1002HL
+    (0xFF, 0x26, 0x00, 0x10): 'NP-PH1202HL',  # NP-PH1202HL
+    (0xFF, 0x19, 0x00, 0x11): 'NP-PH1400U',  # NP-PH1400U
+    (0xFF, 0x30, 0x01, 0x10): 'NP-PH3501QL',  # NP-PH2601QL
+    (0xFF, 0x30, 0x00, 0x10): 'NP-PH3501QL',  # NP-PH3501QL
+    (0x03, 0x08, 0x01, 0x11): 'NP-PX620X',  # NP-PX550W
+    (0xFF, 0x27, 0x01, 0x10): 'NP-PX651X',  # NP-PX581W
+    (0xFF, 0x25, 0x00, 0x10): 'NP-PX602UL',  # NP-PX602UL
+    (0xFF, 0x25, 0x01, 0x10): 'NP-PX602UL',  # NP-PX602WL
+    (0x03, 0x08, 0x00, 0x11): 'NP-PX620X',  # NP-PX620X
+    (0xFF, 0x27, 0x00, 0x10): 'NP-PX651X',  # NP-PX651X
+    (0xFF, 0x17, 0x01, 0x10): 'NP-PX750U',  # NP-PX700W
+    (0xFF, 0x17, 0x00, 0x10): 'NP-PX750U',  # NP-PX750U
+    (0xFF, 0x17, 0x02, 0x10): 'NP-PX750U',  # NP-PX800X
+    (0xFF, 0x2C, 0x00, 0x10): 'NP-PX1004UL',  # NP-PX803UL
+    (0xFF, 0x2F, 0x00, 0x10): 'NP-PX1004UL',  # NP-PX1004UL
+    (0xFF, 0x31, 0x00, 0x10): 'NP-PX1005QL',  # NP-PX1005QL
+    (0xFF, 0x35, 0x00, 0x10): 'NP-PX2000UL',  # NP-PX2000UL
+    (0xFF, 0x14, 0x01, 0x10): 'NP-U300X',  # NP-U250X
+    (0xFF, 0x14, 0x03, 0x10): 'NP-U300X',  # NP-U260W
+    (0xFF, 0x14, 0x02, 0x10): 'NP-U300X',  # NP-U300X
+    (0xFF, 0x14, 0x04, 0x10): 'NP-U300X',  # NP-U310W
+    (0xFF, 0x28, 0x00, 0x10): 'NP-U321H',  # NP-U321H
+    (0xFF, 0x13, 0x02, 0x12): 'NP-UM330X',  # NP-UM280W
+    (0xFF, 0x13, 0x01, 0x12): 'NP-UM330X',  # NP-UM280X
+    (0xFF, 0x20, 0x02, 0x11): 'NP-UM351W',  # NP-UM301W
+    (0xFF, 0x20, 0x00, 0x11): 'NP-UM351W',  # NP-UM301X
+    (0xFF, 0x13, 0x03, 0x12): 'NP-UM330X',  # NP-UM330W
+    (0xFF, 0x13, 0x00, 0x12): 'NP-UM330X',  # NP-UM330X
+    (0xFF, 0x20, 0x03, 0x11): 'NP-UM351W',  # NP-UM351W
+    (0xFF, 0x20, 0x04, 0x11): 'NP-UM352W',  # NP-UM352W
+    (0xFF, 0x20, 0x01, 0x11): 'NP-UM351W',  # NP-UM361X
+    (0xFF, 0x16, 0x04, 0x10): 'NP-V230X',  # NP-V230
+    (0xFF, 0x16, 0x02, 0x10): 'NP-V230X',  # NP-V230X
+    (0xFF, 0x16, 0x03, 0x10): 'NP-V230X',  # NP-V260
+    (0xFF, 0x16, 0x07, 0x10): 'NP-V260R',  # NP-V260R
+    (0xFF, 0x16, 0x06, 0x10): 'NP-V300X',  # NP-V260W
+    (0xFF, 0x16, 0x01, 0x10): 'NP-V300X',  # NP-V260X
+    (0xFF, 0x16, 0x09, 0x10): 'NP-V311W',  # NP-V281W
+    (0xFF, 0x16, 0x05, 0x10): 'NP-V300X',  # NP-V300W
+    (0xFF, 0x16, 0x00, 0x10): 'NP-V300X',  # NP-V300X
+    (0xFF, 0x2A, 0x04, 0x10): 'NP-V332X',  # NP-V302H
+    (0xFF, 0x2A, 0x03, 0x10): 'NP-V332X',  # NP-V302W
+    (0xFF, 0x2A, 0x02, 0x10): 'NP-V332X',  # NP-V302X
+    (0xFF, 0x16, 0x08, 0x10): 'NP-V311W',  # NP-V311W
+    (0xFF, 0x16, 0x0A, 0x10): 'NP-V311W',  # NP-V311X
+    (0xFF, 0x2A, 0x01, 0x10): 'NP-V332X',  # NP-V332W
+    (0xFF, 0x2A, 0x00, 0x10): 'NP-V332X',  # NP-V332X
+    (0xFF, 0x16, 0x05, 0x11): 'NP-VE280X',  # NP-VE280
+    (0xFF, 0x16, 0x02, 0x11): 'NP-VE280X',  # NP-VE280X
+    (0xFF, 0x16, 0x04, 0x11): 'NP-VE281X',  # NP-VE281
+    (0xFF, 0x16, 0x01, 0x11): 'NP-VE281X',  # NP-VE281X
+    (0xFF, 0x2B, 0x01, 0x10): 'NP-VE303X',  # NP-VE303
+    (0xFF, 0x2B, 0x00, 0x10): 'NP-VE303X',  # NP-VE303X
+}
+
+# A word one family's table holds under another name for the same input.
+_INPUT_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "vga": ("computer",),
+    "dp": ("displayport",),
+    "hdmi": ("hdmi1",),
+    "hdmi_legacy": ("hdmi1",),
+    "hdmi2_legacy": ("hdmi2",),
+    "usb_a": ("viewer",),
+    "viewer": ("usb_a",),
+    "lan": ("network", "ethernet"),
+    "network": ("lan", "ethernet"),
+    "ethernet": ("lan", "network"),
+}
+
+
 # 050. REMOTE KEY CODE — common key codes
 REMOTE_KEYS: dict[str, tuple[int, int]] = {
     "power_on": (0x02, 0x00),
@@ -209,9 +628,24 @@ GAIN_CONTRAST = 0x01
 
 # --- Protocol helpers ---
 
-def _input_from_signal(type_1: int, type_2: int) -> str | None:
+def _family_input_code(word: str, family: str) -> int | None:
+    """The code ``family`` switches to ``word`` with, or None when it has no
+    such input."""
+    terminals = _INPUT_FAMILIES[family][0]
+    for name in (word, *_INPUT_SYNONYMS.get(word, ())):
+        if name in terminals:
+            return terminals[name]
+    return None
+
+
+def _input_from_signal(
+    type_1: int, type_2: int, family: str | None = None
+) -> str | None:
     """Set Input's word for the input a status reply names, or None when it
-    names none (no source input, or a type 2 byte not known)."""
+    names none (no source input, or a pair not known). A known model family
+    is read from its own table; any other model from the general one."""
+    if family is not None:
+        return _INPUT_FAMILIES[family][1].get((type_1, type_2))
     if (type_1, type_2) in SIGNAL_PAIRS:
         return SIGNAL_PAIRS[(type_1, type_2)]
     category = SIGNAL_TYPE_2.get(type_2)
@@ -266,7 +700,7 @@ class SharpNECProjectorDriver(BaseDriver):
         "name": "Sharp NEC Projector",
         "manufacturer": "Sharp NEC",
         "category": "projector",
-        "version": "2.6.0",
+        "version": "2.7.0",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
@@ -321,8 +755,8 @@ class SharpNECProjectorDriver(BaseDriver):
                 "5. This driver can coexist with PJLink (port 4352)\n"
                 "6. Set Standby Mode to 'Network Standby' or 'Sleep' to "
                 "allow power-on via network\n"
-                "7. Input terminal codes vary by model — unsupported inputs "
-                "are rejected gracefully"
+                "7. The inputs a projector has vary by model; Set Input "
+                "sends nothing for one this model does not have"
             ),
         },
         "discovery": {
@@ -462,13 +896,21 @@ class SharpNECProjectorDriver(BaseDriver):
                 "params": {
                     "input": {
                         "type": "enum",
+                        # The general table's words and every family's.
                         "values": [
                             "hdmi1", "hdmi2", "computer", "computer2",
-                            "displayport", "hdbaset", "lan", "usb_a",
-                            "video", "s-video", "component", "dvi-d",
+                            "computer3", "displayport", "displayport2",
+                            "hdbaset", "lan", "network", "ethernet", "usb_a",
+                            "viewer", "video", "s-video", "component", "bnc",
+                            "bnc_cv", "bnc_yc", "dvi-d", "stereo_dvi", "slot",
+                            "sdi1", "sdi2", "sdi3", "sdi4", "usb_display",
+                            "usb_b", "apps",
                         ],
                         "required": True,
-                        "help": "Available inputs vary by model.",
+                        "help": (
+                            "The inputs a projector has vary by model; one "
+                            "this model does not have is not sent."
+                        ),
                     },
                 },
                 "help": "Switch the projector's active input source.",
@@ -741,6 +1183,9 @@ class SharpNECProjectorDriver(BaseDriver):
         # Names of the GAIN targets queried, in send order — the 060-1 response
         # doesn't echo its target, so replies are matched to this queue.
         self._pending_gain: list[str] = []
+        # The model family the 305-1 reply named, whose tables name the
+        # inputs; None until it answers, or for a model not listed.
+        self._input_family: str | None = None
         super().__init__(device_id, config, state, events)
 
     # --- Transport hooks ---
@@ -782,6 +1227,19 @@ class SharpNECProjectorDriver(BaseDriver):
     async def _query_basic_info(self) -> None:
         """Query 305-3 BASIC INFO to refresh power, input, mutes, freeze."""
         await self._send(0x00, CMD_BASIC_INFO, bytes([0x02]))
+
+    async def _set_input(self, word: str) -> None:
+        """Switch to ``word`` with this model's code for it; send nothing for
+        an input this model does not have."""
+        if self._input_family is not None:
+            code = _family_input_code(word, self._input_family)
+        else:
+            code = INPUT_CODES.get(word)
+        if code is None:
+            log.warning(f"[{self.device_id}] No input '{word}' on this projector")
+            return
+        await self._send(0x02, CMD_INPUT_SELECT, bytes([0x01, code]))
+        await self._query_basic_info()
 
     async def _query_gains(self) -> None:
         """Read volume / brightness / contrast (060-1 GAIN).
@@ -834,7 +1292,10 @@ class SharpNECProjectorDriver(BaseDriver):
     async def _initial_sync(self) -> None:
         self._pending_gain.clear()
         try:
-            # Basic status first — power, input, mutes, freeze (305-3)
+            # Base model type first (305-1): it names the model family whose
+            # tables the status reply's input is read from.
+            await self._send(0x00, CMD_BASIC_INFO, bytes([0x00]))
+            # Basic status — power, input, mutes, freeze (305-3)
             await self._send(0x00, CMD_BASIC_INFO, bytes([0x02]))
             # Error status (009)
             await self._send(0x00, CMD_ERROR_STATUS)
@@ -864,6 +1325,7 @@ class SharpNECProjectorDriver(BaseDriver):
                 pass
         self._transition_task = None
         self._pending_gain.clear()
+        self._input_family = None
 
     # --- Command interface ---
 
@@ -885,17 +1347,7 @@ class SharpNECProjectorDriver(BaseDriver):
 
             # --- Input ---
             case "set_input":
-                input_name = params.get("input", "").lower()
-                code = INPUT_CODES.get(input_name)
-                if code is not None:
-                    await self._send(
-                        0x02, CMD_INPUT_SELECT, bytes([0x01, code])
-                    )
-                    await self._query_basic_info()
-                else:
-                    log.warning(
-                        f"[{self.device_id}] Unknown input '{input_name}'"
-                    )
+                await self._set_input(params.get("input", "").lower())
 
             # --- Mute ---
             case "picture_mute_on":
@@ -1131,8 +1583,8 @@ class SharpNECProjectorDriver(BaseDriver):
                 if serial:
                     self.set_state("serial_number", serial)
                     log.info(f"[{self.device_id}] Serial: {serial}")
-            elif sub == 0x00:
-                log.debug(f"[{self.device_id}] Base model type received")
+            elif sub == 0x00 and len(payload) >= 14:
+                self._note_base_model(payload)
 
         elif cmd == CMD_STATUS_78 and len(payload) >= 16:
             # Model name (078-5) — 32 bytes of NUL-terminated string
@@ -1229,6 +1681,23 @@ class SharpNECProjectorDriver(BaseDriver):
                 f"[{self.device_id}] Query 0x{cmd:02X} ({len(payload)}B)"
             )
 
+    def _note_base_model(self, payload: bytes) -> None:
+        """305-1 BASE MODEL TYPE reply: DATA01, DATA02, DATA12 and DATA13
+        (payload[1], [2], [12], [13]) name the model family."""
+        key = (payload[1], payload[2], payload[12], payload[13])
+        self._input_family = _BASE_MODEL_FAMILY.get(key)
+        named = " ".join(f"{b:02X}" for b in key)
+        if self._input_family:
+            log.info(
+                f"[{self.device_id}] Base model type {named}: inputs read "
+                f"as {self._input_family}"
+            )
+        else:
+            log.info(
+                f"[{self.device_id}] Base model type {named} not listed: "
+                "inputs read from the general table"
+            )
+
     def _parse_basic_info(self, payload: bytes) -> None:
         """Parse 305-3 BASIC INFORMATION REQUEST response.
 
@@ -1261,7 +1730,9 @@ class SharpNECProjectorDriver(BaseDriver):
             )
 
         # Input
-        input_name = _input_from_signal(payload[3], payload[4])
+        input_name = _input_from_signal(
+            payload[3], payload[4], self._input_family
+        )
         if input_name and input_name != self.get_state("input"):
             self.set_state("input", input_name)
             log.info(f"[{self.device_id}] Input: {input_name}")

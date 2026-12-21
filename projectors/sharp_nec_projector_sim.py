@@ -3,7 +3,8 @@ Sharp NEC Projector — Simulator
 
 Full NEC binary control protocol simulator with:
   - Power state machine (off -> on, on -> cooling -> off)
-  - Input source switching (computer, hdmi1, hdmi2, displayport, hdbaset, sdi)
+  - One model, the NP-PA622U: its base model type (305-1), its input
+    terminals (018) and the status pair each input reports (305-3)
   - Picture mute, sound mute, OSD mute
   - Freeze control
   - Shutter control
@@ -57,34 +58,21 @@ CMD_LAMP_INFO = 0x96
 CMD_ECO_REQ = 0xB0
 CMD_ECO_SET = 0xB1
 
-# Input source codes (matching the driver)
+# The model this simulator answers as, the NP-PA622U: its 305-1 base model
+# type (DATA01, DATA02, DATA12, DATA13), each input terminal's code for 018
+# INPUT SW CHANGE, and the 305-3 signal-type pair that names it.
+BASE_MODEL_TYPE = (0xFF, 0x21, 0x00, 0x11)
 INPUT_CODES = {
     "computer": 0x01,
+    "bnc": 0x02,
+    "bnc_cv": 0x06,
+    "bnc_yc": 0x0B,
     "hdmi1": 0xA1,
     "hdmi2": 0xA2,
     "displayport": 0xA6,
-    "hdbaset": 0xBF,
-    "sdi": 0xBE,
-    "dvi-d": 0x20,
-    "video": 0x06,
-    "s-video": 0x0B,
-    "component": 0x10,
-    "usb_a": 0x1F,
-    "lan": 0x20,
+    "hdbaset": 0x20,
 }
-INPUT_REVERSE = {v: k for v, k in {
-    0x01: "computer",
-    0xA1: "hdmi1",
-    0xA2: "hdmi2",
-    0xA6: "displayport",
-    0xBF: "hdbaset",
-    0xBE: "sdi",
-    0x20: "lan",
-    0x06: "video",
-    0x0B: "s-video",
-    0x10: "component",
-    0x1F: "usb_a",
-}.items()}
+INPUT_REVERSE = {code: name for name, code in INPUT_CODES.items()}
 
 # Power status codes for the 305-3 response
 POWER_CODES = {
@@ -98,17 +86,13 @@ POWER_CODES = {
 # The two signal-type bytes a BASIC INFO reply names each input by.
 INPUT_TO_SIGNAL = {
     "computer": (0x01, 0x01),
-    "video": (0x01, 0x02),
-    "s-video": (0x01, 0x03),
-    "component": (0x03, 0x04),
-    "lan": (0x02, 0x07),
-    "dvi-d": (0x01, 0x20),
+    "bnc_cv": (0x01, 0x02),
+    "bnc_yc": (0x01, 0x03),
     "hdmi1": (0x01, 0x21),
-    "hdmi2": (0x02, 0x21),
     "displayport": (0x01, 0x22),
-    "usb_a": (0x01, 0x07),
-    "hdbaset": (0x01, 0x27),
-    "sdi": (0x01, 0x28),
+    "bnc": (0x02, 0x01),
+    "hdbaset": (0x02, 0x07),
+    "hdmi2": (0x02, 0x21),
 }
 
 
@@ -141,7 +125,7 @@ class SharpNecProjectorSimulator(TCPSimulator):
             "lamp_hours": 1250,
             "lamp_life_remaining": 87,
             "filter_hours": 650,
-            "model_name": "NP-PX2201QL",
+            "model_name": "NP-PA622U",
             "serial_number": "SIM00001",
             "error_status": "ok",
         },
@@ -173,7 +157,7 @@ class SharpNecProjectorSimulator(TCPSimulator):
                 "label": "Input Source",
                 "options": [
                     "hdmi1", "hdmi2", "computer", "displayport",
-                    "hdbaset", "sdi",
+                    "hdbaset", "bnc", "bnc_cv", "bnc_yc",
                 ],
                 "labels": {
                     "hdmi1": "HDMI 1",
@@ -181,7 +165,9 @@ class SharpNecProjectorSimulator(TCPSimulator):
                     "computer": "Computer",
                     "displayport": "DisplayPort",
                     "hdbaset": "HDBaseT",
-                    "sdi": "SDI",
+                    "bnc": "BNC",
+                    "bnc_cv": "BNC (CV)",
+                    "bnc_yc": "BNC (Y/C)",
                 },
             },
             {
@@ -483,14 +469,20 @@ class SharpNecProjectorSimulator(TCPSimulator):
 
             # 305-1 Base model type (sub=0x00)
             elif sub == 0x00:
-                return self._build_response(0x00, cmd, bytes([0x00]))
+                # DATA01, DATA02, the model name in DATA03-11 (NUL-ended),
+                # DATA12, DATA13, then two reserved bytes.
+                d01, d02, d12, d13 = BASE_MODEL_TYPE
+                name = self.state.get("model_name", "NP-PA622U").removeprefix("NP-")
+                name_bytes = name.encode("ascii")[:8].ljust(9, b"\x00")
+                resp_data = bytes([0x00, d01, d02]) + name_bytes + bytes([d12, d13, 0x00, 0x00])
+                return self._build_response(0x00, cmd, resp_data)
 
             return self._build_response(0x00, cmd, payload[:1])
 
         # 078-5 Model name
         elif cmd == CMD_STATUS_78:
             if payload and payload[0] == 0x04:
-                model = self.state.get("model_name", "NP-PX2201QL")
+                model = self.state.get("model_name", "NP-PA622U")
                 # Model name as NUL-padded ASCII (32 bytes typical)
                 model_bytes = model.encode("ascii").ljust(32, b"\x00")
                 return self._build_response(0x00, cmd, model_bytes)

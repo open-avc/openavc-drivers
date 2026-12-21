@@ -15147,18 +15147,18 @@
     },
     {
       "id": "viewsonic_cde",
-      "name": "ViewSonic Commercial Display",
+      "name": "ViewSonic CDE and ViewBoard Display",
       "manufacturer": "ViewSonic",
       "category": "display",
-      "version": "2.3.2",
+      "version": "2.4.0",
       "author": "OpenAVC",
       "transport": "tcp",
-      "description": "Controls ViewSonic CDE-series commercial displays, ViewBoard IFP62 and IFP110 interactive displays, and other ViewSonic large-format displays publishing the LFD RS-232 & LAN protocol, over the network (TCP port 5000, or 7142 on the IFP110) or direct RS-232. Power, input select, volume, mute, brightness, backlight, picture values, freeze and screen blank, PIP, video-wall tiling, keypad navigation, control locks, the display's clock, ambient sensor readings, and a Wake-on-LAN wake for displays whose standby closes the network port. Listens for the display's own status pushes and polls for the rest.",
+      "description": "Control ViewSonic CDE commercial displays and ViewBoard IFP51, IFP62 and IFP110 interactive displays over TCP or RS-232. Select an input, check for a video signal, change the volume, freeze or blank the picture and manage touch and control locks. Launch supported ViewBoard apps by name. Picture settings, ambient sensors, picture-in-picture, video walls and Wake-on-LAN depend on the model. The driver listens for changes and polls for other readings.",
       "source_url": "https://viewsonicvsa.freshdesk.com/support/solutions/articles/43000470279-viewsonic-lfd-rs-232-lan-protocol",
       "file": "displays/viewsonic_cde.avcdriver",
       "format": "avcdriver",
       "files": {
-        "displays/viewsonic_cde.avcdriver": "9fd984ffddfae57c22eb90b0f95bdfcfa9c03949f7f4bc6000dbb97ef6f47952"
+        "displays/viewsonic_cde.avcdriver": "fecae76c15f7349f9fb36354a89ff7dc46b1f34600bd562499ce40969528180a"
       },
       "ports": [
         5000,
@@ -15177,6 +15177,7 @@
         "cde31",
         "viewboard",
         "ifp",
+        "ifp51",
         "interactive-display",
         "signage",
         "lfd",
@@ -15184,8 +15185,8 @@
         "lan-control"
       ],
       "help": {
-        "overview": "ViewSonic commercial displays speaking the LFD RS-232 & LAN protocol. Power, input, audio, picture controls, screen blank and freeze, PIP, video-wall tiling, and control locks. The display pushes power / input / brightness / backlight / volume / mute changes on its own; everything else is polled every 30 seconds.",
-        "setup": "1. Network control: connect the display's LAN port, note the IP address from the network settings, and add it here (TCP port 5000, no login; 7142 on the ViewBoard IFP110). Monitor ID stays 1 for LAN control. On the CDE31 series, LAN Control must be On in the Advanced section of the display's on-screen menu.\n2. Standby: on the CDE31 series set Power Save in the Advanced menu to Sleep, or, where the menu lists numbered modes, to the one described as TCP on. In that mode the display keeps answering in standby, and Power On turns it on in about 3 seconds. In Hibernate it leaves the network about 6 seconds after Power Off and has to be turned on with its remote or power key. On other models, check the standby or network-standby setting the same way, or use Wake (Wake-on-LAN) for a model whose standby turns the network off (turn WOL on in the display's settings; the MAC address is learned on every connection).\n3. Updates: on the CDE31 series turn off Online System Updates (Settings, System, About). With it on, the display looks for an update each time it is turned off, and while an update is waiting or installing it stays on after Power Off.\n4. Serial control: connect the display's RS-232 port (9-pin male) with a null-modem cable, or a straight cable plus the null-modem adapter that comes with the display, at 9600 8N1 (fixed). On the CDE31 series turn RS232 On in the Advanced menu. On a daisy chain, set each display's Monitor ID in its menu and match it here.",
+        "overview": "ViewSonic commercial displays speaking the LFD RS-232 & LAN protocol. Power, input, audio, picture controls, screen blank and freeze, PIP, video-wall tiling, and control locks. The display pushes power / input / brightness / backlight / volume / mute changes on its own; everything else is polled every 30 seconds by default. On a ViewBoard IFP51, use Check Input Signal to distinguish a selected input from a live source.",
+        "setup": "1. Network control: connect the display's LAN port, note the IP address from the network settings, and add it here (TCP port 5000, no login; 7142 on the ViewBoard IFP110). Monitor ID stays 1 for LAN control. On the CDE31 series, LAN Control must be On in the Advanced section of the display's on-screen menu.\n2. Standby: on the CDE31 series set Power Save in the Advanced menu to Sleep, or, where the menu lists numbered modes, to the one described as TCP on. In that mode the display keeps answering in standby, and Power On turns it on in about 3 seconds. In Hibernate it leaves the network about 6 seconds after Power Off and has to be turned on with its remote or power key. On other models, check the standby or network-standby setting the same way, or use Wake (Wake-on-LAN) for a model whose standby turns the network off (turn WOL on in the display's settings; the MAC address is learned on every connection).\n3. Updates: on the CDE31 series turn off Online System Updates (Settings, System, About). With it on, the display looks for an update each time it is turned off, and while an update is waiting or installing it stays on after Power Off.\n4. Serial control: use a null-modem connection at 9600 8N1. Fit the display's RS-232 adapter if required. A straight cable with a null-modem adapter also works. On a CDE31, turn RS232 On in the Advanced menu. On a daisy chain, match the Monitor ID to the one in each display's menu.\n5. ViewBoard IFP51: keep the controller and display on the same subnet. Under Startup & Shutdown, check Standby Mode. Test Power On from standby before relying on it. If the LAN connection drops, test Wake (Wake-on-LAN) over UDP port 9 with the wired MAC address. Wake support depends on the standby mode and firmware.\n6. For touch control on the IFP51, connect the computer's USB cable to TOUCH 1 for HDMI 1, HDMI 2, DisplayPort or VGA. Use TOUCH 2 for HDMI 3 or HDMI 4.",
         "connection": "A display whose standby mode shuts the network down (Hibernate on the CDE31 series) does not answer on the network until it is turned on at the display. On models that wake over the network, Wake (Wake-on-LAN) turns it on; the display's MAC is learned automatically on every connection, or can be typed in under Edit Device for a display that has never connected."
       },
       "compatible_models": [
@@ -15224,6 +15225,18 @@
         {
           "manufacturer": "ViewSonic",
           "models": [
+            "IFP5551",
+            "IFP6551",
+            "IFP7551",
+            "IFP8651",
+            "IFP9851"
+          ],
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+        },
+        {
+          "manufacturer": "ViewSonic",
+          "models": [
             "IFP6562",
             "IFP7562",
             "IFP8662"
@@ -15237,7 +15250,7 @@
             "IFP110"
           ],
           "confidence": "untested",
-          "notes": "ViewBoard IFP110. Network control on TCP port 7142: set TCP Port to 7142 when adding it. RS-232 at 9600 8N1 with a null-modem cable. Customized hot keys 1-7 open the ViewBoard apps (see Trigger Custom Hot Key)."
+          "notes": "ViewBoard IFP110. Network control on TCP port 7142: set TCP Port to 7142 when adding it. RS-232 at 9600 8N1 with a null-modem cable. Use Open ViewBoard App for the seven named shortcuts, or Trigger Custom Hot Key for a numbered shortcut."
         },
         {
           "manufacturer": "ViewSonic",

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 177,
+    "total_devices": 182,
     "shards": null,
     "category": "display"
   },
@@ -2101,7 +2101,31 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP110. Network control on TCP port 7142: set TCP Port to 7142 when adding it. RS-232 at 9600 8N1 with a null-modem cable. Customized hot keys 1-7 open the ViewBoard apps (see Trigger Custom Hot Key)."
+          "notes": "ViewBoard IFP110. Network control on TCP port 7142: set TCP Port to 7142 when adding it. RS-232 at 9600 8N1 with a null-modem cable. Use Open ViewBoard App for the seven named shortcuts, or Trigger Custom Hot Key for a numbered shortcut."
+        }
+      ]
+    },
+    {
+      "manufacturer": "ViewSonic",
+      "model": "IFP5551",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "viewsonic_cde",
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "ViewSonic",
+      "model": "IFP6551",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "viewsonic_cde",
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
         }
       ]
     },
@@ -2119,6 +2143,18 @@
     },
     {
       "manufacturer": "ViewSonic",
+      "model": "IFP7551",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "viewsonic_cde",
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "ViewSonic",
       "model": "IFP7562",
       "category": "display",
       "drivers": [
@@ -2131,6 +2167,18 @@
     },
     {
       "manufacturer": "ViewSonic",
+      "model": "IFP8651",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "viewsonic_cde",
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "ViewSonic",
       "model": "IFP8662",
       "category": "display",
       "drivers": [
@@ -2138,6 +2186,18 @@
           "id": "viewsonic_cde",
           "confidence": "untested",
           "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; the status reads this driver polls come from ViewSonic's brand-wide protocol and are not yet checked on an IFP62."
+        }
+      ]
+    },
+    {
+      "manufacturer": "ViewSonic",
+      "model": "IFP9851",
+      "category": "display",
+      "drivers": [
+        {
+          "id": "viewsonic_cde",
+          "confidence": "untested",
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
         }
       ]
     }

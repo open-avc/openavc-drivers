@@ -104,23 +104,21 @@
 # variable and device setting kept its name and tokens.
 
 id: viewsonic_cde
-name: ViewSonic Commercial Display
+name: ViewSonic CDE and ViewBoard Display
 manufacturer: ViewSonic
 category: display
-version: 2.3.2
+version: 2.4.0
 author: OpenAVC
 description: >-
-  Controls ViewSonic CDE-series commercial displays, ViewBoard IFP62 and
-  IFP110 interactive displays, and other ViewSonic large-format displays
-  publishing the LFD RS-232 & LAN protocol, over the network (TCP port
-  5000, or 7142 on the IFP110) or direct RS-232. Power, input select, volume, mute,
-  brightness, backlight, picture values, freeze and screen blank, PIP,
-  video-wall tiling, keypad navigation, control locks, the display's
-  clock, ambient sensor readings, and a Wake-on-LAN wake for displays
-  whose standby closes the network port. Listens for the display's own
-  status pushes and polls for the rest.
+  Control ViewSonic CDE commercial displays and ViewBoard IFP51, IFP62
+  and IFP110 interactive displays over TCP or RS-232. Select an input,
+  check for a video signal, change the volume, freeze or blank the picture
+  and manage touch and control locks. Launch supported ViewBoard apps by
+  name. Picture settings, ambient sensors, picture-in-picture, video walls
+  and Wake-on-LAN depend on the model. The driver listens for changes and
+  polls for other readings.
 source_url: https://viewsonicvsa.freshdesk.com/support/solutions/articles/43000470279-viewsonic-lfd-rs-232-lan-protocol
-tags: [display, viewsonic, cde, cde31, viewboard, ifp, interactive-display, signage, lfd, rs232, lan-control]
+tags: [display, viewsonic, cde, cde31, viewboard, ifp, ifp51, interactive-display, signage, lfd, rs232, lan-control]
 verified: true
 simulated: true
 ports: [5000, 7142]
@@ -168,6 +166,21 @@ compatible_models:
       larger.
   - manufacturer: ViewSonic
     models:
+      - IFP5551
+      - IFP6551
+      - IFP7551
+      - IFP8651
+      - IFP9851
+    confidence: untested
+    notes: >-
+      ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232
+      at 9600 8N1 with the supplied adapter and a null-modem connection.
+      Select HDMI 1–4, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android
+      (ViewBoard) or Slot-in PC with an OPS module installed. Check Input
+      Signal reads both the selected source and Signal Present. App shortcuts
+      depend on the installed software. Tested in simulation.
+  - manufacturer: ViewSonic
+    models:
       - IFP6562
       - IFP7562
       - IFP8662
@@ -186,8 +199,8 @@ compatible_models:
     notes: >-
       ViewBoard IFP110. Network control on TCP port 7142: set TCP Port to
       7142 when adding it. RS-232 at 9600 8N1 with a null-modem cable.
-      Customized hot keys 1-7 open the ViewBoard apps (see Trigger Custom
-      Hot Key).
+      Use Open ViewBoard App for the seven named shortcuts, or Trigger
+      Custom Hot Key for a numbered shortcut.
   - manufacturer: ViewSonic
     models:
       - CDE4330
@@ -224,7 +237,8 @@ help:
     Power, input, audio, picture controls, screen blank and freeze, PIP,
     video-wall tiling, and control locks. The display pushes power / input
     / brightness / backlight / volume / mute changes on its own; everything
-    else is polled every 30 seconds.
+    else is polled every 30 seconds by default. On a ViewBoard IFP51,
+    use Check Input Signal to distinguish a selected input from a live source.
   setup: >-
     1. Network control: connect the display's LAN port, note the IP address from the network
     settings, and add it here (TCP port 5000, no login; 7142 on the ViewBoard IFP110). Monitor ID
@@ -243,10 +257,18 @@ help:
     it on, the display looks for an update each time it is turned off, and while an update is
     waiting or installing it stays on after Power Off.
 
-    4. Serial control: connect the display's RS-232 port (9-pin male) with a null-modem cable, or a
-    straight cable plus the null-modem adapter that comes with the display, at 9600 8N1 (fixed). On
-    the CDE31 series turn RS232 On in the Advanced menu. On a daisy chain, set each display's
-    Monitor ID in its menu and match it here.
+    4. Serial control: use a null-modem connection at 9600 8N1. Fit the display's RS-232
+    adapter if required. A straight cable with a null-modem adapter also works. On a CDE31,
+    turn RS232 On in the Advanced menu. On a daisy chain, match the Monitor ID to the one
+    in each display's menu.
+
+    5. ViewBoard IFP51: keep the controller and display on the same subnet. Under Startup
+    & Shutdown, check Standby Mode. Test Power On from standby before relying on it. If the
+    LAN connection drops, test Wake (Wake-on-LAN) over UDP port 9 with the wired MAC address.
+    Wake support depends on the standby mode and firmware.
+
+    6. For touch control on the IFP51, connect the computer's USB cable to TOUCH 1 for
+    HDMI 1, HDMI 2, DisplayPort or VGA. Use TOUCH 2 for HDMI 3 or HDMI 4.
   connection: >-
     A display whose standby mode shuts the network down (Hibernate on the
     CDE31 series) does not answer on the network until it is turned on at
@@ -284,6 +306,8 @@ default_config:
   stopbits: 1
   mac_address: ""
   ambient_sensors: false
+  simulated_model: CDE8631-1C
+  simulated_ops: false
 
 config_schema:
   host:
@@ -323,6 +347,17 @@ config_schema:
     label: MAC Address (for Wake-on-LAN)
     learned_from: mac_address
     description: Filled in from the display when it connects, so Wake (Wake-on-LAN) can still reach it after a restart while it is off. Fill it in yourself only for a display that has never connected.
+  simulated_model:
+    type: enum
+    default: CDE8631-1C
+    label: Display Model for Simulation
+    values: [CDE8631-1C, IFP5551, IFP6551, IFP7551, IFP8651, IFP9851]
+    description: Choose the inputs and app shortcuts to simulate. This setting has no effect on a connected display.
+  simulated_ops:
+    type: boolean
+    default: false
+    label: Simulate a Slot-in PC
+    description: Adds the optional OPS input to the simulated display.
   ambient_sensors:
     type: boolean
     default: false
@@ -537,7 +572,10 @@ commands:
     sets: { power: standby }
   set_source:
     label: Select Source
-    help: Selects an input. The display refuses an input this model does not have.
+    help: >-
+      Choose an input fitted to the display. On the IFP51, use HDMI 1–4,
+      DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android for ViewBoard,
+      or Slot-in PC if installed. Check Signal Present after the source locks.
     send: "s\"{source}\r8{monitor_id:02d}gj000"
     sets: { source: "{source}" }
     params:
@@ -585,6 +623,11 @@ commands:
           av: "001"
           svideo: "002"
           tv: "000"
+  check_input_signal:
+    label: Check Input Signal
+    help: Read the active source and whether it has a video signal without changing inputs.
+    send: "gj000"
+    query_for: signal_detected
   input_cycle:
     label: Cycle Input
     help: Steps to the next input in the display's own input list.
@@ -909,9 +952,39 @@ commands:
     send: "s@{number:03d}"
     params:
       number: { type: integer, required: true, label: Number (0-9), min: 0, max: 9 }
+  open_viewboard_app:
+    label: Open ViewBoard App
+    help: >-
+      Send a named app shortcut on a ViewBoard IFP51 or IFP110. The app must be
+      installed and enabled. The display does not report which app is open.
+    send: "sX{app}"
+    params:
+      app:
+        label: App
+        type: enum
+        required: true
+        values:
+          - { value: whiteboard, label: myViewBoard Whiteboard }
+          - { value: display, label: myViewBoard Display }
+          - { value: manager, label: myViewBoard Manager }
+          - { value: vcast, label: vCast }
+          - { value: signage, label: Signage Launcher }
+          - { value: revel_digital, label: RevelDigital Player }
+          - { value: xio, label: XiO Connected }
+        map:
+          whiteboard: "001"
+          display: "002"
+          manager: "003"
+          vcast: "004"
+          signage: "005"
+          revel_digital: "006"
+          xio: "007"
   custom_hot_key:
     label: Trigger Custom Hot Key
-    help: "Runs one of the display's customized hot keys. On ViewBoard models: 1 opens MVB (myViewBoard) Whiteboard, 2 MVB Display, 3 MVB Manager, 4 vCast, 5 Signage Launcher, 6 RevelDigital Player, 7 XiO Connected; which ones a model has varies. Not available on the CDE31 series."
+    help: >-
+      Send a numbered hot key on a display that supports it. For the first
+      seven IFP51 and IFP110 shortcuts, Open ViewBoard App lists the apps
+      by name. The CDE31 series does not support these keys.
     send: "sX{key:03d}"
     params:
       key: { type: integer, required: true, label: Hot Key (1-999), min: 1, max: 999 }
@@ -1330,12 +1403,13 @@ liveness:
   max_failures: 2
 
 # ── Simulator ──
-# Models the CDE8631-1C the driver was verified on. One dispatcher script
+# Defaults to the verified CDE8631-1C. The IFP51 profile changes the
+# input list, device identity and optional app shortcuts. One dispatcher script
 # handler speaks the whole framed grammar: sets answer '+' / '-', gets the
 # framed 'r' reply, info gets the 32-byte form padded with spaces, and a
 # packet for another Monitor ID gets no reply (ID 99 is answered as display
 # 1, as the spec says). Everything answers in standby, as it does in the
-# display's Sleep power-save mode. What that model refuses is refused here:
+# CDE31's Sleep power-save mode. The default CDE profile refuses
 # PIP, surround, the hot keys, the slot-in PC with no module installed,
 # inputs it does not have, and brightness while the Android source shows.
 # The notifications map sends the auto-reply frames on every change, from a
@@ -1429,9 +1503,16 @@ simulator:
                       "007": "ops", "008": "internal", "009": "dp1", "029": "dp2",
                       "019": "typec1", "039": "typec2", "00A": "android"}
             CODES = dict((v, k) for k, v in INPUTS.items())
-            # The inputs a CDE8631-1C with no slot-in PC accepts, in the
-            # order its input cycle steps through them.
+            model = config.get("simulated_model", "CDE8631-1C")
+            viewboard = model in ("IFP5551", "IFP6551", "IFP7551", "IFP8651", "IFP9851")
             HAS = ["hdmi1", "hdmi2", "hdmi3", "typec1", "android"]
+            if viewboard:
+                HAS = ["hdmi1", "hdmi2", "hdmi3", "hdmi4", "dp1", "vga1", "typec1", "typec2", "android"]
+                if state.get("device_name") == "CDE8631-1C":
+                    state["device_name"] = model
+                    state["firmware_version"] = "SIM-IFP51"
+            if config.get("simulated_ops", False):
+                HAS.append("ops")
             NUM_SET = {"#": "contrast", "$": "brightness", "%": "sharpness",
                        "&": "color", "'": "tint", "5": "volume"}
             NUM_GET = {"a": "contrast", "b": "brightness", "c": "sharpness",
@@ -1508,6 +1589,8 @@ simulator:
                     if value == "00Z":
                         cur = state.get("source")
                         nxt = HAS[(HAS.index(cur) + 1) % len(HAS)] if cur in HAS else HAS[0]
+                        if nxt == "android":
+                            state["signal_detected"] = True
                         state["source"] = nxt
                         ack(True)
                     elif INPUTS.get(value) in HAS:
@@ -1572,6 +1655,9 @@ simulator:
                         ack(True)
                     else:
                         ack(False)
+                elif code == "X" and viewboard:
+                    # Only an acknowledgement is available for an app shortcut.
+                    ack(len(value) == 3 and value.isdigit() and 1 <= int(value) <= 7)
                 elif code in ACK_ONLY:
                     ack(value.isdigit() and int(value) < ACK_ONLY[code])
                 elif code in CLOCK:
@@ -1581,7 +1667,7 @@ simulator:
                 elif code == "~":
                     ack(value == "000")
                 else:
-                    # surround, PIP, the hot keys and unknown codes
+                    # surround, PIP, CDE hot keys and unknown codes
                     ack(False)
                 return
 

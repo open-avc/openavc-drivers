@@ -126,7 +126,7 @@ For UDP, picking a poll interval is a tradeoff: too tight wastes wire traffic on
 
 ## 5. Simulator Support
 
-Drivers can include simulation support so users can test without real hardware. The simulator runs as a separate process. A `.avcdriver` adds an inline `simulator:` section; a Python driver ships a companion file with a `_sim.py` suffix alongside it (`pjlink_class1.py` -> `pjlink_class1_sim.py`).
+Drivers can include simulation support so users can build and test a project without real hardware. A simulator is written from the same reading of the protocol as its driver, so it never stands in for the device when proving the driver. The simulator runs as a separate process. A `.avcdriver` adds an inline `simulator:` section; a Python driver ships a companion file with a `_sim.py` suffix alongside it (`pjlink_class1.py` -> `pjlink_class1_sim.py`).
 
 **Auto-generation covers YAML only.** A `.avcdriver` with no `simulator:` section still simulates — the generator builds handlers from its declared commands, so the device accepts connections and answers them. **A Python driver with no `_sim.py` gets nothing at all**, and the failure does not name itself: the device simply never connects, and its card reports `connection_refused` and asks whether the port is right. The port is fine; there is no simulator listening on it. The server log is where it says so (`No simulator available for driver '<id>'`). Ship the `_sim.py` — scaffold it with the command below.
 
@@ -395,9 +395,12 @@ and taking its devices offline with it.
 
 ### 8.1 What else CI checks
 
-You do not write tests to contribute a driver. Prove it on the equipment, or
-against its simulator when you have no unit, and CI runs the same checks over
-your driver that it runs over every other one:
+You do not write tests to contribute a driver. Prove it on the equipment. With
+no unit, run it against its simulator: that checks the driver loads, connects
+and parses what it expects, but the simulator agrees with the driver by
+construction, so it proves nothing about the device and the driver stays
+`verified: false` with its models `untested`. CI runs the same checks over your
+driver that it runs over every other one:
 
 - **The catalog and the contract**: `build_index.py --check`, above.
 - **Connect, command, disconnect.** A Python driver that ships a `_sim.py` is

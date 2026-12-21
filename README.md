@@ -51,7 +51,7 @@ index.json           # Driver catalog (used by the Browse Drivers UI)
 ## Contributing a Driver
 
 1. Create your driver using the **Driver Builder** in the Programmer IDE (exports `.avcdriver`) or write a Python driver
-2. Test it against real hardware or a simulator
+2. Test it on real hardware. Without a unit, a simulator run checks only that it loads and parses what it expects; mark its models `untested`
 3. Fork this repo, add your driver to the appropriate category folder
 4. Run `python scripts/build_index.py` to regenerate `index.json` and `devices.json` (these are generated artifacts — do not edit them by hand)
 5. Submit a pull request

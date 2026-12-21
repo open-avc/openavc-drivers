@@ -1,6 +1,6 @@
 # Writing Device Simulators
 
-This guide explains how to add simulation support to your OpenAVC driver. A simulator lets your driver work without real hardware by running a fake protocol server that responds just like the actual device.
+This guide explains how to add simulation support to your OpenAVC driver. With a simulator, your driver runs without real hardware: it is answered by a fake protocol server, in the form the driver's own rules describe.
 
 Simulation support is optional but strongly recommended. It enables:
 
@@ -8,6 +8,8 @@ Simulation support is optional but strongly recommended. It enables:
 - Demo environments for integrators evaluating OpenAVC
 - Automated testing in CI pipelines
 - Training for new AV programmers
+
+**What a simulator proves, and what it cannot.** A simulator is written from the same understanding of the protocol as its driver (a YAML driver's is generated from the driver's own rules), so the two agree by construction. A driver that works against its simulator is shown to load, connect, send its commands and parse the replies it expects, and OpenAVC is shown to run it correctly. A simulator cannot catch a misreading of the protocol: if the manual was read wrong, the driver and the simulator are wrong together. Only the real device proves a driver, so a driver tested only against its simulator has its models marked `untested`.
 
 ## How Simulation Works
 
@@ -19,8 +21,8 @@ OpenAVC                          Simulator
 │  Driver   │ ──────────────► │  Fake Device  │
 │ (PJLink)  │ ◄────────────── │  (PJLink Sim) │
 └──────────┘                  └──────────────┘
-  Thinks it's                   Behaves like
-  real hardware                 real hardware
+  Thinks it's                   Answers the way
+  real hardware                 the driver expects
 ```
 
 ## Effort Levels
@@ -70,7 +72,7 @@ The auto-generated simulator will:
 
 **What auto-gen handles:** Commands with parameters, queries, boolean toggles (`mute_on`/`mute_off`), state tracking.
 
-**Replies come back in the device's own form.** A reply carries a value in as many digits as your response rule reads: a rule reading `(\d{3})` is answered `030`, never `30`, which that same rule would reject. A state variable that declares `scale`, `offset` or `unknown` (platform 0.37.0) is held in real units and answered in the device's number, with an empty value sent as the first `unknown` code. A raw passthrough command (`send: "{command}\r"`, one parameter and nothing else) gets no handler: it describes no protocol, and as a handler it would match every line meant for the commands and settings after it. A response rule that reads several values off one line (a channel's gain, level and mute in one notice) is answered with every one of them from the simulated device's current state, whichever is being reported, and the line is not sent until each holds a value its field can carry; a number variable holding a whole number is sent as `5` to a rule that reads digits (from OpenAVC 0.42.0; before, the other fields went out empty or as `0`, which the driver read as real values, and a whole number went out as `5.0`).
+**Replies come back in the form your response rules read.** A reply carries a value in as many digits as your response rule reads: a rule reading `(\d{3})` is answered `030`, never `30`, which that same rule would reject. A state variable that declares `scale`, `offset` or `unknown` (platform 0.37.0) is held in real units and answered in the raw number the rule reads, with an empty value sent as the first `unknown` code. A raw passthrough command (`send: "{command}\r"`, one parameter and nothing else) gets no handler: it describes no protocol, and as a handler it would match every line meant for the commands and settings after it. A response rule that reads several values off one line (a channel's gain, level and mute in one notice) is answered with every one of them from the simulated device's current state, whichever is being reported, and the line is not sent until each holds a value its field can carry; a number variable holding a whole number is sent as `5` to a rule that reads digits (from OpenAVC 0.42.0; before, the other fields went out empty or as `0`, which the driver read as real values, and a whole number went out as `5.0`).
 
 **Replies come back in the driver's framing.** A driver that reads its replies through a `frame_parser` (`length_prefix` or `fixed_length`) gets each reply, and each value the device sends unprompted, in that frame, built from the same fields the driver reads it with. Constant header bytes go out as zero bytes, which the driver skips unread (platform 0.41.0). A `send_frame` header, when the driver declares one, wraps them instead, with its real header bytes. A reply that does not fit the frame (a `fixed_length` reply of another length) goes out as it is, and the simulator's log says why.
 
@@ -1228,7 +1230,9 @@ telnet 127.0.0.1 19000
 
 ### What to Verify
 
-- All commands produce the expected responses
+These checks cover the driver and OpenAVC together. Whether the device itself answers this way is checked on the real unit.
+
+- All commands produce the responses the driver expects
 - State updates are reflected in the Simulator UI
 - Polling queries return current state
 - Error injection (timeout, corrupt data) works as expected
@@ -1382,7 +1386,7 @@ FAIL: biamp_tesira_ttp [yaml] (../openavc-drivers/audio/biamp_tesira_ttp.avcdriv
 
 5. **Keep it simple.** You don't need to simulate every feature of the device. Focus on the commands your driver actually uses. A simulator that handles power, input, and volume is more useful than no simulator at all.
 
-6. **Test with the actual driver.** The ultimate test is connecting your driver to your simulator. If the driver works against the simulator the same way it works against real hardware, you're done.
+6. **Test with the actual driver.** Connect your driver to your simulator and run every command. A clean run shows the driver and the simulator agree and OpenAVC handles both; it does not show the device behaves the same way. The real unit is the test of that.
 
 ## Setup actions and the simulator
 

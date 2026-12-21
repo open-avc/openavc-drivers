@@ -13,7 +13,7 @@ Guide for contributing device drivers to the OpenAVC community library.
 
 3. **Add simulation support** so your driver works without real hardware (YAML drivers get this automatically, Python drivers need a `_sim.py` companion file) — see [Writing Simulators](writing-simulators.md)
 
-4. **Run it** against real hardware or the [OpenAVC Simulator](https://github.com/open-avc/openavc) (included in the main repo at `openavc/simulator/`). You do not need to write tests: CI checks every driver the same way (see [What CI checks](#what-ci-checks))
+4. **Run it** on real hardware. With no unit yet, run it against the [OpenAVC Simulator](https://github.com/open-avc/openavc) (included in the main repo at `openavc/simulator/`): that checks it loads, connects and parses the replies it expects, but the simulator is built from the same reading of the protocol as your driver, so it proves nothing about the device. Mark the models of such a driver `untested` (see [Reporting Test Results](#reporting-test-results)). You do not need to write tests: CI checks every driver the same way (see [What CI checks](#what-ci-checks))
 
 5. **Fork this repo** and add your driver directly to the folder for its `category`:
    - `projectors/` — Projectors
@@ -253,16 +253,17 @@ Add your own `log.info(f"[{self.device_id}] ...")` calls only for semantic event
 
 ## Testing Requirements
 
-- Test all commands against real hardware or a simulator
-- Verify response parsing returns correct state values
+- Test all commands on real hardware (a simulator run checks the driver and OpenAVC, not the device; see step 4 above)
+- Verify response parsing returns correct state values from the device's own replies, or from the manual's examples when you have no unit
 - Test connection and disconnection behavior
 - For polled drivers, verify polling works at the configured interval
 
 ## What CI checks
 
-You do not need to write tests to contribute a driver. Run it against real
-hardware, or against the simulator if you have no unit, and CI runs the same
-checks over your driver that it runs over every other driver in the library:
+You do not need to write tests to contribute a driver. Run it on real hardware
+(or against the simulator while you have no unit, which proves nothing about the
+device), and CI runs the same checks over your driver that it runs over every
+other driver in the library:
 
 - **The catalog and the contract.** `scripts/build_index.py --check` (see
   [Validation](#validation)). A Python driver's `DRIVER_INFO` is held to the
@@ -328,7 +329,7 @@ driver.
 
 ## Reporting Test Results
 
-Many drivers ship at `verified: false`, or with `compatible_models` entries marked `untested` — they are built from the protocol manual and the simulator but have not been confirmed against the specific hardware. If you run a driver against real equipment, please report what you find. There are two ways, depending on what you saw.
+Many drivers ship at `verified: false`, or with `compatible_models` entries marked `untested`: they are built from the manufacturer's protocol manual and have not been confirmed against the specific hardware. A pass against the simulator does not count: the simulator is built from the same reading of the manual. If you run a driver against real equipment, please report what you find. There are two ways, depending on what you saw.
 
 **Run a device audit first, if you can.** OpenAVC's [Device Audit](https://docs.openavc.com/device-audit/) (Devices > Drivers > **Audit a Device**) tests a driver against your unit and writes a report zip: what the device sent on the network, every command you tried and what it did, the traffic both ways, and the exact driver files that ran. Its Report step opens the test report below with the results filled in. Download the zip first and attach it to the issue.
 

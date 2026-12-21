@@ -80,8 +80,27 @@ _API = {
     ),
     "set_layout": ("POST", "camera-layout/type", "camera-layout set type"),
     "place_camera": ("POST", "camera-layout/position", "camera-layout set position"),
+    "set_input_gain": ("POST", "audio/input/gain", "audio input set gain"),
+    "set_output_gain": ("POST", "audio/output/gain", "audio output set gain"),
+    "set_noise_reduction": ("POST", "audio/input/noise-reduction", "audio input set noise-reduction"),
+    "set_external_noise_reduction": (
+        "POST",
+        "audio/external-input/noise-reduction",
+        "audio external-input set noise-reduction",
+    ),
+    "set_echo_cancellation": ("POST", "audio/input/echo-cancellation", "audio input set echo-cancellation"),
+    "set_input_equalizer": ("POST", "audio/input/equalizer", "audio input set equalizer"),
+    "set_output_equalizer": ("POST", "audio/output/equalizer", "audio output set equalizer"),
+    "get_system_info": ("GET", None, "system get sys-info"),
+    "get_network_info": ("GET", None, "network get info"),
+    "set_bluetooth": ("POST", None, "bluetooth set"),
     "set_room_mode": ("POST", "splitroom/status", "splitroom set status"),
 }
+
+
+def _require(valid, message):
+    if not valid:
+        raise Refused(message)
 
 
 def _text(value):
@@ -89,9 +108,8 @@ def _text(value):
 
 
 def _sn(value):
-    serial = _text(value)
-    if not _SERIAL.fullmatch(serial):
-        raise Refused("RoomConnect returned a missing or invalid serial number.")
+    serial = _text(value) if isinstance(value, str) else ""
+    _require(_SERIAL.fullmatch(serial), "RoomConnect returned a missing or invalid serial number.")
     return serial
 
 
@@ -106,18 +124,16 @@ def _number(value):
 
 def _integer(value, low, high):
     number = _number(value)
-    if not number.is_integer() or not low <= number <= high:
-        raise Refused(f"Enter a whole number from {low} to {high}.")
+    _require(number.is_integer() and low <= number <= high, f"Enter a whole number from {low} to {high}.")
     return int(number)
 
 
 def _switch(value):
-    word = str(value).strip().lower()
-    if word in ("on", "true", "1"):
-        return "on"
-    if word in ("off", "false", "0"):
-        return "off"
-    raise Refused("Choose on or off.")
+    states = {"on": "on", "true": "on", "1": "on", "off": "off", "false": "off", "0": "off"}
+    try:
+        return states[str(value).strip().lower()]
+    except KeyError as exc:
+        raise Refused("Choose on or off.") from exc
 
 
 def _rejection(data, status):
@@ -129,25 +145,47 @@ def _rejection(data, status):
 
 def _response_body(response):
     body = response.json_data
-    if response.status_code in (401, 403):
+    if isinstance(body, dict):
+        _check_api_error(body, response.status_code)
+    if response.status_code == 401:
         raise Refused(_LOGIN_ERROR, 10009)
-    if not isinstance(body, dict):
-        raise Refused(
-            f"Expected a RoomConnect response. Check the service port (HTTP {response.status_code})."
-        )
+    if response.status_code == 403:
+        raise Refused(_ERRORS[10006], 10006)
+    _require(
+        isinstance(body, dict),
+        f"Expected a RoomConnect response. Check the service port (HTTP {response.status_code}).",
+    )
     return body
+
+
+def _check_api_error(body, status):
+    # A permission denial must not turn into a second attempt at a write.
+    for part in (body.get("data"), body):
+        if isinstance(part, dict) and "error-code" in part:
+            raise _rejection(part, status)
 
 
 def _payload(response):
     body = _response_body(response)
     data = body.get("data", {})
-    if not isinstance(data, dict):
-        raise Refused("Unexpected RoomConnect response data.")
+    _require(isinstance(data, dict), "Unexpected RoomConnect response data.")
     if not response.ok or str(body.get("status")).strip() != "200":
         raise _rejection(data, response.status_code)
-    if "error-code" in data:
-        raise _rejection(data, response.status_code)
     return data
+
+
+def _audio_ack(response):
+    # Some successful audio writes have a trailing comma after the sole status field.
+    # Accept only that form. Mute and PC volume still have their own readback.
+    if response.status_code != 200 or response.json_data is not None:
+        return False
+    return re.fullmatch(r'\s*\{\s*"status"\s*:\s*200\s*,\s*\}\s*', response.text) is not None
+
+
+def _connection_fault(exc):
+    # A meeting or request limit can clear without editing the project.
+    reasons = {10004: "connection_refused", 10010: "connection_refused", 10006: "auth_failed"}
+    return ConnectionFaultError(str(exc), code=reasons.get(exc.code, "invalid_config"))
 
 
 def _check_target(body, response):
@@ -161,8 +199,7 @@ def _confirm_write(command, sent, reply):
     # its stop, or one camera's preset from another's.
     for key, expected in sent.items():
         actual = reply.get(key)
-        if not _confirmed_value(expected, actual):
-            raise Refused(f"RoomConnect did not confirm {command} ({key}).")
+        _require(_confirmed_value(expected, actual), f"RoomConnect did not confirm {command} ({key}).")
 
 
 def _confirmed_value(expected, actual):
@@ -172,6 +209,9 @@ def _confirmed_value(expected, actual):
         )
     if isinstance(expected, str):
         return expected == _text(actual)
+    if isinstance(expected, list):
+        # EQ levels are integers. Plain list equality treats false as zero.
+        return json.dumps(actual) == json.dumps(expected)
     return not isinstance(actual, bool) and actual == expected
 
 
@@ -202,16 +242,15 @@ def _token_value(data):
     return token.strip()
 
 
-def _choices(param):
-    return [v["value"] if isinstance(v, dict) else v for v in param["values"]]
-
-
 def _check_param(key, param, params):
     if key not in params:
-        if not param.get("required"):
-            return
-        raise ValueError(f"Select {param['label']}.")
-    if param["type"] == "enum" and params[key] not in _choices(param):
+        if param.get("required"):
+            raise ValueError(f"Select {param['label']}.")
+        return
+    if param["type"] != "enum":
+        return
+    choices = [item["value"] if isinstance(item, dict) else item for item in param["values"]]
+    if params[key] not in choices:
         raise ValueError(f"Choose a listed value for {param['label']}.")
 
 
@@ -221,8 +260,7 @@ def _audio_reading(op, data):
     if op == "get_mute":
         return "mic_muted", _switch(data.get("status")) == "on"
     value = _text(data.get("status"))
-    if value not in ("available", "in_use", "disconnected", "unknown"):
-        raise Refused("Unknown BYOD extender response.")
+    _require(value in ("available", "in_use", "disconnected", "unknown"), "Unknown BYOD extender response.")
     return "byod_status", value
 
 
@@ -248,18 +286,19 @@ def _preset(model, slot):
     return {"id": _integer(slot, 1, limit)}
 
 
-def _serials(data):
-    values = data.get("sn-list")
+def _rows(data, key):
+    values = data.get(key)
     if not isinstance(values, list):
-        raise Refused("RoomConnect returned an incomplete camera list.")
-    return list(dict.fromkeys(_sn(sn) for sn in values))
+        raise Refused(f"RoomConnect returned an incomplete {key}.")
+    return values
 
 
 def _inventory(data):
-    devices = data.get("device-list")
-    if not isinstance(devices, list):
-        raise Refused("RoomConnect returned an incomplete device list.")
-    return {_sn(d.get("serialnumber")): d for d in devices if isinstance(d, dict) and d.get("serialnumber")}
+    return {
+        _sn(item.get("serialnumber")): item
+        for item in _rows(data, "device-list")
+        if isinstance(item, dict) and item.get("serialnumber")
+    }
 
 
 def _distinguish_cameras(cameras):
@@ -279,13 +318,151 @@ def _identity(serial, device):
     }
 
 
-def _extender(inventory):
-    matches = [
-        sn
-        for sn, d in inventory.items()
-        if "BYODEXTENDER" in re.sub("[^A-Z0-9]", "", _text(d.get("model")).upper())
-    ]
-    return matches[0] if len(matches) == 1 else ""
+def _tracking(op, params):
+    if op == "link_microphone":
+        return {"type": "mic-camera-linkage", "miccamlinkage-program": params["program"]}
+    if op == "set_intellifocus":
+        orientation = params["orientation"]
+        count = _integer(params["count"], 1, 4)
+        if orientation == "horizontal" and count not in (1, 4):
+            raise Refused("For two or three speakers, select Vertical. Horizontal supports one or four.")
+        count_key = "hor_display_number" if orientation == "horizontal" else "ver_display_number"
+        return {
+            "type": "multi-camera-intellifocus",
+            "multi-camera-intellifocus-info": {"layout_ornt": orientation, count_key: count},
+        }
+    return {"type": params["mode"]}
+
+
+_AUDIO_FIELDS = {
+    "gain": "gain-value",
+    "attenuation": "attenuation-value",
+    "rca": "rca-value",
+    "line": "line-value",
+    "level": "level",
+    "delay_ms": "delay-value",
+}
+_INTENSITY = {"low": 0, "medium": 1, "high": 2}
+_AUDIO_COMMANDS = (
+    "set_input_gain",
+    "set_output_gain",
+    "set_noise_reduction",
+    "set_external_noise_reduction",
+    "set_echo_cancellation",
+    "set_input_equalizer",
+    "set_output_equalizer",
+)
+
+
+_AUDIO_WRITES = {_API[op][:2] for op in (*_AUDIO_COMMANDS, "mute", "set_volume")}
+
+
+def _audio_numbers(spec, params):
+    body = {}
+    for key, field in _AUDIO_FIELDS.items():
+        if key in spec and params.get(key) not in (None, ""):
+            bounds = spec[key]
+            body[field] = _integer(params[key], bounds["min"], bounds["max"])
+    return body
+
+
+def _equalizer(op, params):
+    mode = params["mode"]
+    bands = _text(params.get("bands"))
+    body = {"mode": mode}
+    if not bands:
+        return body
+    _require(mode == "custom", "Choose Custom before entering individual EQ levels.")
+    values = bands.split(",")
+    # Preserve the supplied band count. Never move a value to a different frequency.
+    counts = {"set_input_equalizer": (9, 10, 11), "set_output_equalizer": (10, 11)}[op]
+    if len(values) not in counts:
+        choices = ", ".join(map(str, counts))
+        raise Refused(f"Enter EQ levels separated by commas. Allowed counts are {choices}.")
+    body["frequency-range-list"] = [_integer(value.strip(), -12, 12) for value in values]
+    return body
+
+
+def _echo_settings(params):
+    options = {}
+    for key, field in (("suppression", "suppress-level"), ("reverb", "reverb-level")):
+        value = params.get(key, "unchanged")
+        if value != "unchanged":
+            options[field] = _INTENSITY[value]
+    manual = params.get("manual_delay", "unchanged")
+    if manual == "off" and params.get("delay_ms") not in (None, ""):
+        raise Refused("Clear the delay value or enable manual delay.")
+    if manual != "unchanged":
+        # This spelling is shared by both control APIs.
+        options["manual-dalay"] = manual
+    return options
+
+
+def _noise_settings(params, body):
+    ai = params.get("ai_mode", "unchanged")
+    if ai != "unchanged":
+        body["ai-mode"] = ai
+    _require(body, "Choose AI noise reduction, a suppression level or both.")
+    return body
+
+
+def _audio_body(op, spec, params):
+    body = _audio_numbers(spec, params)
+    if op == "set_noise_reduction":
+        return _noise_settings(params, body)
+    enabled = _switch(params["enabled"])
+    if op == "set_external_noise_reduction":
+        return {"level": int(enabled == "on")}
+    body["status"] = enabled
+    if op == "set_echo_cancellation":
+        body.update(_echo_settings(params))
+    elif op in ("set_input_equalizer", "set_output_equalizer"):
+        body.update(_equalizer(op, params))
+    return body
+
+
+def _model_key(model):
+    return re.sub("[^A-Z0-9]", "", _text(model).upper())
+
+
+def _system_readings(reply):
+    fields = {
+        "system_model": "model",
+        "system_hardware": "hardware",
+        "system_firmware": "firmware",
+        "system_serial": "serialnumber",
+        "system_mac": "macaddress",
+        "control_version": "cc-version",
+        "system_vendor": "vendor",
+    }
+    values = {key: _text(reply.get(field)) for key, field in fields.items()}
+    _require(any(values.values()), "RoomConnect returned no system information.")
+    return values
+
+
+def _interface(row):
+    _require(isinstance(row, dict), "RoomConnect returned an incomplete network interface.")
+    port = _integer(row.get("port-type"), 0, 4)
+    mode = _integer(row.get("mode"), 0, 2)
+    port_name = ("Wired 1", "Wired 2", "Wireless", "Access point", "LAN")[port]
+    ip_version = ("IPv4", "IPv6", "IPv4 and IPv6")[mode]
+    return f"{port}-{mode}", {
+        "name": f"{port_name} ({ip_version})",
+        "ip_version": ip_version,
+        "addressing": ("Dynamic", "Static")[_integer(row.get("type"), 0, 1)],
+        "address": _text(row.get("ip")),
+        "mask": _text(row.get("mask")),
+        "gateway": _text(row.get("gateway")),
+        "primary_dns": _text(row.get("primary-dns")),
+        "secondary_dns": _text(row.get("second-dns")),
+    }
+
+
+def _interfaces(reply):
+    rows = _rows(reply, "network-list")
+    interfaces = dict(map(_interface, rows))
+    _require(len(interfaces) == len(rows), "RoomConnect returned duplicate network interfaces.")
+    return interfaces
 
 
 class YealinkRoomConnectDriver(BaseDriver):
@@ -296,7 +473,8 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.1.0",
+        "version": "1.2.0",
+        "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
@@ -305,20 +483,33 @@ class YealinkRoomConnectDriver(BaseDriver):
         "web_ui": False,
         "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink "
         "RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, "
-        "recall presets, change layouts and check BYOD extender status.",
+        "recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
         "source_url": "https://support.yealink.com/docs/yealink-roomconnect/socket-api/39e11bf463fe43ae9804e8e61c5e4e6d",
-        "tags": ["roomconnect", "mvc", "zvc", "mcore", "teams-rooms", "zoom-rooms", "ptz", "byod"],
+        "tags": [
+            "roomconnect",
+            "mvc",
+            "zvc",
+            "mcore",
+            "teams-rooms",
+            "zoom-rooms",
+            "ptz",
+            "byod",
+            "intellifocus",
+            "equalizer",
+            "audio",
+        ],
         "help": {
             "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The "
             "microphone and volume controls apply to the input and output selected on the "
-            "PC. Camera modes, layouts and room combining depend on the equipment and "
-            "setup. They have no status readback.",
+            "PC. Choose the attached device for audio tuning. Available controls depend on "
+            "the model. Camera modes, layouts, audio tuning and room combining have no "
+            "status readback. System information, network interfaces and Bluetooth require Socket.",
             "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. "
             "Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. "
             "Enter the Socket password if required. Use Socket on a trusted network because "
             "it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, "
             "choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port "
-            "and enter the HTTPS password. Use Refresh devices after changing cameras. "
+            "and enter the HTTPS password. Use Refresh devices after changing equipment. "
             "Check the serial number if two camera names match.",
         },
         "compatible_models": [
@@ -432,6 +623,23 @@ class YealinkRoomConnectDriver(BaseDriver):
                 "label": "BYOD extender",
                 "values": ["available", "in_use", "disconnected", "unknown"],
             },
+            "system_vendor": {"type": "string", "label": "System vendor", "cloud_priority": "low"},
+            "system_model": {"type": "string", "label": "System model", "cloud_priority": "low"},
+            "system_firmware": {"type": "string", "label": "System firmware", "cloud_priority": "low"},
+            "system_hardware": {"type": "string", "label": "System hardware", "cloud_priority": "low"},
+            "system_serial": {"type": "string", "label": "System serial number", "cloud_priority": "low"},
+            "system_mac": {"type": "string", "label": "System MAC address", "cloud_priority": "low"},
+            "control_version": {
+                "type": "string",
+                "label": "Central Control version",
+                "cloud_priority": "low",
+            },
+            "audio_device_options": {
+                "type": "string",
+                "label": "Audio device choices",
+                "help": "Models and serial numbers from the RoomConnect device and camera lists.",
+            },
+            "interface_count": {"type": "integer", "label": "Network interfaces"},
             "last_error": {"type": "string", "label": "Last error"},
         },
         "child_entity_types": {
@@ -467,6 +675,23 @@ class YealinkRoomConnectDriver(BaseDriver):
                         "cloud_priority": "low",
                         "help": "Coordinate reported by the camera. Limits vary by model and zoom.",
                     },
+                },
+            },
+            "interface": {
+                "label": "Network interface",
+                "label_plural": "Network interfaces",
+                "id_format": {"type": "string"},
+                "label_field": "name",
+                "summary_fields": ["address", "gateway", "addressing"],
+                "state_variables": {
+                    "name": {"type": "string", "label": "Interface", "cloud_priority": "low"},
+                    "addressing": {"type": "string", "label": "Address assignment", "cloud_priority": "low"},
+                    "ip_version": {"type": "string", "label": "IP version", "cloud_priority": "low"},
+                    "address": {"type": "string", "label": "IP address", "cloud_priority": "low"},
+                    "mask": {"type": "string", "label": "Subnet mask", "cloud_priority": "low"},
+                    "gateway": {"type": "string", "label": "Gateway", "cloud_priority": "low"},
+                    "primary_dns": {"type": "string", "label": "Primary DNS", "cloud_priority": "low"},
+                    "secondary_dns": {"type": "string", "label": "Secondary DNS", "cloud_priority": "low"},
                 },
             },
             "peripheral": {
@@ -830,6 +1055,270 @@ class YealinkRoomConnectDriver(BaseDriver):
                     },
                 },
             },
+            "set_intellifocus": {
+                "label": "Arrange IntelliFocus speakers",
+                "help": "Enables multi-camera IntelliFocus on a compatible "
+                "calibrated system. For two or three speakers choose "
+                "Vertical.",
+                "params": {
+                    "orientation": {
+                        "type": "enum",
+                        "label": "Orientation",
+                        "values": [
+                            {"value": "horizontal", "label": "Horizontal (1 or 4)"},
+                            {"value": "vertical", "label": "Vertical (1 to 4)"},
+                        ],
+                        "required": True,
+                    },
+                    "count": {"type": "integer", "label": "Speakers", "min": 1, "max": 4, "required": True},
+                },
+            },
+            "set_volume_type": {
+                "label": "Set ring or talk volume",
+                "help": "Targets ringing or call audio. The PC volume reading does "
+                "not report separate levels for these two choices.",
+                "params": {
+                    "channel": {
+                        "type": "enum",
+                        "label": "Volume type",
+                        "values": [{"value": "idle", "label": "Ring"}, {"value": "talk", "label": "Talk"}],
+                        "required": True,
+                    },
+                    "volume": {"type": "integer", "label": "Volume", "min": 0, "max": 100, "required": True},
+                },
+            },
+            "set_input_gain": {
+                "label": "Set input gain",
+                "help": "Controls input gain on the selected device. RCA and line "
+                "input values apply to AVHub. Leave unused values blank.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that supports "
+                        "this control. Check the model and "
+                        "serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                    "gain": {"type": "integer", "label": "Gain", "min": -30, "max": 30},
+                    "attenuation": {"type": "integer", "label": "Attenuation", "min": -30, "max": 30},
+                    "rca": {"type": "integer", "label": "AVHub RCA input", "min": -12, "max": 40},
+                    "line": {"type": "integer", "label": "AVHub line input", "min": -12, "max": 40},
+                },
+            },
+            "set_output_gain": {
+                "label": "Set output gain",
+                "help": "Controls output gain on the selected device. Leave unused values blank.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that "
+                        "supports this control. Check the model "
+                        "and serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                    "gain": {"type": "integer", "label": "Gain", "min": -30, "max": 30},
+                    "attenuation": {"type": "integer", "label": "Attenuation", "min": -30, "max": 30},
+                    "line": {"type": "integer", "label": "Line output", "min": -50, "max": 30},
+                },
+            },
+            "set_noise_reduction": {
+                "label": "Set input noise reduction",
+                "help": "Choose AI noise reduction, a suppression level or both. "
+                "Four-level devices use 0 for off and 1 to 3 for weak to "
+                "strong. Three-level devices use 0 to 2 for weak to "
+                "strong.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that "
+                        "supports this control. Check the "
+                        "model and serial number.",
+                    },
+                    "ai_mode": {
+                        "type": "enum",
+                        "label": "AI noise reduction",
+                        "values": [
+                            {"value": "unchanged", "label": "Leave unchanged"},
+                            {"value": "on", "label": "On"},
+                            {"value": "off", "label": "Off"},
+                        ],
+                        "default": "unchanged",
+                    },
+                    "level": {"type": "integer", "label": "Suppression level", "min": 0, "max": 3},
+                },
+            },
+            "set_external_noise_reduction": {
+                "label": "Set external input noise reduction",
+                "help": "Enables or disables noise reduction on the external audio input.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device "
+                        "that supports this "
+                        "control. Check the model "
+                        "and serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                },
+            },
+            "set_echo_cancellation": {
+                "label": "Set echo cancellation",
+                "help": "Sets echo cancellation on the selected device. "
+                "Optional controls adjust suppression, room reverb and "
+                "manual delay.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that "
+                        "supports this control. Check the "
+                        "model and serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                    "suppression": {
+                        "type": "enum",
+                        "label": "Suppression",
+                        "values": [
+                            {"value": "unchanged", "label": "Leave unchanged"},
+                            {"value": "low", "label": "Low"},
+                            {"value": "medium", "label": "Medium"},
+                            {"value": "high", "label": "High"},
+                        ],
+                        "default": "unchanged",
+                    },
+                    "reverb": {
+                        "type": "enum",
+                        "label": "Room reverb",
+                        "values": [
+                            {"value": "unchanged", "label": "Leave unchanged"},
+                            {"value": "low", "label": "Low"},
+                            {"value": "medium", "label": "Medium"},
+                            {"value": "high", "label": "High"},
+                        ],
+                        "default": "unchanged",
+                    },
+                    "manual_delay": {
+                        "type": "enum",
+                        "label": "Manual delay",
+                        "values": [
+                            {"value": "unchanged", "label": "Leave unchanged"},
+                            {"value": "on", "label": "On"},
+                            {"value": "off", "label": "Off"},
+                        ],
+                        "default": "unchanged",
+                    },
+                    "delay_ms": {"type": "integer", "label": "Delay (ms)", "min": -100, "max": 500},
+                },
+            },
+            "set_input_equalizer": {
+                "label": "Set input equalizer",
+                "help": "Select a preset or Custom. Use ten levels for the listed "
+                "bands. Only use nine or eleven levels if the device "
+                "expects that count.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that "
+                        "supports this control. Check the "
+                        "model and serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                    "mode": {
+                        "type": "enum",
+                        "label": "EQ mode",
+                        "values": [
+                            {"value": "bass-boost", "label": "Bass boost"},
+                            {"value": "treble-boost", "label": "Treble boost"},
+                            {"value": "vocal-boost", "label": "Vocal boost"},
+                            {"value": "custom", "label": "Custom"},
+                        ],
+                        "required": True,
+                    },
+                    "bands": {
+                        "type": "string",
+                        "label": "Custom levels",
+                        "help": "For Custom, enter integers from -12 "
+                        "to 12 separated by commas. Band "
+                        "order in Hz is 20, 63, 125, 250, "
+                        "500, 1000, 2000, 4000, 8000, 20000. "
+                        "Check the device’s band count. "
+                        "Values are sent in order.",
+                    },
+                },
+            },
+            "set_output_equalizer": {
+                "label": "Set output equalizer",
+                "help": "Select a preset or Custom. Use ten levels for the "
+                "listed bands. Only use eleven levels if the device "
+                "expects that count.",
+                "params": {
+                    "device": {
+                        "type": "string",
+                        "label": "Audio device",
+                        "required": True,
+                        "options_state": "audio_device_options",
+                        "help": "Choose a connected device that "
+                        "supports this control. Check the "
+                        "model and serial number.",
+                    },
+                    "enabled": {"type": "boolean", "label": "Enabled", "required": True},
+                    "mode": {
+                        "type": "enum",
+                        "label": "EQ mode",
+                        "values": [
+                            {"value": "bass-boost", "label": "Bass boost"},
+                            {"value": "treble-boost", "label": "Treble boost"},
+                            {"value": "vocal-boost", "label": "Vocal boost"},
+                            {"value": "custom", "label": "Custom"},
+                        ],
+                        "required": True,
+                    },
+                    "bands": {
+                        "type": "string",
+                        "label": "Custom levels",
+                        "help": "For Custom, enter integers from "
+                        "-12 to 12 separated by commas. "
+                        "Band order in Hz is 20, 63, 125, "
+                        "250, 500, 1000, 2000, 4000, 8000, "
+                        "20000. Check the device’s band "
+                        "count. Values are sent in "
+                        "order.",
+                    },
+                },
+            },
+            "get_system_info": {
+                "label": "Get system information (Socket)",
+                "help": "Reads model, software, hardware, serial, MAC address, vendor "
+                "and Central Control version on request. Requires Socket.",
+            },
+            "get_network_info": {
+                "label": "Get network interfaces (Socket)",
+                "help": "Refreshes the list of network interfaces, addresses, "
+                "gateways and DNS servers on request. Requires Socket.",
+            },
+            "set_bluetooth": {
+                "label": "Set Bluetooth (Socket)",
+                "help": "Enables or disables Bluetooth. Disabling it may disconnect "
+                "paired devices. Requires Socket.",
+                "params": {"enabled": {"type": "boolean", "label": "Enabled", "required": True}},
+            },
             "set_room_mode": {
                 "label": "Set room mode",
                 "help": "Splits or combines an existing divisible room setup using "
@@ -863,6 +1352,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         self.config["ssl"] = self.config.get("transport") == "http"
         self._socket = not self.config["ssl"]
         self._models = {}
+        self._audio_devices = {}
         self._byod = ""
         self._refresh_at = 0.0
 
@@ -890,8 +1380,10 @@ class YealinkRoomConnectDriver(BaseDriver):
         return kwargs
 
     async def on_data_received(self, data):
-        if self._socket and not self._greeting.is_set():
-            self._banner = data.decode("utf-8", "replace").strip()
+        if not self._socket or self._greeting.is_set():
+            return
+        self._banner = data.decode("utf-8", "replace").strip()
+        if self._banner:
             self._greeting.set()
 
     async def _post_connect(self):
@@ -903,9 +1395,7 @@ class YealinkRoomConnectDriver(BaseDriver):
             try:
                 inventory = _inventory(await self._request("devices"))
             except Refused as exc:
-                raise ConnectionFaultError(
-                    f"Check the RoomConnect central control service. {exc}", code="invalid_config"
-                ) from exc
+                raise _connection_fault(exc) from exc
             self._initial_inventory = inventory
 
     async def _initial_sync(self):
@@ -913,6 +1403,7 @@ class YealinkRoomConnectDriver(BaseDriver):
 
     async def _close_session(self):
         self._initial_inventory = None
+        self._audio_devices = {}
         self._token = ""
         self._greeting.set()
 
@@ -951,7 +1442,9 @@ class YealinkRoomConnectDriver(BaseDriver):
             if exc.code in (10007, 10008, 10009):
                 self._login_failed = True
                 raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
-            raise ConnectionFaultError(str(exc), code="invalid_config") from exc
+            if exc.code == 10006:
+                self._login_failed = True
+            raise _connection_fault(exc) from exc
         self.redact_in_log(token)
         self._token = token
 
@@ -965,6 +1458,8 @@ class YealinkRoomConnectDriver(BaseDriver):
             json_body=body,
             headers={"Authorization": "Bearer " + self._token},
         )
+        if (method, path) in _AUDIO_WRITES and _audio_ack(response):
+            return {}
         return _payload(response)
 
     async def _request(self, operation, body=None):
@@ -973,6 +1468,8 @@ class YealinkRoomConnectDriver(BaseDriver):
         method, path, command = _API[operation]
         if self._socket:
             response = await self._socket_command(command, body, method)
+        elif path is None:
+            raise Refused("This RoomConnect command requires Socket. The control API is set to HTTPS.")
         else:
             response = await self._with_token(method, path, body)
         _check_target(body, response)
@@ -989,31 +1486,35 @@ class YealinkRoomConnectDriver(BaseDriver):
         return response
 
     async def _with_token(self, method, path, body):
-        try:
-            return await self._https(method, path, body)
-        except Refused as exc:
-            if exc.code not in (10007, 10008, 10009):
-                raise
-        # Only a rejected session is retried, never an ambiguous write.
-        await self._login()
-        try:
-            return await self._https(method, path, body)
-        except Refused as exc:
-            if exc.code not in (10007, 10008, 10009):
-                raise
-            self._login_failed = True
-            raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
+        # RoomConnect also uses 10007 for a rejected token on a business request.
+        for renewed in (False, True):
+            if renewed:
+                await self._login()
+            try:
+                return await self._https(method, path, body)
+            except Refused as exc:
+                if exc.code not in (10007, 10008, 10009):
+                    raise
+                if renewed:
+                    self._login_failed = True
+                    raise ConnectionFaultError(_LOGIN_ERROR, code="auth_failed") from exc
 
     def _set_inventory(self, inventory):
         self._devices = inventory
-        self._byod = _text(self.config.get("byod_sn")) or _extender(inventory)
+        extenders = [sn for sn, d in inventory.items() if "BYODEXTENDER" in _model_key(d.get("model"))]
+        default = extenders[0] if len(extenders) == 1 else ""
+        self._byod = _text(self.config.get("byod_sn")) or default
+        self._audio_devices = {
+            sn: _text(info.get("model")) for sn, info in inventory.items() if sn not in extenders
+        }
         self.set_state("device_count", len(inventory))
 
     def _roster(self, kind, records):
         for serial in set(self.list_children(kind)) - records.keys():
             self.deregister_child(kind, serial)
         for serial, values in records.items():
-            values["online"] = True
+            if kind != "interface":
+                values["online"] = True
             if self.is_child_registered(kind, serial):
                 self.set_child_state_batch(kind, serial, values)
             else:
@@ -1038,7 +1539,7 @@ class YealinkRoomConnectDriver(BaseDriver):
             inventory, self._initial_inventory = self._initial_inventory, None
             if inventory is None:
                 inventory = _inventory(await self._request("devices"))
-            serials = _serials(await self._request("cameras"))
+            serials = dict.fromkeys(map(_sn, _rows(await self._request("cameras"), "sn-list")))
             self._set_inventory(inventory)
         cameras = {}
         for sn in serials:
@@ -1048,6 +1549,11 @@ class YealinkRoomConnectDriver(BaseDriver):
         _distinguish_cameras(cameras)
         self._roster("camera", cameras)
         self._roster("peripheral", others)
+        self._audio_devices.update({sn: cam["model"] for sn, cam in cameras.items()})
+        choices = [
+            {"value": sn, "label": f"{model or 'Device'} ({sn})"} for sn, model in self._audio_devices.items()
+        ]
+        self.set_state("audio_device_options", json.dumps(choices))
         self._models = {sn: c["model"].upper().replace(" ", "") for sn, c in cameras.items()}
         self.set_state("camera_count", len(cameras))
         self._refresh_at = time.monotonic() + 30
@@ -1114,8 +1620,9 @@ class YealinkRoomConnectDriver(BaseDriver):
 
     def _camera(self, params, field="camera"):
         serial = _text(params.get(field))
-        if serial not in self._models:
-            raise Refused("Select a connected camera. Refresh devices if the list has changed.")
+        _require(
+            serial in self._models, "Select a connected camera. Refresh devices if the list has changed."
+        )
         return serial
 
     def _validate(self, command, params):
@@ -1146,8 +1653,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         else:
             main = self._camera(params, "main")
             inset = self._camera(params, "inset")
-            if main == inset:
-                raise Refused("Select two different cameras for picture in picture.")
+            _require(main != inset, "Select two different cameras for picture in picture.")
             layout = {
                 "type": "pip",
                 "sn": inset,
@@ -1156,31 +1662,78 @@ class YealinkRoomConnectDriver(BaseDriver):
         await self._request("set_layout", layout)
         await self._request("place_camera", {"sn": main, "position": 0})
 
-    async def _room(self, mode):
-        requester = _text(self.config.get("room_sn"))
-        if not requester:
-            raise Refused("Set the room partition requester ID before changing room mode.")
-        await self._request("set_room_mode", {"sn": requester, "value": _ROOM_MODE[mode]})
+    async def _set_mute(self, muted):
+        await self._request("mute", {"status": "on" if muted else "off"})
+        if await self._read("get_mute") == muted:
+            return muted
+        # Allow a delayed change to settle. Only repeat the query, never the write.
+        await asyncio.sleep(0.2)
+        actual = await self._read("get_mute")
+        if actual != muted:
+            status = "muted" if actual else "unmuted"
+            raise Refused(f"RoomConnect still reports the microphone is {status}.")
+        return actual
 
-    async def _execute(self, op, p):
+    async def _tune_audio(self, op, params):
+        serial = _text(params["device"])
+        _require(
+            serial in self._audio_devices,
+            "Choose a connected audio device. Use Refresh devices after changing equipment.",
+        )
+        spec = self.DRIVER_INFO["commands"][op]["params"]
+        body = _audio_body(op, spec, params)
+        if op == "set_input_gain" and {"rca-value", "line-value"}.intersection(body):
+            model = _model_key(self._audio_devices[serial])
+            if model and "AVHUB" not in model:
+                raise Refused("Select an AVHub to adjust RCA or line input gain.")
+        await self._request(op, {"sn": serial, **body})
+
+    async def _pc_audio(self, op, params):
         if op in ("get_volume", "get_mute"):
             return await self._read(op)
         if op in ("mute_on", "mute_off"):
-            await self._request("mute", {"status": "on" if op == "mute_on" else "off"})
-            return await self._read("get_mute")
+            return await self._set_mute(op == "mute_on")
+        body = {"value": _integer(params["volume"], 0, 100)}
+        if op == "set_volume_type":
+            body["type"] = params["channel"]
+        await self._request("set_volume", body)
         if op == "set_volume":
-            await self._request(op, {"value": _integer(p["volume"], 0, 100)})
             return await self._read("get_volume")
+
+    async def _diagnostics(self, op):
+        reply = await self._request(op)
+        if op == "get_network_info":
+            interfaces = _interfaces(reply)
+            self._roster("interface", interfaces)
+            self.set_state("interface_count", len(interfaces))
+            return interfaces
+        readings = _system_readings(reply)
+        for key, value in readings.items():
+            self.set_state(key, value)
+        return readings
+
+    async def _execute(self, op, p):
+        if op in _AUDIO_COMMANDS:
+            return await self._tune_audio(op, p)
+        if op in ("mute_on", "mute_off", "get_mute", "get_volume", "set_volume", "set_volume_type"):
+            return await self._pc_audio(op, p)
+        if op in ("get_system_info", "get_network_info"):
+            return await self._diagnostics(op)
+        if op == "set_room_mode":
+            requester = _text(self.config.get("room_sn"))
+            _require(requester, "Set the room partition requester ID before changing room mode.")
+            await self._request(op, {"sn": requester, "value": _ROOM_MODE[p["mode"]]})
+            return None
+        if op == "set_bluetooth":
+            await self._request(op, {"status": _switch(p["enabled"])})
+            return None
+        return await self._video_command(op, p)
+
+    async def _video_command(self, op, p):
         if op in ("set_layout", "picture_in_picture"):
             return await self._layout(op, p)
-        if op == "set_room_mode":
-            return await self._room(p["mode"])
-        if op == "set_tracking":
-            return await self._request(op, {"type": p["mode"]})
-        if op == "link_microphone":
-            return await self._request(
-                "set_tracking", {"type": "mic-camera-linkage", "miccamlinkage-program": p["program"]}
-            )
+        if op in ("set_tracking", "set_intellifocus", "link_microphone"):
+            return await self._request("set_tracking", _tracking(op, p))
         return await self._camera_command(op, p)
 
     async def _camera_command(self, op, params):

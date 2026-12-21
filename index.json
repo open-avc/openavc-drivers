@@ -16114,16 +16114,16 @@
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "OpenAVC",
       "transport": "tcp",
-      "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, change layouts and check BYOD extender status.",
+      "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
       "source_url": "https://support.yealink.com/docs/yealink-roomconnect/socket-api/39e11bf463fe43ae9804e8e61c5e4e6d",
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "70f2806989821d44f34010f72c6fc428fdb06cd4c6658101a3a31a125d6f4da0",
-        "video/yealink_roomconnect_sim.py": "d7633d89ef37d021c03757232cd926ab352654dd60249f608f5abcf13b726794"
+        "video/yealink_roomconnect.py": "9587e280201fd7e51a71e05b867509e1e245bca9571cb010400193d8e9d84959",
+        "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
         6024,
@@ -16143,11 +16143,14 @@
         "teams-rooms",
         "zoom-rooms",
         "ptz",
-        "byod"
+        "byod",
+        "intellifocus",
+        "equalizer",
+        "audio"
       ],
       "help": {
-        "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The microphone and volume controls apply to the input and output selected on the PC. Camera modes, layouts and room combining depend on the equipment and setup. They have no status readback.",
-        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing cameras. Check the serial number if two camera names match."
+        "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The microphone and volume controls apply to the input and output selected on the PC. Choose the attached device for audio tuning. Available controls depend on the model. Camera modes, layouts, audio tuning and room combining have no status readback. System information, network interfaces and Bluetooth require Socket.",
+        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing equipment. Check the serial number if two camera names match."
       },
       "compatible_models": [
         {

@@ -1,4 +1,4 @@
-"""RoomConnect with two USB cameras and an MVC-BYOD-Extender.
+"""RoomConnect with two cameras, an AVHub and a BYOD extender.
 
 Choose the control API in the device settings. HTTPS sessions can be
 expired from the simulator. Socket starts without a prompt when no
@@ -18,6 +18,7 @@ from openavc.simulator.tcp_simulator import TCPSimulator
 _FRONT = "YRC0001"
 _REAR = "YRC0002"
 _EXTENDER = "YRC0003"
+_HUB = "YRC0004"
 _CAMERA = {
     _FRONT: ("UVC86", "Front", "192.0.2.11"),
     _REAR: ("SmartVision 80", "Rear", "192.0.2.12"),
@@ -45,8 +46,28 @@ _SOCKET = {
     "camera set multi-camera-tracking-function": ("POST", "camera/multi-camera-tracking-function"),
     "camera-layout set type": ("POST", "camera-layout/type"),
     "camera-layout set position": ("POST", "camera-layout/position"),
+    "audio input set gain": ("POST", "audio/input/gain"),
+    "audio output set gain": ("POST", "audio/output/gain"),
+    "audio input set noise-reduction": ("POST", "audio/input/noise-reduction"),
+    "audio external-input set noise-reduction": ("POST", "audio/external-input/noise-reduction"),
+    "audio input set echo-cancellation": ("POST", "audio/input/echo-cancellation"),
+    "audio input set equalizer": ("POST", "audio/input/equalizer"),
+    "audio output set equalizer": ("POST", "audio/output/equalizer"),
+    "system get sys-info": ("GET", "get_system_info"),
+    "network get info": ("GET", "get_network_info"),
+    "bluetooth set": ("POST", "set_bluetooth"),
     "splitroom set status": ("POST", "splitroom/status"),
 }
+
+_AUDIO_PATHS = (
+    "audio/input/gain",
+    "audio/output/gain",
+    "audio/input/noise-reduction",
+    "audio/external-input/noise-reduction",
+    "audio/input/echo-cancellation",
+    "audio/input/equalizer",
+    "audio/output/equalizer",
+)
 
 _MOTION = {
     "up": ("y", 1),
@@ -96,6 +117,12 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
             "busy": False,
             "last_camera": "",
             "last_action": "",
+            "hub_connected": True,
+            "bluetooth": False,
+            "ring_volume": 25,
+            "talk_volume": 35,
+            "audio_change": "",
+            "intellifocus": "",
             "last_preset": "",
             "socket_auth": False,
             "main_view": "",
@@ -110,6 +137,7 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
                 "label": "BYOD extender",
                 "options": ["available", "in_use", "disconnected", "unknown"],
             },
+            {"type": "toggle", "key": "hub_connected", "label": "AVHub connected"},
             {"type": "toggle", "key": "rear_connected", "label": "Rear camera connected"},
             {"type": "toggle", "key": "expire_token", "label": "Expire HTTPS session on next request"},
             {"type": "toggle", "key": "socket_auth", "label": "Require password on next Socket connection"},
@@ -121,6 +149,11 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
             {"type": "indicator", "key": "main_view", "label": "Main view"},
             {"type": "indicator", "key": "inset_view", "label": "Inset view"},
             {"type": "indicator", "key": "tracking", "label": "Tracking"},
+            {"type": "indicator", "key": "ring_volume", "label": "Ring volume"},
+            {"type": "indicator", "key": "talk_volume", "label": "Talk volume"},
+            {"type": "indicator", "key": "audio_change", "label": "Last audio settings"},
+            {"type": "indicator", "key": "bluetooth", "label": "Bluetooth"},
+            {"type": "indicator", "key": "intellifocus", "label": "Speaker arrangement"},
             {"type": "indicator", "key": "room_mode", "label": "Room mode"},
         ],
         "delays": {"command_response": 0.01},
@@ -230,9 +263,13 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
     def _cameras(self):
         return [_FRONT, _REAR] if self.get_state("rear_connected") else [_FRONT]
 
+    def _audio_devices(self):
+        return self._cameras() + ([_HUB] if self.get_state("hub_connected") else [])
+
     def _device(self, sn):
+        peripherals = {_HUB: "AVHub", _EXTENDER: "MVC-BYOD-Extender"}
         return {
-            "model": "MVC-BYOD-Extender" if sn == _EXTENDER else _CAMERA[sn][0],
+            "model": peripherals[sn] if sn in peripherals else _CAMERA[sn][0],
             "serialnumber": sn,
             "hardware": "1.0",
             "firmware": "1.0.0",
@@ -249,13 +286,51 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
         if path == "camera/list":
             return {"sn-list": self._cameras()}
         if path == "system/devices":
-            return {"device-list": [self._device(sn) for sn in self._cameras() + [_EXTENDER]]}
+            return {"device-list": [self._device(sn) for sn in self._audio_devices() + [_EXTENDER]]}
         if path == "camera/detail":
             sn = self._named(p)
             return {"sn": sn, "name": _CAMERA[sn][1], "ip": _CAMERA[sn][2], "model": _CAMERA[sn][0]}
         if path == "camera/position":
             return self._position(self._named(p))
+        if path in ("get_system_info", "get_network_info") and self._socket:
+            return self._diagnostic(path)
         return self._audio_status(path, p)
+
+    def _diagnostic(self, path):
+        if path == "get_system_info":
+            return {
+                "model": "RoomConnect",
+                "hardware": "1.0",
+                "firmware": "2.40.0.25",
+                "vendor": "Yealink",
+                "macaddress": "02:00:00:00:00:10",
+                "serialnumber": "YRC0010",
+                "cc-version": "1.0.0.16",
+            }
+        return {
+            "network-list": [
+                {
+                    "type": 0,
+                    "port-type": 0,
+                    "mode": 0,
+                    "ip": "192.0.2.10",
+                    "mask": "255.255.255.0",
+                    "gateway": "192.0.2.1",
+                    "primary-dns": "192.0.2.2",
+                    "second-dns": "192.0.2.3",
+                },
+                {
+                    "type": 0,
+                    "port-type": 2,
+                    "mode": 0,
+                    "ip": "",
+                    "mask": "",
+                    "gateway": "",
+                    "primary-dns": "",
+                    "second-dns": "",
+                },
+            ]
+        }
 
     def _audio_status(self, path, p):
         if path == "audio/mute":
@@ -337,14 +412,40 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
         self.set_state("last_action", path)
 
     def _change(self, path, p):
-        if path == "audio/mute":
-            self.set_state("mic_muted", {"on": True, "off": False}[p["status"]])
-        elif path == "audio/volume" and 0 <= p["value"] <= 100:
-            self.set_state("volume", p["value"])
+        if path in ("audio/mute", "set_bluetooth"):
+            self._switch(path, p)
+        elif path == "audio/volume":
+            self._volume(p)
+        elif path in _AUDIO_PATHS:
+            self._tune_audio(path, p)
         elif path == "splitroom/status":
             self._room_change(p)
         else:
             self._video_change(path, p)
+
+    def _switch(self, path, p):
+        if path == "set_bluetooth" and not self._socket:
+            raise ValueError("Socket required")
+        key = {"audio/mute": "mic_muted", "set_bluetooth": "bluetooth"}[path]
+        self.set_state(key, {"on": True, "off": False}[p["status"]])
+
+    def _volume(self, p):
+        if not 0 <= p["value"] <= 100:
+            raise ValueError("Invalid volume")
+        key = {None: "volume", "idle": "ring_volume", "talk": "talk_volume"}[p.get("type")]
+        self.set_state(key, p["value"])
+
+    def _tune_audio(self, path, p):
+        serial = p["sn"]
+        if serial not in self._audio_devices():
+            raise ValueError("Audio device is disconnected")
+        analog = {"line-value", "rca-value"}.intersection(p) if path == "audio/input/gain" else set()
+        if analog and serial != _HUB:
+            raise ValueError("Analog inputs require AVHub")
+        key = f"{serial}.{path}"
+        previous = self.get_state(key, {})
+        self.set_state(key, {**previous, **p})
+        self.set_state("audio_change", f"{path} {json.dumps(p)}")
 
     def _room_change(self, p):
         if not p["sn"] or p["value"] not in (1, 2, 3):
@@ -360,6 +461,17 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
             self.set_state("inset_view", views.get("second-screen-type", ""))
             self.set_state("layout", p["type"])
         elif path == "camera/multi-camera-tracking-function":
-            self.set_state("tracking", p["type"])
+            self._tracking(p)
         else:
             self._camera_change(path, p)
+
+    def _tracking(self, p):
+        mode = p["type"]
+        if mode == "mic-camera-linkage":
+            self.set_state("microphone_program", p["miccamlinkage-program"])
+        info = p.get("multi-camera-intellifocus-info")
+        if info:
+            orientation = info["layout_ornt"]
+            field = {"horizontal": "hor_display_number", "vertical": "ver_display_number"}[orientation]
+            self.set_state("intellifocus", f"{orientation} {info[field]}")
+        self.set_state("tracking", mode)

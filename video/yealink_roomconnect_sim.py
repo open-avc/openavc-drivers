@@ -80,8 +80,8 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
         "driver_id": "yealink_roomconnect",
         "name": "Yealink RoomConnect Simulator",
         "category": "video",
-        "transport": "http",
-        "default_port": 443,
+        "transport": "tcp",
+        "default_port": 6024,
         "delimiter": "\r\n",
         "initial_state": {
             "mic_muted": False,
@@ -123,7 +123,7 @@ class YealinkRoomConnectSimulator(HTTPSimulator, TCPSimulator):
 
     def __init__(self, device_id, config=None):
         cfg = dict(config or {})
-        self._socket = cfg.get("transport") == "tcp"
+        self._socket = (cfg.get("transport") or self.SIMULATOR_INFO["transport"]) == "tcp"
         cfg["tls"] = not self._socket
         super().__init__(device_id, cfg)
         self._sessions = 0

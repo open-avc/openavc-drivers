@@ -258,29 +258,30 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
-        "transport": "http",
-        "transports": ["http", "tcp"],
-        "ports": [443, 6024],
-        "protocols": ["https", "tcp"],
+        "transport": "tcp",
+        "transports": ["tcp", "http"],
+        "ports": [6024, 443],
+        "protocols": ["tcp", "https"],
         "web_ui": False,
         "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink "
         "RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, "
         "recall presets, change layouts and check BYOD extender status.",
-        "source_url": "https://support.yealink.com/docs/yealink-roomconnect/https-api/6fc84ab2190544f2ac6b6ee93c4e5cc8",
+        "source_url": "https://support.yealink.com/docs/yealink-roomconnect/socket-api/39e11bf463fe43ae9804e8e61c5e4e6d",
         "tags": ["roomconnect", "mvc", "zvc", "mcore", "teams-rooms", "zoom-rooms", "ptz", "byod"],
         "help": {
             "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The "
             "microphone and volume controls apply to the input and output selected on the "
             "PC. Camera modes, layouts and room combining depend on the equipment and "
             "setup. They have no status readback.",
-            "setup": "Enable central control in RoomConnect on the Windows room PC. Enter that PC's "
-            "address and the control password. Choose HTTPS and verify the service "
-            "port and certificate. Choose Socket (TCP) only on a trusted network "
-            "and change the port to 6024. Socket sends the password in plain text if "
-            "requested. Use Refresh devices after changing cameras. Use the camera serial "
-            "number to identify it if two names match.",
+            "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. "
+            "Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. "
+            "Enter the Socket password if required. Use Socket on a trusted network because "
+            "it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, "
+            "choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port "
+            "and enter the HTTPS password. Use Refresh devices after changing cameras. "
+            "Check the serial number if two camera names match.",
         },
         "compatible_models": [
             {
@@ -293,9 +294,9 @@ class YealinkRoomConnectDriver(BaseDriver):
         ],
         "default_config": {
             "host": "",
-            "ssl": True,
-            "transport": "http",
-            "port": 443,
+            "ssl": False,
+            "transport": "tcp",
+            "port": 6024,
             "password": "",
             "verify_ssl": True,
             "byod_sn": "",
@@ -312,33 +313,32 @@ class YealinkRoomConnectDriver(BaseDriver):
             "transport": {
                 "type": "enum",
                 "label": "Control API",
-                "values": [{"value": "http", "label": "HTTPS"}, {"value": "tcp", "label": "Socket (TCP)"}],
-                "default": "http",
-                "description": "Choose HTTPS with a sign-in token or Socket (TCP) "
-                "for the unencrypted Socket API. Set the matching "
-                "port.",
+                "values": [{"value": "tcp", "label": "Socket (TCP)"}, {"value": "http", "label": "HTTPS"}],
+                "default": "tcp",
+                "description": "Enable the matching API under Central Control in RoomConnect. "
+                "Socket sends unencrypted commands and passwords. HTTPS uses an encrypted connection.",
             },
             "port": {
                 "type": "integer",
                 "label": "Control port",
-                "default": 443,
+                "default": 6024,
                 "min": 1,
                 "max": 65535,
-                "description": "Check the HTTPS port on the room PC. The default here is 443. For Socket, enter 6024.",
+                "description": "Use 6024 for Socket. For HTTPS, enter 443 or the HTTPS port set on the PC.",
             },
             "password": {
                 "type": "string",
                 "label": "Control password",
                 "default": "",
                 "secret": True,
-                "description": "Required for HTTPS and when Socket password "
-                "authentication is on. Use the password set for "
-                "central control.",
+                "description": "Use the password for the selected API. Leave blank if Socket "
+                "password authentication is off.",
             },
             "verify_ssl": {
                 "type": "boolean",
                 "label": "Verify HTTPS certificate",
                 "default": True,
+                "advanced": True,
                 "description": "Check that the certificate is trusted and matches "
                 "the room PC. Turn off only for a known device on "
                 "a trusted network.",
@@ -798,13 +798,15 @@ class YealinkRoomConnectDriver(BaseDriver):
         self._banner = ""
         self._token = ""
         self._login_failed = False
-        self._socket = False
+        # Simulation checks the TLS flag before the first connection.
+        self.config["ssl"] = self.config.get("transport") == "http"
+        self._socket = not self.config["ssl"]
         self._models = {}
         self._byod = ""
         self._refresh_at = 0.0
 
     async def _pre_connect(self):
-        choice = self.config.get("transport") or "http"
+        choice = self.config.get("transport") or self.DRIVER_INFO["transport"]
         if choice not in ("http", "tcp"):
             raise ConnectionFaultError("Choose HTTPS (http) or Socket (tcp).", code="invalid_config")
         self._socket = choice == "tcp"

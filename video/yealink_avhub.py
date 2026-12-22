@@ -355,13 +355,22 @@ class YealinkAVHubDriver(BaseDriver):
         "name": "Yealink AVHub",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
         "ports": [6024, 443],
         "protocols": ["tcp", "https"],
+        "discovery": {
+            "port_open": [6024],
+            "oui": [
+                "00:15:65", "24:9a:d8", "34:97:d7", "44:db:d2", "64:4f:56", "80:5e:0c",
+                "80:5e:c0", "b0:61:a9", "c4:fc:22", "ec:1d:a9", "f0:16:53",
+            ],
+            "hostname": [r"(?:^|[-_.])(?:av[-_]?hub)(?:[-_.]|$)"],
+            "manufacturer_alias": ["Yealink"],
+        },
         "web_ui": False,
         "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall "
         "shots, arrange a split screen or grid, track speakers and mute microphones.",

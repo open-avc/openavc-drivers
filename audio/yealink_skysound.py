@@ -309,12 +309,37 @@ class YealinkSkySoundDriver(BaseDriver):
         "name": "Yealink SkySound",
         "manufacturer": "Yealink",
         "category": "audio",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "ports": [6024],
         "protocols": ["tcp"],
+        "discovery": {
+            # Only probe on platforms that check for a login prompt first.
+            "requires": "0.38.0",
+            "tcp_probe": {
+                "port": 6024,
+                "send_ascii": "system get sys-info\r\n",
+                "expect_regex": (
+                    r'(?im)^system get sys-info\s*\{(?![^{}\r\n]*"error-code")[^{}\r\n]*"model"\s*:\s*"'
+                    r'\s*(?:Yealink )?(?:SkySound )?(?:AP08|AVBridge|CM20|CM50|CS10(?:-D)?|CLS120)\s*"[^{}\r\n]*\}'
+                ),
+                "extract_manufacturer": "Yealink",
+                "extract": {
+                    "model": {"regex": r'"model"\s*:\s*"([^"]+)"'},
+                    "firmware": {"regex": r'"firmware"\s*:\s*"([^"]+)"'},
+                },
+                "timeout_ms": 1500,
+            },
+            "port_open": [6024],
+            "oui": [
+                "00:15:65", "24:9a:d8", "34:97:d7", "44:db:d2", "64:4f:56", "80:5e:0c",
+                "80:5e:c0", "b0:61:a9", "c4:fc:22", "ec:1d:a9", "f0:16:53",
+            ],
+            "hostname": [r"(?:^|[-_.])(?:sky[-_]?sound|av[-_]?bridge|ap08|cm[25]0|cs10(?:-d)?|cls120)(?:[-_.]|$)"],
+            "manufacturer_alias": ["Yealink"],
+        },
         "web_ui": False,
         "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust "
         "channels, recall presets and follow live feedback from compatible processors, "

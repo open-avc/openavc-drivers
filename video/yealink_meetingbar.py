@@ -370,13 +370,38 @@ class YealinkMeetingBarDriver(BaseDriver):
         "name": "Yealink MeetingBar",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
         "ports": [6024, 443],
         "protocols": ["tcp", "https"],
+        "discovery": {
+            # Only probe on platforms that check for a login prompt first.
+            "requires": "0.38.0",
+            "tcp_probe": {
+                "port": 6024,
+                "send_ascii": "system get version\r\n",
+                "expect_regex": (
+                    r'(?im)^system get version\s*\{(?![^{}\r\n]*"error-code")[^{}\r\n]*"model"\s*:\s*"'
+                    r'\s*(?:Yealink\s*)?(?:MeetingBar[\s_-]*)?A(?:10|25|30|40|50)\s*"[^{}\r\n]*\}'
+                ),
+                "extract_manufacturer": "Yealink",
+                "extract": {
+                    "model": {"regex": r'"model"\s*:\s*"([^"]+)"'},
+                    "firmware": {"regex": r'"firmware"\s*:\s*"([^"]+)"'},
+                },
+                "timeout_ms": 1500,
+            },
+            "port_open": [6024],
+            "oui": [
+                "00:15:65", "24:9a:d8", "34:97:d7", "44:db:d2", "64:4f:56", "80:5e:0c",
+                "80:5e:c0", "b0:61:a9", "c4:fc:22", "ec:1d:a9", "f0:16:53",
+            ],
+            "hostname": [r"(?:^|[-_.])(?:meeting[-_]?bar(?:[-_]?a(?:10|25|30|40|50))?|yealink[-_]a(?:10|25|30|40|50))(?:[-_.]|$)"],
+            "manufacturer_alias": ["Yealink"],
+        },
         "description": "Use call status to automate the room. Control microphone mute, volume, "
         "camera framing, presets, apps and room interfaces on a networked "
         "MeetingBar.",

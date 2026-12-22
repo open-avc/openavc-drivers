@@ -1299,7 +1299,7 @@
       "name": "Yealink AVHub",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall shots, arrange a split screen or grid, track speakers and mute microphones.",
@@ -1307,7 +1307,7 @@
       "file": "video/yealink_avhub.py",
       "format": "python",
       "files": {
-        "video/yealink_avhub.py": "84565ec3e372d8ecc3eb7718063fb769388f6f4ac7404753ce1288c0ca3157be",
+        "video/yealink_avhub.py": "2c633c363f375cee4e4f45b66a6a471548e3e6064835c8ff0d885134b6d69803",
         "video/yealink_avhub_sim.py": "e757d8eabcdb1749440293a33b656deeab2c786b4af40037e42c3318883ba912"
       },
       "ports": [
@@ -1342,14 +1342,38 @@
           "confidence": "untested",
           "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
         }
-      ]
+      ],
+      "discovery": {
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:av[-_]?hub)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_meetingbar",
       "name": "Yealink MeetingBar",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Use call status to automate the room. Control microphone mute, volume, camera framing, presets, apps and room interfaces on a networked MeetingBar.",
@@ -1357,7 +1381,7 @@
       "file": "video/yealink_meetingbar.py",
       "format": "python",
       "files": {
-        "video/yealink_meetingbar.py": "c10393cd283a7873d3adbdca5e2e9c56dad75f30fc94370c854b56482abcc221",
+        "video/yealink_meetingbar.py": "bd425dfe087bc7b3b96996b93efba87b934335b1bb1b8efb48c956d1ce53fdbf",
         "video/yealink_meetingbar_sim.py": "86802bbc655337d445fb1da275775ba5f4432de239484e23fe66f93eab8603ec"
       },
       "ports": [
@@ -1416,14 +1440,54 @@
           "confidence": "untested",
           "notes": "Socket or HTTPS. Use Socket for sleep, wake, restart, app listing and memory usage."
         }
-      ]
+      ],
+      "discovery": {
+        "requires": "0.38.0",
+        "tcp_probe": {
+          "port": 6024,
+          "send_ascii": "system get version\r\n",
+          "expect_regex": "(?im)^system get version\\s*\\{(?![^{}\\r\\n]*\"error-code\")[^{}\\r\\n]*\"model\"\\s*:\\s*\"\\s*(?:Yealink\\s*)?(?:MeetingBar[\\s_-]*)?A(?:10|25|30|40|50)\\s*\"[^{}\\r\\n]*\\}",
+          "extract_manufacturer": "Yealink",
+          "extract": {
+            "model": {
+              "regex": "\"model\"\\s*:\\s*\"([^\"]+)\""
+            },
+            "firmware": {
+              "regex": "\"firmware\"\\s*:\\s*\"([^\"]+)\""
+            }
+          },
+          "timeout_ms": 1500
+        },
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:meeting[-_]?bar(?:[-_]?a(?:10|25|30|40|50))?|yealink[-_]a(?:10|25|30|40|50))(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_roomconnect",
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
@@ -1431,7 +1495,7 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "bdfb3fee52de3d2c682a5232cf40d14abe100fbd430681b6c3c66c85152a0da8",
+        "video/yealink_roomconnect.py": "38fae602bafeeb848d58d4230301ea9313c0c76cbe1f37e56824df8b72b7213a",
         "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
@@ -1470,7 +1534,39 @@
           "confidence": "untested",
           "notes": "Windows room PC running Yealink RoomConnect. Connect to the PC for attached peripherals."
         }
-      ]
+      ],
+      "discovery": {
+        "requires": "0.38.0",
+        "tcp_probe": {
+          "port": 6024,
+          "send_ascii": "camera get list\r\n",
+          "expect_regex": "(?im)^camera get list\\s*\\{\\s*\"sn-list\"\\s*:\\s*\\[[^\\[\\]{}\\r\\n]*\\]\\s*\\}",
+          "then": {
+            "send_ascii": "system get sys-info\r\n",
+            "expect_regex": "(?im)^system get sys-info\\s*\\{(?![^{}\\r\\n]*\"error-code\")(?=[^{}\\r\\n]*\"vendor\"\\s*:\\s*\"Yealink\")[^{}\\r\\n]*\"model\"\\s*:\\s*\"[^\"]+\"[^{}\\r\\n]*\\}",
+            "timeout_ms": 1500
+          },
+          "extract_manufacturer": "Yealink",
+          "extract": {
+            "model": {
+              "regex": "\"model\"\\s*:\\s*\"([^\"]+)\""
+            },
+            "firmware": {
+              "regex": "\"firmware\"\\s*:\\s*\"([^\"]+)\""
+            }
+          },
+          "timeout_ms": 1500
+        },
+        "port_open": [
+          6024
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:room[-_]?connect)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     }
   ]
 }

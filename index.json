@@ -16064,7 +16064,7 @@
       "name": "Yealink AVHub",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a Yealink AVHub directly over the network. Switch cameras, recall shots, arrange a split screen or grid, track speakers and mute microphones.",
@@ -16072,7 +16072,7 @@
       "file": "video/yealink_avhub.py",
       "format": "python",
       "files": {
-        "video/yealink_avhub.py": "84565ec3e372d8ecc3eb7718063fb769388f6f4ac7404753ce1288c0ca3157be",
+        "video/yealink_avhub.py": "2c633c363f375cee4e4f45b66a6a471548e3e6064835c8ff0d885134b6d69803",
         "video/yealink_avhub_sim.py": "e757d8eabcdb1749440293a33b656deeab2c786b4af40037e42c3318883ba912"
       },
       "ports": [
@@ -16107,14 +16107,38 @@
           "confidence": "untested",
           "notes": "Connect to the hub directly. Use Yealink RoomConnect for control through a Windows room PC."
         }
-      ]
+      ],
+      "discovery": {
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:av[-_]?hub)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_ct",
       "name": "Yealink CT200 and CT300",
       "manufacturer": "Yealink",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control an AV ONE system through a Yealink CT200 or CT300. Route audio, video and USB between EN300 and DE300 endpoints, recall presets, run room actions and adjust endpoint settings.",
@@ -16122,7 +16146,7 @@
       "file": "switchers/yealink_ct.py",
       "format": "python",
       "files": {
-        "switchers/yealink_ct.py": "b260388a5b29a347f3538fec1d4f58a1af8b628adda06722ef7ac81bb6c085c3",
+        "switchers/yealink_ct.py": "7b930acbdb7a05341332958cd15eca137c254cd360d2f07210b7aec949d7798f",
         "switchers/yealink_ct_sim.py": "bade7935dd8afcdf3bbaeab892debd5ff8272fe68b2f6bfccc698529ec4056e7"
       },
       "ports": [
@@ -16159,14 +16183,35 @@
           "confidence": "untested",
           "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
         }
-      ]
+      ],
+      "discovery": {
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:ct[-_]?[23]00)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_meetingbar",
       "name": "Yealink MeetingBar",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Use call status to automate the room. Control microphone mute, volume, camera framing, presets, apps and room interfaces on a networked MeetingBar.",
@@ -16174,7 +16219,7 @@
       "file": "video/yealink_meetingbar.py",
       "format": "python",
       "files": {
-        "video/yealink_meetingbar.py": "c10393cd283a7873d3adbdca5e2e9c56dad75f30fc94370c854b56482abcc221",
+        "video/yealink_meetingbar.py": "bd425dfe087bc7b3b96996b93efba87b934335b1bb1b8efb48c956d1ce53fdbf",
         "video/yealink_meetingbar_sim.py": "86802bbc655337d445fb1da275775ba5f4432de239484e23fe66f93eab8603ec"
       },
       "ports": [
@@ -16233,14 +16278,54 @@
           "confidence": "untested",
           "notes": "Socket or HTTPS. Use Socket for sleep, wake, restart, app listing and memory usage."
         }
-      ]
+      ],
+      "discovery": {
+        "requires": "0.38.0",
+        "tcp_probe": {
+          "port": 6024,
+          "send_ascii": "system get version\r\n",
+          "expect_regex": "(?im)^system get version\\s*\\{(?![^{}\\r\\n]*\"error-code\")[^{}\\r\\n]*\"model\"\\s*:\\s*\"\\s*(?:Yealink\\s*)?(?:MeetingBar[\\s_-]*)?A(?:10|25|30|40|50)\\s*\"[^{}\\r\\n]*\\}",
+          "extract_manufacturer": "Yealink",
+          "extract": {
+            "model": {
+              "regex": "\"model\"\\s*:\\s*\"([^\"]+)\""
+            },
+            "firmware": {
+              "regex": "\"firmware\"\\s*:\\s*\"([^\"]+)\""
+            }
+          },
+          "timeout_ms": 1500
+        },
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:meeting[-_]?bar(?:[-_]?a(?:10|25|30|40|50))?|yealink[-_]a(?:10|25|30|40|50))(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_roomconnect",
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.2.2",
+      "version": "1.3.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
@@ -16248,7 +16333,7 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "bdfb3fee52de3d2c682a5232cf40d14abe100fbd430681b6c3c66c85152a0da8",
+        "video/yealink_roomconnect.py": "38fae602bafeeb848d58d4230301ea9313c0c76cbe1f37e56824df8b72b7213a",
         "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
@@ -16287,14 +16372,46 @@
           "confidence": "untested",
           "notes": "Windows room PC running Yealink RoomConnect. Connect to the PC for attached peripherals."
         }
-      ]
+      ],
+      "discovery": {
+        "requires": "0.38.0",
+        "tcp_probe": {
+          "port": 6024,
+          "send_ascii": "camera get list\r\n",
+          "expect_regex": "(?im)^camera get list\\s*\\{\\s*\"sn-list\"\\s*:\\s*\\[[^\\[\\]{}\\r\\n]*\\]\\s*\\}",
+          "then": {
+            "send_ascii": "system get sys-info\r\n",
+            "expect_regex": "(?im)^system get sys-info\\s*\\{(?![^{}\\r\\n]*\"error-code\")(?=[^{}\\r\\n]*\"vendor\"\\s*:\\s*\"Yealink\")[^{}\\r\\n]*\"model\"\\s*:\\s*\"[^\"]+\"[^{}\\r\\n]*\\}",
+            "timeout_ms": 1500
+          },
+          "extract_manufacturer": "Yealink",
+          "extract": {
+            "model": {
+              "regex": "\"model\"\\s*:\\s*\"([^\"]+)\""
+            },
+            "firmware": {
+              "regex": "\"firmware\"\\s*:\\s*\"([^\"]+)\""
+            }
+          },
+          "timeout_ms": 1500
+        },
+        "port_open": [
+          6024
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:room[-_]?connect)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_skysound",
       "name": "Yealink SkySound",
       "manufacturer": "Yealink",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust channels, recall presets and follow live feedback from compatible processors, bridges, microphones and speakers.",
@@ -16302,7 +16419,7 @@
       "file": "audio/yealink_skysound.py",
       "format": "python",
       "files": {
-        "audio/yealink_skysound.py": "c3434c66736139a8e9f3dadf6585e46c55b4865abce9cbcf1c2a944406a1b680",
+        "audio/yealink_skysound.py": "5be6808275c7f21a1dbd8221249a2d49871b5b1c670b6a380dcfde6c8dacb8ba",
         "audio/yealink_skysound_sim.py": "312fda7be7784eb25c720c0fa6fd4b722fad4a0287ca253a34c2d5dfd0d6c53e"
       },
       "ports": [
@@ -16378,14 +16495,54 @@
           "confidence": "untested",
           "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
         }
-      ]
+      ],
+      "discovery": {
+        "requires": "0.38.0",
+        "tcp_probe": {
+          "port": 6024,
+          "send_ascii": "system get sys-info\r\n",
+          "expect_regex": "(?im)^system get sys-info\\s*\\{(?![^{}\\r\\n]*\"error-code\")[^{}\\r\\n]*\"model\"\\s*:\\s*\"\\s*(?:Yealink )?(?:SkySound )?(?:AP08|AVBridge|CM20|CM50|CS10(?:-D)?|CLS120)\\s*\"[^{}\\r\\n]*\\}",
+          "extract_manufacturer": "Yealink",
+          "extract": {
+            "model": {
+              "regex": "\"model\"\\s*:\\s*\"([^\"]+)\""
+            },
+            "firmware": {
+              "regex": "\"firmware\"\\s*:\\s*\"([^\"]+)\""
+            }
+          },
+          "timeout_ms": 1500
+        },
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:sky[-_]?sound|av[-_]?bridge|ap08|cm[25]0|cs10(?:-d)?|cls120)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "yealink_smartvision_80",
       "name": "Yealink SmartVision 80",
       "manufacturer": "Yealink",
       "category": "camera",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control the camera directly over the network. Frame a shot, save and recall presets, switch tracking modes and mute the microphone. Read pan, tilt, zoom and mute.",
@@ -16393,7 +16550,7 @@
       "file": "cameras/yealink_smartvision_80.py",
       "format": "python",
       "files": {
-        "cameras/yealink_smartvision_80.py": "a7d37089e76947ed2671fba9cb6cc896152ce20476a1b6f2ccf12c001c1c07b0",
+        "cameras/yealink_smartvision_80.py": "7d15150122755bb6ad966975c0b12856a6917c47dad89a3fc7dc9defe9ea8323",
         "cameras/yealink_smartvision_80_sim.py": "2a7a674bffdda914e6df7fed53f9d07eefd4cd85062f06202281609617cf2e10"
       },
       "ports": [
@@ -16430,7 +16587,31 @@
           "confidence": "untested",
           "notes": "Direct camera network control. No hub, serial number or room PC required."
         }
-      ]
+      ],
+      "discovery": {
+        "port_open": [
+          6024
+        ],
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:smart[-_]?vision[-_]?80)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "zeevee_zmp",

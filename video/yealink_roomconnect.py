@@ -474,13 +474,41 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.2.2",
+        "version": "1.3.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
         "ports": [6024, 443],
         "protocols": ["tcp", "https"],
+        "discovery": {
+            # Only probe on platforms that check for a login prompt first.
+            "requires": "0.38.0",
+            # AVHub and MeetingBar also list cameras. Only the room PC
+            # supports both this list and the system hardware query.
+            "tcp_probe": {
+                "port": 6024,
+                "send_ascii": "camera get list\r\n",
+                "expect_regex": r'(?im)^camera get list\s*\{\s*"sn-list"\s*:\s*\[[^\[\]{}\r\n]*\]\s*\}',
+                "then": {
+                    "send_ascii": "system get sys-info\r\n",
+                    "expect_regex": (
+                        r'(?im)^system get sys-info\s*\{(?![^{}\r\n]*"error-code")'
+                        r'(?=[^{}\r\n]*"vendor"\s*:\s*"Yealink")[^{}\r\n]*"model"\s*:\s*"[^"]+"[^{}\r\n]*\}'
+                    ),
+                    "timeout_ms": 1500,
+                },
+                "extract_manufacturer": "Yealink",
+                "extract": {
+                    "model": {"regex": r'"model"\s*:\s*"([^"]+)"'},
+                    "firmware": {"regex": r'"firmware"\s*:\s*"([^"]+)"'},
+                },
+                "timeout_ms": 1500,
+            },
+            "port_open": [6024],
+            "hostname": [r"(?:^|[-_.])(?:room[-_]?connect)(?:[-_.]|$)"],
+            "manufacturer_alias": ["Yealink"],
+        },
         "web_ui": False,
         "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink "
         "RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, "

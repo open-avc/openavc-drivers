@@ -2949,7 +2949,7 @@
       "name": "Yealink CT200 and CT300",
       "manufacturer": "Yealink",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control an AV ONE system through a Yealink CT200 or CT300. Route audio, video and USB between EN300 and DE300 endpoints, recall presets, run room actions and adjust endpoint settings.",
@@ -2957,7 +2957,7 @@
       "file": "switchers/yealink_ct.py",
       "format": "python",
       "files": {
-        "switchers/yealink_ct.py": "b260388a5b29a347f3538fec1d4f58a1af8b628adda06722ef7ac81bb6c085c3",
+        "switchers/yealink_ct.py": "7b930acbdb7a05341332958cd15eca137c254cd360d2f07210b7aec949d7798f",
         "switchers/yealink_ct_sim.py": "bade7935dd8afcdf3bbaeab892debd5ff8272fe68b2f6bfccc698529ec4056e7"
       },
       "ports": [
@@ -2994,7 +2994,28 @@
           "confidence": "untested",
           "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
         }
-      ]
+      ],
+      "discovery": {
+        "oui": [
+          "00:15:65",
+          "24:9a:d8",
+          "34:97:d7",
+          "44:db:d2",
+          "64:4f:56",
+          "80:5e:0c",
+          "80:5e:c0",
+          "b0:61:a9",
+          "c4:fc:22",
+          "ec:1d:a9",
+          "f0:16:53"
+        ],
+        "hostname": [
+          "(?:^|[-_.])(?:ct[-_]?[23]00)(?:[-_.]|$)"
+        ],
+        "manufacturer_alias": [
+          "Yealink"
+        ]
+      }
     },
     {
       "id": "zeevee_zmp",

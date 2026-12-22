@@ -233,13 +233,22 @@ class YealinkSmartVision80Driver(BaseDriver):
         "name": "Yealink SmartVision 80",
         "manufacturer": "Yealink",
         "category": "camera",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
         "transports": ["tcp", "http"],
         "ports": [6024, 443],
         "protocols": ["tcp", "https"],
+        "discovery": {
+            "port_open": [6024],
+            "oui": [
+                "00:15:65", "24:9a:d8", "34:97:d7", "44:db:d2", "64:4f:56", "80:5e:0c",
+                "80:5e:c0", "b0:61:a9", "c4:fc:22", "ec:1d:a9", "f0:16:53",
+            ],
+            "hostname": [r"(?:^|[-_.])(?:smart[-_]?vision[-_]?80)(?:[-_.]|$)"],
+            "manufacturer_alias": ["Yealink"],
+        },
         "web_ui": False,
         "description": "Control the camera directly over the network. Frame a shot, save and recall "
         "presets, switch tracking modes and mute the microphone. Read pan, tilt, zoom and mute.",

@@ -98,7 +98,7 @@ id: extron_sis
 name: Extron SIS Protocol
 manufacturer: Extron
 category: switcher
-version: 1.14.0
+version: 1.15.0
 author: OpenAVC
 # The liveness probe below: 0.38.0 holds it while the poll is held (power save
 # mode 1), and an older platform would send it in every state and end the
@@ -162,8 +162,9 @@ help:
     (default). A new Extron unit is at 192.168.254.254 with DHCP off; give
     it an address on your network first.
     3. Enter the switcher's password in Password. A new unit's password is
-    its serial number, printed on its label. Leave it blank only if the
-    switcher has no password.
+    its serial number, printed on its label. Leave it blank if the switcher
+    has no password. RS-232 never asks for one: before OpenAVC 0.43.0, leave
+    Password blank there too, or the device will not connect.
     4. Matrix switchers (DXP, CrossPoint, XTP): set Input Count and Output
     Count to the frame size (e.g. 8 and 4 for a DXP 84). Each output and
     input becomes a child entity. Leave Output Count at 0 for single-output
@@ -224,7 +225,8 @@ config_schema:
     label: Password
     description: >
       The switcher's administrator or user password. A new unit's password
-      is its serial number. Leave blank if the switcher has no password.
+      is its serial number. Leave blank if the switcher has no password, and
+      on RS-232 before OpenAVC 0.43.0.
   input_count:
     type: integer
     default: 0
@@ -281,6 +283,11 @@ auth:
   success_pattern: "Login "
   line_ending: "\r"
   timeout_seconds: 5
+  # RS-232 never asks for the password, and a switcher with none set never
+  # does either: a password filled in there is not typed, and the connection
+  # carries on after timeout_seconds. OpenAVC before 0.43.0 ignores this and
+  # fails that connection.
+  prompt_optional: true
 
 # Over direct RS-232 nothing checks a poll for a reply, so a switcher that
 # stopped answering read connected. The firmware query Q, which every SIS

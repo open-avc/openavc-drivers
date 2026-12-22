@@ -83,7 +83,7 @@ id: extron_dtp_crosspoint
 name: Extron DTP CrossPoint 4K
 manufacturer: Extron
 category: switcher
-version: 1.2.0
+version: 1.3.0
 author: OpenAVC
 # then_query does not raise it: an older platform ignores it.
 min_platform_version: "0.37.0"
@@ -156,7 +156,8 @@ help:
     2. Use port 23 for network control.
     3. Enter the switcher's password in Password. A new unit's password is
     its serial number, printed on its label. Leave Password blank if the
-    switcher has no password, and always on RS-232, which never asks for one.
+    switcher has no password. RS-232 never asks for one: before OpenAVC
+    0.43.0, leave Password blank there too, or the device will not connect.
     4. The switcher reports its size when it connects, and Inputs, Outputs and
     Output Connectors fill in. To build a project before the switcher is
     connected, set all three to its model (an 84 is the default).
@@ -218,7 +219,7 @@ config_schema:
     description: >
       The switcher's administrator or user password. A new unit's password
       is its serial number. Leave blank if the switcher has no password, and
-      on RS-232.
+      on RS-232 before OpenAVC 0.43.0.
   input_count:
     type: integer
     default: 8
@@ -299,6 +300,11 @@ auth:
   success_pattern: "Login "
   line_ending: "\r"
   timeout_seconds: 5
+  # RS-232 never asks for the password, and a switcher with none set never
+  # does either: a password filled in there is not typed, and the connection
+  # carries on after timeout_seconds. OpenAVC before 0.43.0 ignores this and
+  # fails that connection.
+  prompt_optional: true
 
 # Over the network a poll nothing answers takes the switcher offline. A
 # direct RS-232 link has no such check, so the system status (S, p. 69),

@@ -963,7 +963,7 @@ class MyIOSimulator(GPIOSimulator):
     LINE_LABELS = {17: "Door contact", 27: "Relay"}
 ```
 
-Each line appears on the device's card as the driver claims it: an input as a switch, an output as a light that follows what the driver sets. Turning a switch on or off reaches the driver at once, as a contact closing would. A line's value is the state key `line_<number>`, on for active, so an active-low line needs nothing extra. `LINE_LABELS` names lines on the card; a line it leaves out is shown as "Line 17". The simulated chip has lines 0 to 63 and refuses a line claimed twice, as a real chip does.
+Each line appears on the device's card as the driver claims it: an input as a switch, an output as a light that follows what the driver sets. Turning a switch on or off reaches the driver at once, as a contact closing would. A line's value is the state key `line_<number>`, on for active, so an active-low line needs nothing extra. `LINE_LABELS` names lines on the card; a line it leaves out is shown as "Line 17". The simulated chip has lines 0 to 1023 (0 to 63 before OpenAVC 0.43.0) and refuses a line claimed twice, as a real chip does.
 
 ### File Naming and Placement
 

@@ -278,7 +278,7 @@ class PrometheanActivPanel10Driver(BaseDriver):
         "name": "Promethean ActivPanel 10",
         "manufacturer": "Promethean",
         "category": "display",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "author": "OpenAVC",
         "description": (
             "Controls the Promethean ActivPanel 10 and ActivPanel 10 Premium "
@@ -316,8 +316,8 @@ class PrometheanActivPanel10Driver(BaseDriver):
                 "Power, input, volume, mute, freeze, blank, touch and remote "
                 "locks, the OPS computer's power, picture levels and timers. "
                 "Polls every 15 seconds. Over the network, Power Off puts the "
-                "panel to Sleep, which turns its network off: it shows offline "
-                "until Power On wakes it with Wake-on-LAN."
+                "panel to Sleep, which turns its network off until Power On "
+                "wakes it with Wake-on-LAN."
             ),
             "setup": (
                 "1. Plug a network cable into the panel's own LAN port (not "
@@ -500,13 +500,22 @@ class PrometheanActivPanel10Driver(BaseDriver):
                 "label": "Power On",
                 "help": "Turns the panel on. Sends a Wake-on-LAN packet to the panel's MAC address, which wakes a sleeping panel, and the Power On command as well while the panel is reachable. Runs while the panel is offline.",
                 "available_offline": True,
+                # Not measured: no panel has been timed waking from Sleep. A
+                # ceiling, generous on purpose: the wait ends the moment the
+                # panel is back, and one that never wakes reads as the real
+                # fault after it. The device card counts it down. To be
+                # replaced by the measured time, rounded up.
+                "restarts_device_for": 180,
                 "sets": {"power": "on"},
                 "params": {},
             },
             "power_off": {
                 "label": "Power Off",
-                "help": "Turns the panel off: Standby over a serial connection, Sleep over the network. A sleeping panel turns its network off and shows offline until Power On wakes it.",
+                "help": "Turns the panel off: Standby over a serial connection, Sleep over the network. A sleeping panel turns its network off until Power On wakes it.",
                 "params": {},
+                # Over the network this is Sleep. Over serial the panel keeps
+                # answering in Standby, never drops, and is not taken as asleep.
+                "sleeps_device": "power_on",
             },
             "standby": {
                 "label": "Standby",
@@ -517,6 +526,7 @@ class PrometheanActivPanel10Driver(BaseDriver):
                 "label": "Sleep",
                 "help": "Puts the panel to sleep, which turns its network off. Power On wakes it with Wake-on-LAN.",
                 "params": {},
+                "sleeps_device": "power_on",
             },
             "set_input": {
                 "label": "Select Input",

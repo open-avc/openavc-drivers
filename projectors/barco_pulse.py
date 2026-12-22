@@ -256,7 +256,7 @@ class BarcoPulseDriver(BaseDriver):
         "name": "Barco Pulse Projector",
         "manufacturer": "Barco",
         "category": "projector",
-        "version": "1.1.6",
+        "version": "1.2.0",
         # learned_from on the MAC address setting landed in 0.37.0, and so
         # did BaseDriver.local_address(), which the Test Pulse socket binds
         # to (a method call the contract check cannot see).
@@ -562,6 +562,12 @@ class BarcoPulseDriver(BaseDriver):
                 "label": "Power On",
                 "params": {},
                 "available_offline": True,
+                # Not measured: no projector has been timed waking from ECO.
+                # A ceiling, the same length as WAKE_POWER_ON_WINDOW_S (how long
+                # the driver holds the power-on for it): the wait ends the moment
+                # the projector is back. The device card counts it down. To be
+                # replaced by the measured time, rounded up.
+                "restarts_device_for": 180,
                 "help": (
                     "Turn the projector on. From ECO standby, where "
                     "its network is asleep, it sends a Wake-on-LAN "
@@ -582,6 +588,9 @@ class BarcoPulseDriver(BaseDriver):
             "go_eco": {
                 "label": "Go To ECO Standby",
                 "params": {},
+                # Power Off is standby, which stays on the network, so only
+                # this command declares it.
+                "sleeps_device": "power_on",
                 "help": (
                     "Deepest standby. The network interface sleeps in "
                     "ECO, so API control is lost until the projector "

@@ -244,7 +244,7 @@ class BenqDisplayDriver(BaseDriver):
         "name": "BenQ Display",
         "manufacturer": "BenQ",
         "category": "display",
-        "version": "1.2.3",
+        "version": "1.3.0",
         "author": "OpenAVC",
         "description": (
             "Controls BenQ interactive flat panels (BenQ Boards: RM, RP, RE, "
@@ -517,6 +517,12 @@ class BenqDisplayDriver(BaseDriver):
                 "label": "Power On",
                 "help": "Turn the picture on. Sends a Wake-on-LAN packet to the display's MAC address (learned on the first connection, or typed in under Edit Device) so a display in standby wakes, and the protocol's power-on as well while the display is reachable. Runs while the device is offline.",
                 "available_offline": True,
+                # Not measured: no display has been timed starting Android from
+                # standby. A ceiling, generous on purpose: the wait ends the
+                # moment the display is back, and one that never wakes reads as
+                # the real fault after it. The device card counts it down. To be
+                # replaced by the measured time, rounded up.
+                "restarts_device_for": 180,
                 "params": {},
             },
             "screen_off": {
@@ -528,11 +534,14 @@ class BenqDisplayDriver(BaseDriver):
                 "label": "Standby (Android Off)",
                 "help": "Full standby: Android shuts down and the LAN control port goes dead. Power On wakes it over Wake-on-LAN, or wake it at the panel.",
                 "params": {},
+                "sleeps_device": "power_on",
             },
             "reboot": {
                 "label": "Reboot",
-                "help": "Reboot the display. It drops offline until it restarts.",
+                "help": "Reboot the display. It is off the network until it has restarted.",
                 "params": {},
+                # Not measured, the same as Power On.
+                "restarts_device_for": 180,
             },
             "set_source": {
                 "label": "Select Source",

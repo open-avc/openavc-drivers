@@ -2780,7 +2780,7 @@
       "name": "Barco Pulse Projector",
       "manufacturer": "Barco",
       "category": "projector",
-      "version": "1.1.6",
+      "version": "1.2.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Barco Pulse-platform laser projectors (F70 / F80 / F90, UDX, UDM, HDX 4K, I600, G62 / G100, XDL and other Pulse models) over the Pulse JSON-RPC API on TCP 9090. Live push updates for power, source, shutter, laser power and picture settings; source picker built from the projector's own input list; lens shift / zoom / focus; test patterns; environment temperatures; and a raw property/method escape hatch for the full Pulse API.",
@@ -2788,7 +2788,7 @@
       "file": "projectors/barco_pulse.py",
       "format": "python",
       "files": {
-        "projectors/barco_pulse.py": "dfd15df9b92a1e48c2358e3f104b60d1a396ace3d43c354f8f3eca0caf776750",
+        "projectors/barco_pulse.py": "1d19d8b730f08be9d91d2fb18c1bccd4dab38521c71a553cf1b60d4875ef0e86",
         "projectors/barco_pulse_sim.py": "388618555625423486b04bfd5a6076e020bf40d265d470105c43d05bcc5cf344"
       },
       "ports": [
@@ -2996,7 +2996,7 @@
       "name": "BenQ Display",
       "manufacturer": "BenQ",
       "category": "display",
-      "version": "1.2.3",
+      "version": "1.3.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls BenQ interactive flat panels (BenQ Boards: RM, RP, RE, CP, CM series) and BenQ Smart Signage using BenQ's RS232 & LAN protocol on TCP port 4660 or direct RS-232. Power and screen off, source select, volume, mute and audio EQ, picture values and modes, backlight, color temperature, aspect, remote-key navigation, IR and keypad locks, power save, and a Power On that wakes a standby display over Wake-on-LAN. Polls for status.",
@@ -3004,7 +3004,7 @@
       "file": "displays/benq_display.py",
       "format": "python",
       "files": {
-        "displays/benq_display.py": "4e5c179efcd8354299c8e64f247fbf29698303ece332932ed4efa090aa4d6407",
+        "displays/benq_display.py": "c60085662f02749913921bb84e0a250d439f3b107c7af8e5089ebd3d097bc710",
         "displays/benq_display_sim.py": "419940ec6fc818136d1d04dca4e53e20bad2ffb31c8a87ae6e34f17527673ffb"
       },
       "ports": [
@@ -8617,7 +8617,7 @@
       "name": "LG webOS TV",
       "manufacturer": "LG",
       "category": "display",
-      "version": "4.3.0",
+      "version": "4.4.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LG webOS TVs over the SSAP WebSocket protocol with live power/volume/input feedback.",
@@ -8625,7 +8625,7 @@
       "file": "displays/lg_webos.py",
       "format": "python",
       "files": {
-        "displays/lg_webos.py": "f70c349062f3da4ac45283854a355d43745753e1ae0a4a352b9e8016d7bcad07",
+        "displays/lg_webos.py": "472426cdadfe92abd49e66b9718451725974a38f790fc6cd5559d7e72b176561",
         "displays/lg_webos_sim.py": "bdf3e7d51d6edf5019a79e7bb7ca4016847c1faf44fef8d26ba5cb8db4732f98"
       },
       "ports": [
@@ -11240,7 +11240,7 @@
       "name": "Promethean ActivPanel 10",
       "manufacturer": "Promethean",
       "category": "display",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Promethean ActivPanel 10 and ActivPanel 10 Premium interactive displays over the network (TCP port 5000) or RS-232. Power, sleep and Wake-on-LAN, input select, volume and mute, freeze, blank, touch and remote locks, OPS computer power, picture levels, backlight mode, standby and sleep timers, front-panel button locks and the ePTZ camera. Polls for status.",
@@ -11248,7 +11248,7 @@
       "file": "displays/promethean_activpanel10.py",
       "format": "python",
       "files": {
-        "displays/promethean_activpanel10.py": "d57f6962746ea88d2b9b44091f443123377530ed2b01c4cdaae494e26e855b18",
+        "displays/promethean_activpanel10.py": "04f5861f6873a55d9cbefa1297889844ebbe2f40b85cc0daab839f9ad0057e2c",
         "displays/promethean_activpanel10_sim.py": "10392283fcc913e19b7bde7043e1bf17c7a237a958da3c1453d225af7ed41340"
       },
       "ports": [
@@ -11270,7 +11270,7 @@
         "education"
       ],
       "help": {
-        "overview": "Promethean ActivPanel 10 and 10 Premium interactive displays. Power, input, volume, mute, freeze, blank, touch and remote locks, the OPS computer's power, picture levels and timers. Polls every 15 seconds. Over the network, Power Off puts the panel to Sleep, which turns its network off: it shows offline until Power On wakes it with Wake-on-LAN.",
+        "overview": "Promethean ActivPanel 10 and 10 Premium interactive displays. Power, input, volume, mute, freeze, blank, touch and remote locks, the OPS computer's power, picture levels and timers. Polls every 15 seconds. Over the network, Power Off puts the panel to Sleep, which turns its network off until Power On wakes it with Wake-on-LAN.",
         "setup": "1. Plug a network cable into the panel's own LAN port (not the OPS computer's), and give the panel a static IP address or a DHCP reservation. The address is under Settings > System > Network.\n2. OpenAVC must be on the same subnet as the panel: its network control does not cross subnets.\n3. Turn on Settings > Power > Wake on LAN, so Power On can wake a sleeping panel.\n4. Network control uses TCP port 5000 and needs no username or password.\n5. Serial control instead: a straight RS-232 cable to the panel's RS232 port, 9600 baud, 8 data bits, no parity, 1 stop bit. Standby and Power On work over serial without Wake-on-LAN.",
         "connection": "A panel in Sleep does not answer on the network. Power On wakes it with Wake-on-LAN (Settings > Power > Wake on LAN on, and the panel's MAC address known), and the connection comes back on its own. Check that OpenAVC is on the panel's subnet and that the cable is in the panel's LAN port, not the OPS."
       },

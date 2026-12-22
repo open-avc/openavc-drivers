@@ -129,7 +129,7 @@ class LgWebosDriver(BaseDriver):
         "name": "LG webOS TV",
         "manufacturer": "LG",
         "category": "display",
-        "version": "4.3.0",
+        "version": "4.4.0",
         "author": "OpenAVC",
         "description": "Controls LG webOS TVs over the SSAP WebSocket protocol "
                        "with live power/volume/input feedback.",
@@ -186,11 +186,22 @@ class LgWebosDriver(BaseDriver):
         },
 
         "commands": {
+            # Not measured on this driver: a TV that has only just left the
+            # network answers again within seconds, and a cold start takes
+            # longer. A ceiling, generous on purpose: the wait ends the moment
+            # the TV is back, and one that never wakes reads as the real fault
+            # after it. The device card counts it down. To be replaced by the
+            # measured time, rounded up.
             "power_on": {"label": "Power On", "available_offline": True,
+                         "restarts_device_for": 90,
                          "help": "Wake the TV via Wake-on-LAN (requires the MAC "
                          "address and Wake-on-LAN enabled). Runs while the TV is "
                          "off, so a macro, panel button, or schedule can power it on."},
-            "power_off": {"label": "Power Off"},
+            # A TV in deep standby closes its control port. Power (below) takes
+            # on and off in one command, so it cannot declare this for off alone.
+            "power_off": {"label": "Power Off", "sleeps_device": "power_on",
+                          "help": "Turns the TV off. A TV in deep standby leaves "
+                          "the network until Power On wakes it with Wake-on-LAN."},
             "power": {"label": "Power", "params": {
                 "value": {"type": "boolean", "required": True, "label": "On"}}},
             "set_volume": {"label": "Set Volume", "params": {

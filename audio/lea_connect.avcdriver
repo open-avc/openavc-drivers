@@ -85,7 +85,7 @@ id: lea_connect
 name: LEA Connect Series Amplifier
 manufacturer: LEA Professional
 category: audio
-version: "1.1.6"
+version: "1.1.7"
 author: OpenAVC
 transport: tcp
 delimiter: "\n"
@@ -603,14 +603,14 @@ child_entity_types:
       load_high_limit:
         type: number
         label: "Load High Limit (ohm)"
-        min: 8.0
-        max: 250.0
+        min: 2.0
+        max: 100.0
         unit: "ohm"
       load_low_limit:
         type: number
         label: "Load Low Limit (ohm)"
         min: 1.0
-        max: 250.0
+        max: 90.0
         unit: "ohm"
       load_status:
         type: enum
@@ -1770,6 +1770,9 @@ commands:
           - { value: "true", label: "On" }
           - { value: "false", label: "Off" }
 
+  # A Connect 352D on 3.1.7.0 takes a high limit of 2 to 100 ohms and a low
+  # limit of 1 to 90 in every output mode, and stops at the end of the range
+  # without saying so.
   set_load_high_limit:
     label: "Set Load High Limit"
     send: "set /amp/channels/{channel}/loadMonitor/highLimit {limit}\n"
@@ -1785,8 +1788,8 @@ commands:
         type: number
         required: true
         label: "High Limit (ohm)"
-        min: 8.0
-        max: 250.0
+        min: 2.0
+        max: 100.0
         decimals: 1
 
   set_load_low_limit:
@@ -1805,7 +1808,7 @@ commands:
         required: true
         label: "Low Limit (ohm)"
         min: 1.0
-        max: 250.0
+        max: 90.0
         decimals: 1
 
   # ── Amp-wide ──
@@ -2504,8 +2507,8 @@ simulator:
                 "/peakLimiter/threshold": (14.0, 198.0),
                 "/peakLimiter/attackTime": (1.0, 1000.0),
                 "/peakLimiter/releaseTime": (1.0, 1000.0),
-                "/loadMonitor/highLimit": (8.0, 250.0),
-                "/loadMonitor/lowLimit": (1.0, 250.0),
+                "/loadMonitor/highLimit": (2.0, 100.0),
+                "/loadMonitor/lowLimit": (1.0, 90.0),
                 "/amp/autoStandby/threshold": (-80.0, 0.0),
                 "/amp/autoStandby/timeToWait": (1, 240),
                 "/amp/signalGenerator/frequency": (20, 20000),

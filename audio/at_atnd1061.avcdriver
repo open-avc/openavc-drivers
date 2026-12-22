@@ -180,7 +180,7 @@ id: at_atnd1061
 name: Audio-Technica ATND1061
 manufacturer: Audio-Technica
 category: audio
-version: 1.4.7
+version: 1.4.8
 author: OpenAVC
 # The simulator's change notices fill their other fields with {state.<key>},
 # which simulators read from 0.37.0; the contract check cannot see that.
@@ -1028,6 +1028,7 @@ commands:
   set_input_source:
     label: Set Input Source
     send: 's_input_channel_settings S 0000 00 NC {channel},{source},,,,,,,,,,,,,,,,,,,,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: >
       Switch the analog input between Mic and Line. Beam channels are always
       Mic and will refuse this.
@@ -1048,6 +1049,7 @@ commands:
   set_input_phantom:
     label: Set Phantom Power
     send: 's_input_channel_settings S 0000 00 NC {channel},,{state},,,,,,,,,,,,,,,,,,,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: "Turn +48 V phantom power on or off for the analog input."
     params:
       channel:
@@ -1065,6 +1067,7 @@ commands:
   set_input_low_cut:
     label: Set Low Cut
     send: 's_input_channel_settings S 0000 00 NC {channel},,,,{state},,,,,,,,,,,,,,,,,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: "Engage or release the low-cut filter on a channel."
     params:
       channel:
@@ -1082,6 +1085,7 @@ commands:
   set_input_aec:
     label: Set Channel AEC
     send: 's_input_channel_settings S 0000 00 NC {channel},,,,,{state},,,,,,,,,,,,,,,,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: "Include or exclude a channel from the acoustic echo canceller."
     params:
       channel:
@@ -1099,6 +1103,7 @@ commands:
   set_input_gain_share:
     label: Set Channel Gain Share
     send: 's_input_channel_settings S 0000 00 NC {channel},,,,,,{state},,,,,,,,,,,,,,,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: "Include or exclude a channel from the gain-share automixer."
     params:
       channel:
@@ -1116,6 +1121,7 @@ commands:
   set_gain_share_weight:
     label: Set Gain Share Weight
     send: 's_smart_mix S 0000 00 NC {channel},,{weight},,,, \r'
+    read_back: 'g_smart_mix O 0000 00 NC {channel} \r'
     help: >
       Set how strongly a beam channel is weighted in the automixer. 0 to 60
       maps to -15.0 dB to +15.0 dB in 0.5 dB steps; 30 is 0 dB. Beam channels
@@ -1139,6 +1145,7 @@ commands:
   rename_input:
     label: Rename Input
     send: 's_input_channel_settings S 0000 00 NC {channel},,,,,,,,,,,,,,,,,,,"{name}",,,,,,,,, \r'
+    read_back: 'g_input_channel_settings O 0000 00 NC {channel} \r'
     help: "Change the name the microphone shows for a channel."
     params:
       channel:
@@ -1197,6 +1204,7 @@ commands:
   set_output_unity:
     label: Set Output Unity Level
     send: 's_output_channel_settings S 0000 00 NC {channel},{unity},,,,, \r'
+    read_back: 'g_output_channel_settings O 0000 00 NC {channel} \r'
     help: "Set the nominal output level. Analog Out only."
     params:
       channel:
@@ -1215,6 +1223,7 @@ commands:
   rename_output:
     label: Rename Output
     send: 's_output_channel_settings S 0000 00 NC {channel},,"{name}",,,, \r'
+    read_back: 'g_output_channel_settings O 0000 00 NC {channel} \r'
     params:
       channel:
         type: child_id
@@ -1311,6 +1320,7 @@ commands:
   set_camera_control:
     label: Set Camera Interlock Timing
     send: 's_camera_control S 0000 00 NC {recall_ms},{home_enabled},{home_ms} \r'
+    read_back: 'g_camera_control O 0000 00 NC \r'
     help: >
       Timing for the camera interlock: how long a talker must hold an area
       before the camera preset is recalled, and whether and when the camera
@@ -1344,6 +1354,7 @@ commands:
   meters_on:
     label: Level Meters On
     send: 's_network S 0000 00 NC ,,,,,,,1,,,,,,,,,,,, \r'
+    read_back: 'g_network O 0000 00 NC \r'
     help: >
       Start the live level-meter stream. The microphone then sends meters
       continuously whether or not there is any sound, so pair this with Level
@@ -1352,6 +1363,7 @@ commands:
   meters_off:
     label: Level Meters Off
     send: 's_network S 0000 00 NC ,,,,,,,0,,,,,,,,,,,, \r'
+    read_back: 'g_network O 0000 00 NC \r'
     help: "Stop the live level-meter stream. Meter values stop updating."
 
   set_meter_interval:
@@ -1369,6 +1381,7 @@ commands:
   talker_position_on:
     label: Talker Position On
     send: 's_network S 0000 00 NC ,,,,,,,,,,,,,,,,,,,1 \r'
+    read_back: 'g_network O 0000 00 NC \r'
     help: >
       Start talker-position reporting, which drives Talker Active, Talker Beam
       Channel and Talker Camera Area. The microphone streams continuously once
@@ -1377,6 +1390,7 @@ commands:
   talker_position_off:
     label: Talker Position Off
     send: 's_network S 0000 00 NC ,,,,,,,,,,,,,,,,,,,0 \r'
+    read_back: 'g_network O 0000 00 NC \r'
     help: "Stop talker-position reporting."
 
   # Reads the same five fields the multicast notice carries, once, on the
@@ -2375,7 +2389,8 @@ polling:
   # Every query ends "<params> \r" — the trailing space is part of the grammar.
   # g_input_gain_level answers gain, level and mute in one round-trip, so the
   # short GICL/GICM codes are not polled. Channel names, settings and the
-  # system block have no change notice and refresh only here.
+  # system block have no change notice: a command that changes one reads it
+  # back, and a change made elsewhere shows here.
   queries:
     - 'g_firmware_version O 0000 00 NC \r'
     - 'g_permission O 0000 00 NC \r'

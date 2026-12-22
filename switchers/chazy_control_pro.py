@@ -78,7 +78,7 @@ import time
 from typing import Any
 
 from openavc.core.connection_fault import CHILD_NOT_RESPONDING
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 try:
@@ -269,7 +269,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.10",
+        "version": "1.6.11",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -930,7 +930,11 @@ class ChazyControlProDriver(BaseDriver):
     ) -> str:
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
+        A value holding a line break is refused: the controller would run what
+        follows it as a second command.
         """
+        if "\r" in wire or "\n" in wire:
+            raise CommandParamError("A name or value must be on one line. Take out the line break.")
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._cmd_lock:

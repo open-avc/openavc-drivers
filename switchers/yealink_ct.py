@@ -28,6 +28,10 @@ class Refused(CommandRefusedError):
     """An operation the controller could not complete or confirm."""
 
 
+class _IncompleteSettings(Refused):
+    """At least one endpoint supplied no usable result for a completed read."""
+
+
 _ROOT = "/open/api/v1/"
 _LOGIN = "Check the HTTPS client ID and client secret on the controller."
 _FEEDS = {"macro": "macro", "monitor": "monitor", "auto_routing": "autoRouting"}
@@ -293,7 +297,10 @@ def _parameter(spec, raw):
         return _volume(raw)
     if kind == "enum":
         return _choice(spec, raw)
-    _word(raw)
+    if spec.get("trim", True):
+        _word(raw)
+    elif not isinstance(raw, str) or not raw:
+        raise Refused("Enter a display command.")
     return raw
 
 
@@ -306,7 +313,7 @@ class YealinkCTDriver(BaseDriver):
         "manufacturer": "Yealink",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "verified": False,
         "transport": "http",
         "ports": [443],
@@ -378,7 +385,7 @@ class YealinkCTDriver(BaseDriver):
             "poll_interval": {
                 "label": "Poll interval (seconds)",
                 "type": "integer",
-                "description": "Read routes and endpoint availability at this interval. Check settings and room lists every 30 seconds or on the next poll.",
+                "description": "Read routes, active presets and endpoint availability at this interval. Check settings and room lists every 30 seconds or on the next poll.",
                 "default": 5,
                 "min": 1,
                 "max": 3600,
@@ -1158,7 +1165,13 @@ class YealinkCTDriver(BaseDriver):
                         "required": True,
                         "values": ["hex", "ascii"],
                     },
-                    "data": {"label": "Display command", "type": "string", "required": True},
+                    "data": {
+                        "label": "Display command",
+                        "type": "string",
+                        "required": True,
+                        "trim": False,
+                        "help": "ASCII preserves spaces and line endings. For hexadecimal, enter complete bytes such as 01 02 0D.",
+                    },
                     "also": {
                         "label": "Additional MAC addresses",
                         "type": "string",
@@ -1182,7 +1195,13 @@ class YealinkCTDriver(BaseDriver):
                         "required": True,
                         "values": ["hex", "ascii"],
                     },
-                    "data": {"label": "Display command", "type": "string", "required": True},
+                    "data": {
+                        "label": "Display command",
+                        "type": "string",
+                        "required": True,
+                        "trim": False,
+                        "help": "ASCII preserves spaces and line endings. For hexadecimal, enter complete bytes such as 01 02 0D.",
+                    },
                     "also": {
                         "label": "Additional MAC addresses",
                         "type": "string",
@@ -1240,6 +1259,8 @@ class YealinkCTDriver(BaseDriver):
         self._details_at = 0
         self._route_at = 0
         self._current = set()
+        self._problems = {}
+        self._missing = {}
         self._read_routes = set()
 
     async def _pre_connect(self):
@@ -1247,6 +1268,8 @@ class YealinkCTDriver(BaseDriver):
         self._renew_at = self._details_at = self._route_at = 0
         self._token = ""
         self._current.clear()
+        self._problems.clear()
+        self._missing.clear()
         self._read_routes.clear()
         self._unavailable.clear()
         if not self.config.get("client_id") or not self.config.get("client_secret"):
@@ -1428,11 +1451,14 @@ class YealinkCTDriver(BaseDriver):
             options.append({"value": mac, "label": f"{row['name']} ({row['model']}, {mac})"})
         for role, items in roles.items():
             self._replace(role, items)
-        if devices.keys() != self._devices.keys() and self._devices:
+        if devices.keys() != self._devices.keys():
             self._read_routes.clear()
             self.set_state("routes_current", False)
-            self._details_at = 0
+        # A returning endpoint may have changed its settings while unreachable.
+        previous = set(self._online())
         self._devices = devices
+        if previous != set(self._online()):
+            self._details_at = 0
         self._retain_current()
         self.set_states(
             {
@@ -1446,6 +1472,7 @@ class YealinkCTDriver(BaseDriver):
     def _retain_current(self):
         live = set(self._online())
         self._current = {pair for pair in self._current if pair[0] in live}
+        self._missing = {key: error for key, error in self._missing.items() if key[0] in live}
         for mac, row in self._devices.items():
             flags = {kind + "_current": (mac, kind) in self._current for kind in _SETTINGS}
             self.set_child_state_batch(row["type"], mac, flags)
@@ -1486,6 +1513,7 @@ class YealinkCTDriver(BaseDriver):
             items = await self._page(kind)
         self._replace(kind, items)
         self._lists[kind] = items
+        self._problems.pop(kind, None)
         if kind == "preset":
             self.set_state("active_preset", ", ".join(r["name"] for r in items.values() if r["applied"]))
         return items
@@ -1498,6 +1526,7 @@ class YealinkCTDriver(BaseDriver):
             self._read_routes.discard(path)
             self.set_state("routes_current", False)
             raise
+        self._problems.pop(path, None)
         self._read_routes.add(path)
         self.set_state("routes_current", len(self._read_routes) == 2)
         return routes
@@ -1552,75 +1581,100 @@ class YealinkCTDriver(BaseDriver):
                 return collected
         raise Refused(f"The controller is still gathering {kind} settings. Read them again.")
 
-    def _fresh(self, kind, targets, valid):
+    async def _endpoint_settings(self, kind, mac, rows):
+        device = self._device(mac)
+        if kind == "usb":
+            data = await self._api("GET", _SETTINGS[kind], params=_entry(device))
+            return _usb_settings(data)
+        row = rows.get(device["id"])
+        if row is None:
+            raise Refused("Missing from the controller reply.")
+        for field in ("model", "type"):
+            if row.get(field, device[field]) != device[field]:
+                raise Refused("The reply identifies a different endpoint.")
+        return _settings(row, kind if kind == "audio" else device["type"])
+
+    def _publish_settings(self, kind, targets, result):
+        updates = []
         for mac in targets:
+            valid = mac in result
             if valid:
                 self._current.add((mac, kind))
             else:
                 self._current.discard((mac, kind))
-            self.set_child_state(self._devices[mac]["type"], mac, kind + "_current", valid)
+            values = {**result.get(mac, {}), kind + "_current": valid}
+            updates.append((self._devices[mac]["type"], mac, values))
+        self.set_children_state_batch(updates)
         self._settings_state()
 
-    def _job_results(self, targets, kind, rows):
-        result = {}
-        for mac in targets:
-            device = self._device(mac)
-            row = rows.get(device["id"])
-            if row is None or row.get("model", device["model"]) != device["model"]:
-                raise Refused(f"Missing {kind} settings for {device['name']}.")
-            result[mac] = _settings(row, kind if kind == "audio" else device["type"])
-        return result
-
     async def _read_settings(self, kind, targets):
+        # A completed job can omit one endpoint. Keep the other readings and
+        # never use a missing companion setting in a read-modify-write.
+        result = {}
         try:
-            return await self._load_settings(kind, targets)
-        except _NETWORK + _RECOVERABLE:
-            self._fresh(kind, targets, False)
-            raise
-
-    async def _load_settings(self, kind, targets):
-        if kind == "usb":
-            result = {}
-            for mac in targets:
-                data = await self._api("GET", _SETTINGS[kind], params=_entry(self._device(mac)))
-                result[mac] = _usb_settings(data)
-        else:
-            result = self._job_results(targets, kind, await self._job(kind, targets))
-        for mac, values in result.items():
-            self.set_child_state_batch(self._devices[mac]["type"], mac, values)
-        self._fresh(kind, targets, True)
+            rows = {} if kind == "usb" else await self._job(kind, targets)
+            await self._collect_settings(kind, targets, rows, result)
+        finally:
+            self._publish_settings(kind, targets, result)
+        if set(targets) == set(self._online()):
+            self._problems.pop(kind, None)
+        if len(result) != len(targets):
+            errors = [self._missing[mac, kind] for mac in targets if mac not in result]
+            raise _IncompleteSettings(" ".join(errors))
         return result
+
+    async def _collect_settings(self, kind, targets, rows, result):
+        for mac in targets:
+            try:
+                result[mac] = await self._endpoint_settings(kind, mac, rows)
+                self._missing.pop((mac, kind), None)
+            except _RECOVERABLE as exc:
+                name = self._devices[mac]["name"]
+                self._missing[mac, kind] = f"{name} {kind.upper() if kind == 'usb' else kind} settings. {exc}"
 
     async def _read_devices(self):
         devices = self._initial
         self._initial = None
         self._publish_devices(devices if devices is not None else await self._inventory())
+        self._problems.pop("devices", None)
 
     async def _section(self, section):
         if section == "devices":
             return await self._read_devices()
-        if section in ("AV routes", "USB routes"):
-            return await self._routes(_AV if section == "AV routes" else _USB)
+        if section in (_AV, _USB):
+            return await self._routes(section)
         if section in _SETTINGS:
             online = self._online()
             if online:
-                return await self._read_settings(section, online)
-            return None
-        return await self._read_list(section)
+                await self._read_settings(section, online)
+            return
+        await self._read_list(section)
+
+    def _feedback_errors(self):
+        return " ".join([*self._problems.values(), *self._missing.values()])
+
+    async def _try_section(self, section):
+        self._problems.pop(section, None)
+        try:
+            await self._section(section)
+        except _IncompleteSettings:
+            # Endpoint names and individual failures are already in _missing.
+            return
+        except _RECOVERABLE as exc:
+            label = {_AV: "AV routes", _USB: "USB routes"}.get(section, section.replace("_", " "))
+            self._problems[section] = f"{label}. {exc}"
 
     async def _refresh(self, full):
-        notes = []
-        sections = ["devices", "AV routes", "USB routes"]
+        async with self._io:
+            await self._try_section("devices")
+        sections = [_AV, _USB, "preset"]
         if full or time.monotonic() >= self._details_at:
-            sections.extend([*_PRESETS, *_PAGES, *_SETTINGS])
+            sections.extend(["auto_group", *_PAGES, *_SETTINGS])
             self._details_at = time.monotonic() + 30
         for section in sections:
-            try:
-                async with self._io:
-                    await self._section(section)
-            except _RECOVERABLE as exc:
-                notes.append(f"{section.replace('_', ' ')}. {exc}")
-        detail = " ".join(notes)
+            async with self._io:
+                await self._try_section(section)
+        detail = self._feedback_errors()
         self.set_state("last_error", detail)
         if full and detail:
             raise Refused(detail)
@@ -1659,8 +1713,21 @@ class YealinkCTDriver(BaseDriver):
         for delay in (0.1, 0.25, 0.5, 1):
             await asyncio.sleep(delay)
             if _matches(await self._routes(path), request):
+                await self._preset_after_route(path)
                 return
         raise Refused("The controller accepted the change but did not confirm the requested route.")
+
+    async def _preset_after_route(self, path):
+        if path != _AV:
+            return
+        # A second read checks the preset. A timeout here must not turn a
+        # confirmed tie into a failed route, or prompt a second switch.
+        try:
+            await self._try_section("preset")
+        except ConnectionFaultError:
+            raise
+        except _NETWORK:
+            self._problems["preset"] = "The route changed. Could not read the active preset."
 
     async def _check_item(self, kind, key, flag, expected):
         for delay in (0, 0.2, 0.5):
@@ -1752,7 +1819,7 @@ class YealinkCTDriver(BaseDriver):
             raise Refused("Unknown controller command.")
         params = {}
         for field, item in spec.get("params", {}).items():
-            if field not in raw and not item.get("required"):
+            if not item.get("required") and raw.get(field) in (None, ""):
                 continue
             value = _parameter(item, raw.get(field))
             if item["type"] == "child_id":
@@ -1804,7 +1871,7 @@ class YealinkCTDriver(BaseDriver):
                 return await self._refresh(True)
             async with self._io:
                 await self._execute(command, self._params(command, params or {}))
-                self.set_state("last_error", "")
+                self.set_state("last_error", self._feedback_errors())
         except Refused as exc:
             self.set_state("last_error", str(exc))
             raise

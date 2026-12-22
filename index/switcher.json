@@ -2949,7 +2949,7 @@
       "name": "Yealink CT200 and CT300",
       "manufacturer": "Yealink",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control an AV ONE system through a Yealink CT200 or CT300. Route audio, video and USB between EN300 and DE300 endpoints, recall presets, run room actions and adjust endpoint settings.",
@@ -2957,7 +2957,7 @@
       "file": "switchers/yealink_ct.py",
       "format": "python",
       "files": {
-        "switchers/yealink_ct.py": "fd46df2b4313b29e0babf01dc05f15be24e40091626edb9d906d890e0d1c5b4a",
+        "switchers/yealink_ct.py": "b260388a5b29a347f3538fec1d4f58a1af8b628adda06722ef7ac81bb6c085c3",
         "switchers/yealink_ct_sim.py": "bade7935dd8afcdf3bbaeab892debd5ff8272fe68b2f6bfccc698529ec4056e7"
       },
       "ports": [

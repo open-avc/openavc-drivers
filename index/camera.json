@@ -1646,7 +1646,7 @@
       "name": "Yealink SmartVision 80",
       "manufacturer": "Yealink",
       "category": "camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control the camera directly over the network. Frame a shot, save and recall presets, switch tracking modes and mute the microphone. Read pan, tilt, zoom and mute.",
@@ -1654,7 +1654,7 @@
       "file": "cameras/yealink_smartvision_80.py",
       "format": "python",
       "files": {
-        "cameras/yealink_smartvision_80.py": "e25af36c13b5c62c37f1b82df9bf5c8bf6ddd7f6ec0c9f0196a8861653397487",
+        "cameras/yealink_smartvision_80.py": "a7d37089e76947ed2671fba9cb6cc896152ce20476a1b6f2ccf12c001c1c07b0",
         "cameras/yealink_smartvision_80_sim.py": "2a7a674bffdda914e6df7fed53f9d07eefd4cd85062f06202281609617cf2e10"
       },
       "ports": [

@@ -16166,7 +16166,7 @@
       "name": "Yealink MeetingBar",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Use call status to automate the room. Control microphone mute, volume, camera framing, presets, apps and room interfaces on a networked MeetingBar.",
@@ -16174,7 +16174,7 @@
       "file": "video/yealink_meetingbar.py",
       "format": "python",
       "files": {
-        "video/yealink_meetingbar.py": "ef2bc97ef7baab02833f985f30fc0e47d71fea5681b5991b250090a38583a1c7",
+        "video/yealink_meetingbar.py": "c10393cd283a7873d3adbdca5e2e9c56dad75f30fc94370c854b56482abcc221",
         "video/yealink_meetingbar_sim.py": "86802bbc655337d445fb1da275775ba5f4432de239484e23fe66f93eab8603ec"
       },
       "ports": [
@@ -16240,7 +16240,7 @@
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
@@ -16248,7 +16248,7 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "559cad54ed9dccd1a28feaf81ac990b526db96100f7811a2e2e1cf416d4cce79",
+        "video/yealink_roomconnect.py": "bdfb3fee52de3d2c682a5232cf40d14abe100fbd430681b6c3c66c85152a0da8",
         "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
@@ -16385,7 +16385,7 @@
       "name": "Yealink SmartVision 80",
       "manufacturer": "Yealink",
       "category": "camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control the camera directly over the network. Frame a shot, save and recall presets, switch tracking modes and mute the microphone. Read pan, tilt, zoom and mute.",
@@ -16393,7 +16393,7 @@
       "file": "cameras/yealink_smartvision_80.py",
       "format": "python",
       "files": {
-        "cameras/yealink_smartvision_80.py": "e25af36c13b5c62c37f1b82df9bf5c8bf6ddd7f6ec0c9f0196a8861653397487",
+        "cameras/yealink_smartvision_80.py": "a7d37089e76947ed2671fba9cb6cc896152ce20476a1b6f2ccf12c001c1c07b0",
         "cameras/yealink_smartvision_80_sim.py": "2a7a674bffdda914e6df7fed53f9d07eefd4cd85062f06202281609617cf2e10"
       },
       "ports": [

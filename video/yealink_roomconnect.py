@@ -474,7 +474,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
@@ -1639,12 +1639,17 @@ class YealinkRoomConnectDriver(BaseDriver):
         )
         return serial
 
-    def _validate(self, command, params):
+    def _validated_params(self, command, params):
         spec = self.DRIVER_INFO["commands"].get(command)
         if not spec:
             raise ValueError(f"Unknown RoomConnect command: {command}")
+        # Earlier OpenAVC versions can pass blank optional fields through.
+        params = dict(params or {})
         for key, param in spec.get("params", {}).items():
+            if "default" in param and params.get(key) in (None, ""):
+                params[key] = param["default"]
             _check_param(key, param, params)
+        return params
 
     def _camera_body(self, op, sn, params):
         model = self._models[sn]
@@ -1760,8 +1765,7 @@ class YealinkRoomConnectDriver(BaseDriver):
             return await self._position(serial)
 
     async def send_command(self, command, params=None):
-        params = params or {}
-        self._validate(command, params)
+        params = self._validated_params(command, params)
         try:
             if command == "refresh":
                 detail = await self._read_all(manual=True)

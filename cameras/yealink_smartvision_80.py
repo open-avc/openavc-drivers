@@ -233,7 +233,7 @@ class YealinkSmartVision80Driver(BaseDriver):
         "name": "Yealink SmartVision 80",
         "manufacturer": "Yealink",
         "category": "camera",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
@@ -765,12 +765,17 @@ class YealinkSmartVision80Driver(BaseDriver):
             raise Refused(f"SmartVision 80 still reports the microphone is {status}.")
         return actual
 
-    def _validate(self, command, params):
+    def _validated_params(self, command, params):
         spec = self.DRIVER_INFO["commands"].get(command)
         if not spec:
             raise ValueError(f"Unknown SmartVision 80 command: {command}")
+        # Earlier OpenAVC versions can pass blank optional fields through.
+        params = dict(params or {})
         for key, param in spec.get("params", {}).items():
+            if "default" in param and params.get(key) in (None, ""):
+                params[key] = param["default"]
             _check_param(key, param, params)
+        return params
 
     async def _read_all(self, *, position=True):
         errors = []
@@ -843,7 +848,7 @@ class YealinkSmartVision80Driver(BaseDriver):
     async def _nudge(self, params):
         direction = params["direction"]
         axis = "camera_zoom" if direction in ("in", "out") else "camera_move"
-        delay = _integer(params.get("duration_ms", 250), 50, 2000) / 1000
+        delay = _integer(params["duration_ms"], 50, 2000) / 1000
         async with self._io:
             job = await self._start_motion(axis, direction, delay)
         # A button release or a second move can supersede this nudge.
@@ -911,8 +916,7 @@ class YealinkSmartVision80Driver(BaseDriver):
             return await self._camera(op, params)
 
     async def send_command(self, command, params=None):
-        params = params or {}
-        self._validate(command, params)
+        params = self._validated_params(command, params)
         try:
             return await self._execute(command, params)
         except Refused as exc:

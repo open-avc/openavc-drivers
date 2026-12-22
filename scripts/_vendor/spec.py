@@ -670,6 +670,27 @@ def placeholder_names(template: str) -> list[str]:
     return [match.group(1) for match in PLACEHOLDER.finditer(template)]
 
 
+#: What a placeholder's name may be, as every message that asks for one says it.
+PLACEHOLDER_NAME_RULE = (
+    "use only letters, digits and underscores, starting with a letter or underscore"
+)
+
+# Braces round one word, with a format spec or none. A word no token carries
+# ({1}, {2nd}) is a placeholder somebody meant: platforms before 0.41.0 asked
+# for its value. A name with a space or a hyphen never was one, and a protocol
+# may put such a name, or an id, in braces of its own.
+_BRACED_WORD = re.compile(r"\{(\w+)(?::[^{}\s\"',]*)?\}")
+
+
+def misnamed_placeholders(template: str) -> list[str]:
+    """Each placeholder of ``template`` as typed whose name no
+    :data:`PLACEHOLDER` can carry, once, in order: it is sent as it stands."""
+    return list(dict.fromkeys(
+        found.group(0) for found in _BRACED_WORD.finditer(template)
+        if not is_placeholder_name(found.group(1))
+    ))
+
+
 def is_placeholder_name(name: object) -> bool:
     """Whether a :data:`PLACEHOLDER` can name ``name``: a parameter or config
     field named otherwise is never filled into a template."""
@@ -973,9 +994,15 @@ ROUTING_INHERITED: tuple[str, ...] = (
 # URL (the device's web UI) in a new tab, purely client-side.
 ACTION_KINDS: tuple[str, ...] = ("command", "setup", "link")
 
-# Action kinds only a Python driver can declare: "setup" needs a
-# run_setup_action handler, which the declarative runtime doesn't have.
-PYTHON_ONLY_ACTION_KINDS: tuple[str, ...] = ("setup",)
+# The driver method each Python-only action kind runs. The declarative runtime
+# has none of them, so a YAML driver cannot declare these kinds.
+ACTION_KIND_HANDLERS: dict[str, str] = {"setup": "run_setup_action"}
+
+# Action kinds only a Python driver can declare, and the ones a YAML driver may.
+PYTHON_ONLY_ACTION_KINDS: tuple[str, ...] = tuple(ACTION_KIND_HANDLERS)
+YAML_ACTION_KINDS: tuple[str, ...] = tuple(
+    k for k in ACTION_KINDS if k not in PYTHON_ONLY_ACTION_KINDS
+)
 
 # How an action's visibility tracks the device's connection state.
 AVAILABILITIES: tuple[str, ...] = ("online", "offline", "always")
@@ -1151,12 +1178,6 @@ PARAM_CONVERSION_KEYS: tuple[str, ...] = ("scale", "offset")
 # Column types for a table config field: the scalar config types (a table
 # inside a table cell is not a thing).
 _COLUMN_TYPES: tuple[str, ...] = tuple(t for t in CONFIG_FIELD_TYPES if t != "table")
-
-# Action kinds a YAML driver may declare (the Python-only ones need driver
-# code the declarative runtime doesn't have).
-_YAML_ACTION_KINDS: tuple[str, ...] = tuple(
-    k for k in ACTION_KINDS if k not in PYTHON_ONLY_ACTION_KINDS
-)
 
 # --- simulator controls ------------------------------------------------------
 
@@ -1437,7 +1458,7 @@ FIELDS = {
     },
     'delimiter': {
         'type': 'string',
-        'doc': 'Message delimiter. Default "\\r". Use "\\r\\n" for CRLF. Escape sequences \\r and \\n are interpreted.',
+        'doc': 'Message delimiter. Default "\\r". Use "\\r\\n" for CRLF. Escape sequences \\r, \\n and \\xHH are interpreted. In a driver file, write a byte above 7F in single quotes: in double quotes YAML makes it a character, which is sent as two bytes.',
     },
     'command_prefix': {
         'type': 'string',
@@ -2631,7 +2652,7 @@ DEFS = {
             },
             'kind': {
                 'type': 'string',
-                'enum': _YAML_ACTION_KINDS,
+                'enum': YAML_ACTION_KINDS,
                 'python_enum': ACTION_KINDS,
                 'since_values': {'link': '0.24.0'},
                 'doc': "'command' promotes a declared command (runs online via send_command). 'link' opens a URL (e.g. the device's web interface) in a new tab, client-side. Offline-capable 'setup' provisioning wizards require a Python driver with a run_setup_action() handler.",
@@ -3050,6 +3071,11 @@ DEFS = {
             'skip_if_empty': {
                 'type': 'boolean',
                 'doc': 'Skip the handshake when the username config is empty. Default true.',
+            },
+            'prompt_optional': {
+                'type': 'boolean',
+                'doc': "Set true when the device does not always ask for a sign-in: a unit that asks for its password over the network and not on its serial port, or one that may have no password set. The driver signs in when username_prompt comes; when it has not come within timeout_seconds, the connection carries on with nothing typed, and what the device sent meanwhile goes through the response rules. Default false: a prompt that never comes fails the connection.",
+                'enhancement_since': '0.43.0',
             },
             'timeout_seconds': {
                 'type': 'number',

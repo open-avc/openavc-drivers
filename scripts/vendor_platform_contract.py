@@ -455,7 +455,18 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
             ("from openavc.drivers.spec import (", "from .spec import ("),
             ("from openavc.drivers.tagged_errors import", "from .tagged_errors import"),
             ("from openavc.drivers.usable_number import", "from .usable_number import"),
+            ("from openavc.transport.binary_helpers import", "from .binary_helpers import"),
         ),
+    ),
+    (
+        "openavc/transport/binary_helpers.py",
+        "scripts/_vendor/binary_helpers.py",
+        (),
+    ),
+    (
+        "openavc/transport/http_line.py",
+        "scripts/_vendor/http_line.py",
+        (),
     ),
     (
         "openavc/drivers/conversion_checks.py",
@@ -521,8 +532,11 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "openavc/drivers/platform_floor_checks.py",
         "scripts/_vendor/platform_floor_checks.py",
         (
+            ("from openavc.drivers.driver_model import", "from .driver_model import"),
             ("from openavc.drivers.serial_line import", "from .serial_line import"),
             ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.transport_choice import", "from .transport_choice import"),
+            ("from openavc.transport.http_line import", "from .http_line import"),
             ("from openavc.utils.version_rule import", "from .version_rule import"),
         ),
     ),
@@ -832,6 +846,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.serial_line import",
                 "from .serial_line import",
             ),
+            ("from openavc.drivers.setting_checks import", "from .setting_checks import"),
             ("from openavc.drivers.shape_checks import", "from .shape_checks import"),
             ("from openavc.drivers.spec import", "from .spec import"),
             (

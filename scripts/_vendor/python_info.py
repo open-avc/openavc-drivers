@@ -48,7 +48,6 @@ from .avcdriver_semantic import (
     _TaggedErrors,
     child_param_reference_errors,
     config_learned_from_errors,
-    device_setting_state_key_errors,
     platform_version_errors,
     routing_block_authored_errors,
     routing_block_errors,
@@ -71,6 +70,7 @@ from .python_driver_class import driver_class_info
 from .python_source import SourceDecodeError, python_source
 from .restart_window import restart_problems
 from .serial_line import SERIAL_LINE_SETTINGS, line_setting_errors
+from .setting_checks import python_setting_state_key_errors
 from .shape_checks import section_shape, transport_refusal
 from .spec import CONFIG_FIELD_SOURCES
 from .state_variable_checks import DEVICE_VARIABLE, state_variable_errors
@@ -379,20 +379,21 @@ class _PythonWalk:
         by the catalog and another by the Builder. ``validate_actions`` is
         surface-neutral: what a YAML definition's actions are held to on top
         of it (kind:"setup" needs a Python driver, an entry's param aids) is
-        ``action_checks.yaml_action_errors``. A block the reader could not
-        see at all is not judged."""
+        ``action_checks.yaml_action_errors``. What the reader could not see
+        is not judged: a block, an entry or a field of one."""
         visible = {
             key: value for key, value in self.info.items()
             if key not in _ACTION_BLOCKS or self.coverage.section_seen(key)
         }
-        self.errors.extend(validate_actions(visible))
+        self.errors.extend(validate_actions(visible, self.coverage.judged))
 
     def platform_floor(self) -> None:
         """The same rule the YAML half gets from the strict pass: a
         min_platform_version that undershoots what DRIVER_INFO uses. A block
         built at runtime is invisible here, which understates the floor and
         never invents one."""
-        self.errors.extend(platform_version_errors(self.info, tier="python"))
+        if self.coverage.judged("min_platform_version", self.info.get("min_platform_version")):
+            self.errors.extend(platform_version_errors(self.info, tier="python"))
 
     def routing(self) -> None:
         """The routing declaration, from the same shared rule the YAML half
@@ -423,8 +424,10 @@ class _PythonWalk:
         config_schema = self.info.get("config_schema")
         if not isinstance(config_schema, dict):
             return
-        for field_name, field_def in config_schema.items():
-            if field_name != UNEVALUATED_KEY and _learns(field_def):
+        for field_name, field_def in self.coverage.named(config_schema):
+            if _learns(field_def) and self.coverage.judged(
+                f"config_schema.{field_name}.learned_from", field_def["learned_from"]
+            ):
                 self.errors.extend(
                     config_learned_from_errors(
                         field_name, field_def, self.info.get("state_variables"),
@@ -434,19 +437,16 @@ class _PythonWalk:
     def device_settings(self) -> None:
         """A setting's state_key is a reference into state_variables, by the
         SAME rule the YAML surface runs."""
-        settings = self.info.get("device_settings")
-        if settings is not None and not isinstance(settings, dict):
+        if not self.coverage.section_seen("device_settings"):
+            return
+        settings = self.info["device_settings"]
+        if not isinstance(settings, dict):
             self.errors.append("device_settings must be a mapping")
             return
-        for key, sdef in (settings or {}).items():
-            if not isinstance(sdef, dict):
-                self.errors.append(f"device_settings['{key}'] must be a mapping")
-                continue
-            self.errors.extend(
-                device_setting_state_key_errors(
-                    f"Device setting '{key}'", key, sdef, self.info.get("state_variables"),
-                )
-            )
+        for key, sdef in self.coverage.named(settings):
+            self.errors.extend(python_setting_state_key_errors(
+                key, sdef, self.info.get("state_variables"), self.coverage.judged,
+            ))
         if settings and self.overrides_set_device_setting is False:
             self.errors.append(
                 "declares device_settings but does not override "

@@ -43,6 +43,7 @@ _PREFIX = "/centralcontrol/"
 _SERIAL = re.compile(r"[A-Za-z0-9_-]{1,128}")
 _AXES = {"x": "pan", "y": "tilt", "z": "zoom"}
 _ROOM_MODE = {"independent": 1, "merged": 2, "master": 3}
+_READ_LABELS = {"get_mute": "Microphone mute", "get_volume": "Volume", "byod": "BYOD extender"}
 _BASIC = {"ptz", "auto-frame", "speaker-tracking"}
 _MODES = {
     "UVC40": _BASIC,
@@ -473,7 +474,7 @@ class YealinkRoomConnectDriver(BaseDriver):
         "name": "Yealink RoomConnect",
         "manufacturer": "Yealink",
         "category": "video",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
@@ -510,7 +511,8 @@ class YealinkRoomConnectDriver(BaseDriver):
             "it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, "
             "choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port "
             "and enter the HTTPS password. Use Refresh devices after changing equipment. "
-            "Check the serial number if two camera names match.",
+            "Check the serial number if two camera names match. Use one control path per camera. "
+            "If RoomConnect controls the camera, leave its direct and AVHub controls unused.",
         },
         "compatible_models": [
             {
@@ -622,6 +624,8 @@ class YealinkRoomConnectDriver(BaseDriver):
                 "type": "enum",
                 "label": "BYOD extender",
                 "values": ["available", "in_use", "disconnected", "unknown"],
+                "help": "Use in_use to detect a laptop session. Unknown means the current "
+                "status is unavailable. Check the extender and the connection to the PC.",
             },
             "system_vendor": {"type": "string", "label": "System vendor", "cloud_priority": "low"},
             "system_model": {"type": "string", "label": "System model", "cloud_priority": "low"},
@@ -712,8 +716,9 @@ class YealinkRoomConnectDriver(BaseDriver):
         "commands": {
             "refresh": {
                 "label": "Refresh devices",
-                "help": "Lists the connected peripherals and cameras and reads the "
-                "current audio, camera positions and BYOD status.",
+                "help": "Reloads devices, audio, positions and BYOD status. A partial refresh "
+                "keeps valid readings and reports the failure. Use Stop on Error in a macro "
+                "that depends on these readings.",
             },
             "mute_on": {
                 "label": "Mute microphone",
@@ -929,7 +934,9 @@ class YealinkRoomConnectDriver(BaseDriver):
             },
             "link_microphone": {
                 "label": "Link microphone to cameras",
-                "help": "Switches to a microphone tracking program already configured in the space.",
+                "help": "Select a program already configured in the space. For CM50 Preset Recall, "
+                "set up pickup areas, camera presets and the default view in Room Designer first. "
+                "This AV ONE 1.0 mode excludes divisible rooms and sound reinforcement.",
                 "params": {
                     "program": {
                         "type": "enum",
@@ -1321,8 +1328,9 @@ class YealinkRoomConnectDriver(BaseDriver):
             },
             "set_room_mode": {
                 "label": "Set room mode",
-                "help": "Splits or combines an existing divisible room setup using "
-                "the configured requester ID.",
+                "help": "Use the configured requester ID to split or combine rooms. Check the "
+                "camera list after the change. For separate AP08 audio, use Set layout and "
+                "recall preset on the SkySound device.",
                 "params": {
                     "mode": {
                         "type": "enum",
@@ -1404,6 +1412,7 @@ class YealinkRoomConnectDriver(BaseDriver):
     async def _close_session(self):
         self._initial_inventory = None
         self._audio_devices = {}
+        self.set_state("byod_status", "unknown")
         self._token = ""
         self._greeting.set()
 
@@ -1588,7 +1597,10 @@ class YealinkRoomConnectDriver(BaseDriver):
             try:
                 await self._read(op, sn)
             except Refused as exc:
-                notes.append(f"{sn or op}: {exc}")
+                if op == "byod":
+                    self.set_state("byod_status", "unknown")
+                label = sn or _READ_LABELS[op]
+                notes.append(f"{label}: {exc}")
 
     async def poll(self):
         await self._read_all(manual=False)
@@ -1604,11 +1616,13 @@ class YealinkRoomConnectDriver(BaseDriver):
                     await self._refresh(notes)
                 except Refused as exc:
                     notes.append(str(exc))
-            for op in ("get_mute", "get_volume", "byod"):
+            for op in _READ_LABELS:
                 await self._poll_read(op, "", notes)
             for sn in self._models:
                 await self._poll_read("get_position", sn, notes)
-            self.set_state("last_error", " ".join(notes))
+            detail = " ".join(notes)
+            self.set_state("last_error", detail)
+            return detail
 
     async def _liveness_probe(self):
         async with self._io:
@@ -1750,7 +1764,9 @@ class YealinkRoomConnectDriver(BaseDriver):
         self._validate(command, params)
         try:
             if command == "refresh":
-                return await self._read_all(manual=True)
+                detail = await self._read_all(manual=True)
+                _require(not detail, detail)
+                return None
             async with self._io:
                 return await self._execute(command, params)
         except Refused as exc:

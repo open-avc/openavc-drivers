@@ -1423,7 +1423,7 @@
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
@@ -1431,7 +1431,7 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "9587e280201fd7e51a71e05b867509e1e245bca9571cb010400193d8e9d84959",
+        "video/yealink_roomconnect.py": "559cad54ed9dccd1a28feaf81ac990b526db96100f7811a2e2e1cf416d4cce79",
         "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
@@ -1459,7 +1459,7 @@
       ],
       "help": {
         "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The microphone and volume controls apply to the input and output selected on the PC. Choose the attached device for audio tuning. Available controls depend on the model. Camera modes, layouts, audio tuning and room combining have no status readback. System information, network interfaces and Bluetooth require Socket.",
-        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing equipment. Check the serial number if two camera names match."
+        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing equipment. Check the serial number if two camera names match. Use one control path per camera. If RoomConnect controls the camera, leave its direct and AVHub controls unused."
       },
       "compatible_models": [
         {

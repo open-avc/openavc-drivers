@@ -16188,7 +16188,7 @@
       "name": "Yealink RoomConnect",
       "manufacturer": "Yealink",
       "category": "video",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the cameras and audio devices attached to a Windows PC running Yealink RoomConnect for Microsoft Teams Rooms or Zoom Rooms. Select cameras by name, recall presets, arrange IntelliFocus speakers, tune audio and check BYOD extender status.",
@@ -16196,7 +16196,7 @@
       "file": "video/yealink_roomconnect.py",
       "format": "python",
       "files": {
-        "video/yealink_roomconnect.py": "9587e280201fd7e51a71e05b867509e1e245bca9571cb010400193d8e9d84959",
+        "video/yealink_roomconnect.py": "559cad54ed9dccd1a28feaf81ac990b526db96100f7811a2e2e1cf416d4cce79",
         "video/yealink_roomconnect_sim.py": "b43406bac75fa8158bc2e0e83d9b82d3df000e4a9e5c132b123bbd54055e6a28"
       },
       "ports": [
@@ -16224,7 +16224,7 @@
       ],
       "help": {
         "overview": "Select a camera by name for pan, tilt, zoom, framing and presets. The microphone and volume controls apply to the input and output selected on the PC. Choose the attached device for audio tuning. Available controls depend on the model. Camera modes, layouts, audio tuning and room combining have no status readback. System information, network interfaces and Bluetooth require Socket.",
-        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing equipment. Check the serial number if two camera names match."
+        "setup": "On the Windows room PC, enable Central Control and Socket API in RoomConnect. Enter the PC address in OpenAVC and leave Socket (TCP) on port 6024. Enter the Socket password if required. Use Socket on a trusted network because it sends the password in plain text. For HTTPS, enable HTTPS API in RoomConnect, choose HTTPS in OpenAVC, change the port to 443 or the configured HTTPS port and enter the HTTPS password. Use Refresh devices after changing equipment. Check the serial number if two camera names match. Use one control path per camera. If RoomConnect controls the camera, leave its direct and AVHub controls unused."
       },
       "compatible_models": [
         {
@@ -16242,7 +16242,7 @@
       "name": "Yealink SkySound",
       "manufacturer": "Yealink",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust channels, recall presets and follow live feedback from compatible processors, bridges, microphones and speakers.",
@@ -16250,7 +16250,7 @@
       "file": "audio/yealink_skysound.py",
       "format": "python",
       "files": {
-        "audio/yealink_skysound.py": "fb05e70e8a5cf444216e93d9a4597b8e96f698f5ac794f8cb4c8bd54f24493d9",
+        "audio/yealink_skysound.py": "c3434c66736139a8e9f3dadf6585e46c55b4865abce9cbcf1c2a944406a1b680",
         "audio/yealink_skysound_sim.py": "312fda7be7784eb25c720c0fa6fd4b722fad4a0287ca253a34c2d5dfd0d6c53e"
       },
       "ports": [
@@ -16280,7 +16280,7 @@
         "cls120"
       ],
       "help": {
-        "overview": "Add one device per address. Refresh loads the available channels and presets. Device mute and channel mutes are independent. Use Set layout and recall preset to change audio groups before applying an AP08 preset. Use the reported values to check changes. Locate, restart, reset and preset recall have no direct status check.",
+        "overview": "Add one device per address. Refresh loads the available channels and presets. Device mute and channel mutes are independent. Use Set layout and recall preset to change audio groups before applying an AP08 preset. Use the reported values to check changes. Locate, restart, reset and preset recall have no direct status check. In a room with a MeetingBar, choose one device to trigger call actions. Check Call status available before using In call.",
         "setup": "In Yealink Room Designer, open Device Manager, select the device, then turn on Command String under Settings \u2192 System \u2192 Service. Enter its IP address and TCP port 6024. Use a trusted AV network because commands and passwords travel in plain text. Enter the control password only when required. Check the model and available events after connection. USB and signal readings need live events."
       },
       "compatible_models": [

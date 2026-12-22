@@ -4371,7 +4371,7 @@
       "name": "Yealink SkySound",
       "manufacturer": "Yealink",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust channels, recall presets and follow live feedback from compatible processors, bridges, microphones and speakers.",
@@ -4379,7 +4379,7 @@
       "file": "audio/yealink_skysound.py",
       "format": "python",
       "files": {
-        "audio/yealink_skysound.py": "fb05e70e8a5cf444216e93d9a4597b8e96f698f5ac794f8cb4c8bd54f24493d9",
+        "audio/yealink_skysound.py": "c3434c66736139a8e9f3dadf6585e46c55b4865abce9cbcf1c2a944406a1b680",
         "audio/yealink_skysound_sim.py": "312fda7be7784eb25c720c0fa6fd4b722fad4a0287ca253a34c2d5dfd0d6c53e"
       },
       "ports": [
@@ -4409,7 +4409,7 @@
         "cls120"
       ],
       "help": {
-        "overview": "Add one device per address. Refresh loads the available channels and presets. Device mute and channel mutes are independent. Use Set layout and recall preset to change audio groups before applying an AP08 preset. Use the reported values to check changes. Locate, restart, reset and preset recall have no direct status check.",
+        "overview": "Add one device per address. Refresh loads the available channels and presets. Device mute and channel mutes are independent. Use Set layout and recall preset to change audio groups before applying an AP08 preset. Use the reported values to check changes. Locate, restart, reset and preset recall have no direct status check. In a room with a MeetingBar, choose one device to trigger call actions. Check Call status available before using In call.",
         "setup": "In Yealink Room Designer, open Device Manager, select the device, then turn on Command String under Settings \u2192 System \u2192 Service. Enter its IP address and TCP port 6024. Use a trusted AV network because commands and passwords travel in plain text. Enter the control password only when required. Check the model and available events after connection. USB and signal readings need live events."
       },
       "compatible_models": [

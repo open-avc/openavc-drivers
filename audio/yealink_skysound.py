@@ -309,7 +309,7 @@ class YealinkSkySoundDriver(BaseDriver):
         "name": "Yealink SkySound",
         "manufacturer": "Yealink",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
@@ -343,7 +343,8 @@ class YealinkSkySoundDriver(BaseDriver):
             "presets. Device mute and channel mutes are independent. Use Set layout and "
             "recall preset to change audio groups before applying an AP08 preset. Use "
             "the reported values to check changes. Locate, restart, reset and preset "
-            "recall have no direct status check.",
+            "recall have no direct status check. In a room with a MeetingBar, choose one "
+            "device to trigger call actions. Check Call status available before using In call.",
             "setup": "In Yealink Room Designer, open Device Manager, select the device, then turn on "
             "Command String under Settings → System → Service. Enter its IP address and TCP "
             "port 6024. Use a trusted AV network because commands and passwords travel in "
@@ -503,9 +504,27 @@ class YealinkSkySoundDriver(BaseDriver):
                 "label": "Call state",
                 "values": ["idle", "incoming", "talk"],
                 "cloud_priority": "high",
+                "help": "Last valid reading. Check Call status available before using it.",
             },
-            "call_active": {"type": "boolean", "label": "Ringing or connected", "cloud_priority": "high"},
-            "in_call": {"type": "boolean", "label": "Connected call", "cloud_priority": "high"},
+            "call_status_available": {
+                "type": "boolean",
+                "label": "Call status available",
+                "cloud_priority": "high",
+                "help": "The last call reading on this connection was valid. If unavailable, "
+                "use Get call state before changing the room.",
+            },
+            "call_active": {
+                "type": "boolean",
+                "label": "Call active",
+                "cloud_priority": "high",
+                "help": "True while ringing or connected.",
+            },
+            "in_call": {
+                "type": "boolean",
+                "label": "In call",
+                "cloud_priority": "high",
+                "help": "True only after the call connects.",
+            },
             "room_layout": {
                 "type": "string",
                 "label": "Room layout",
@@ -679,7 +698,9 @@ class YealinkSkySoundDriver(BaseDriver):
         "commands": {
             "refresh": {
                 "label": "Refresh",
-                "help": "Read all supported controls, reload the device lists and renew live feedback.",
+                "help": "Read supported controls and reload device lists. A partial refresh keeps "
+                "valid readings and reports the failure. Use Stop on Error in a macro that "
+                "depends on these readings.",
             },
             "get_mute": {
                 "label": "Get device mute",
@@ -1225,6 +1246,7 @@ class YealinkSkySoundDriver(BaseDriver):
         self._presets = set()
         self._offered = set()
         self._watching = ()
+        self._subscription_issue = ""
         self._requested = set()
         self._seen = set()
         self._ports = {}
@@ -1238,6 +1260,7 @@ class YealinkSkySoundDriver(BaseDriver):
         return kwargs
 
     async def _pre_connect(self):
+        self.set_state("call_status_available", False)
         self._banner.clear()
         self._greeting = ""
         self._paused = False
@@ -1357,10 +1380,12 @@ class YealinkSkySoundDriver(BaseDriver):
         self._requested.clear()
         self.set_states(
             {
+                "call_status_available": False,
                 "usb_1": None,
                 "usb_2": None,
                 "usb_ports": "",
                 "feedback_enabled": False,
+                "feedback_issue": "",
                 "requested_events": "",
                 "received_events": "",
             }
@@ -1454,9 +1479,18 @@ class YealinkSkySoundDriver(BaseDriver):
         )
         return groups
 
-    def _call(self, value):
-        state = _one(value, ("idle", "incoming", "talk"))
-        self.set_states({"call_state": state, "call_active": state != "idle", "in_call": state == "talk"})
+    def _call(self, state):
+        if state not in ("idle", "incoming", "talk"):
+            self.set_state("call_status_available", False)
+            raise Refused("Invalid call status. Check the call on the device.")
+        self.set_states(
+            {
+                "call_state": state,
+                "call_active": state != "idle",
+                "in_call": state == "talk",
+                "call_status_available": True,
+            }
+        )
         return state
 
     async def _selected(self, p):
@@ -1535,6 +1569,13 @@ class YealinkSkySoundDriver(BaseDriver):
         return value
 
     async def _scalar(self, key):
+        if key == "call_state":
+            try:
+                data = await self._ask(_CALL)
+            except (RuntimeError, OSError, ValueError):
+                self.set_state("call_status_available", False)
+                raise
+            return self._call(data.get("call-status"))
         if key == "encrypted":
             data = await self._ask("system get encryption-status")
             value = _one(data.get("status"), ("active", "inactive")) == "active"
@@ -1571,6 +1612,7 @@ class YealinkSkySoundDriver(BaseDriver):
         self.set_children_state_batch([("channel", key, fields) for key, fields in updates.items()])
 
     def _notice(self, line):
+        key = None
         try:
             envelope = _reply(line, _NOTIFY)
             key = (_text(envelope.get("module")), _text(envelope.get("event")))
@@ -1585,6 +1627,8 @@ class YealinkSkySoundDriver(BaseDriver):
                 self._seen.add(key)
                 self.set_state("received_events", ", ".join(sorted(e for _, e in self._seen)))
         except (Refused, TypeError, ValueError):
+            if key == ("device", "call"):
+                self.set_state("call_status_available", False)
             self.set_state("feedback_issue", "Unreadable event. Refresh the device to check its readings.")
 
     def _apply_notice(self, event, data):
@@ -1645,6 +1689,7 @@ class YealinkSkySoundDriver(BaseDriver):
         self.set_states(
             {
                 "feedback_enabled": False,
+                "feedback_issue": "",
                 "requested_events": "",
                 "received_events": "",
                 "usb_ports": "",
@@ -1670,10 +1715,11 @@ class YealinkSkySoundDriver(BaseDriver):
             except Refused:
                 self._retry_events = True
                 problems.append("Could not subscribe to " + key[1] + ".")
+        self._subscription_issue = " ".join(problems)
         self.set_states(
             {
                 "feedback_enabled": bool(self._requested),
-                "feedback_issue": " ".join(problems),
+                "feedback_issue": self._subscription_issue,
                 "requested_events": ", ".join(sorted(e for _, e in self._requested)),
             }
         )
@@ -1909,10 +1955,15 @@ class YealinkSkySoundDriver(BaseDriver):
             return
         await self._event_list()
         signature = (tuple(self._by_name), frozenset(self._offered))
-        if self._watching != signature or self._retry_events:
-            await self._unsubscribe()
-            await self._subscribe()
-            self._watching = signature
+        if self._watching == signature and not self._retry_events:
+            # A fresh inventory clears old event errors. Keep any missing channel warning.
+            self.set_state("feedback_issue", self._subscription_issue)
+            return
+        await self._unsubscribe()
+        await self._subscribe()
+        self._watching = signature
+        if self._retry_events:
+            raise Refused(self._subscription_issue)
 
     async def _refresh(self, full=False):
         operations = ["get_mute", "get_call_state", "get_layout", "get_lobes", "get_noise", "get_bypass"]
@@ -1937,7 +1988,9 @@ class YealinkSkySoundDriver(BaseDriver):
                 await self._run(op, params)
             except Refused as exc:
                 issues.append(f"{commands[op]['label']} — {exc}")
-        self.set_state("refresh_issue", " ".join(issues))
+        detail = " ".join(issues)
+        self.set_state("refresh_issue", detail)
+        return detail
 
     async def _initial_sync(self):
         async with self._io:
@@ -1967,8 +2020,6 @@ class YealinkSkySoundDriver(BaseDriver):
             return await self._gpio(p)
         if op == "get_layout":
             return self._division(await self._ask(_ROOMS))
-        if op == "get_call_state":
-            return self._call((await self._ask(_CALL)).get("call-status"))
         if op in ("get_noise", "get_bypass"):
             values = await self._audio(op[4:])
             return [{"name": k[0], "mode": k[1], "value": v} for k, v in values.items()]
@@ -1995,7 +2046,9 @@ class YealinkSkySoundDriver(BaseDriver):
 
     async def _run(self, op, p):
         if op == "refresh":
-            return await self._refresh(full=True)
+            detail = await self._refresh(full=True)
+            _require(not detail, detail)
+            return None
         if op in ("pause_feedback", "resume_feedback"):
             return await self._feedback(op == "resume_feedback")
         if "channel" in self.DRIVER_INFO["commands"][op].get("params", {}):

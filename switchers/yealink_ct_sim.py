@@ -117,6 +117,7 @@ class YealinkCTSimulator(HTTPSimulator):
         "initial_state": {
             "table_online": True,
             "automation": False,
+            "lecture": False,
             "auto_routing": True,
             "group": False,
             "preset": "desk",
@@ -139,6 +140,7 @@ class YealinkCTSimulator(HTTPSimulator):
                 "max": 100,
                 "step": 1,
             },
+            {"type": "toggle", "key": "lecture", "label": "Rename Start presentation to Start lecture"},
             {"type": "toggle", "key": "automation", "label": "Room automation enabled"},
             {"type": "toggle", "key": "auto_routing", "label": "Room auto routing enabled"},
             {"type": "toggle", "key": "expire_token", "label": "Expire session on next request"},
@@ -174,22 +176,23 @@ class YealinkCTSimulator(HTTPSimulator):
         if not hasattr(self, "_devices"):
             return
         if key == "table_online":
-            self._devices[_TABLE]["status"] = "online" if value else "offline"
+            self._devices[_TABLE]["status"] = {True: "online", False: "offline"}[bool(value)]
         if key == "table_video":
             self._av[_SCREEN, "Video"] = _TABLE if value else _DESK
+            super().set_state("preset", "")
         if key == "screen_volume":
             self._options[_SCREEN][_AUDIO]["audioOutVolume"] = int(value)
         self._notify(key)
 
     def _notify(self, key):
-        feed = {"automation": "monitor", "auto_routing": "autoRouting"}.get(key)
+        feed = {"lecture": "macro", "automation": "monitor", "auto_routing": "autoRouting"}.get(key)
         if feed:
             self._changed[feed].set()
 
-    async def respond_http(self, request, method, path, headers, body):
+    async def respond_http(self, request, method, path, *payload):
         if path.endswith("/longPolling") and method == "POST":
             return await self._listen(path, request.headers)
-        return await super().respond_http(request, method, path, headers, body)
+        return await super().respond_http(request, method, path, *payload)
 
     async def _listen(self, path, headers):
         feed = self._changed.get(path.split("/")[-2])
@@ -272,7 +275,10 @@ class YealinkCTSimulator(HTTPSimulator):
         rows = {
             "space": [{"id": _ROOM, "name": "Training room"}],
             "macro": [
-                {"id": "present", "name": "Start presentation"},
+                {
+                    "id": "present",
+                    "name": "Start lecture" if self.get_state("lecture") else "Start presentation",
+                },
                 {"id": "end", "name": "End presentation"},
             ],
             "monitor": [
@@ -365,8 +371,8 @@ class YealinkCTSimulator(HTTPSimulator):
         if path == "routing/av/preset/enable":
             key = p["presetId"]
             _require(key in ("desk", "table"))
-            self.set_state("preset", key)
             self.set_state("table_video", key == "table")
+            self.set_state("preset", key)
             self._av[_SCREEN, "Audio"] = self._av[_SCREEN, "Video"]
             return _ok({"presetId": key})
         _require(p["autoId"] == "inputs")

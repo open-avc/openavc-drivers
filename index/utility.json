@@ -248,7 +248,7 @@
     },
     {
       "id": "local_gpio",
-      "name": "Local GPIO (Contact Inputs and Relays)",
+      "name": "Local GPIO",
       "manufacturer": "Generic",
       "category": "utility",
       "version": "1.0.0",
@@ -259,7 +259,7 @@
       "file": "utility/local_gpio.py",
       "format": "python",
       "files": {
-        "utility/local_gpio.py": "28e04a407b9ac78409c290bf8e6fa457a4318494b2a9dec427853b26ca776ce0",
+        "utility/local_gpio.py": "31b91cd2a356d824190165c0d6da499105a12ff5bde423ff1df7e7fd3b23319a",
         "utility/local_gpio_sim.py": "6bdfc2dd719d6a876fc717a86a634fc1015853b374ad7b67f3040b4a0d2a81bd"
       },
       "simulated": true,

@@ -138,7 +138,7 @@ class LocalGPIODriver(BaseDriver):
 
     DRIVER_INFO = {
         "id": "local_gpio",
-        "name": "Local GPIO (Contact Inputs and Relays)",
+        "name": "Local GPIO",
         "manufacturer": "Generic",
         "category": "utility",
         "version": "1.0.0",

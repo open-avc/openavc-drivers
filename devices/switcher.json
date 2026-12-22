@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 173,
+    "total_devices": 175,
     "shards": null,
     "category": "switcher"
   },
@@ -2013,6 +2013,30 @@
           "id": "wyrestorm_networkhd",
           "confidence": "untested",
           "notes": "Add the CONTROLLER as the device \u2014 endpoints appear as children. Controls NetworkHD 100/110/140, 200/210/220/250, 400, 500, and 600 series endpoints per the v6.5 API; series-specific commands answer 'unknown command' or are ignored on endpoints that lack the feature. Factory CONTROL port IP is 192.168.11.243."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CT200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "yealink_ct",
+          "confidence": "untested",
+          "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CT300",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "yealink_ct",
+          "confidence": "untested",
+          "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
         }
       ]
     },

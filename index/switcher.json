@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 44,
+    "total_drivers": 45,
     "shards": null,
     "category": "switcher"
   },
@@ -2943,6 +2943,58 @@
           "wyrestorm"
         ]
       }
+    },
+    {
+      "id": "yealink_ct",
+      "name": "Yealink CT200 and CT300",
+      "manufacturer": "Yealink",
+      "category": "switcher",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "http",
+      "description": "Control an AV ONE system through a Yealink CT200 or CT300. Route audio, video and USB between EN300 and DE300 endpoints, recall presets, run room actions and adjust endpoint settings.",
+      "source_url": "https://support.yealink.com/docs/ct300/yealink-ct200-ct300-https-control-api/c720c5f98246415ab7f3714a841fda77",
+      "file": "switchers/yealink_ct.py",
+      "format": "python",
+      "files": {
+        "switchers/yealink_ct.py": "fd46df2b4313b29e0babf01dc05f15be24e40091626edb9d906d890e0d1c5b4a",
+        "switchers/yealink_ct_sim.py": "3382eba1603a4fbcc1bb09892b555cfe820e21856af4d70a931607f4e00cb0e4"
+      },
+      "ports": [
+        443
+      ],
+      "protocols": [
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.29.0",
+      "tags": [
+        "av-one",
+        "avone",
+        "avoip",
+        "matrix",
+        "en300",
+        "de300",
+        "usb",
+        "routing",
+        "room-control"
+      ],
+      "help": {
+        "overview": "Use one device per controller. Select encoders and decoders by name in the matrix. Audio and video can follow each other or switch separately. For reverse USB connections, use Set USB route by role. A blank source means no route, or different sources on the combined view. Use Routing feedback current to check freshness.",
+        "setup": "Enable HTTPS API access and enter the controller address, service port, client ID and client secret. Confirm the port on site. Use a host name that matches the certificate. Refresh controller to load the endpoints and room controls. Create presets and actions in the Yealink system first. In simulation use any nonempty client ID and secret and turn off certificate checking for the simulator\u2019s self-signed certificate.",
+        "connection": "Check the API credentials and the clocks on the controller and OpenAVC if sign-in fails. The driver renews the token. Room updates use three long polls. Periodic reads still run if the controller does not offer notifications."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Yealink",
+          "models": [
+            "CT200",
+            "CT300"
+          ],
+          "confidence": "untested",
+          "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
+        }
+      ]
     },
     {
       "id": "zeevee_zmp",

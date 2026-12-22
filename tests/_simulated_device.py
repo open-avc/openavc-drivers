@@ -18,6 +18,7 @@ from pathlib import Path
 # with a self-signed cert instead (``"tls": True`` in SIMULATOR_INFO), so the
 # driver only needs verification turned off, exactly as against real hardware.
 CONFIG: dict[str, dict] = {
+    "yealink_ct": {"client_id": "smoke", "client_secret": "smokepw", "verify_ssl": False},
     "yealink_roomconnect": {"password": "smokepw"},
     "haivision_makito_x4_decoder": {"username": "operator", "password": "smokepw", "verify_ssl": False},
     "haivision_makito_x4_encoder": {"username": "operator", "password": "smokepw", "verify_ssl": False},

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1478,
+    "total_devices": 1480,
     "shards": null
   },
   "devices": [
@@ -17709,6 +17709,30 @@
           "id": "yealink_skysound",
           "confidence": "untested",
           "notes": "Device mute, status, event light, identification and system controls. No individual channel API."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CT200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "yealink_ct",
+          "confidence": "untested",
+          "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Yealink",
+      "model": "CT300",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "yealink_ct",
+          "confidence": "untested",
+          "notes": "Connect to the controller with HTTPS API credentials. The controller manages EN300 encoders and DE300 decoders."
         }
       ]
     },

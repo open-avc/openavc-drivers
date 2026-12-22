@@ -261,6 +261,15 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
+def _command_line(wire: str) -> bytes:
+    """One command as the controller takes it, without its line ending. A line
+    break in a value is refused: what follows it would run as a second command.
+    """
+    if "\r" in wire or "\n" in wire:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return wire.encode("ascii", errors="replace")
+
+
 class ChazyControlProDriver(BaseDriver):
     """TurtleAV Chazy Control Pro AV-over-IP matrix controller."""
 
@@ -930,15 +939,11 @@ class ChazyControlProDriver(BaseDriver):
     ) -> str:
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
-        A value holding a line break is refused: the controller would run what
-        follows it as a second command.
         """
-        if "\r" in wire or "\n" in wire:
-            raise CommandParamError("A name or value must be on one line. Take out the line break.")
+        payload = _command_line(wire)
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._cmd_lock:
-            payload = wire.encode("ascii", errors="replace")
             echo = payload.decode("ascii")
             fut = self._new_future()
             self._pending = (echo, fut)

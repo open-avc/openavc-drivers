@@ -151,7 +151,7 @@ class LocalGPIODriver(BaseDriver):
         ),
         "source_url": "https://docs.kernel.org/userspace-api/gpio/chardev.html",
         "simulated": True,
-        "verified": False,
+        "verified": True,
         "min_platform_version": "0.42.1",
         "tags": [
             "gpio", "gpi", "gpo", "relay", "contact-closure", "dry-contact",

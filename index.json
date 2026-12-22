@@ -6965,10 +6965,11 @@
       "file": "utility/local_gpio.py",
       "format": "python",
       "files": {
-        "utility/local_gpio.py": "31b91cd2a356d824190165c0d6da499105a12ff5bde423ff1df7e7fd3b23319a",
+        "utility/local_gpio.py": "dea3f7fc3dbbc93e7843a06cf9d38e3500abf41f25dd8b548b6cac3140326229",
         "utility/local_gpio_sim.py": "6bdfc2dd719d6a876fc717a86a634fc1015853b374ad7b67f3040b4a0d2a81bd"
       },
       "simulated": true,
+      "verified": true,
       "min_platform_version": "0.42.1",
       "tags": [
         "gpio",

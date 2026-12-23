@@ -95,6 +95,10 @@ _STATUS_TAIL = [
 ]
 
 _LINE_ERR_CMD = "[ERROR]Command not found."
+_LINE_SEARCHING = (
+    "[SUCCESS]More device in network will take more time to finish scan, "
+    "please wait...done."
+)
 # Confirm wording for SET RESET*. Exact text not captured on hardware (a
 # factory reset was never triggered); contains the "Yes"/"confirm" cue the
 # driver's _send_with_confirm looks for. HELP shows: (Type "Yes" to confirm).
@@ -114,6 +118,12 @@ def _line(*parts: tuple[int, str], width: int | None = None) -> str:
             if 0 <= i + k < size:
                 buf[i + k] = ch
     return "".join(buf)
+
+
+def _wrapped(cells: list[str], per_line: int, indent: int) -> list[str]:
+    """Cells joined by spaces, a new indented line after every ``per_line``."""
+    return [" " * indent + " ".join(cells[i:i + per_line])
+            for i in range(0, len(cells), per_line)]
 
 
 def _enc_mac(eid: int) -> str:
@@ -185,11 +195,14 @@ class DarwinControlSimulator(TCPSimulator):
         # is unassigned and shows up in SEARCH; otherwise it maps to the enc/dec
         # id it was enrolled as. search_mac is lowercase, as the SEARCH banner
         # reports it (the enrolled detail banner reports it uppercase).
+        # preferred_id is what the controller gives a unit it numbers itself,
+        # which is not always the lowest free number: added back after a
+        # reset, the bench unit's one encoder came up as 002.
         self._phys: list[dict] = [
             {"kind": "enc", "search_ip": "169.254.236.013",
-             "search_mac": "18:66:96:11:0d:eb", "assigned": 1},
+             "search_mac": "18:66:96:11:0d:eb", "assigned": 1, "preferred_id": 2},
             {"kind": "dec", "search_ip": "169.254.030.013",
-             "search_mac": "18:66:96:11:0d:1d", "assigned": 1},
+             "search_mac": "18:66:96:11:0d:1d", "assigned": 1, "preferred_id": 1},
         ]
         self._awaiting_reset = False
         self._sync_counts()
@@ -221,8 +234,13 @@ class DarwinControlSimulator(TCPSimulator):
         }
 
     @staticmethod
-    def _make_wall(wid: int, name: str = "", columns: int = 2, rows: int = 2) -> dict:
-        return {"id": wid, "name": name, "columns": columns, "rows": rows, "cfgsel": 1}
+    def _make_wall(wid: int, columns: int = 0, rows: int = 0) -> dict:
+        """A wall as CREATE leaves it, with no size; or as sizing it does,
+        with its name and presets started over."""
+        return {
+            "id": wid, "name": "", "columns": columns, "rows": rows, "cfgsel": 1,
+            "cells": {}, "presets": {1: "Preset 1"},
+        }
 
     def _sync_counts(self) -> None:
         self.set_state("encoder_count", len(self._encoders))
@@ -238,6 +256,11 @@ class DarwinControlSimulator(TCPSimulator):
         while n in store:
             n += 1
         return n
+
+    def _own_number(self, unit: dict, store: dict) -> int:
+        """The id the controller gives a unit nobody numbered."""
+        wanted = unit["preferred_id"]
+        return wanted if wanted not in store else self._next_free(store)
 
     @staticmethod
     def _select(store: dict, handle: int | None) -> list[dict]:
@@ -274,14 +297,16 @@ class DarwinControlSimulator(TCPSimulator):
 
         if up == "GET STATUS":
             return self._render_status()
-        if up in ("SEARCH", "GET SEARCH STATUS"):
+        if up == "SEARCH":
+            return _LINE_SEARCHING + "\n" + self._render_search()
+        if up == "GET SEARCH STATUS":
             return self._render_search()
         if up == "ADD AUTO ALL":
             return self._add_auto_all()
         if up == "ADD DEV RESET":
             return self._add_dev_reset()
         if up == "SEARCH RESET":
-            return "[SUCCESS]Search result reset."
+            return "[SUCCESS]Reset search info."
         if up == "EXITGUEST":
             return "[SUCCESS]Exit guest mode."
 
@@ -448,7 +473,7 @@ class DarwinControlSimulator(TCPSimulator):
 
     def _render_wall(self, handle: int | None) -> str:
         title = self._title(f"{_BRAND} Video Wall Info")
-        walls = self._select(self._walls, handle)
+        walls = [w for w in self._select(self._walls, handle) if w["columns"]]
         if not walls:
             return "\n".join(title + ["", "No Video Wall", _SENTINEL])
         body: list[str] = []
@@ -459,42 +484,59 @@ class DarwinControlSimulator(TCPSimulator):
         return "\n".join(title + [""] + body + [_SENTINEL])
 
     def _wall_block(self, w: dict) -> list[str]:
-        name = w["name"] if w["name"] else "NULL"
-        cells = w["columns"] * w["rows"]
-        return [
+        spots = [(h, v) for v in range(1, w["rows"] + 1) for h in range(1, w["columns"] + 1)]
+        ids = [f"{w['cells'][s]:03d}" if s in w["cells"] else "---" for s in spots]
+        lines = [
             "VW  Col    Row    CfgSel  Name",
             _line((0, f"{w['id']:02d}"), (4, f"{w['columns']:02d}"),
-                  (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"), (26, name)),
+                  (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"),
+                  (26, w["name"] or "NULL")),
             "    OutID",
-            "    " + " ".join(["---"] * cells),
+            *_wrapped(ids, 15, 4),
+            "    CFG    Name",
         ]
+        screens = _wrapped([f"H{h:02d}V{v:02d}" for h, v in spots], 5, 26)
+        for pid, name in sorted(w["presets"].items()):
+            lines += [
+                _line((4, f"{pid:02d}"), (11, name or "NULL")),
+                "           Group  FromIn  Screen",
+                _line((11, "A"), (18, "001"), (26, screens[0].strip())),
+                *screens[1:],
+            ]
+        return lines
 
     # ── SEARCH / GET SEARCH STATUS ──
 
     def _render_search(self) -> str:
-        lines = [
-            "[SUCCESS]More device in network will take more time to finish scan, "
-            "please wait...done.",
-            _SENTINEL,
-            "              Scan Device Result Info",
-            "",
-            "==New Encoder",
-        ]
-        lines += self._search_section("enc")
-        lines += ["", "==New Decoder"]
-        lines += self._search_section("dec")
-        lines.append(_SENTINEL)
+        lines = [_SENTINEL, "              Scan Device Result Info", ""]
+        for kind, word, store in (("enc", "Encoder", self._encoders),
+                                  ("dec", "Decoder", self._decoders)):
+            lines += [f"==New {word}", *self._new_units(kind), ""]
+            lines += self._enrolled_units(kind, word, store)
+        lines[-1] = _SENTINEL
         return "\n".join(lines)
 
-    def _search_section(self, kind: str) -> list[str]:
+    def _new_units(self, kind: str) -> list[str]:
         new = [p for p in self._phys if p["kind"] == kind and p["assigned"] == 0]
         if not new:
             return ["None"]
-        rows = [_SEARCH_HEADER]
-        for idx, p in enumerate(new, start=1):
-            rows.append(_line((0, f"{idx:03d}"), (8, p["search_ip"]),
-                              (25, p["search_mac"]), (44, "No")))
-        return rows
+        return [_SEARCH_HEADER] + [
+            _line((0, f"{idx:03d}"), (8, p["search_ip"]), (25, p["search_mac"]), (44, "No"))
+            for idx, p in enumerate(new, start=1)
+        ]
+
+    def _enrolled_units(self, kind: str, word: str, store: dict) -> list[str]:
+        """The units already in the system, under a heading of their own with
+        their id; the heading is left out when there are none."""
+        rows = [
+            _line((0, f"{idx:03d}"), (8, store[p["assigned"]]["ip"]),
+                  (25, p["search_mac"]), (44, f"{p['assigned']:03d}"))
+            for idx, p in enumerate(
+                (p for p in self._phys if p["kind"] == kind and p["assigned"]), start=1)
+        ]
+        if not rows:
+            return []
+        return [f"==System Control {word}", _SEARCH_HEADER.replace("Assign", "ID"), *rows, ""]
 
     # ── ADD … / device management ──
 
@@ -504,11 +546,11 @@ class DarwinControlSimulator(TCPSimulator):
             if p["assigned"] != 0:
                 continue
             if p["kind"] == "enc":
-                nid = self._next_free(self._encoders)
+                nid = self._own_number(p, self._encoders)
                 self._encoders[nid] = self._make_encoder(nid)
                 word = "encoder"
             else:
-                nid = self._next_free(self._decoders)
+                nid = self._own_number(p, self._decoders)
                 self._decoders[nid] = self._make_decoder(nid)
                 word = "decoder"
             p["assigned"] = nid
@@ -536,7 +578,7 @@ class DarwinControlSimulator(TCPSimulator):
             return f"[ERROR]Search index {dev_idx:03d} not exist."
         p = pool[dev_idx - 1]
         store = self._encoders if kind == "enc" else self._decoders
-        nid = target if (target and target not in store) else self._next_free(store)
+        nid = target if (target and target not in store) else self._own_number(p, store)
         if kind == "enc":
             self._encoders[nid] = self._make_encoder(nid)
             word = "encoder"
@@ -595,8 +637,19 @@ class DarwinControlSimulator(TCPSimulator):
                 self._reassign_phys(kind, n, new)
             return f"[SUCCESS]Set {kind} {n:03d} id {new:03d}."
         if kind == "dec":
-            return self._mutate_decoder(dev, n, toks, rest)
+            return self._decoder_refusal(n, rest) or self._mutate_decoder(dev, n, toks, rest)
         return "[SUCCESS]OK."
+
+    def _decoder_refusal(self, n: int, rest: list[str]) -> str | None:
+        """What the live unit (FW 1.50.02) refuses of a decoder's settings."""
+        if rest[:2] == ["MODE", "VW"] and not any(
+            n in w["cells"].values() for w in self._walls.values()
+        ):
+            return f"[ERROR]Decoder {n:03d} not assign to video wall."
+        # A KVM hotkey's modifier is a bare digit: every padded one is refused.
+        if rest[:1] == ["HOTKEY"] and rest[2:3] == ["KEY"] and rest[3].startswith("0"):
+            return "[ERROR]OUT parameter out of range."
+        return None
 
     def _mutate_decoder(self, dev: dict, n: int, toks: list[str], rest: list[str]) -> str:
         if rest[:1] == ["SWITCH"] and len(toks) >= 5 and toks[4].isdigit():
@@ -652,32 +705,72 @@ class DarwinControlSimulator(TCPSimulator):
             return f"[SUCCESS]Set dec {n:03d} stream."
         return "[SUCCESS]OK."
 
+    # ── Video walls ──
+    #
+    # CREATE makes a wall with no size, and until SET WALL n C c R r gives it
+    # one the controller says it does not exist (FW 1.50.02). What a preset
+    # that is not there answers is a Control Pro's wording (FW 1.10.11).
+
     def _mutate_wall(self, toks: list[str], upt: list[str]) -> str | None:
-        # CREATE/DELETE WALL HANDLE n
-        if (upt[:2] in (["CREATE", "WALL"], ["DELETE", "WALL"])
-                and upt[2:3] == ["HANDLE"] and len(toks) >= 4 and toks[3].isdigit()):
-            n = int(toks[3])
-            if upt[0] == "CREATE":
-                self._walls.setdefault(n, self._make_wall(n))
-                return f"[SUCCESS]Create wall handle {n:02d}."
-            self._walls.pop(n, None)
-            return f"[SUCCESS]Delete wall handle {n:02d}."
-        # SET WALL n NAME ... / SET WALL n C c R r — tracked so GET WALL reflects.
-        if upt[:2] == ["SET", "WALL"] and len(toks) >= 3 and toks[2].isdigit():
-            n = int(toks[2])
-            if n not in self._walls:
-                return f"[ERROR]Video Wall {n:02d} not exist."
-            rest = upt[3:]
-            if rest[:1] == ["NAME"]:
-                self._walls[n]["name"] = " ".join(toks[4:])
-                return f"[SUCCESS]Set wall {n:02d} name."
-            if (rest[:1] == ["C"] and upt[5:6] == ["R"] and len(toks) >= 7
-                    and toks[4].isdigit() and toks[6].isdigit()):
-                self._walls[n]["columns"] = int(toks[4])
-                self._walls[n]["rows"] = int(toks[6])
-                return f"[SUCCESS]Set wall {n:02d} size."
-            return "[SUCCESS]OK."
-        return None
+        """CREATE / DELETE / SET / APPLY WALL ...; None for anything else."""
+        if upt[1:2] != ["WALL"] or len(toks) < 4:
+            return None
+        if upt[2] == "HANDLE":
+            return self._wall_handle(upt[0], int(toks[3]))
+        n = int(toks[2])
+        if n not in self._walls:
+            return f"[ERROR]Video Wall {n:02d} not exist."
+        if upt[3] == "C" and len(toks) >= 7:
+            self._walls[n] = self._make_wall(n, int(toks[4]), int(toks[6]))
+            return f"[SUCCESS]Create video wall {n}: NULL."
+        if not self._walls[n]["columns"]:
+            return f"[ERROR]Video Wall {n:02d} not exist."
+        return self._set_wall(upt[0], self._walls[n], toks[3:])
+
+    def _wall_handle(self, verb: str, n: int) -> str:
+        if verb == "CREATE":
+            self._walls[n] = self._make_wall(n)
+            return f"[SUCCESS]Create video wall {n}."
+        if self._walls.pop(n, None) is None:
+            return f"[ERROR]Video Wall {n:02d} not exist."
+        return f"[SUCCESS]Delete videowall {n}."
+
+    def _set_wall(self, verb: str, wall: dict, words: list[str]) -> str:
+        what = words[0].upper()
+        if what == "PRESET":
+            return self._wall_preset(verb, wall, int(words[1]), words[2:])
+        if what == "NAME":
+            wall["name"] = " ".join(words[1:])
+            return f"[SUCCESS]Rename video wall {wall['id']}: {wall['name']}."
+        if what == "DEC":
+            return self._place_decoder(wall, int(words[1]), (int(words[3]), int(words[5])))
+        return "[SUCCESS]Done."  # the bezels: no report shows them
+
+    def _place_decoder(self, wall: dict, did: int, spot: tuple[int, int]) -> str:
+        if did not in self._decoders:
+            return f"[ERROR]Decoder {did:03d} not exist."
+        cells = {s: d for s, d in wall["cells"].items() if d != did}
+        wall["cells"] = cells | {spot: did}
+        return f"[SUCCESS]Assign decoder {did:03d} to video wall {wall['id']}."
+
+    def _wall_preset(self, verb: str, wall: dict, pid: int, words: list[str]) -> str:
+        presets = wall["presets"]
+        if verb == "CREATE":
+            if pid in presets:
+                return "[ERROR]Create config fail."
+            presets[pid] = ""
+            return f"[SUCCESS]Create preset {pid}: NULL."
+        if pid not in presets:
+            return f"[ERROR]Video wall preset {pid} does not exist."
+        if verb == "DELETE":
+            return f"[SUCCESS]Delete preset: {presets.pop(pid) or 'NULL'}."
+        if verb == "APPLY":
+            wall["cfgsel"] = pid
+            return f"[SUCCESS]Apply preset: {presets[pid] or 'NULL'}."
+        if words[:1] and words[0].upper() == "NAME":
+            presets[pid] = " ".join(words[1:])
+            return f"[SUCCESS]Rename preset {pid}: {presets[pid]}."
+        return "[SUCCESS]Done."  # which screens a class holds is not modelled
 
     # ── Physical-device bookkeeping ──
 

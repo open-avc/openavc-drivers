@@ -32,7 +32,7 @@ documents (TurtleAV open-questions Q15).
 The documented surface is matched to the reference: SWITCH routes are the seven
 §3.3-3.9 types (no MEDIA), video-wall handles are [01..09], EDID/resolution help
 ranges match §4.6/§3.14, the hostname setter is ``SET NETWORK DNS <name>`` (§9.8),
-and the TX SS (secondary stream) module (§6) is supported read-side.
+and the TX SS (secondary stream) module (§6) is supported whole.
 
 Transport / protocol (framing shared with — and hardware-validated on — the
 Control Pro; the standard Control is documented as using the same telnet API):
@@ -268,7 +268,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.9",
+        "version": "1.4.10",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -503,10 +503,14 @@ class ChazyControlDriver(BaseDriver):
         self._echo_seen = False
         self._others_seen = False
         self._ss_resume_at = 0.0
+        # The controller refused to list every wall at once.
+        self._walls_one_by_one = False
         self._refresh_targets: set[tuple[str, int] | str] = set()
         self._refresh_task: asyncio.Task | None = None
         self._cmd_lock = asyncio.Lock()
         self._poll_count = 0
+        # Walls created here that the controller has not listed yet.
+        self._unsized_walls: set[int] = set()
         super().__init__(device_id, config, state, events)
 
     # ── Connection lifecycle ──
@@ -584,7 +588,9 @@ class ChazyControlDriver(BaseDriver):
         self._abandoned.clear()
         self._echo_seen = False
         self._others_seen = False
+        self._walls_one_by_one = False
         self._refresh_targets.clear()
+        self._unsized_walls.clear()
         if self._refresh_task is not None and not self._refresh_task.done():
             self._refresh_task.cancel()
         self._refresh_task = None
@@ -899,6 +905,8 @@ class ChazyControlDriver(BaseDriver):
         ARP, eARC, freeze, ULL, Dante audio source), so the IDE doesn't show
         them permanently blank. No-op for any other command.
         """
+        if command == "add_dev_reset":  # it deletes the walls too
+            self._unsized_walls.clear()
         spec = _POST_SET_STATE.get(command)
         if not spec:
             return
@@ -949,6 +957,7 @@ class ChazyControlDriver(BaseDriver):
             ).get("state_variables", {}):
                 initial["name"] = params["name"]
             self.register_child(ctype, lid, initial_state=initial or None)
+            self._unsized_walls.add(lid)  # a wall is the only thing created here
         elif action == "deregister":
             lid = int(params[spec["id_param"]])
             self.deregister_child(ctype, lid)
@@ -1130,18 +1139,52 @@ class ChazyControlDriver(BaseDriver):
         exist on the standard Control.)
         """
         try:
-            resp = await self._send_request("GET WALL STATUS")
-            # Only the wall report itself says which walls exist: an [ERROR]
-            # (the FW 1.00.17 reference documents only the per-handle form) or
-            # any other reply leaves the walls as they were.
-            if "Video Wall Info" in resp:
+            walls = await self._read_walls()
+            if walls is not None:
                 self._reconcile_children(
-                    "video_wall", _parse_wall_status(resp), online_from_net=False
+                    "video_wall", self._with_unsized_walls(walls), online_from_net=False
                 )
         except Exception:
             log.debug(
                 f"[{self.device_id}] video_wall enumeration failed", exc_info=True
             )
+
+    async def _read_walls(self) -> dict[int, dict[str, Any]] | None:
+        """Every wall on the controller, or None when it did not say.
+
+        The Control Pro lists them all in one reply. FW 1.00.17 is documented
+        only to report one wall at a time, so a controller that refuses the
+        list is asked wall by wall for the rest of the session.
+        """
+        if not self._walls_one_by_one:
+            resp = await self._send_request("GET WALL STATUS")
+            if not resp.lstrip().startswith("[ERROR]"):
+                return _reported_walls(resp)
+            self._walls_one_by_one = True
+        return await self._read_each_wall()
+
+    async def _read_each_wall(self) -> dict[int, dict[str, Any]] | None:
+        walls: dict[int, dict[str, Any]] = {}
+        for n in range(1, HDL_MAX + 1):
+            found = _reported_walls(await self._send_request(f"GET WALL {n} STATUS"))
+            if found is None:
+                return None
+            walls |= found
+        return walls
+
+    def _with_unsized_walls(
+        self, walls: dict[int, dict[str, Any]]
+    ) -> dict[int, dict[str, Any]]:
+        """The reported walls, plus any created here and not listed yet.
+
+        A new wall may have no size, and the family's controllers can answer
+        that such a wall does not exist (Darwin Control FW 1.50.02).
+        Reading the walls back right after Create would drop the new wall
+        before it could be picked to be sized, so it stays until it is listed.
+        """
+        known = set(self.list_children("video_wall"))
+        self._unsized_walls = (self._unsized_walls & known) - walls.keys()
+        return walls | {n: {} for n in self._unsized_walls}
 
     async def _fetch_encoder_detail(
         self, ids: list[int]
@@ -1647,6 +1690,14 @@ def _derive_preview(mainstream_url: str, substream_url: str) -> tuple[str, str]:
     return url, ("rtsp" if url.lower().startswith("rtsp") else "mjpeg")
 
 
+def _reported_walls(resp: str) -> dict[int, dict[str, Any]] | None:
+    """The walls in a wall report; none for a refusal (no such wall), None for
+    a reply that is neither and so says nothing about the walls."""
+    if resp.lstrip().startswith("[ERROR]"):
+        return {}
+    return _parse_wall_status(resp) if "Video Wall Info" in resp else None
+
+
 def _parse_ss_status(text: str) -> dict[str, str]:
     """Parse ``GET ENC [n] SS STATUS`` into ``{mainstream_url, substream_url}``
     (FW 1.00.17 §6.1). The banner carries a ``>>MainStream URL`` /
@@ -1777,6 +1828,15 @@ _COMMAND_TEMPLATES: dict[str, str] = {
     "enc_preset_apply": "SET ENC PRESET APPLY",
     "enc_reboot": "SET ENC {encoder_id} REBOOT",
     "enc_reset": "SET ENC {encoder_id} RESET",
+    # Secondary (preview) stream
+    "enc_ss_main": "SET ENC {encoder_id} SS MAINENCATTR E {codec} H {width} V {height} B {bitrate}",
+    "enc_ss_sub": "SET ENC {encoder_id} SS SUBENCATTR E {codec} H {width} V {height} B {bitrate}",
+    "enc_ss_workmode": "SET ENC {encoder_id} SS WORKMODE {mode}",
+    "enc_ss_network": "SET ENC {encoder_id} SS NETWORK IP {ip} MASK {mask} GATEWAY {gateway}",
+    "enc_ss_vlan_tag": "SET ENC {encoder_id} SS VLTAG ON {tag}",
+    "enc_ss_vlan_tag_off": "SET ENC {encoder_id} SS VLTAG OFF",
+    "enc_ss_reboot": "SET ENC {encoder_id} SS REBOOT",
+    "enc_ss_reset": "SET ENC {encoder_id} SS RESET",
     # Decoder
     "dec_set_name": "SET DEC {decoder_id} NAME {name}",
     "dec_route": "SET DEC {decoder_id} SWITCH {encoder_id} {signal}",
@@ -1929,6 +1989,121 @@ _TELNET_PORT_WORDS = {
 }
 
 
+# The preview (secondary) stream's choices: the controller takes the position
+# in the list, the person picks the word.
+_SS_MAIN_BITRATES = ["1Mb", "2Mb", "4Mb", "6Mb", "8Mb", "10Mb", "12Mb", "16Mb", "20Mb"]
+_SS_SUB_BITRATES = ["128kb", "256kb", "512kb", "1Mb", "2Mb"]
+_GEN_1 = "Gen 1 encoders only."
+
+
+def _ss_choice(label: str, words: list[str]) -> dict[str, Any]:
+    return {"type": "enum", "required": True, "label": label,
+            "values": [{"value": str(i), "label": w} for i, w in enumerate(words)]}
+
+
+def _ss_size(label: str, low: int, high: int) -> dict[str, Any]:
+    return {"type": "integer", "required": True, "min": low, "max": high,
+            "label": label, "help": "An even number of pixels."}
+
+
+def _wall_commands(enc_id, dec_id) -> dict[str, dict[str, Any]]:
+    """The video wall commands' labels, params and help."""
+    return {
+        "wall_create": {"label": "Video Wall: Create", "params": {
+            "wall_id": {"type": "integer", "required": True, "min": 1, "max": HDL_MAX, "label": "Wall"}},
+            "help": "Creates a video wall with this ID. Set its size next: until then the "
+                    "controller refuses its other settings."},
+        "wall_delete": {"label": "Video Wall: Delete", "params": {
+            "wall_id": {"type": "integer", "required": True, "min": 1, "max": HDL_MAX, "label": "Wall"}},
+            "confirm": "Deletes the video wall from the controller."},
+        "wall_set_name": {"label": "Video Wall: Set Name", "params": {
+            "wall_id": _wall_id(), "name": {"type": "string", "required": True, "help": "Up to 16 characters."}}},
+        "wall_set_size": {"label": "Video Wall: Set Size", "params": {
+            "wall_id": _wall_id(), "columns": {"type": "integer", "required": True, "min": 1, "max": 9},
+            "rows": {"type": "integer", "required": True, "min": 1, "max": 9}},
+            "help": "Sets the wall's columns and rows. The controller starts the wall "
+                    "over at the new size, so name it and set up its presets afterwards.",
+            "confirm": "Starts the video wall over at this size, clearing its name and presets."},
+        "wall_set_dec": {"label": "Video Wall: Place Decoder", "params": {
+            "wall_id": _wall_id(), "decoder_id": dec_id("Decoder (0 = remove)"),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
+        "wall_create_preset": {"label": "Video Wall: Create Preset", "params": {
+            "wall_id": _wall_id(), "preset": _preset()}},
+        "wall_delete_preset": {"label": "Video Wall: Delete Preset", "params": {
+            "wall_id": _wall_id(), "preset": _preset()},
+            "confirm": "Deletes this video wall preset."},
+        "wall_set_preset_name": {"label": "Video Wall: Set Preset Name", "params": {
+            "wall_id": _wall_id(), "preset": _preset(), "name": {"type": "string", "required": True}}},
+        "wall_apply_preset": {"label": "Video Wall: Apply Preset", "params": {
+            "wall_id": _wall_id(), "preset": _preset()}},
+        "wall_preset_class": {"label": "Video Wall: Preset Class Cell", "params": {
+            "wall_id": _wall_id(), "preset": _preset(), "cls": _cls(),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
+        "wall_preset_class_source": {"label": "Video Wall: Preset Class Source", "params": {
+            "wall_id": _wall_id(), "preset": _preset(), "cls": _cls(), "encoder_id": enc_id()}},
+        "wall_preset_matrix": {"label": "Video Wall: Preset Matrix Cell", "params": {
+            "wall_id": _wall_id(), "preset": _preset(),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
+        "wall_preset_matrix_source": {"label": "Video Wall: Preset Matrix Source", "params": {
+            "wall_id": _wall_id(), "preset": _preset(),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
+            "encoder_id": enc_id()}},
+        "wall_bezel_width": {"label": "Video Wall: Bezel Width", "params": {
+            "wall_id": _wall_id(),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
+            "bw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Width"},
+            "iw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Image Width"}}},
+        "wall_bezel_height": {"label": "Video Wall: Bezel Height", "params": {
+            "wall_id": _wall_id(),
+            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
+            "bh": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Height"},
+            "ih": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Image Height"}}},
+    }
+
+
+def _preview_commands(enc_id) -> dict[str, dict[str, Any]]:
+    """The encoder preview (secondary) stream's commands: Gen 1 encoders only."""
+    return {
+        "enc_ss_main": {"label": "Encoder Preview: Main Stream", "params": {
+            "encoder_id": enc_id(), "codec": _ss_choice("Codec", ["h264", "h265"]),
+            "width": _ss_size("Width", 960, 1920), "height": _ss_size("Height", 540, 1080),
+            "bitrate": _ss_choice("Bitrate", _SS_MAIN_BITRATES)},
+            "help": "Sets how the encoder's main preview stream is encoded. " + _GEN_1},
+        "enc_ss_sub": {"label": "Encoder Preview: Substream", "params": {
+            "encoder_id": enc_id(), "codec": _ss_choice("Codec", ["h264", "h265"]),
+            "width": _ss_size("Width", 320, 960), "height": _ss_size("Height", 180, 540),
+            "bitrate": _ss_choice("Bitrate", _SS_SUB_BITRATES)},
+            "help": "Sets how the encoder's preview substream is encoded. " + _GEN_1},
+        "enc_ss_workmode": {"label": "Encoder Preview: Network Mode", "params": {
+            "encoder_id": enc_id(), "mode": _ss_choice("Mode", ["Follow", "DHCP", "Static"])},
+            "help": "Sets where the preview stream gets its network address. " + _GEN_1},
+        "enc_ss_network": {"label": "Encoder Preview: Network Address", "params": {
+            "encoder_id": enc_id(), "ip": _ipparam(), "mask": _ipparam("Subnet Mask"),
+            "gateway": _ipparam("Gateway")},
+            "help": "Sets the preview stream's own address. It takes effect only with the "
+                    "network mode on DHCP or Static. " + _GEN_1},
+        "enc_ss_vlan_tag": {"label": "Encoder Preview: VLAN Tag", "params": {
+            "encoder_id": enc_id(),
+            "tag": {"type": "integer", "required": True, "min": 1, "max": 4094, "label": "VLAN ID"}},
+            "help": "Tags the preview stream with a VLAN ID. " + _GEN_1},
+        "enc_ss_vlan_tag_off": {"label": "Encoder Preview: VLAN Tag Off", "params": {
+            "encoder_id": enc_id()},
+            "help": "Stops tagging the preview stream. " + _GEN_1},
+        "enc_ss_reboot": {"label": "Encoder Preview: Reboot", "params": {"encoder_id": enc_id()},
+                          "help": "Restarts the encoder's preview stream module. " + _GEN_1},
+        "enc_ss_reset": {"label": "Encoder Preview: Factory Reset", "params": {
+            "encoder_id": enc_id()},
+            "help": "Returns the preview stream to its factory settings. " + _GEN_1,
+            "confirm": "Returns the encoder's preview stream to its factory settings."},
+    }
+
+
 def _build_commands() -> dict[str, dict[str, Any]]:
     """Build the DRIVER_INFO['commands'] dict (labels, params, help) that the
     IDE renders. Wire formats live in _COMMAND_TEMPLATES / _LIFECYCLE_COMMANDS.
@@ -2047,6 +2222,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "enc_reset": {"label": "Encoder: Factory Reset", "params": {"encoder_id": enc_id()},
                       "confirm": "Returns the encoder to its factory settings, erasing its configuration."},
 
+        **_preview_commands(enc_id),
+
         # ── Decoder ──
         "dec_set_name": {"label": "Decoder: Set Name", "params": {
             "decoder_id": dec_id(), "name": {"type": "string", "required": True}}},
@@ -2147,57 +2324,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "exit_guest": {"label": "Exit Serial Guest Mode", "params": {},
                        "help": "Exit encoder/decoder RS-232 guest mode."},
 
-        # ── Video wall ──
-        "wall_create": {"label": "Video Wall: Create", "params": {
-            "wall_id": {"type": "integer", "required": True, "min": 1, "max": HDL_MAX, "label": "Wall"}}},
-        "wall_delete": {"label": "Video Wall: Delete", "params": {
-            "wall_id": {"type": "integer", "required": True, "min": 1, "max": HDL_MAX, "label": "Wall"}},
-            "confirm": "Deletes the video wall from the controller."},
-        "wall_set_name": {"label": "Video Wall: Set Name", "params": {
-            "wall_id": _wall_id(), "name": {"type": "string", "required": True}}},
-        "wall_set_size": {"label": "Video Wall: Set Size", "params": {
-            "wall_id": _wall_id(), "columns": {"type": "integer", "required": True, "min": 1, "max": 9},
-            "rows": {"type": "integer", "required": True, "min": 1, "max": 9}}},
-        "wall_set_dec": {"label": "Video Wall: Place Decoder", "params": {
-            "wall_id": _wall_id(), "decoder_id": dec_id("Decoder (0 = remove)"),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_create_preset": {"label": "Video Wall: Create Preset", "params": {
-            "wall_id": _wall_id(), "preset": _preset()}},
-        "wall_delete_preset": {"label": "Video Wall: Delete Preset", "params": {
-            "wall_id": _wall_id(), "preset": _preset()},
-            "confirm": "Deletes this video wall preset."},
-        "wall_set_preset_name": {"label": "Video Wall: Set Preset Name", "params": {
-            "wall_id": _wall_id(), "preset": _preset(), "name": {"type": "string", "required": True}}},
-        "wall_apply_preset": {"label": "Video Wall: Apply Preset", "params": {
-            "wall_id": _wall_id(), "preset": _preset()}},
-        "wall_preset_class": {"label": "Video Wall: Preset Class Cell", "params": {
-            "wall_id": _wall_id(), "preset": _preset(), "cls": _cls(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_preset_class_source": {"label": "Video Wall: Preset Class Source", "params": {
-            "wall_id": _wall_id(), "preset": _preset(), "cls": _cls(), "encoder_id": enc_id()}},
-        "wall_preset_matrix": {"label": "Video Wall: Preset Matrix Cell", "params": {
-            "wall_id": _wall_id(), "preset": _preset(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_preset_matrix_source": {"label": "Video Wall: Preset Matrix Source", "params": {
-            "wall_id": _wall_id(), "preset": _preset(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "encoder_id": enc_id()}},
-        "wall_bezel_width": {"label": "Video Wall: Bezel Width", "params": {
-            "wall_id": _wall_id(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "bw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Width"},
-            "iw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Image Width"}}},
-        "wall_bezel_height": {"label": "Video Wall: Bezel Height", "params": {
-            "wall_id": _wall_id(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "bh": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Height"},
-            "ih": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Image Height"}}},
+        **_wall_commands(enc_id, dec_id),
 
         # ── Dante (routing / device management; Dante Presets are Pro-only) ──
         "dante_set_name": {"label": "Dante: Set Name", "params": {

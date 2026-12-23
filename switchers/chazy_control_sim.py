@@ -136,6 +136,12 @@ def _io2_default() -> dict:
     return {"iovol": 12, "iodir": "Out", "iodat": 0, "relay": "Open"}
 
 
+def _wrapped(cells: list[str], per_line: int, indent: int) -> list[str]:
+    """Cells joined by spaces, a new indented line after every ``per_line``."""
+    return [" " * indent + " ".join(cells[i:i + per_line])
+            for i in range(0, len(cells), per_line)]
+
+
 def _enc_mac(eid: int) -> str:
     return "18:66:96:11:0A:27" if eid == 1 else f"18:66:96:11:0A:{eid % 256:02X}"
 
@@ -258,15 +264,12 @@ class ChazyControlSimulator(TCPSimulator):
         }
 
     @staticmethod
-    def _make_wall(wid: int, name: str = "", columns: int = 2, rows: int = 2) -> dict:
-        # A configured 2x2 wall with one preset whose class A is sourced from
-        # encoder 001 across all four screens (same shape as the Pro family).
+    def _make_wall(wid: int, columns: int = 0, rows: int = 0) -> dict:
+        """A wall as CREATE leaves it, with no size; or as sizing it does,
+        with its name and presets started over."""
         return {
-            "id": wid, "name": name, "columns": columns, "rows": rows,
-            "cfgsel": 1,
-            "presets": [
-                {"id": 1, "name": "Preset 1", "classes": [{"cls": "A", "source": 1}]},
-            ],
+            "id": wid, "name": "", "columns": columns, "rows": rows, "cfgsel": 1,
+            "cells": {}, "presets": {1: "Preset 1"},
         }
 
     def _sync_counts(self) -> None:
@@ -647,46 +650,41 @@ class ChazyControlSimulator(TCPSimulator):
         return [store[handle]] if handle in store else []
 
     def _render_wall(self, handle: int | None) -> str:
-        # Real hardware separates multiple wall blocks with one blank line
-        # (confirmed by a live two-wall query on the Pro); single wall has none.
-        blocks: list[list[str]] = []
-        for w in self._select(self._walls, handle):
-            name = w["name"] if w["name"] else "NULL"
-            wlines = [
-                "VW  Col    Row    CfgSel  Name",
-                _line((0, f"{w['id']:02d}"), (4, f"{w['columns']:02d}"),
-                      (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"),
-                      (26, name)),
-                "    OutID",
-                "    " + " ".join(["---"] * (w["columns"] * w["rows"])),
-                "    Cfg    Name",
-            ]
-            screens = " ".join(
-                f"H{col:02d}V{row:02d}"
-                for row in range(1, w["rows"] + 1)
-                for col in range(1, w["columns"] + 1)
-            )
-            for p in w["presets"]:
-                wlines.append(_line((4, f"{p['id']:02d}"), (11, p["name"])))
-                wlines.append("           Class  From    Screen")
-                for c in p["classes"]:
-                    wlines.append(_line((11, c["cls"]), (18, f"{c['source']:03d}"),
-                                        (26, screens)))
-            blocks.append(wlines)
+        if handle is None:  # only one wall at a time is documented
+            return '[ERROR]WALL unknow param. Type "HELP" for more reference.'
         body: list[str] = []
-        for i, blk in enumerate(blocks):
-            if i:
-                body.append("")
-            body += blk
-        lines = [
+        for w in self._select(self._walls, handle):
+            body += self._wall_block(w) if w["columns"] else []
+        return "\n".join([
             _SENTINEL,
             "              CHAZY CONTROL Video Wall Info",
             "              FW Version: 1.00.17",
             "",
+            *(body or ["No Video Wall"]),
+            _SENTINEL,
+        ])
+
+    def _wall_block(self, w: dict) -> list[str]:
+        spots = [(h, v) for v in range(1, w["rows"] + 1) for h in range(1, w["columns"] + 1)]
+        ids = [f"{w['cells'][s]:03d}" if s in w["cells"] else "---" for s in spots]
+        lines = [
+            "VW  Col    Row    CfgSel  Name",
+            _line((0, f"{w['id']:02d}"), (4, f"{w['columns']:02d}"),
+                  (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"),
+                  (26, w["name"] or "NULL")),
+            "    OutID",
+            *_wrapped(ids, 15, 4),
+            "    Cfg    Name",
         ]
-        lines += body if body else ["No Video Wall"]
-        lines.append(_SENTINEL)
-        return "\n".join(lines)
+        screens = _wrapped([f"H{h:02d}V{v:02d}" for h, v in spots], 5, 26)
+        for pid, name in sorted(w["presets"].items()):
+            lines += [
+                _line((4, f"{pid:02d}"), (11, name or "NULL")),
+                "           Class  From    Screen",
+                _line((11, "A"), (18, "001"), (26, screens[0].strip())),
+                *screens[1:],
+            ]
+        return lines
 
     # ── Mutations (SET / CREATE / DELETE / ADD) ──
 
@@ -714,29 +712,73 @@ class ChazyControlSimulator(TCPSimulator):
             return "[SUCCESS]OK."
         return None
 
+    # ── Video walls ──
+    #
+    # The documented replies are the Darwin's (a CREATE that names no size, a
+    # sizing that answers "Create video wall 1: NULL."), so a wall with no size
+    # is refused as the Darwin refuses it. The refusals are a Control Pro's
+    # wording; no standard Control has been seen.
+
     def _mutate_wall(self, toks: list[str], upt: list[str]) -> str | None:
-        """Handle CREATE/DELETE WALL HANDLE n and SET WALL n NAME .... Returns
-        a reply string if handled, else None (caller falls back)."""
-        if upt[:1] not in (["CREATE"], ["DELETE"], ["SET"]) or upt[1:2] != ["WALL"]:
+        """CREATE / DELETE / SET / APPLY WALL ...; None for anything else."""
+        if upt[1:2] != ["WALL"] or len(toks) < 4:
             return None
-        verb = upt[0]
-        if (verb in ("CREATE", "DELETE") and upt[2:3] == ["HANDLE"]
-                and len(toks) >= 4 and toks[3].isdigit()):
-            n = int(toks[3])
-            if verb == "CREATE":
-                self._walls.setdefault(n, self._make_wall(n))
-                return f"[SUCCESS]Create wall {n:03d}."
-            self._walls.pop(n, None)
-            return f"[SUCCESS]Delete wall {n:03d}."
-        if verb == "SET" and len(toks) >= 3 and toks[2].isdigit():
-            n = int(toks[2])
-            if n not in self._walls:
-                return f"[ERROR]Wall {n:03d} does not exist."
-            if upt[3:4] == ["NAME"]:
-                self._walls[n]["name"] = " ".join(toks[4:])
-                return f"[SUCCESS]Set wall {n:03d} name."
-            return "[SUCCESS]OK."
-        return None
+        if upt[2] == "HANDLE":
+            return self._wall_handle(upt[0], int(toks[3]))
+        n = int(toks[2])
+        if n not in self._walls:
+            return f"[ERROR]Video wall {n} does not exist."
+        if upt[3] == "C" and len(toks) >= 7:
+            self._walls[n] = self._make_wall(n, int(toks[4]), int(toks[6]))
+            return f"[SUCCESS]Create video wall {n}: NULL."
+        if not self._walls[n]["columns"]:
+            return f"[ERROR]Video wall {n} does not exist."
+        return self._set_wall(upt[0], self._walls[n], toks[3:])
+
+    def _wall_handle(self, verb: str, n: int) -> str:
+        if verb == "CREATE":
+            self._walls[n] = self._make_wall(n)
+            return f"[SUCCESS]Create video wall {n}."
+        if self._walls.pop(n, None) is None:
+            return f"[ERROR]Video wall {n} does not exist."
+        return f"[SUCCESS]Delete videowall {n}."
+
+    def _set_wall(self, verb: str, wall: dict, words: list[str]) -> str:
+        what = words[0].upper()
+        if what == "PRESET":
+            return self._wall_preset(verb, wall, int(words[1]), words[2:])
+        if what == "NAME":
+            wall["name"] = " ".join(words[1:])
+            return f"[SUCCESS]Rename video wall {wall['id']}: {wall['name']}."
+        if what == "DEC":
+            return self._place_decoder(wall, int(words[1]), (int(words[3]), int(words[5])))
+        return "[SUCCESS]Done."  # the bezels: no report shows them
+
+    def _place_decoder(self, wall: dict, did: int, spot: tuple[int, int]) -> str:
+        if did not in self._decoders:
+            return f"[ERROR]Decoder {did:03d} does not exist."
+        cells = {s: d for s, d in wall["cells"].items() if d != did}
+        wall["cells"] = cells | {spot: did}
+        return f"[SUCCESS]Assign decoder {did:03d} to video wall {wall['id']}."
+
+    def _wall_preset(self, verb: str, wall: dict, pid: int, words: list[str]) -> str:
+        presets = wall["presets"]
+        if verb == "CREATE":
+            if pid in presets:
+                return "[ERROR]Create preset failed."
+            presets[pid] = ""
+            return f"[SUCCESS]Create preset {pid}: NULL."
+        if pid not in presets:
+            return f"[ERROR]Video wall preset {pid} does not exist."
+        if verb == "DELETE":
+            return f"[SUCCESS]Delete preset: {presets.pop(pid) or 'NULL'}."
+        if verb == "APPLY":
+            wall["cfgsel"] = pid
+            return f"[SUCCESS]Apply preset: {presets[pid] or 'NULL'}."
+        if words[:1] and words[0].upper() == "NAME":
+            presets[pid] = " ".join(words[1:])
+            return f"[SUCCESS]Rename preset {pid}: {presets[pid]}."
+        return "[SUCCESS]Done."  # which screens a class holds is not modelled
 
     def _mutate_endpoint(self, toks: list[str], upt: list[str]) -> str | None:
         kind = "enc" if upt[1] == "ENC" else "dec"

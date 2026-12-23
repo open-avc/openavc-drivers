@@ -55,3 +55,29 @@ sends on its own when a client connects.
   first `CONTROLLER> ` prompt, byte for byte the `RAW_GREETING` in
   `../chazy_control_pro_banners.py`. The driver's discovery probe, which sends
   nothing and reads this greeting, matched these same bytes in that audit.
+
+## Video walls, 2026-12-23
+
+The same controller, one encoder and one decoder enrolled and both off the
+Video LAN, no walls before or after.
+
+- `get_wall_status_two_walls.response.txt`: the reply to `GET WALL STATUS` with
+  wall 8 (3 columns, 1 row, untouched) and wall 9 (2 by 2, named, two presets,
+  the second one applied and split into two classes and one matrix screen).
+- `get_wall_status_9x9.response.txt`: the reply to `GET WALL 9 STATUS` for the
+  largest wall. Long rows wrap: 15 decoders or 5 screens to a line.
+
+What it answered on the way there:
+
+| Sent | Answered |
+|---|---|
+| `CREATE WALL HANDLE 9` | `[SUCCESS]Create video wall 9: NULL.` and a 2 by 2 wall with one preset |
+| `SET WALL 9 C 3 R 1`, on a named wall with two presets | `[SUCCESS]Create video wall 9: NULL.`; the name and the second preset are gone |
+| `SET WALL 5 C 2 R 2`, no wall 5 | `[ERROR]Create video wall failed.` |
+| `SET WALL 9 NAME X`, no wall 9 | `[ERROR]Video wall 9 does not exist.` |
+| `CREATE WALL 9 PRESET 1`, already there | `[ERROR]Create preset failed.` |
+| `APPLY WALL 9 PRESET 5`, no preset 5 | `[ERROR]Video wall 9 config 5 does not exist.` |
+| `DELETE WALL 9 PRESET 5`, no preset 5 | `[ERROR]Video wall preset 5 does not exist.` |
+| `SET WALL 9 DEC 7 H 1 V 1`, no decoder 7 | `[ERROR]Decoder 007 does not exist.` |
+| `SET DEC 1 MODE VW`, decoder off the network | `[ERROR]Decoder 001 is offline.` |
+| `GET WALL 9 STATUS`, no wall 9 | a wall report reading `No Video Wall` |

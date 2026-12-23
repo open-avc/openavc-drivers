@@ -146,6 +146,12 @@ def _io2_default() -> dict:
     return {"iovol": 12, "iodir": "Out", "iodat": 0, "relay": "Open"}
 
 
+def _wrapped(cells: list[str], per_line: int, indent: int) -> list[str]:
+    """Cells joined by spaces, a new indented line after every ``per_line``."""
+    return [" " * indent + " ".join(cells[i:i + per_line])
+            for i in range(0, len(cells), per_line)]
+
+
 def _enc_mac(eid: int) -> str:
     return "18:66:96:11:0A:27" if eid == 1 else f"18:66:96:11:0A:{eid % 256:02X}"
 
@@ -293,16 +299,12 @@ class ChazyControlProSimulator(TCPSimulator):
         }
 
     @staticmethod
-    def _make_wall(wid: int, name: str = "", columns: int = 2, rows: int = 2) -> dict:
-        # A configured 2x2 wall with one preset whose class A is sourced from
-        # encoder 001 across all four screens — the exact shape captured in the
-        # child-banner fixtures.
+    def _make_wall(wid: int, columns: int = 2, rows: int = 2) -> dict:
+        """A wall as CREATE or sizing leaves it: unnamed, one preset holding
+        every screen."""
         return {
-            "id": wid, "name": name, "columns": columns, "rows": rows,
-            "cfgsel": 1,
-            "presets": [
-                {"id": 1, "name": "Preset 1", "classes": [{"cls": "A", "source": 1}]},
-            ],
+            "id": wid, "name": "", "columns": columns, "rows": rows, "cfgsel": 1,
+            "cells": {}, "presets": {1: "Preset 1"},
         }
 
     @staticmethod
@@ -742,38 +744,33 @@ class ChazyControlProSimulator(TCPSimulator):
         return self._child_banner("Dante Preset Info", body, "No Event")
 
     def _render_wall(self, handle: int | None) -> str:
-        # Real hardware separates multiple wall blocks with one blank line
-        # (confirmed by a live two-wall query); a single wall has no separator.
-        blocks: list[list[str]] = []
-        for w in self._select(self._walls, handle):
-            name = w["name"] if w["name"] else "NULL"
-            lines = [
-                "VW  Col    Row    CfgSel  Name",
-                _line((0, f"{w['id']:02d}"), (4, f"{w['columns']:02d}"),
-                      (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"),
-                      (26, name)),
-                "    OutID",
-                "    " + " ".join(["---"] * (w["columns"] * w["rows"])),
-                "    Cfg    Name",
-            ]
-            screens = " ".join(
-                f"H{col:02d}V{row:02d}"
-                for row in range(1, w["rows"] + 1)
-                for col in range(1, w["columns"] + 1)
-            )
-            for p in w["presets"]:
-                lines.append(_line((4, f"{p['id']:02d}"), (11, p["name"])))
-                lines.append("           Class  From    Screen")
-                for c in p["classes"]:
-                    lines.append(_line((11, c["cls"]), (18, f"{c['source']:03d}"),
-                                       (26, screens)))
-            blocks.append(lines)
+        # One blank line between walls, as the live unit answers.
         body: list[str] = []
-        for i, blk in enumerate(blocks):
-            if i:
-                body.append("")
-            body += blk
+        for w in self._select(self._walls, handle):
+            body += [""] * bool(body) + self._wall_block(w)
         return self._child_banner("Video Wall Info", body, "No Video Wall")
+
+    def _wall_block(self, w: dict) -> list[str]:
+        spots = [(h, v) for v in range(1, w["rows"] + 1) for h in range(1, w["columns"] + 1)]
+        ids = [f"{w['cells'][s]:03d}" if s in w["cells"] else "---" for s in spots]
+        lines = [
+            "VW  Col    Row    CfgSel  Name",
+            _line((0, f"{w['id']:02d}"), (4, f"{w['columns']:02d}"),
+                  (11, f"{w['rows']:02d}"), (18, f"{w['cfgsel']:02d}"),
+                  (26, w["name"] or "NULL")),
+            "    OutID",
+            *_wrapped(ids, 15, 4),
+            "    Cfg    Name",
+        ]
+        screens = _wrapped([f"H{h:02d}V{v:02d}" for h, v in spots], 5, 26)
+        for pid, name in sorted(w["presets"].items()):
+            lines += [
+                _line((4, f"{pid:02d}"), (11, name or "NULL")),
+                "           Class  From    Screen",
+                _line((11, "A"), (18, "001"), (26, screens[0].strip())),
+                *screens[1:],
+            ]
+        return lines
 
     def _render_dante_preset(self, handle: int | None) -> str:
         body: list[str] = []
@@ -799,7 +796,7 @@ class ChazyControlProSimulator(TCPSimulator):
 
         # CREATE/DELETE/SET/ADD on a queryable config child type — these mutate
         # tracked state so a later GET ... STATUS reflects the change.
-        cfg = self._mutate_config_child(toks, upt)
+        cfg = self._mutate_tracked(toks, upt)
         if cfg is not None:
             return cfg
 
@@ -811,11 +808,78 @@ class ChazyControlProSimulator(TCPSimulator):
             return "[SUCCESS]OK."
         return None
 
+    def _mutate_tracked(self, toks: list[str], upt: list[str]) -> str | None:
+        return self._mutate_wall(toks, upt) or self._mutate_config_child(toks, upt)
+
+    # ── Video walls ──
+    #
+    # Replies, refusals and layout are the live unit's (FW 1.10.11): CREATE
+    # makes a 2x2 wall with one preset, and SET WALL n C c R r starts the wall
+    # over at the new size, its name and presets gone.
+
+    def _mutate_wall(self, toks: list[str], upt: list[str]) -> str | None:
+        """CREATE / DELETE / SET / APPLY WALL ...; None for anything else."""
+        if upt[1:2] != ["WALL"] or len(toks) < 4:
+            return None
+        if upt[2] == "HANDLE":
+            return self._wall_handle(upt[0], int(toks[3]))
+        n = int(toks[2])
+        if n not in self._walls:
+            return "[ERROR]Create video wall failed." if upt[3] == "C" else f"[ERROR]Video wall {n} does not exist."
+        if upt[3] == "C" and len(toks) >= 7:
+            self._walls[n] = self._make_wall(n, int(toks[4]), int(toks[6]))
+            return f"[SUCCESS]Create video wall {n}: NULL."
+        return self._set_wall(upt[0], self._walls[n], toks[3:])
+
+    def _wall_handle(self, verb: str, n: int) -> str:
+        if verb == "CREATE":
+            self._walls[n] = self._make_wall(n)
+            return f"[SUCCESS]Create video wall {n}: NULL."
+        if self._walls.pop(n, None) is None:
+            return f"[ERROR]Video wall {n} does not exist."
+        return f"[SUCCESS]Delete videowall {n}."
+
+    def _set_wall(self, verb: str, wall: dict, words: list[str]) -> str:
+        what = words[0].upper()
+        if what == "PRESET":
+            return self._wall_preset(verb, wall, int(words[1]), words[2:])
+        if what == "NAME":
+            wall["name"] = " ".join(words[1:])
+            return f"[SUCCESS]Rename video wall {wall['id']}: {wall['name']}."
+        if what == "DEC":
+            return self._place_decoder(wall, int(words[1]), (int(words[3]), int(words[5])))
+        return "[SUCCESS]Done."  # the bezels: no report shows them
+
+    def _place_decoder(self, wall: dict, did: int, spot: tuple[int, int]) -> str:
+        if did not in self._decoders:
+            return f"[ERROR]Decoder {did:03d} does not exist."
+        cells = {s: d for s, d in wall["cells"].items() if d != did}
+        wall["cells"] = cells | {spot: did}
+        return f"[SUCCESS]Assign decoder {did:03d} to video wall {wall['id']}."
+
+    def _wall_preset(self, verb: str, wall: dict, pid: int, words: list[str]) -> str:
+        presets = wall["presets"]
+        if verb == "CREATE":
+            if pid in presets:
+                return "[ERROR]Create preset failed."
+            presets[pid] = ""
+            return f"[SUCCESS]Create preset {pid}: NULL."
+        if pid not in presets:
+            return f"[ERROR]Video wall preset {pid} does not exist."
+        if verb == "DELETE":
+            return f"[SUCCESS]Delete preset: {presets.pop(pid) or 'NULL'}."
+        if verb == "APPLY":
+            wall["cfgsel"] = pid
+            return f"[SUCCESS]Apply preset: {presets[pid] or 'NULL'}."
+        if words[:1] and words[0].upper() == "NAME":
+            presets[pid] = " ".join(words[1:])
+            return f"[SUCCESS]Rename preset {pid}: {presets[pid]}."
+        return "[SUCCESS]Done."  # which screens a class holds is not modelled
+
     # Queryable config child types: type word(s) -> (store attr, factory).
     _CONFIG_CHILD_TYPES = (
         (["GROUP"], "_groups", "_make_group"),
         (["EVENT"], "_events", "_make_event"),
-        (["WALL"], "_walls", "_make_wall"),
         (["DANTE", "PRESET"], "_dante_presets", "_make_dante_preset"),
     )
 
@@ -830,7 +894,7 @@ class ChazyControlProSimulator(TCPSimulator):
 
     def _mutate_config_child(self, toks: list[str], upt: list[str]) -> str | None:
         """Handle CREATE/DELETE ... HANDLE n, SET <type> n NAME ..., and
-        ADD/DELETE GROUP n DEC d for the four queryable config child types.
+        ADD/DELETE GROUP n DEC d for the queryable config child types.
         Returns a reply string if handled, else None (caller falls back).
         """
         verb = upt[0]

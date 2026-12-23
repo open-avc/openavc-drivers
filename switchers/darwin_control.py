@@ -254,7 +254,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.10",
+        "version": "1.2.11",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -482,6 +482,8 @@ class DarwinControlDriver(BaseDriver):
         self._refresh_task: asyncio.Task | None = None
         self._cmd_lock = asyncio.Lock()
         self._poll_count = 0
+        # Walls created here that the controller has not listed yet.
+        self._unsized_walls: set[int] = set()
         super().__init__(device_id, config, state, events)
 
     # ── Connection lifecycle ──
@@ -559,6 +561,7 @@ class DarwinControlDriver(BaseDriver):
         self._echo_seen = False
         self._others_seen = False
         self._refresh_targets.clear()
+        self._unsized_walls.clear()
         if self._refresh_task is not None and not self._refresh_task.done():
             self._refresh_task.cancel()
         self._refresh_task = None
@@ -890,6 +893,8 @@ class DarwinControlDriver(BaseDriver):
         """Mirror set-only encoder encoding params into child state, since the
         device never reports them in GET ENC STATUS.
         """
+        if command == "add_dev_reset":  # it deletes the walls too
+            self._unsized_walls.clear()
         spec = _WRITETHROUGH.get(command)
         if not spec:
             return
@@ -922,6 +927,7 @@ class DarwinControlDriver(BaseDriver):
             ).get("state_variables", {}):
                 initial["name"] = params["name"]
             self.register_child(ctype, lid, initial_state=initial or None)
+            self._unsized_walls.add(lid)  # a wall is the only thing created here
         elif action == "deregister":
             lid = int(params[spec["id_param"]])
             self.deregister_child(ctype, lid)
@@ -1069,11 +1075,24 @@ class DarwinControlDriver(BaseDriver):
             # Only the wall report itself says which walls exist; any other
             # reply leaves them as they were.
             if "Video Wall Info" in resp:
-                self._reconcile_children(
-                    "video_wall", _parse_wall_status(resp), online_from_net=False
-                )
+                walls = self._with_unsized_walls(_parse_wall_status(resp))
+                self._reconcile_children("video_wall", walls, online_from_net=False)
         except Exception:
             log.debug(f"[{self.device_id}] wall enumeration failed", exc_info=True)
+
+    def _with_unsized_walls(
+        self, walls: dict[int, dict[str, Any]]
+    ) -> dict[int, dict[str, Any]]:
+        """The reported walls, plus any created here and not listed yet.
+
+        A new wall has no size, and until it is given one the controller
+        answers that it does not exist (FW 1.50.02).
+        Reading the walls back right after Create would drop the new wall
+        before it could be picked to be sized, so it stays until it is listed.
+        """
+        known = set(self.list_children("video_wall"))
+        self._unsized_walls = (self._unsized_walls & known) - walls.keys()
+        return walls | {n: {} for n in self._unsized_walls}
 
     async def _fetch_encoder_detail(
         self, ids: list[int]
@@ -1736,6 +1755,90 @@ _TELNET_PORT_WORDS = {
 }
 
 
+# Where a screen sits in a video wall.
+_WALL_SPOT = {
+    "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
+    "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
+}
+
+
+def _wall_preset_commands(enc_id, wall_id) -> dict[str, dict[str, Any]]:
+    """The video wall preset commands' labels, params and help."""
+    return {
+        "wall_preset_create": {"label": "Video Wall: Create Preset", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}}},
+        "wall_preset_delete": {"label": "Video Wall: Delete Preset", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}},
+            "confirm": "Deletes this video wall preset."},
+        "wall_preset_set_name": {"label": "Video Wall: Set Preset Name", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
+            "name": {"type": "string", "required": True}}},
+        "wall_preset_apply": {"label": "Video Wall: Apply Preset", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}}},
+        "wall_preset_class": {"label": "Video Wall: Set Preset Class Cell", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
+            "cls": {"type": "enum", "values": list("ABCDEFG"), "required": True},
+            **_WALL_SPOT}},
+        "wall_preset_class_source": {"label": "Video Wall: Set Preset Class Source", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
+            "cls": {"type": "enum", "values": list("ABCDEFG"), "required": True},
+            "encoder_id": enc_id("Source (0 = clear)")}},
+        "wall_preset_matrix": {"label": "Video Wall: Set Preset Matrix Cell", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
+            **_WALL_SPOT}},
+        "wall_preset_matrix_source": {"label": "Video Wall: Set Preset Matrix Source", "params": {
+            "wall_id": wall_id(),
+            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
+            **_WALL_SPOT,
+            "encoder_id": enc_id("Source (0 = clear)")}},
+    }
+
+
+def _wall_commands(enc_id, dec_id, wall_id) -> dict[str, dict[str, Any]]:
+    """The video wall commands' labels, params and help."""
+    return {
+        "wall_create": {"label": "Video Wall: Create", "params": {
+            "wall_id": {"type": "integer", "required": True, "min": 1, "max": WALL_MAX,
+                        "label": "Wall Handle (1-9)"}},
+            "help": "Creates a video wall with this ID. Set its size next: until then the "
+                    "controller refuses its other settings."},
+        "wall_delete": {"label": "Video Wall: Delete", "params": {"wall_id": wall_id()},
+                        "confirm": "Deletes the video wall from the controller."},
+        "wall_set_name": {"label": "Video Wall: Set Name", "params": {
+            "wall_id": wall_id(), "name": {"type": "string", "required": True, "help": "Up to 16 characters."}}},
+        "wall_set_size": {"label": "Video Wall: Set Size", "params": {
+            "wall_id": wall_id(),
+            "columns": {"type": "integer", "required": True, "min": 1, "max": 9},
+            "rows": {"type": "integer", "required": True, "min": 1, "max": 9}},
+            "help": "Sets the wall's columns and rows. The controller starts the wall "
+                    "over at the new size, so name it and set up its presets afterwards.",
+            "confirm": "Starts the video wall over at this size, clearing its name and presets."},
+        "wall_assign_dec": {"label": "Video Wall: Assign Decoder", "params": {
+            "wall_id": wall_id(), "decoder_id": dec_id(),
+            **_WALL_SPOT}},
+        **_wall_preset_commands(enc_id, wall_id),
+        "wall_width_bezel": {"label": "Video Wall: Width Bezel", "params": {
+            "wall_id": wall_id(),
+            **_WALL_SPOT,
+            "bw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Width"},
+            "iw": {"type": "integer", "required": True, "min": 100, "max": 1000,
+                   "label": "Image Width (<= base)"}}},
+        "wall_height_bezel": {"label": "Video Wall: Height Bezel", "params": {
+            "wall_id": wall_id(),
+            **_WALL_SPOT,
+            "bh": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Height"},
+            "ih": {"type": "integer", "required": True, "min": 100, "max": 1000,
+                   "label": "Image Height (<= base)"}}},
+    }
+
+
 def _build_commands() -> dict[str, dict[str, Any]]:
     """Build the DRIVER_INFO['commands'] dict (labels, params, help) the IDE
     renders. Wire formats live in _COMMAND_TEMPLATES / _LIFECYCLE_COMMANDS.
@@ -1981,72 +2084,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "exit_guest": {"label": "Exit Serial Guest", "params": {},
                        "help": "Exit interactive serial guest mode (encoder or decoder)."},
 
-        # ── Video wall ──
-        "wall_create": {"label": "Video Wall: Create", "params": {
-            "wall_id": {"type": "integer", "required": True, "min": 1, "max": WALL_MAX,
-                        "label": "Wall Handle (1-9)"}}},
-        "wall_delete": {"label": "Video Wall: Delete", "params": {"wall_id": wall_id()},
-                        "confirm": "Deletes the video wall from the controller."},
-        "wall_set_name": {"label": "Video Wall: Set Name", "params": {
-            "wall_id": wall_id(), "name": {"type": "string", "required": True}}},
-        "wall_set_size": {"label": "Video Wall: Set Size", "params": {
-            "wall_id": wall_id(),
-            "columns": {"type": "integer", "required": True, "min": 1, "max": 9},
-            "rows": {"type": "integer", "required": True, "min": 1, "max": 9}}},
-        "wall_assign_dec": {"label": "Video Wall: Assign Decoder", "params": {
-            "wall_id": wall_id(), "decoder_id": dec_id(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_preset_create": {"label": "Video Wall: Create Preset", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}}},
-        "wall_preset_delete": {"label": "Video Wall: Delete Preset", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}},
-            "confirm": "Deletes this video wall preset."},
-        "wall_preset_set_name": {"label": "Video Wall: Set Preset Name", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
-            "name": {"type": "string", "required": True}}},
-        "wall_preset_apply": {"label": "Video Wall: Apply Preset", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX}}},
-        "wall_preset_class": {"label": "Video Wall: Set Preset Class Cell", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
-            "cls": {"type": "enum", "values": list("ABCDEFG"), "required": True},
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_preset_class_source": {"label": "Video Wall: Set Preset Class Source", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
-            "cls": {"type": "enum", "values": list("ABCDEFG"), "required": True},
-            "encoder_id": enc_id("Source (0 = clear)")}},
-        "wall_preset_matrix": {"label": "Video Wall: Set Preset Matrix Cell", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"}}},
-        "wall_preset_matrix_source": {"label": "Video Wall: Set Preset Matrix Source", "params": {
-            "wall_id": wall_id(),
-            "preset": {"type": "integer", "required": True, "min": 1, "max": WALL_PRESET_MAX},
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "encoder_id": enc_id("Source (0 = clear)")}},
-        "wall_width_bezel": {"label": "Video Wall: Width Bezel", "params": {
-            "wall_id": wall_id(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "bw": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Width"},
-            "iw": {"type": "integer", "required": True, "min": 100, "max": 1000,
-                   "label": "Image Width (<= base)"}}},
-        "wall_height_bezel": {"label": "Video Wall: Height Bezel", "params": {
-            "wall_id": wall_id(),
-            "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},
-            "v": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Row"},
-            "bh": {"type": "integer", "required": True, "min": 100, "max": 1000, "label": "Base Height"},
-            "ih": {"type": "integer", "required": True, "min": 100, "max": 1000,
-                   "label": "Image Height (<= base)"}}},
+        **_wall_commands(enc_id, dec_id, wall_id),
     }
     return cmds
 

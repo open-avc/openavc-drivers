@@ -278,7 +278,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.12",
+        "version": "1.6.13",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -2874,7 +2874,11 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "wall_set_size": {"label": "Video Wall: Set Size", "params": {
             "wall_id": _wall_id(), "columns": {"type": "integer", "required": True, "min": 1, "max": 9},
             "rows": {"type": "integer", "required": True, "min": 1, "max": 9}},
-            "help": "Sets the video wall's size in columns and rows (up to 9 by 9)."},
+            # Sizing a wall that has a name and presets clears both (FW 1.10.11
+            # answers "Create video wall 9: NULL." and lists Preset 1 alone).
+            "help": "Sets the wall's columns and rows. The controller starts the wall "
+                    "over at the new size, so name it and set up its presets afterwards.",
+            "confirm": "Starts the video wall over at this size, clearing its name and presets."},
         "wall_set_dec": {"label": "Video Wall: Place Decoder", "params": {
             "wall_id": _wall_id(), "decoder_id": dec_id("Decoder (0 = remove)"),
             "h": {"type": "integer", "required": True, "min": 1, "max": 9, "label": "Column"},

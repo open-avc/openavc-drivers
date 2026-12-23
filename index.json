@@ -14836,7 +14836,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -14844,8 +14844,8 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "d320a65630d9882fe1dc00a186dc51155fb6f17f6a7ef452d95e136135747184",
-        "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
+        "switchers/chazy_control.py": "ac1dccbe6afd110ac8c9a37f9a184eb0cf7619e012acc017fa9e169124962b82",
+        "switchers/chazy_control_sim.py": "283bba4df49388a4d797368ba49d6fadf0d625f9ea8905185b3250d546fb04d5"
       },
       "ports": [
         23
@@ -14915,7 +14915,7 @@
       "name": "TurtleAV Chazy Control Pro",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.6.12",
+      "version": "1.6.13",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control Pro AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX) and decoders (RX), video walls, decoder groups, events, schedules, NAS/FTP media sources, Dante presets, and configuration presets.",
@@ -14923,8 +14923,8 @@
       "file": "switchers/chazy_control_pro.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control_pro.py": "969fcd26e0405d84c6fa63df591ba9968ca785499c975dd180b2aa630c939d60",
-        "switchers/chazy_control_pro_sim.py": "ea1456579dfa4d2e8a62733a777e02c38c612d382f583e41bea355be1e007ed5"
+        "switchers/chazy_control_pro.py": "19956e9cf0cac83ffd8013d1b3fd5c73839705e8917e6f97fd35c65284fed3c0",
+        "switchers/chazy_control_pro_sim.py": "e46ec07b2d936684628fa39a010433203b847b7204da612d99f9005e47c81e96"
       },
       "ports": [
         23
@@ -14995,7 +14995,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.10",
+      "version": "1.2.11",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -15003,8 +15003,8 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "0b9a64baac56dd642423d38497004452e79108005efd32c625e3636cadc81656",
-        "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
+        "switchers/darwin_control.py": "ee431b2e57add81cc62079b55c27587842bfab25bab24c63241ae180dd92910f",
+        "switchers/darwin_control_sim.py": "debe476e081dcd000de96921a5fccefafbe1184d89adf58e646a744588cc680d"
       },
       "ports": [
         23

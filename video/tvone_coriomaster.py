@@ -56,7 +56,7 @@ import json
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -222,6 +222,15 @@ _MEDIA_PROPS: dict[str, dict[str, Any]] = {
 }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class TvoneCoriomasterDriver(BaseDriver):
     """tvONE CORIOmaster family video wall processors (CORIOmax CLI)."""
 
@@ -230,7 +239,7 @@ class TvoneCoriomasterDriver(BaseDriver):
         "name": "tvONE CORIOmaster",
         "manufacturer": "tvONE",
         "category": "video",
-        "version": "1.0.5",
+        "version": "1.0.6",
         # 0.37.0, declared by hand (the contract check cannot see it): the
         # platform's silence check is what takes a hung controller offline,
         # since a poll now stops at the first request nothing answers; and
@@ -1115,6 +1124,7 @@ class TvoneCoriomasterDriver(BaseDriver):
         answers in order on a single connection. !Event lines never count
         as reply lines (they interleave asynchronously).
         """
+        _one_line(line)
         if timeout is None:
             timeout = REQUEST_TIMEOUT_S
         if not self.transport or not self.transport.connected:

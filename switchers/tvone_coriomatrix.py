@@ -53,7 +53,7 @@ import json
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -125,6 +125,15 @@ def _normalize_source(value: str) -> str:
     return ",".join(items)
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class TvoneCoriomatrixDriver(BaseDriver):
     """tvONE CORIOmatrix / CORIOmatrix mini (CORIOmax CLI, TCP 10001)."""
 
@@ -133,7 +142,7 @@ class TvoneCoriomatrixDriver(BaseDriver):
         "name": "tvONE CORIOmatrix",
         "manufacturer": "tvONE",
         "category": "switcher",
-        "version": "1.0.4",
+        "version": "1.0.5",
         # Set by hand (the contract check cannot see a method call): the
         # Test Login socket binds to BaseDriver.local_address(), which landed
         # in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -511,6 +520,7 @@ class TvoneCoriomatrixDriver(BaseDriver):
         reply_lines. Requests are serialized — the CLI answers in order on
         a single connection.
         """
+        _one_line(line)
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._request_lock:

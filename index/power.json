@@ -481,7 +481,7 @@
       "name": "WattBox IP-Controlled PDU",
       "manufacturer": "WattBox",
       "category": "power",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls SnapAV WattBox IP-controlled power distribution units over the WattBox Integration Protocol (Telnet, port 23). Outlets are addressable children with per-outlet state, name, and power metering. Supports on/off/toggle/reset, per-outlet naming, auto-reboot configuration, system + per-outlet power metering on the models that measure it, and UPS status reporting on units with a connected UPS.",
@@ -489,7 +489,7 @@
       "file": "power/wattbox_ip.py",
       "format": "python",
       "files": {
-        "power/wattbox_ip.py": "c5b3722fd0e30ac2ffd04d561153ff945ef4eb07dec71c8f314985e5d491d335",
+        "power/wattbox_ip.py": "8e4938d302f75d93c8fcafe6ea937e55edd8fba38e8bd7660028bee1f495b509",
         "power/wattbox_ip_sim.py": "4c72d4556263d7fa4e880cc09a31f83fe5d6673a0fb8cbb768865f4f741ae33a"
       },
       "ports": [

@@ -202,7 +202,7 @@
       "name": "LG SICP Display",
       "manufacturer": "LG",
       "category": "display",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LG commercial displays via SICP over TCP (port 9761) or RS-232. Each Set ID on an RS-232 daisy chain is a display child entity with power, input, volume, mute, screen-off, signal status, picture settings, remote and front-panel locks, and panel health. Covers webOS Signage, LED, and OLED commercial series.",
@@ -210,7 +210,7 @@
       "file": "displays/lg_sicp.py",
       "format": "python",
       "files": {
-        "displays/lg_sicp.py": "925fa0a7b36a98cdd8fa8b6414e5150deb934aebf99fdd1c17a2198bcfed25a8",
+        "displays/lg_sicp.py": "81fe2b889403bf1f3584fc38a0481ecd75911a293a6736e0af66a1359bb33c5e",
         "displays/lg_sicp_sim.py": "f922eac206f6aff6e14bee33d6bd277191db4cd023ec43f7b4bcf22935b73cf7"
       },
       "ports": [
@@ -483,7 +483,7 @@
       "name": "Panasonic Professional Display",
       "manufacturer": "Panasonic",
       "category": "display",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Panasonic TH-series professional displays (SQ / EQ / CQ / VF / SF / BQ lines) over the LAN command channel. Power, input, volume, audio / video mute, aspect, and the picture adjustment surface. Speaks both of Panasonic's LAN control protocols (auto-detected) and supports the MD5 challenge authentication, so the display works whichever way its service menu is set.",
@@ -491,7 +491,7 @@
       "file": "displays/panasonic_display.py",
       "format": "python",
       "files": {
-        "displays/panasonic_display.py": "211d633262f2a5b43b567939f6e0c6428f32f342451f82217dee4eae9dbf0615",
+        "displays/panasonic_display.py": "bebfdd6685510c6ad8072ec9acf5841ee94ec59f9bc165e674160f5adbeca51e",
         "displays/panasonic_display_sim.py": "34a023a6571d7dd1b8faa2904c1a95b33c0ae32b4bbfea8403e992127007d184"
       },
       "ports": [

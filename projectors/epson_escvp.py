@@ -82,7 +82,7 @@ import asyncio
 import dataclasses
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.transport.frame_parsers import CallableFrameParser
 from openavc.utils.logger import get_logger
 
@@ -320,6 +320,15 @@ KEY_CODES = {
 }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class EpsonEscVpDriver(BaseDriver):
     """Epson ESC/VP21 over ESC/VP.net (TCP 3629)."""
 
@@ -328,7 +337,7 @@ class EpsonEscVpDriver(BaseDriver):
         "name": "Epson Projector (ESC/VP21)",
         "manufacturer": "Epson",
         "category": "projector",
-        "version": "1.6.0",
+        "version": "1.6.1",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -834,6 +843,9 @@ class EpsonEscVpDriver(BaseDriver):
         await self.transport.send((line + "\r").encode("ascii"))
 
     async def _send_tracked(self, line: str) -> None:
+        # Checked first: a line refused after it is queued would wait there for
+        # a reply that never comes.
+        _one_line(line)
         # Queued before it is sent, so its reply always finds it.
         if len(self._pending) >= PENDING_MAX:
             del self._pending[0]

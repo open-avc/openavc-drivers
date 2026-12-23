@@ -50,7 +50,7 @@ import json
 import re
 from typing import Any, Callable
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -131,6 +131,15 @@ def _on_off(value: Any) -> str:
     return "on" if value in (True, "true", "True", "on", 1, "1") else "off"
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class WyrestormNetworkHDDriver(BaseDriver):
     """WyreStorm NetworkHD system via NHD-000-CTL / NHD-CTL-PRO (Telnet 23)."""
 
@@ -139,7 +148,7 @@ class WyrestormNetworkHDDriver(BaseDriver):
         "name": "WyreStorm NetworkHD",
         "manufacturer": "WyreStorm",
         "category": "switcher",
-        "version": "1.1.1",
+        "version": "1.1.2",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.27.0",
         "author": "OpenAVC",
@@ -1048,6 +1057,7 @@ class WyrestormNetworkHDDriver(BaseDriver):
         or a documented failure ack, None on timeout. Lines gathered while
         the request was pending are included (notifications excluded).
         """
+        _one_line(line)
         if timeout is None:
             timeout = REQUEST_TIMEOUT_S
         if not self.transport or not self.transport.connected:

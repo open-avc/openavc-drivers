@@ -46,7 +46,7 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -89,6 +89,15 @@ def _monitor_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BlackmagicVideohubDriver(BaseDriver):
     """Blackmagic Videohub Ethernet Protocol driver."""
 
@@ -97,7 +106,7 @@ class BlackmagicVideohubDriver(BaseDriver):
         "name": "Blackmagic Videohub",
         "manufacturer": "Blackmagic Design",
         "category": "switcher",
-        "version": "1.3.7",
+        "version": "1.3.8",
         "author": "OpenAVC",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
@@ -445,7 +454,7 @@ class BlackmagicVideohubDriver(BaseDriver):
             raise ConnectionError(f"[{self.device_id}] Not connected")
         body = header + "\n"
         for line in lines:
-            body += line + "\n"
+            body += _one_line(line) + "\n"
         body += "\n"
         await self.transport.send(body.encode("utf-8"))
 

@@ -116,6 +116,8 @@ jobs:
             tests/test_doc_python_examples.py \
             tests/test_discovery_on_every_release.py \
             tests/test_drivers_import_what_frozen_builds_ship.py \
+            tests/test_port_cuts_spare_the_servers_own_port.py \
+            tests/test_a_value_stays_on_its_line.py \
             tests/protocol_math -v
 
   # Each command's choices read back in the words of the reading it sets:

@@ -104,7 +104,7 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.transport.frame_parsers import DelimiterFrameParser
 from openavc.utils.logger import get_logger
 
@@ -902,6 +902,15 @@ _ACK = (None, "ack")
 _ANY = (None, "any")
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BiampTesiraTTPDriver(BaseDriver):
     """Biamp Tesira Text Protocol (TTP) driver — comprehensive coverage."""
 
@@ -910,7 +919,7 @@ class BiampTesiraTTPDriver(BaseDriver):
         "name": "Biamp Tesira TTP",
         "manufacturer": "Biamp",
         "category": "audio",
-        "version": "3.2.7",
+        "version": "3.2.8",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -1666,7 +1675,7 @@ class BiampTesiraTTPDriver(BaseDriver):
     async def _send_line(self, line: str) -> None:
         if self.transport is None or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send((line + "\n").encode("utf-8"))
+        await self.transport.send((_one_line(line) + "\n").encode("utf-8"))
 
     async def _send_get(self, line: str, state_key: str, type_hint: str) -> tuple[str, str]:
         """Queue the pending-GET entry, then send the query."""

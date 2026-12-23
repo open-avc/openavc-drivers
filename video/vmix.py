@@ -56,7 +56,7 @@ import xml.etree.ElementTree as ET
 from typing import Any, Optional
 
 from openavc.core.connection_fault import ConnectionFaultError
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.transport.frame_parsers import CallableFrameParser, FrameParser
 from openavc.utils.logger import get_logger
 
@@ -372,6 +372,15 @@ def unit_to_fader(value: float) -> float:
     return amplitude_to_fader(max(0.0, min(value, 1.0)) * 100.0)
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class VMixDriver(BaseDriver):
     """vMix video production software driver via TCP API."""
 
@@ -390,7 +399,7 @@ class VMixDriver(BaseDriver):
         "name": "vMix",
         "manufacturer": "StudioCoast",
         "category": "video",
-        "version": "2.3.8",
+        "version": "2.3.9",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
@@ -1886,7 +1895,7 @@ class VMixDriver(BaseDriver):
             func_name = str(params.get("function", "")).strip()
             if not func_name:
                 raise ValueError("raw_function needs a function name")
-            return await self._send_function(func_name, str(params.get("query", "")))
+            return await self._send_function(func_name, str(params.get("query", "")).rstrip("\r\n"))
 
         spec = self._COMMANDS.get(command)
         if spec is None:
@@ -1973,7 +1982,7 @@ class VMixDriver(BaseDriver):
         cmd = f"FUNCTION {function}"
         if query:
             cmd += f" {query}"
-        cmd += "\r\n"
+        cmd = _one_line(cmd) + "\r\n"
 
         async with self._cmd_lock:
             # A previous command that timed out may have had its reply arrive

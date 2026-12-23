@@ -87,7 +87,7 @@ import time
 from typing import Any
 
 from openavc.core.connection_fault import CHILD_NOT_RESPONDING
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 try:
@@ -258,6 +258,15 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
         "io2_level": {"type": "integer", "label": "IO2 Level", "cloud_priority": "low"},
         "io2_relay": {"type": "string", "label": "Relay 2", "cloud_priority": "low"},
     }
+
+
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
 
 
 class ChazyControlDriver(BaseDriver):
@@ -808,7 +817,7 @@ class ChazyControlDriver(BaseDriver):
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._cmd_lock:
-            payload = wire.encode("ascii", errors="replace")
+            payload = _one_line(wire).encode("ascii", errors="replace")
             echo = payload.decode("ascii")
             fut = self._new_future()
             self._pending = (echo, fut)

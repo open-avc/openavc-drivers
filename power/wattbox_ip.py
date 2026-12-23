@@ -43,7 +43,7 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
 try:
@@ -132,6 +132,15 @@ CHILD_ENTITY_TYPES = {
 }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class WattBoxIPDriver(BaseDriver):
     """SnapAV WattBox IP-Controlled PDU driver."""
 
@@ -140,7 +149,7 @@ class WattBoxIPDriver(BaseDriver):
         "name": "WattBox IP-Controlled PDU",
         "manufacturer": "WattBox",
         "category": "power",
-        "version": "1.4.2",
+        "version": "1.4.3",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
@@ -734,7 +743,7 @@ class WattBoxIPDriver(BaseDriver):
     async def _send(self, line: str) -> None:
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send((line + "\n").encode("utf-8"))
+        await self.transport.send((_one_line(line) + "\n").encode("utf-8"))
 
     async def send_command(
         self, command: str, params: dict[str, Any] | None = None

@@ -72,7 +72,7 @@ from openavc.core.connection_fault import (
     CHILD_NOT_RESPONDING,
     CHILD_SERVICE_FAULT,
 )
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -177,6 +177,15 @@ def _tie_value(cell: str) -> int:
         return 0
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class ExtronNavDriver(BaseDriver):
     """Extron NAV Pro AV-over-IP, via the NAVigator System Manager."""
 
@@ -185,7 +194,7 @@ class ExtronNavDriver(BaseDriver):
         "name": "Extron NAV Pro AV-over-IP (NAVigator)",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.1.5",
+        "version": "1.1.6",
         "author": "OpenAVC",
         # Computed by `python -m openavc.drivers.check` from restarts_device_for
         # (0.34.0). BaseDriver.child_fault() -- which this driver calls on every
@@ -1654,7 +1663,7 @@ class ExtronNavDriver(BaseDriver):
     async def set_device_setting(self, setting: str, value: Any) -> bool:
         if setting != "device_name":
             return await super().set_device_setting(setting, value)
-        name = str(value).strip()
+        name = _one_line(str(value).strip())
         m = await self._request(f"{ESC}{name}CN{CR}",
                                 re.compile(r"^Ipn\s+(\S.*)$"))
         self.set_state("device_name", m.group(1).strip())
@@ -1863,7 +1872,7 @@ class ExtronNavDriver(BaseDriver):
         ambiguous (an input and an output may share a number), so it is refused
         here rather than sent and mis-tied.
         """
-        raw = str(params[key]).strip()
+        raw = _one_line(str(params[key]).strip())
         if re.match(r"^\d{1,4}[ioIO]$", raw):
             return raw.lower()
         if re.match(r"^\d+$", raw):
@@ -1876,10 +1885,11 @@ class ExtronNavDriver(BaseDriver):
         """Encapsulation passthrough: run one endpoint's own SIS command."""
         if not endpoint:
             raise ValueError("An endpoint is required.")
-        body = command.replace("<ESC>", ESC).replace("<CR>", CR)
+        # A second command is written with <CR>, never with a line break.
+        body = _one_line(command.rstrip("\r\n")).replace("<ESC>", ESC).replace("<CR>", CR)
         if not body.endswith(CR):
             body += CR
-        wire = "{" + endpoint + ":" + body + "}" + CR
+        wire = "{" + _one_line(endpoint) + ":" + body + "}" + CR
         m = await self._request(wire, _ENCAP_RE, allow_error=True)
         if m is None:
             raise ValueError(

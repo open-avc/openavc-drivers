@@ -64,7 +64,7 @@ from openavc.core.connection_fault import (
     CHILD_NOT_FITTED,
     CHILD_NOT_RESPONDING,
 )
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -197,6 +197,15 @@ def slot_id(channel: int, slot: int) -> str:
     return f"{channel}-{slot}"
 
 
+def _one_line(message: str) -> str:
+    """The message as it goes out. A line break in a value is refused: no
+    name holds one, and a raw command is one message.
+    """
+    if "\r" in message or "\n" in message:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return message
+
+
 class ShureAxientDigitalDriver(BaseDriver):
     """Shure Axient Digital AD4D / AD4Q receiver driver."""
 
@@ -205,7 +214,7 @@ class ShureAxientDigitalDriver(BaseDriver):
         "name": "Shure Axient Digital Receivers",
         "manufacturer": "Shure",
         "category": "audio",
-        "version": "1.1.4",
+        "version": "1.1.5",
         "min_platform_version": "0.37.0",
         "author": "OpenAVC",
         "description": (
@@ -1193,7 +1202,7 @@ class ShureAxientDigitalDriver(BaseDriver):
     async def _send(self, message: str) -> None:
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send(message.encode("ascii"))
+        await self.transport.send(_one_line(message).encode("ascii"))
 
     async def _liveness_probe(self) -> None:
         """Send `< GET MODEL >` and await its REP. A channel push or a meter

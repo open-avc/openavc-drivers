@@ -1753,6 +1753,15 @@ COMMANDS: dict[str, dict[str, Any]] = {
 }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BoseControlSpaceDriver(BaseDriver):
     """Bose Professional ControlSpace — Serial Control Protocol over TCP 10055 or RS-232."""
 
@@ -1761,7 +1770,7 @@ class BoseControlSpaceDriver(BaseDriver):
         "name": "Bose Professional ControlSpace (ESP / EX / CSP)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.9",
+        "version": "1.0.10",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
@@ -2161,7 +2170,7 @@ class BoseControlSpaceDriver(BaseDriver):
         device's inter_command_delay."""
         if not self.transport:
             raise ConnectionError("Not connected")
-        await self.transport.send((text + "\r").encode("ascii", errors="replace"))
+        await self.transport.send((_one_line(text) + "\r").encode("ascii", errors="replace"))
 
     def _wait_for(self, pred: Callable[[bytes], bool]) -> asyncio.Future[bytes]:
         fut: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()

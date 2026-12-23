@@ -467,6 +467,15 @@ def read_labels(config: dict[str, Any], kind: str) -> tuple[dict[int, str], list
     return labels, problems
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BosePowerShareDriver(BaseDriver):
     """Bose Professional PowerShare PS404D / PS604D over TCP 10055."""
 
@@ -475,7 +484,7 @@ class BosePowerShareDriver(BaseDriver):
         "name": "Bose Professional PowerShare (PS404D / PS604D)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -1770,7 +1779,7 @@ class BosePowerShareDriver(BaseDriver):
     async def _send_line(self, text: str) -> None:
         if not self.transport:
             raise ConnectionError("Not connected")
-        await self.transport.send((text + "\r").encode("ascii", errors="replace"))
+        await self.transport.send((_one_line(text) + "\r").encode("ascii", errors="replace"))
 
     def _wait_for(self, pred: Callable[[bytes], bool]) -> asyncio.Future[bytes]:
         fut: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()

@@ -62,7 +62,7 @@ import re
 import time
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -144,6 +144,15 @@ def _output_state_vars() -> dict[str, dict[str, Any]]:
 OUTPUT_LABELS = {0: "HDBaseT", 1: "HDMI"}
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class AtlonaOmeMsDriver(BaseDriver):
     """Atlona AT-OME-MS series matrix presentation switcher."""
 
@@ -152,7 +161,7 @@ class AtlonaOmeMsDriver(BaseDriver):
         "name": "Atlona AT-OME-MS52 Series Matrix Switcher",
         "manufacturer": "Atlona",
         "category": "switcher",
-        "version": "1.4.5",
+        "version": "1.4.6",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # confirm on factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
@@ -667,7 +676,7 @@ class AtlonaOmeMsDriver(BaseDriver):
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._send_lock:
             await self._pace()
-            await self.transport.send((line + "\r").encode("utf-8"))
+            await self.transport.send((_one_line(line) + "\r").encode("utf-8"))
             self._last_send = time.monotonic()
 
     async def _pace(self) -> None:

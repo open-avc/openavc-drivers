@@ -433,7 +433,7 @@
       "name": "Atlona AT-OME-MS52 Series Matrix Switcher",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.4.5",
+      "version": "1.4.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Atlona AT-OME-MS family of 4K/UHD matrix presentation switchers (MS52 / MS52W / MS52W-EU) over Telnet on TCP port 23. Routes any of five inputs (USB-C / DisplayPort / HDMI / HDMI / BYOD) to two outputs (HDBaseT and HDMI), with audio volume / mute (HDMI and analog independently), CEC display control, USB host switching, and per-input signal detection. Use this driver for the Display:Matrix:Set protocol family. MS42, MS42-HDBT and PS62 use different commands and have separate drivers.",
@@ -441,7 +441,7 @@
       "file": "switchers/atlona_ome_ms.py",
       "format": "python",
       "files": {
-        "switchers/atlona_ome_ms.py": "c77994ec2fcbaa28a12cbbb041eca463032381dff6a0db2ac0bf97c3c56c5cca",
+        "switchers/atlona_ome_ms.py": "a936fa24685154f0aaf614a8821918185b63983d3062fa2c87d380b34354ca7f",
         "switchers/atlona_ome_ms_sim.py": "ad921ca5c67cd631ae091ba1305a036578fbcdd992d3c33f0b528c20d0a9321d"
       },
       "ports": [
@@ -742,7 +742,7 @@
       "name": "AVPro Edge MXNet 10G",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet 10G AV-over-IP system through its 10G Control Box. Encoders and decoders appear as child entities with per-plane routing (video, audio, analog audio, USB, IR, RS-232), EDID, CEC/IR/RS-232 passthrough, and video wall, multiview and matrix recall.",
@@ -750,7 +750,7 @@
       "file": "switchers/avproedge_mxnet_10g.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_10g.py": "5f8fb9142042d8881ca2c1d656c18f102dac7937b74d3f33beae017947d1eb57",
+        "switchers/avproedge_mxnet_10g.py": "66bdee17e365e1f2339d5ff9a01315dcdba1a7809a637039f91c78cbea939418",
         "switchers/avproedge_mxnet_10g_sim.py": "a99202fe136f11a46edfb63ccb4c6096a003f1fee62c752e62b699e5bf3e1f51"
       },
       "ports": [
@@ -812,7 +812,7 @@
       "name": "AVPro Edge MXNet 1G",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet 1G AV-over-IP system through its MXNet Control Box (CBOX). Encoders and decoders appear as child entities with per-stream routing, EDID, scaling, CEC/IR/RS-232 passthrough, and video wall, scene, KVM and matrix preset recall.",
@@ -820,7 +820,7 @@
       "file": "switchers/avproedge_mxnet_1g.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_1g.py": "012b4933b5e94c88e89754ac72a0e4c630e044a9e74fcb3262867c18aaf01362",
+        "switchers/avproedge_mxnet_1g.py": "d6dc514e2d670730fc8e191042b14b2759a683559b5953832ec6a5ba61db63a6",
         "switchers/avproedge_mxnet_1g_sim.py": "6c7c161fb05b60f512bf6bfa4ccd6f5fd0582e3bde2fce6964a8abd02ffed6a0"
       },
       "ports": [
@@ -892,7 +892,7 @@
       "name": "AVPro Edge MXNet USP",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet USP AV-over-IP system through its control box. Encoders and decoders appear as child entities with per-plane routing (video, audio, USB, IR, RS-232), live encoder previews, EDID, CEC/IR/RS-232 passthrough, Dante and AVPro Flow settings, and video wall, multiview, matrix and playlist recall.",
@@ -900,7 +900,7 @@
       "file": "switchers/avproedge_mxnet_usp.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_usp.py": "3810eed81ae15db3e0e0963f26be73a660a0d3b539af1550fbc16a0f2dd1af11",
+        "switchers/avproedge_mxnet_usp.py": "e4c3f19b19405d898277963b3f62f1ec51887c63183c7cff10838cc52d19d7c6",
         "switchers/avproedge_mxnet_usp_sim.py": "bb59043e06c44f421bab7321f66c3da1cc2c251eef609e7b28ecc81dea8745ff"
       },
       "ports": [
@@ -1016,7 +1016,7 @@
       "name": "Blackmagic Videohub",
       "manufacturer": "Blackmagic Design",
       "category": "switcher",
-      "version": "1.3.7",
+      "version": "1.3.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Blackmagic Design Videohub routers over the Videohub Ethernet Protocol (TCP 9990). Video and monitoring outputs, inputs, routing, output locks, and labels are modeled as child entities sized to the connected frame \u2014 from a 12\u00d712 Smart Videohub to a 288\u00d7288 Universal Videohub.",
@@ -1024,7 +1024,7 @@
       "file": "switchers/blackmagic_videohub.py",
       "format": "python",
       "files": {
-        "switchers/blackmagic_videohub.py": "6ea29b9c9c3c465e8fc478e6c261c831dabe478e99ba8c6ca4bb4a08ae56103a",
+        "switchers/blackmagic_videohub.py": "6d3b2b90e27cce674d520ea536a4664521d2f00f25ff94c6df3d82610eb15ad8",
         "switchers/blackmagic_videohub_sim.py": "d0caa03dd64e36d5b1e02475bc96d21dd6156cdca0c52a48931596a3723b37cd"
       },
       "ports": [
@@ -1487,7 +1487,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -1495,7 +1495,7 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "1b7515dc7de8e1e80f2ab95be1e807fc38b49b696dd4c03eccf1cdf5fdee5b64",
+        "switchers/extron_nav.py": "880ef246aeed0a96e8a7794b2344d694c5389fb5c9e9a77b23c8cef137d13394",
         "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
       },
       "ports": [
@@ -2110,7 +2110,7 @@
       "name": "Lightware MMX2-4x1-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x1-H20 HDMI switcher and its analog audio output. Provides 1 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2118,7 +2118,7 @@
       "file": "switchers/lightware_mmx2_4x1_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x1_h20.py": "958662ead54ef281f304d896cb109e4c99930c42bd224e3f46f60369a25606fb",
+        "switchers/lightware_mmx2_4x1_h20.py": "1497a3ac3fa771d0e07140f13d3b99173e8618b41e89951780cd7988e97f084d",
         "switchers/lightware_mmx2_4x1_h20_sim.py": "36b3da3a535180bc8562f015c540036136497c00862dd78d78216ce333b96756"
       },
       "ports": [
@@ -2170,7 +2170,7 @@
       "name": "Lightware MMX2-4x3-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x3-H20 HDMI switcher and its analog audio output. Provides 2 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2178,7 +2178,7 @@
       "file": "switchers/lightware_mmx2_4x3_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x3_h20.py": "a0f447c5019f346506b34deeda3538d5f8be4df67a99a5c6ed94076367153c85",
+        "switchers/lightware_mmx2_4x3_h20.py": "bfb0ee68eeba3ad1c8dcf39ae546a578ccd334f769c54f36a1ce7b43f814a2ec",
         "switchers/lightware_mmx2_4x3_h20_sim.py": "488362c61eab029fdc89579b0dc0cfb3f029924e1d3be6b53c1acb79a1c3513a"
       },
       "ports": [
@@ -2230,7 +2230,7 @@
       "name": "Lightware Taurus UCX-4x3-HC40",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes USB-C and HDMI sources to three displays, selects the computer using the room USB peripherals, and controls analog audio. Two RS-232 connectors provide two-way serial control with automatic line setup.",
@@ -2238,7 +2238,7 @@
       "file": "switchers/lightware_ucx_4x3_hc40.py",
       "format": "python",
       "files": {
-        "switchers/lightware_ucx_4x3_hc40.py": "98fd035ab0d973fbf7fac4509b38172a2f7ddf5b6abf29f18870ec214f188e79",
+        "switchers/lightware_ucx_4x3_hc40.py": "dafb244657151b544e2b5c995a845aacf39cdfaaf631e722b4217459df15c460",
         "switchers/lightware_ucx_4x3_hc40_sim.py": "5d84ca13839c994d461e8c5489babf5ae08fb8db71f727d6a9ad30d0584aa9dc"
       },
       "ports": [
@@ -2418,7 +2418,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "16e591dd82d9918ba0d867430e5831c7b054c5d0dc517b717cae0b4066664784",
+        "switchers/chazy_control.py": "d29a72858a1e270e7c152d09e64fc35c0f9de2c5e1aca60b413156e4657dae55",
         "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
       },
       "ports": [
@@ -2577,7 +2577,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "5df36eab0b25ecb65d6b11943e8c44f348e45740efaa5cf4fbcf655dc89f8e38",
+        "switchers/darwin_control.py": "884ad1de31231e18805154386474a41aecdb3a48db937bda836f5065b2e44d35",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
       "ports": [
@@ -2649,7 +2649,7 @@
       "name": "tvONE CORIOmatrix",
       "manufacturer": "tvONE",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmatrix and CORIOmatrix mini modular matrix routers over the CORIOmax command-line API (TCP 10001). The installed input/output cards are discovered from the frame, so every port appears as a child entity with its routing, signal status, and cut-to-black state. Includes routing preset recall and save with a live preset picker.",
@@ -2657,7 +2657,7 @@
       "file": "switchers/tvone_coriomatrix.py",
       "format": "python",
       "files": {
-        "switchers/tvone_coriomatrix.py": "af150ce2d73525e14d4f6c63ab6d6c0791065895fb3679c26a8595af319f8a6b",
+        "switchers/tvone_coriomatrix.py": "14587c05f575ed24851416bbe254dfba379ff009e23d3452783628281cf92d93",
         "switchers/tvone_coriomatrix_sim.py": "5c8d8bfd4e663da9806e49c2bb9ee136bc9cec16b9373002e956eb2db0593a07"
       },
       "ports": [
@@ -2892,7 +2892,7 @@
       "name": "WyreStorm NetworkHD",
       "manufacturer": "WyreStorm",
       "category": "switcher",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a WyreStorm NetworkHD AV-over-IP system through its NHD-000-CTL or NHD-CTL-PRO controller. Every encoder (TX) and decoder (RX) the controller knows about appears as a child entity with live online, routing, and signal state. Covers matrix switching with per-stream breakaway (video, audio, USB, IR, RS-232), video wall scenes and windows, multiview layouts, display power proxy commands, and CEC / IR / RS-232 command injection to connected devices.",
@@ -2900,7 +2900,7 @@
       "file": "switchers/wyrestorm_networkhd.py",
       "format": "python",
       "files": {
-        "switchers/wyrestorm_networkhd.py": "89778a0bee93b03b56f55b31f2e452e50aa14a88bf0627de904f0ba19fbce287",
+        "switchers/wyrestorm_networkhd.py": "679054dfb7d21ef6ab5434a720a16f2fd17fb5a76b313573518604ee17f520be",
         "switchers/wyrestorm_networkhd_sim.py": "991576f3550cda042412c69679a8a33381520127a88280cc81a6973d62a557c4"
       },
       "ports": [
@@ -3022,7 +3022,7 @@
       "name": "ZeeVee ZyPer Management Platform",
       "manufacturer": "ZeeVee",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a ZeeVee ZyPer AV-over-IP system (ZyPer4K, ZyPer4K-XS / XSE / XR, ZyPerUHD60 and the Kramer KDS-17) through its ZyPer Management Platform. Every encoder, decoder and video wall the platform manages appears as a child with live state: routing with separate video, HDMI audio and analog audio, video walls, zones, multiviews, presets, channel up and down, and RS-232, IR and CEC sent to the equipment at each end.",
@@ -3030,7 +3030,7 @@
       "file": "switchers/zeevee_zmp.py",
       "format": "python",
       "files": {
-        "switchers/zeevee_zmp.py": "d901be8520ee7fbf159fba1096c20266a5f4abe594c7f78adc4c8eac29fc6157",
+        "switchers/zeevee_zmp.py": "8f141f7b1a53391a1e20eaa5880e79f47d96df61e6d83eb4215fdc163f835175",
         "switchers/zeevee_zmp_sim.py": "161d2224289e39d42e0b4a9da1ba906a7498ba08be9341f2cfee662f9090c120"
       },
       "ports": [

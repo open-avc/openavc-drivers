@@ -62,7 +62,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
 try:
@@ -329,6 +329,15 @@ class _Session:
         return tokens, (replies if self.negotiating else b"")
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class ZeeveeZmpDriver(BaseDriver):
     """ZeeVee ZyPer AV-over-IP system via the ZyPer Management Platform (Telnet 23)."""
 
@@ -337,7 +346,7 @@ class ZeeveeZmpDriver(BaseDriver):
         "name": "ZeeVee ZyPer Management Platform",
         "manufacturer": "ZeeVee",
         "category": "switcher",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -1067,6 +1076,7 @@ class ZeeveeZmpDriver(BaseDriver):
 
     async def _request(self, command: str, timeout: float = REQUEST_TIMEOUT_S) -> _Reply:
         """Send one API command and wait for its Success or Error and the prompt."""
+        _one_line(command)
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._request_lock:

@@ -65,7 +65,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 try:
@@ -244,6 +244,15 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
         "gateway": {"type": "string", "label": "Gateway", "cloud_priority": "low"},
         "subnet_mask": {"type": "string", "label": "Subnet Mask", "cloud_priority": "low"},
     }
+
+
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
 
 
 class DarwinControlDriver(BaseDriver):
@@ -782,7 +791,7 @@ class DarwinControlDriver(BaseDriver):
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
         async with self._cmd_lock:
-            payload = wire.encode("ascii", errors="replace")
+            payload = _one_line(wire).encode("ascii", errors="replace")
             echo = payload.decode("ascii")
             fut = self._new_future()
             self._pending = (echo, fut)

@@ -16,7 +16,7 @@ import asyncio
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 
 try:
     from openavc.drivers.base import CommandRefusedError
@@ -125,7 +125,7 @@ AUDIO_FIELDS = {
 
 
 def _escape(value: Any) -> str:
-    return "".join("\\" + c if c in "\\{}#%()\r\n\t" else c for c in str(value))
+    return "".join("\\" + c if c in "\\{}#%()\t" else c for c in str(value))
 
 
 def _unescape(value: str) -> str:
@@ -142,6 +142,15 @@ def _value(value: str, kind: str) -> Any:
     return {"float": float, "int": int, "str": _unescape}[kind](value)
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class LightwareMMX2Driver(BaseDriver):
     DRIVER_INFO = {
         "manufacturer": "Lightware",
@@ -151,7 +160,7 @@ class LightwareMMX2Driver(BaseDriver):
         "protocols": ["lightware_lw3"],
         "id": "lightware_mmx2_4x1_h20",
         "name": "Lightware MMX2-4x1-H20",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "min_platform_version": "0.36.0",
         "source_url": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/MMX2_series_UserManual.pdf",
         "verified": False,
@@ -1052,6 +1061,7 @@ class LightwareMMX2Driver(BaseDriver):
         self._response_lines = []
 
     async def _request(self, command: str) -> list[str]:
+        _one_line(command)
         async with self._request_lock:
             if self.transport is None:
                 raise ConnectionError("The MMX2 is not connected.")

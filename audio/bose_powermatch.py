@@ -665,6 +665,15 @@ def parse_parameter_sets_config(rows: Any) -> tuple[dict[int, str], list[str]]:
     return names, problems
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BosePowerMatchDriver(BaseDriver):
     """Bose Professional PowerMatch PM8500N / PM8250N / PM4500N / PM4250N
     over TCP 10055."""
@@ -674,7 +683,7 @@ class BosePowerMatchDriver(BaseDriver):
         "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -2381,7 +2390,7 @@ class BosePowerMatchDriver(BaseDriver):
     async def _send_line(self, text: str) -> None:
         if not self.transport:
             raise ConnectionError("Not connected")
-        await self.transport.send((text + "\r").encode("ascii", errors="replace"))
+        await self.transport.send((_one_line(text) + "\r").encode("ascii", errors="replace"))
 
     def _wait_for(self, pred: Callable[[bytes], bool]) -> asyncio.Future[bytes]:
         fut: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()

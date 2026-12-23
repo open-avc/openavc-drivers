@@ -61,7 +61,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -298,6 +298,15 @@ def _int(word: str) -> int | None:
         return None
 
 
+def _one_line(message: str) -> str:
+    """The message as it goes out. A line break in a value is refused: no
+    name holds one, and a raw command is one message.
+    """
+    if "\r" in message or "\n" in message:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return message
+
+
 class ShureNetworkDriver(BaseDriver):
     """Shure networked audio (MXA / ANI / P300 / SCM820) driver."""
 
@@ -306,7 +315,7 @@ class ShureNetworkDriver(BaseDriver):
         "name": "Shure Networked Devices",
         "manufacturer": "Shure",
         "category": "audio",
-        "version": "2.2.3",
+        "version": "2.2.4",
         # learned_from on Channel Count and Model landed in 0.37.0.
         "min_platform_version": "0.37.0",
         "author": "OpenAVC",
@@ -1681,7 +1690,7 @@ class ShureNetworkDriver(BaseDriver):
     async def _send(self, message: str) -> None:
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send(message.encode("ascii"))
+        await self.transport.send(_one_line(message).encode("ascii"))
 
     async def _liveness_probe(self) -> None:
         """Send `< GET DEVICE_ID >` and await its REP (correlated by param).

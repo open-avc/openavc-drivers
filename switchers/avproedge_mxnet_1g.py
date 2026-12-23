@@ -68,7 +68,7 @@ import time
 from typing import Any
 
 from openavc.core.connection_fault import CHILD_NOT_RESPONDING
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.transport.frame_parsers import CallableFrameParser
 from openavc.utils.logger import get_logger
 
@@ -291,6 +291,15 @@ def _presence(entries: dict[str, dict[str, Any]]) -> dict[str, bool]:
     }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class AVProEdgeMXNet1GDriver(BaseDriver):
     """AVPro Edge MXNet 1G ecosystem, via the AC-MXNET-CBOX control box."""
 
@@ -299,7 +308,7 @@ class AVProEdgeMXNet1GDriver(BaseDriver):
         "name": "AVPro Edge MXNet 1G",
         "manufacturer": "AVPro Edge",
         "category": "switcher",
-        "version": "1.4.6",
+        "version": "1.4.7",
         # Gated on the platform surface this driver actually calls, which is
         # the newest thing it needs -- currently BaseDriver.local_address(),
         # which the Test Connection socket binds to (0.37.0), after
@@ -1659,6 +1668,7 @@ class AVProEdgeMXNet1GDriver(BaseDriver):
 
         Returns the parsed object, or None on timeout.
         """
+        _one_line(line)
         if timeout is None:
             timeout = REQUEST_TIMEOUT_S
         if not self.transport or not self.transport.connected:

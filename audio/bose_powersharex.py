@@ -586,6 +586,15 @@ def parse_parameter_sets_config(rows: Any) -> tuple[dict[int, str], list[str]]:
     return names, problems
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class BosePowerShareXDriver(BaseDriver):
     """Bose Professional PowerShareX PSX1204D / PSX2404D / PSX4804D through
     the PSXProxy port ControlSpace Designer gives each amplifier."""
@@ -595,7 +604,7 @@ class BosePowerShareXDriver(BaseDriver):
         "name": "Bose Professional PowerShareX (PSX1204D / PSX2404D / PSX4804D)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -2169,7 +2178,7 @@ class BosePowerShareXDriver(BaseDriver):
     async def _send_line(self, text: str) -> None:
         if not self.transport:
             raise ConnectionError("Not connected")
-        await self.transport.send((text + "\r").encode("ascii", errors="replace"))
+        await self.transport.send((_one_line(text) + "\r").encode("ascii", errors="replace"))
 
     def _wait_for(self, pred: Callable[[bytes], bool]) -> asyncio.Future[bytes]:
         fut: asyncio.Future[bytes] = asyncio.get_running_loop().create_future()

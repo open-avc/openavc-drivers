@@ -18,7 +18,7 @@ import math
 import shlex
 from dataclasses import dataclass
 
-from openavc.drivers.base import BaseDriver, CommandRefusedError, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, CommandRefusedError, ConnectionFaultError
 
 
 class DeviceRefused(CommandRefusedError):
@@ -138,12 +138,21 @@ SONG_COMMANDS = {'set_song_type':('AudioPlayerSetType','type'),
 OPTIONAL_ERRORS = {'UnknownAddress','UnknownCommand','UnknownEventID','InvalidArgument'}
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class YamahaDMEDriver(BaseDriver):
     DRIVER_INFO = {'id': 'yamaha_dme',
      'name': 'Yamaha DME7/DME5/DME3',
      'manufacturer': 'Yamaha',
      'category': 'audio',
-     'version': '1.0.1',
+     'version': '1.0.2',
      'author': 'OpenAVC',
      'description': 'Controls Yamaha DME installation processors, importing their Remote Control Setup '
                     'List with live feedback, snapshots, optional metering, audio playback, and public '
@@ -575,6 +584,7 @@ class YamahaDMEDriver(BaseDriver):
         self._reading = False
 
     async def _request(self, line):
+        _one_line(line)
         async with self._request_lock:
             if not self.transport or not self.transport.connected:
                 raise ConnectionError('The processor is disconnected.')

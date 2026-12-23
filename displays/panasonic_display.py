@@ -93,7 +93,7 @@ import hashlib
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -174,6 +174,15 @@ _CONNECT_TIMEOUT = 5.0
 _REPLY_TIMEOUT = 5.0
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class _AuthRejected(Exception):
     """The display refused the credential: it answered the session hash
     with its password-mismatch reply (``reply``: ``PDPCONTROL ERRA`` on
@@ -217,6 +226,7 @@ class _Session:
         self.prefix = prefix
 
     def frame(self, body: str) -> bytes:
+        _one_line(body)
         if self.protocol == 1:
             return f"{self.prefix}{_STX}{body}{_ETX}\r".encode("ascii")
         return f"{self.prefix}00{body}\r".encode("ascii")
@@ -250,7 +260,7 @@ class PanasonicDisplayDriver(BaseDriver):
         "name": "Panasonic Professional Display",
         "manufacturer": "Panasonic",
         "category": "display",
-        "version": "1.0.6",
+        "version": "1.0.7",
         # Set by hand (the contract check cannot see a method call): every
         # control connection binds to BaseDriver.local_address(), which landed
         # in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).

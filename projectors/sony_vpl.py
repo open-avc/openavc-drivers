@@ -52,7 +52,7 @@ import asyncio
 import hashlib
 from typing import Any
 
-from openavc.drivers.base import BaseDriver
+from openavc.drivers.base import BaseDriver, CommandParamError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -155,6 +155,15 @@ KEY_CODES = [
 ]
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class SonyVPLDriver(BaseDriver):
     """Sony VPL professional projector driver (ADCP protocol)."""
 
@@ -163,7 +172,7 @@ class SonyVPLDriver(BaseDriver):
         "name": "Sony VPL Projector (ADCP)",
         "manufacturer": "Sony",
         "category": "projector",
-        "version": "1.4.5",
+        "version": "1.4.6",
         # Set by hand (the contract check cannot see a method call): the
         # Test ADCP socket binds to BaseDriver.local_address(), which landed
         # in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -663,7 +672,9 @@ class SonyVPLDriver(BaseDriver):
         # every line is queued before it is sent and each response pops the
         # head: a query's value lands on that query, and a setter's ok or
         # error is consumed by the setter instead of shifting every later
-        # value onto the wrong query.
+        # value onto the wrong query. A line refused for its line break is
+        # refused before it is queued, for the same reason.
+        _one_line(line)
         self._pending.append(query)
         await self._send_line(line)
 

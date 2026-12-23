@@ -70,7 +70,7 @@ import hashlib
 import re
 from typing import Any
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -129,6 +129,15 @@ CODE_TO_INPUT = {v: k for k, v in INPUT_TO_CODE.items()}
 POWER_QPW_MAP = {"000": "off", "001": "on"}
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class PanasonicPTDriver(BaseDriver):
     """Panasonic PT-MZ / PT-RZ projector driver (NTCONTROL / Protocol 2)."""
 
@@ -137,7 +146,7 @@ class PanasonicPTDriver(BaseDriver):
         "name": "Panasonic PT-MZ / PT-RZ Projector",
         "manufacturer": "Panasonic",
         "category": "projector",
-        "version": "1.4.7",
+        "version": "1.4.8",
         # Set by hand (the contract check cannot see a method call): the
         # Test NTCONTROL socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -688,7 +697,7 @@ class PanasonicPTDriver(BaseDriver):
             raise ConnectionFaultError(_REFUSED_MESSAGE, code="auth_failed")
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        line = f"{self._auth_prefix}00{body}\r".encode("ascii")
+        line = f"{self._auth_prefix}00{_one_line(body)}\r".encode("ascii")
         self._pending.append(name)
         await self.transport.send(line)
 

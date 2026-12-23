@@ -1417,7 +1417,7 @@
       "name": "Atlona AT-OME-MS52 Series Matrix Switcher",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.4.5",
+      "version": "1.4.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Atlona AT-OME-MS family of 4K/UHD matrix presentation switchers (MS52 / MS52W / MS52W-EU) over Telnet on TCP port 23. Routes any of five inputs (USB-C / DisplayPort / HDMI / HDMI / BYOD) to two outputs (HDBaseT and HDMI), with audio volume / mute (HDMI and analog independently), CEC display control, USB host switching, and per-input signal detection. Use this driver for the Display:Matrix:Set protocol family. MS42, MS42-HDBT and PS62 use different commands and have separate drivers.",
@@ -1425,7 +1425,7 @@
       "file": "switchers/atlona_ome_ms.py",
       "format": "python",
       "files": {
-        "switchers/atlona_ome_ms.py": "c77994ec2fcbaa28a12cbbb041eca463032381dff6a0db2ac0bf97c3c56c5cca",
+        "switchers/atlona_ome_ms.py": "a936fa24685154f0aaf614a8821918185b63983d3062fa2c87d380b34354ca7f",
         "switchers/atlona_ome_ms_sim.py": "ad921ca5c67cd631ae091ba1305a036578fbcdd992d3c33f0b528c20d0a9321d"
       },
       "ports": [
@@ -2296,7 +2296,7 @@
       "name": "AVPro Edge MXNet 10G",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet 10G AV-over-IP system through its 10G Control Box. Encoders and decoders appear as child entities with per-plane routing (video, audio, analog audio, USB, IR, RS-232), EDID, CEC/IR/RS-232 passthrough, and video wall, multiview and matrix recall.",
@@ -2304,7 +2304,7 @@
       "file": "switchers/avproedge_mxnet_10g.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_10g.py": "5f8fb9142042d8881ca2c1d656c18f102dac7937b74d3f33beae017947d1eb57",
+        "switchers/avproedge_mxnet_10g.py": "66bdee17e365e1f2339d5ff9a01315dcdba1a7809a637039f91c78cbea939418",
         "switchers/avproedge_mxnet_10g_sim.py": "a99202fe136f11a46edfb63ccb4c6096a003f1fee62c752e62b699e5bf3e1f51"
       },
       "ports": [
@@ -2366,7 +2366,7 @@
       "name": "AVPro Edge MXNet 1G",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.4.6",
+      "version": "1.4.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet 1G AV-over-IP system through its MXNet Control Box (CBOX). Encoders and decoders appear as child entities with per-stream routing, EDID, scaling, CEC/IR/RS-232 passthrough, and video wall, scene, KVM and matrix preset recall.",
@@ -2374,7 +2374,7 @@
       "file": "switchers/avproedge_mxnet_1g.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_1g.py": "012b4933b5e94c88e89754ac72a0e4c630e044a9e74fcb3262867c18aaf01362",
+        "switchers/avproedge_mxnet_1g.py": "d6dc514e2d670730fc8e191042b14b2759a683559b5953832ec6a5ba61db63a6",
         "switchers/avproedge_mxnet_1g_sim.py": "6c7c161fb05b60f512bf6bfa4ccd6f5fd0582e3bde2fce6964a8abd02ffed6a0"
       },
       "ports": [
@@ -2454,7 +2454,7 @@
       "file": "utility/avproedge_mxnet_switch.py",
       "format": "python",
       "files": {
-        "utility/avproedge_mxnet_switch.py": "aa4a38687761658450bc7553f9c3bd934ce32a49050617f02adb8f25eda28c82",
+        "utility/avproedge_mxnet_switch.py": "d848dff8ed7cb552fede1ad80e9d6d77e82f01e600318826df9246a6b26e3c17",
         "utility/avproedge_mxnet_switch_sim.py": "7adf7bb08490846416a1ea1e9151129f551036ed317d9aed620007d785dca3fd"
       },
       "ports": [
@@ -2528,7 +2528,7 @@
       "name": "AVPro Edge MXNet USP",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet USP AV-over-IP system through its control box. Encoders and decoders appear as child entities with per-plane routing (video, audio, USB, IR, RS-232), live encoder previews, EDID, CEC/IR/RS-232 passthrough, Dante and AVPro Flow settings, and video wall, multiview, matrix and playlist recall.",
@@ -2536,7 +2536,7 @@
       "file": "switchers/avproedge_mxnet_usp.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_usp.py": "3810eed81ae15db3e0e0963f26be73a660a0d3b539af1550fbc16a0f2dd1af11",
+        "switchers/avproedge_mxnet_usp.py": "e4c3f19b19405d898277963b3f62f1ec51887c63183c7cff10838cc52d19d7c6",
         "switchers/avproedge_mxnet_usp_sim.py": "bb59043e06c44f421bab7321f66c3da1cc2c251eef609e7b28ecc81dea8745ff"
       },
       "ports": [
@@ -3265,7 +3265,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.7",
+      "version": "3.2.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -3273,7 +3273,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "98bb0165644bb62cc64e796198ae75de7fc20058c1269c94b74fbcd01c6a018a",
+        "audio/biamp_tesira_ttp.py": "12aabbba2c5e9466b6dfe211e39d2bdbc73cbe0431bb4b544038b3a06a05e378",
         "audio/biamp_tesira_ttp_sim.py": "caad7c4755acf2b570108a487aabd44dfc14cfe64d1346f55e7e7184e5c132ef"
       },
       "ports": [
@@ -3656,7 +3656,7 @@
       "name": "Blackmagic Videohub",
       "manufacturer": "Blackmagic Design",
       "category": "switcher",
-      "version": "1.3.7",
+      "version": "1.3.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Blackmagic Design Videohub routers over the Videohub Ethernet Protocol (TCP 9990). Video and monitoring outputs, inputs, routing, output locks, and labels are modeled as child entities sized to the connected frame \u2014 from a 12\u00d712 Smart Videohub to a 288\u00d7288 Universal Videohub.",
@@ -3664,7 +3664,7 @@
       "file": "switchers/blackmagic_videohub.py",
       "format": "python",
       "files": {
-        "switchers/blackmagic_videohub.py": "6ea29b9c9c3c465e8fc478e6c261c831dabe478e99ba8c6ca4bb4a08ae56103a",
+        "switchers/blackmagic_videohub.py": "6d3b2b90e27cce674d520ea536a4664521d2f00f25ff94c6df3d82610eb15ad8",
         "switchers/blackmagic_videohub_sim.py": "d0caa03dd64e36d5b1e02475bc96d21dd6156cdca0c52a48931596a3723b37cd"
       },
       "ports": [
@@ -3944,7 +3944,7 @@
       "name": "Bose Professional ControlSpace (ESP / EX / CSP)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional ControlSpace EX, ESP and CSP processors through the ControlSpace Serial Control Protocol on TCP port 10055 or the RS-232 port. Declare the modules from your ControlSpace Designer design (gains, inputs, outputs, selectors, routers, mixers, automatic mic mixers, EQs, dynamics, delays, logic, telephone and VoIP lines, signal-level meters, or any parameter by index) and each becomes a child entity whose controls panels bind to. Groups carry master level, mute and source; parameter sets recall by number or name; room combine groups join and split. Every control is subscribed on a processor that supports subscriptions, so changes made from a CC-16 or CC-64 wall controller or from Designer appear at once.",
@@ -3952,7 +3952,7 @@
       "file": "audio/bose_controlspace.py",
       "format": "python",
       "files": {
-        "audio/bose_controlspace.py": "931dfb3aacacc925354d06f1339f36ba87b2c4ee10fcf3f9a8d9ea8c9e567044",
+        "audio/bose_controlspace.py": "24290a4df6dcadbf68d4f1e8f7ebebc10c9b312d41bdc3eb9e3b642d9629c64d",
         "audio/bose_controlspace_sim.py": "e2dc36825c325cd0ac6ed2eed2795fa51c3f36c2b4efe22ea24f7264fafb8d40"
       },
       "ports": [
@@ -4072,7 +4072,7 @@
       "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerMatch PM8500N, PM8250N, PM4500N and PM4250N amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level, mute and polarity, each input's mute and source, the matrix with its signal generator, limiters, delays, EQs, parameter sets, volume groups, signal levels, each channel's output configuration, and the amplifier's fault and alarm reports and alarm log. Values are subscribed, so changes made elsewhere appear at once.",
@@ -4080,7 +4080,7 @@
       "file": "audio/bose_powermatch.py",
       "format": "python",
       "files": {
-        "audio/bose_powermatch.py": "98305709756053a094a1d8e940b80e9fb6c02783ec785b692cee8034ec6e14bf",
+        "audio/bose_powermatch.py": "8e55d4100445338100f5d936964a0859fbcc974fec92b35a50e5a4e102306d39",
         "audio/bose_powermatch_sim.py": "74aea24158ea5a92c59bc63d8a5803241730716da45f97a95a596caa55012808"
       },
       "ports": [
@@ -4163,7 +4163,7 @@
       "name": "Bose Professional PowerShare (PS404D / PS604D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShare PS404D and PS604D amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level and mute, each input's mute and analog / Dante source, the 4 x 4 matrix, output limiters and delays, the input and speaker EQs, parameter sets, volume groups, signal levels and the alarm log. Values are subscribed, so changes made from a ControlCenter zone controller or ControlSpace Designer appear at once.",
@@ -4171,7 +4171,7 @@
       "file": "audio/bose_powershare.py",
       "format": "python",
       "files": {
-        "audio/bose_powershare.py": "9c6dc4e8e0eef23996eb085046dc84331a3d7a6d54c9e4373bdd8f4ecf6e5fd8",
+        "audio/bose_powershare.py": "eb6e5031820d9111f071d5671c52ef95068f381a5f0fe6b427ddf404c547c5c0",
         "audio/bose_powershare_sim.py": "b14f2b7579e090dac8f995f2c8e5655d51c9e8665dd88376edcff041ca228e22"
       },
       "ports": [
@@ -4251,7 +4251,7 @@
       "name": "Bose Professional PowerShareX (PSX1204D / PSX2404D / PSX4804D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShareX PSX1204D, PSX2404D and PSX4804D amplifiers through the ControlSpace Serial Control Protocol, on the port ControlSpace Designer gives each amplifier on its EX or ESP processor: standby, each output's level, mute and polarity, the 4 x 4 matrix, each input's backup strategy and source, limiters, delays, EQs, the signal generator, the alarm panel, parameter sets, volume groups, signal levels, and the amplifier's fault and alarm reports. Values are subscribed, so changes made elsewhere appear at once.",
@@ -4259,7 +4259,7 @@
       "file": "audio/bose_powersharex.py",
       "format": "python",
       "files": {
-        "audio/bose_powersharex.py": "2f0841e33af4f04e8cf09951d577c2462211a798d78e1a14253f710e451dc366",
+        "audio/bose_powersharex.py": "07127c48ec68573bdea92efdad0ba3d82ffcb4e512479e2b37d136c44e3a3cd8",
         "audio/bose_powersharex_sim.py": "aa6d3d1efcb9d43111c0c8e589235d2bb93e097f0cbee3a63e78a13b9f8420fe"
       },
       "protocols": [
@@ -5658,7 +5658,7 @@
       "name": "Epson Projector (ESC/VP21)",
       "manufacturer": "Epson",
       "category": "projector",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Epson business and installation projectors over ESC/VP21 wrapped in ESC/VP.net on TCP port 3629. Power, input, A/V mute, freeze, aspect ratio, color mode, lamp hours, and remote-key passthrough.",
@@ -5666,7 +5666,7 @@
       "file": "projectors/epson_escvp.py",
       "format": "python",
       "files": {
-        "projectors/epson_escvp.py": "c22a938a6524387fc98362af6f76ebb0042a5a80a1c573320a605f757f30c50c",
+        "projectors/epson_escvp.py": "6987e9ebf8931ca7121108aef7a8ed5b185b34a312e39a741fbbcbb35efee767",
         "projectors/epson_escvp_sim.py": "34ada5c7c11d03834772a94fdf0002ca20b042515c4291b1381e6094bff345b0"
       },
       "ports": [
@@ -6161,7 +6161,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -6169,7 +6169,7 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "1b7515dc7de8e1e80f2ab95be1e807fc38b49b696dd4c03eccf1cdf5fdee5b64",
+        "switchers/extron_nav.py": "880ef246aeed0a96e8a7794b2344d694c5389fb5c9e9a77b23c8cef137d13394",
         "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
       },
       "ports": [
@@ -8545,7 +8545,7 @@
       "name": "LG SICP Display",
       "manufacturer": "LG",
       "category": "display",
-      "version": "2.1.1",
+      "version": "2.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls LG commercial displays via SICP over TCP (port 9761) or RS-232. Each Set ID on an RS-232 daisy chain is a display child entity with power, input, volume, mute, screen-off, signal status, picture settings, remote and front-panel locks, and panel health. Covers webOS Signage, LED, and OLED commercial series.",
@@ -8553,7 +8553,7 @@
       "file": "displays/lg_sicp.py",
       "format": "python",
       "files": {
-        "displays/lg_sicp.py": "925fa0a7b36a98cdd8fa8b6414e5150deb934aebf99fdd1c17a2198bcfed25a8",
+        "displays/lg_sicp.py": "81fe2b889403bf1f3584fc38a0481ecd75911a293a6736e0af66a1359bb33c5e",
         "displays/lg_sicp_sim.py": "f922eac206f6aff6e14bee33d6bd277191db4cd023ec43f7b4bcf22935b73cf7"
       },
       "ports": [
@@ -8766,7 +8766,7 @@
       "name": "Lightware MMX2-4x1-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x1-H20 HDMI switcher and its analog audio output. Provides 1 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -8774,7 +8774,7 @@
       "file": "switchers/lightware_mmx2_4x1_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x1_h20.py": "958662ead54ef281f304d896cb109e4c99930c42bd224e3f46f60369a25606fb",
+        "switchers/lightware_mmx2_4x1_h20.py": "1497a3ac3fa771d0e07140f13d3b99173e8618b41e89951780cd7988e97f084d",
         "switchers/lightware_mmx2_4x1_h20_sim.py": "36b3da3a535180bc8562f015c540036136497c00862dd78d78216ce333b96756"
       },
       "ports": [
@@ -8826,7 +8826,7 @@
       "name": "Lightware MMX2-4x3-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x3-H20 HDMI switcher and its analog audio output. Provides 2 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -8834,7 +8834,7 @@
       "file": "switchers/lightware_mmx2_4x3_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x3_h20.py": "a0f447c5019f346506b34deeda3538d5f8be4df67a99a5c6ed94076367153c85",
+        "switchers/lightware_mmx2_4x3_h20.py": "bfb0ee68eeba3ad1c8dcf39ae546a578ccd334f769c54f36a1ce7b43f814a2ec",
         "switchers/lightware_mmx2_4x3_h20_sim.py": "488362c61eab029fdc89579b0dc0cfb3f029924e1d3be6b53c1acb79a1c3513a"
       },
       "ports": [
@@ -8886,7 +8886,7 @@
       "name": "Lightware Taurus UCX-4x3-HC40",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes USB-C and HDMI sources to three displays, selects the computer using the room USB peripherals, and controls analog audio. Two RS-232 connectors provide two-way serial control with automatic line setup.",
@@ -8894,7 +8894,7 @@
       "file": "switchers/lightware_ucx_4x3_hc40.py",
       "format": "python",
       "files": {
-        "switchers/lightware_ucx_4x3_hc40.py": "98fd035ab0d973fbf7fac4509b38172a2f7ddf5b6abf29f18870ec214f188e79",
+        "switchers/lightware_ucx_4x3_hc40.py": "dafb244657151b544e2b5c995a845aacf39cdfaaf631e722b4217459df15c460",
         "switchers/lightware_ucx_4x3_hc40_sim.py": "5d84ca13839c994d461e8c5489babf5ae08fb8db71f727d6a9ad30d0584aa9dc"
       },
       "ports": [
@@ -9853,7 +9853,7 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "52b7c453ed770a61d8cec3529a1718634ea2b6c046a7b45b62c41ed1626ddcbf",
+        "utility/netgear_m4250_m4350.py": "e14c1349298370a47751aaee81bc275ded074f355b1a7a85f5b538ad9a9a67a2",
         "utility/netgear_m4250_m4350_sim.py": "fb625e8362442244a086237b60e6d27ba7f9c175a5317d0e124b65951d00ad4c"
       },
       "ports": [
@@ -10761,7 +10761,7 @@
       "name": "Panasonic Professional Display",
       "manufacturer": "Panasonic",
       "category": "display",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Panasonic TH-series professional displays (SQ / EQ / CQ / VF / SF / BQ lines) over the LAN command channel. Power, input, volume, audio / video mute, aspect, and the picture adjustment surface. Speaks both of Panasonic's LAN control protocols (auto-detected) and supports the MD5 challenge authentication, so the display works whichever way its service menu is set.",
@@ -10769,7 +10769,7 @@
       "file": "displays/panasonic_display.py",
       "format": "python",
       "files": {
-        "displays/panasonic_display.py": "211d633262f2a5b43b567939f6e0c6428f32f342451f82217dee4eae9dbf0615",
+        "displays/panasonic_display.py": "bebfdd6685510c6ad8072ec9acf5841ee94ec59f9bc165e674160f5adbeca51e",
         "displays/panasonic_display_sim.py": "34a023a6571d7dd1b8faa2904c1a95b33c0ae32b4bbfea8403e992127007d184"
       },
       "ports": [
@@ -10836,7 +10836,7 @@
       "name": "Panasonic PT-MZ / PT-RZ Projector",
       "manufacturer": "Panasonic",
       "category": "projector",
-      "version": "1.4.7",
+      "version": "1.4.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Panasonic PT-MZ (LCD) and PT-RZ (DLP) professional installation projectors via the NTCONTROL TCP protocol (Protocol 2). Power, input, shutter / AV mute, freeze, and operating-hours readout. Supports Panasonic's MD5 session-challenge authentication so the projector keeps its default Web Control admin password.",
@@ -10844,7 +10844,7 @@
       "file": "projectors/panasonic_pt.py",
       "format": "python",
       "files": {
-        "projectors/panasonic_pt.py": "d0cc65faf157b2252af06c92fa959ac852f5ba6c69cef0d34a25e1e32e0705d5",
+        "projectors/panasonic_pt.py": "4af9ff2777f9b2cd29332ad0b48f1d6aa03b020a0f2a2f96a0aa03697cece558",
         "projectors/panasonic_pt_sim.py": "91817756d9ad3333358e18df07cb0fa7b58a2d7c8742349e9ce1d6d0c4177cff"
       },
       "ports": [
@@ -12670,7 +12670,7 @@
       "name": "Shure Axient Digital Receivers",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls and monitors Shure Axient Digital AD4D and AD4Q wireless receivers over Shure's command strings on TCP port 2202. Each receiver channel is a child entity with mute, gain, frequency and group/channel preset, interference and encryption warnings, the decoded transmitter's battery, RF power, lock and mute switch, and opt-in audio and RF meters. Each of a channel's eight transmitter slots is a child entity; a linked ADX transmitter's RF mute, power mode, gain offset, polarity, input pad and name are remote-controllable. State pushes live as it changes.",
@@ -12678,7 +12678,7 @@
       "file": "audio/shure_axient_digital.py",
       "format": "python",
       "files": {
-        "audio/shure_axient_digital.py": "893bf3e994b2af26766c91ad8729156209d25d4582e9c3d83df47b6bedf0facf",
+        "audio/shure_axient_digital.py": "f123ace2b30f28223db47ada7860ea46531f261db29e5b336f64bcf9c499a47c",
         "audio/shure_axient_digital_sim.py": "85299caf317d88d6af541c729ab3a035d5718504fe9a75b8fd822b0322081680"
       },
       "ports": [
@@ -12892,7 +12892,7 @@
       "name": "Shure Networked Devices",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "2.2.3",
+      "version": "2.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Shure networked audio devices over the command strings protocol on TCP port 2202: MXA910 / MXA920 / MXA925 / MXA710 ceiling and linear arrays, the MXA320 table array, the MXA902 ceiling array with loudspeaker, ANI interfaces, the P300 IntelliMix processor and the SCM820 automixer. Each audio channel or coverage area is a child entity with mute, gain, name, gate status and live metering; device mute, presets, the status LED, automatic coverage, talker positions and the MXA902's loudspeaker are controlled directly. State pushes live as it changes on the device or another controller.",
@@ -12900,7 +12900,7 @@
       "file": "audio/shure_network.py",
       "format": "python",
       "files": {
-        "audio/shure_network.py": "494a8219f1573249a68a0b81a40c21a8538ba11ec3e0f60d19b1f728727eefa6",
+        "audio/shure_network.py": "b211c1e02d4f1efdb9b53ae752c1e88b1609f7c4f701dbdd7e10c4aa6917bf04",
         "audio/shure_network_sim.py": "193c6f5cb82a0c66f61a17ba26ff17ef2a3d383cb0b65239a3b1943b60fb25e6"
       },
       "ports": [
@@ -13991,7 +13991,7 @@
       "name": "Sony VPL Projector (ADCP)",
       "manufacturer": "Sony",
       "category": "projector",
-      "version": "1.4.5",
+      "version": "1.4.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Sony VPL professional installation projectors over Sony's Advanced Display Control Protocol (ADCP) on TCP port 53595. Power, input, blank, freeze, picture mode, aspect ratio, image-quality (contrast / brightness / colour / sharpness), and the universal remote-key set. Supports SHA-256 challenge-response authentication so the projector can keep its default auth-on web setting.",
@@ -13999,7 +13999,7 @@
       "file": "projectors/sony_vpl.py",
       "format": "python",
       "files": {
-        "projectors/sony_vpl.py": "95465dc55d8c250ea548c652c6e3791f686612f6fe199e9b10aa8d617a3458f3",
+        "projectors/sony_vpl.py": "08fe73e721989034499574fe40946666a4fd20ac2e03e95043cda4bbfb286946",
         "projectors/sony_vpl_sim.py": "225eb5c08b97ad5c0c05f277ad7b334e99077490ecebe7e6dec675244796acb3"
       },
       "ports": [
@@ -14134,7 +14134,7 @@
       "name": "vMix",
       "manufacturer": "StudioCoast",
       "category": "video",
-      "version": "2.3.8",
+      "version": "2.3.9",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls vMix video production software via the TCP API. Supports transitions, input switching, audio, overlays, recording, streaming, titles, replay, PTZ, and the numbered outputs including their SRT streams.",
@@ -14142,7 +14142,7 @@
       "file": "video/vmix.py",
       "format": "python",
       "files": {
-        "video/vmix.py": "5ae04794c4b29cdcab46c57be11bff25a8a0838c654ea74794160cde8b0c399d",
+        "video/vmix.py": "8630688fed2fd0f1699507d17b5646fb2bc95b7f7b41d78182809645372595d1",
         "video/vmix_sim.py": "1e1e935c474e77c675004d38c61e73833d7f782ed6c4b86da2d98b8d0d081e39"
       },
       "ports": [
@@ -14725,7 +14725,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "16e591dd82d9918ba0d867430e5831c7b054c5d0dc517b717cae0b4066664784",
+        "switchers/chazy_control.py": "d29a72858a1e270e7c152d09e64fc35c0f9de2c5e1aca60b413156e4657dae55",
         "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
       },
       "ports": [
@@ -14884,7 +14884,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "5df36eab0b25ecb65d6b11943e8c44f348e45740efaa5cf4fbcf655dc89f8e38",
+        "switchers/darwin_control.py": "884ad1de31231e18805154386474a41aecdb3a48db937bda836f5065b2e44d35",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
       "ports": [
@@ -15010,7 +15010,7 @@
       "name": "tvONE CORIOmaster",
       "manufacturer": "tvONE",
       "category": "video",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmaster, CORIOmaster mini/micro, and CORIOmaster2 video wall processors over the CORIOmax command-line API (TCP 10001). Windows, canvases, and the installed input/output cards are discovered from the unit and modeled as child entities \u2014 route sources into wall windows, move and resize windows, recall presets and storyboards, run canvas audio, and drive the Streaming Media card's playback, with live updates over the unit's event subscription.",
@@ -15018,7 +15018,7 @@
       "file": "video/tvone_coriomaster.py",
       "format": "python",
       "files": {
-        "video/tvone_coriomaster.py": "240e2a6797e7abc2379b572599cc0dc56c384669c470305cbc8fab6824d68fcf",
+        "video/tvone_coriomaster.py": "d06837f7266355481e37dff153c8a13f3ef18aa74168d0b76bbf3421cb754944",
         "video/tvone_coriomaster_sim.py": "0b75d09fb25b28bc6d2459e794f4055d1dbc785591a19c93c5a60096f9c37618"
       },
       "ports": [
@@ -15069,7 +15069,7 @@
       "name": "tvONE CORIOmatrix",
       "manufacturer": "tvONE",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmatrix and CORIOmatrix mini modular matrix routers over the CORIOmax command-line API (TCP 10001). The installed input/output cards are discovered from the frame, so every port appears as a child entity with its routing, signal status, and cut-to-black state. Includes routing preset recall and save with a live preset picker.",
@@ -15077,7 +15077,7 @@
       "file": "switchers/tvone_coriomatrix.py",
       "format": "python",
       "files": {
-        "switchers/tvone_coriomatrix.py": "af150ce2d73525e14d4f6c63ab6d6c0791065895fb3679c26a8595af319f8a6b",
+        "switchers/tvone_coriomatrix.py": "14587c05f575ed24851416bbe254dfba379ff009e23d3452783628281cf92d93",
         "switchers/tvone_coriomatrix_sim.py": "5c8d8bfd4e663da9806e49c2bb9ee136bc9cec16b9373002e956eb2db0593a07"
       },
       "ports": [
@@ -15604,7 +15604,7 @@
       "name": "WattBox IP-Controlled PDU",
       "manufacturer": "WattBox",
       "category": "power",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls SnapAV WattBox IP-controlled power distribution units over the WattBox Integration Protocol (Telnet, port 23). Outlets are addressable children with per-outlet state, name, and power metering. Supports on/off/toggle/reset, per-outlet naming, auto-reboot configuration, system + per-outlet power metering on the models that measure it, and UPS status reporting on units with a connected UPS.",
@@ -15612,7 +15612,7 @@
       "file": "power/wattbox_ip.py",
       "format": "python",
       "files": {
-        "power/wattbox_ip.py": "c5b3722fd0e30ac2ffd04d561153ff945ef4eb07dec71c8f314985e5d491d335",
+        "power/wattbox_ip.py": "8e4938d302f75d93c8fcafe6ea937e55edd8fba38e8bd7660028bee1f495b509",
         "power/wattbox_ip_sim.py": "4c72d4556263d7fa4e880cc09a31f83fe5d6673a0fb8cbb768865f4f741ae33a"
       },
       "ports": [
@@ -15887,7 +15887,7 @@
       "name": "WyreStorm NetworkHD",
       "manufacturer": "WyreStorm",
       "category": "switcher",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a WyreStorm NetworkHD AV-over-IP system through its NHD-000-CTL or NHD-CTL-PRO controller. Every encoder (TX) and decoder (RX) the controller knows about appears as a child entity with live online, routing, and signal state. Covers matrix switching with per-stream breakaway (video, audio, USB, IR, RS-232), video wall scenes and windows, multiview layouts, display power proxy commands, and CEC / IR / RS-232 command injection to connected devices.",
@@ -15895,7 +15895,7 @@
       "file": "switchers/wyrestorm_networkhd.py",
       "format": "python",
       "files": {
-        "switchers/wyrestorm_networkhd.py": "89778a0bee93b03b56f55b31f2e452e50aa14a88bf0627de904f0ba19fbce287",
+        "switchers/wyrestorm_networkhd.py": "679054dfb7d21ef6ab5434a720a16f2fd17fb5a76b313573518604ee17f520be",
         "switchers/wyrestorm_networkhd_sim.py": "991576f3550cda042412c69679a8a33381520127a88280cc81a6973d62a557c4"
       },
       "ports": [
@@ -15944,7 +15944,7 @@
       "name": "Yamaha DME7/DME5/DME3",
       "manufacturer": "Yamaha",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Yamaha DME installation processors, importing their Remote Control Setup List with live feedback, snapshots, optional metering, audio playback, and public scheduler events.",
@@ -15952,7 +15952,7 @@
       "file": "audio/yamaha_dme.py",
       "format": "python",
       "files": {
-        "audio/yamaha_dme.py": "a12e71e4e5ae6b1b1359d0edd13b0f34bc490ba99ac83164b15f02b4b2a140a5",
+        "audio/yamaha_dme.py": "9814af4280da9b283cd4f5de80b93e4cb6ea52ce1c48ddb7de9f19b6b2e932bc",
         "audio/yamaha_dme_sim.py": "d25dc097125689512b1335de47991762881e9ffaa7dda03526188fdea45fd679"
       },
       "ports": [
@@ -16654,7 +16654,7 @@
       "name": "ZeeVee ZyPer Management Platform",
       "manufacturer": "ZeeVee",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a ZeeVee ZyPer AV-over-IP system (ZyPer4K, ZyPer4K-XS / XSE / XR, ZyPerUHD60 and the Kramer KDS-17) through its ZyPer Management Platform. Every encoder, decoder and video wall the platform manages appears as a child with live state: routing with separate video, HDMI audio and analog audio, video walls, zones, multiviews, presets, channel up and down, and RS-232, IR and CEC sent to the equipment at each end.",
@@ -16662,7 +16662,7 @@
       "file": "switchers/zeevee_zmp.py",
       "format": "python",
       "files": {
-        "switchers/zeevee_zmp.py": "d901be8520ee7fbf159fba1096c20266a5f4abe594c7f78adc4c8eac29fc6157",
+        "switchers/zeevee_zmp.py": "8f141f7b1a53391a1e20eaa5880e79f47d96df61e6d83eb4215fdc163f835175",
         "switchers/zeevee_zmp_sim.py": "161d2224289e39d42e0b4a9da1ba906a7498ba08be9341f2cfee662f9090c120"
       },
       "ports": [

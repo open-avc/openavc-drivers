@@ -43,7 +43,7 @@ from typing import Any
 
 import psutil
 
-from openavc.drivers.base import BaseDriver, ConnectionFaultError
+from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.transport.tcp import TCPTransport  # the Enable SSH wizard opens its own telnet session
 from openavc.utils.logger import get_logger
 
@@ -590,6 +590,15 @@ def _port_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
+def _one_line(line: str) -> str:
+    """The line as it goes out. A line break in a value is refused: what
+    follows it would run as a second command.
+    """
+    if "\r" in line or "\n" in line:
+        raise CommandParamError("A name or value must be on one line. Take out the line break.")
+    return line
+
+
 class NetgearM4250M4350Driver(BaseDriver):
     """NETGEAR M4250 / M4350 AV Line managed switch (CLI over SSH or telnet)."""
 
@@ -989,7 +998,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         """
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send(wire.encode("ascii", errors="replace") + b"\r\n")
+        await self.transport.send(_one_line(wire).encode("ascii", errors="replace") + b"\r\n")
         try:
             raw, kind = await asyncio.wait_for(self._responses.get(), timeout=timeout)
         except asyncio.TimeoutError as e:
@@ -1008,7 +1017,12 @@ class NetgearM4250M4350Driver(BaseDriver):
     async def _send_sequence(self, lines: list[str], timeout: float = 8.0) -> str:
         """Run several command lines atomically (e.g. a config-mode sequence)
         without another command interleaving. Returns the last response.
+
+        Every line is checked before the first goes out: a refusal halfway
+        would leave the CLI in config mode.
         """
+        for line in lines:
+            _one_line(line)
         async with self._cmd_lock:
             last = ""
             for line in lines:

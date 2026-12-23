@@ -1239,7 +1239,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.7",
+      "version": "3.2.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -1247,7 +1247,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "98bb0165644bb62cc64e796198ae75de7fc20058c1269c94b74fbcd01c6a018a",
+        "audio/biamp_tesira_ttp.py": "12aabbba2c5e9466b6dfe211e39d2bdbc73cbe0431bb4b544038b3a06a05e378",
         "audio/biamp_tesira_ttp_sim.py": "caad7c4755acf2b570108a487aabd44dfc14cfe64d1346f55e7e7184e5c132ef"
       },
       "ports": [
@@ -1448,7 +1448,7 @@
       "name": "Bose Professional ControlSpace (ESP / EX / CSP)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional ControlSpace EX, ESP and CSP processors through the ControlSpace Serial Control Protocol on TCP port 10055 or the RS-232 port. Declare the modules from your ControlSpace Designer design (gains, inputs, outputs, selectors, routers, mixers, automatic mic mixers, EQs, dynamics, delays, logic, telephone and VoIP lines, signal-level meters, or any parameter by index) and each becomes a child entity whose controls panels bind to. Groups carry master level, mute and source; parameter sets recall by number or name; room combine groups join and split. Every control is subscribed on a processor that supports subscriptions, so changes made from a CC-16 or CC-64 wall controller or from Designer appear at once.",
@@ -1456,7 +1456,7 @@
       "file": "audio/bose_controlspace.py",
       "format": "python",
       "files": {
-        "audio/bose_controlspace.py": "931dfb3aacacc925354d06f1339f36ba87b2c4ee10fcf3f9a8d9ea8c9e567044",
+        "audio/bose_controlspace.py": "24290a4df6dcadbf68d4f1e8f7ebebc10c9b312d41bdc3eb9e3b642d9629c64d",
         "audio/bose_controlspace_sim.py": "e2dc36825c325cd0ac6ed2eed2795fa51c3f36c2b4efe22ea24f7264fafb8d40"
       },
       "ports": [
@@ -1576,7 +1576,7 @@
       "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerMatch PM8500N, PM8250N, PM4500N and PM4250N amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level, mute and polarity, each input's mute and source, the matrix with its signal generator, limiters, delays, EQs, parameter sets, volume groups, signal levels, each channel's output configuration, and the amplifier's fault and alarm reports and alarm log. Values are subscribed, so changes made elsewhere appear at once.",
@@ -1584,7 +1584,7 @@
       "file": "audio/bose_powermatch.py",
       "format": "python",
       "files": {
-        "audio/bose_powermatch.py": "98305709756053a094a1d8e940b80e9fb6c02783ec785b692cee8034ec6e14bf",
+        "audio/bose_powermatch.py": "8e55d4100445338100f5d936964a0859fbcc974fec92b35a50e5a4e102306d39",
         "audio/bose_powermatch_sim.py": "74aea24158ea5a92c59bc63d8a5803241730716da45f97a95a596caa55012808"
       },
       "ports": [
@@ -1667,7 +1667,7 @@
       "name": "Bose Professional PowerShare (PS404D / PS604D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShare PS404D and PS604D amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level and mute, each input's mute and analog / Dante source, the 4 x 4 matrix, output limiters and delays, the input and speaker EQs, parameter sets, volume groups, signal levels and the alarm log. Values are subscribed, so changes made from a ControlCenter zone controller or ControlSpace Designer appear at once.",
@@ -1675,7 +1675,7 @@
       "file": "audio/bose_powershare.py",
       "format": "python",
       "files": {
-        "audio/bose_powershare.py": "9c6dc4e8e0eef23996eb085046dc84331a3d7a6d54c9e4373bdd8f4ecf6e5fd8",
+        "audio/bose_powershare.py": "eb6e5031820d9111f071d5671c52ef95068f381a5f0fe6b427ddf404c547c5c0",
         "audio/bose_powershare_sim.py": "b14f2b7579e090dac8f995f2c8e5655d51c9e8665dd88376edcff041ca228e22"
       },
       "ports": [
@@ -1755,7 +1755,7 @@
       "name": "Bose Professional PowerShareX (PSX1204D / PSX2404D / PSX4804D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShareX PSX1204D, PSX2404D and PSX4804D amplifiers through the ControlSpace Serial Control Protocol, on the port ControlSpace Designer gives each amplifier on its EX or ESP processor: standby, each output's level, mute and polarity, the 4 x 4 matrix, each input's backup strategy and source, limiters, delays, EQs, the signal generator, the alarm panel, parameter sets, volume groups, signal levels, and the amplifier's fault and alarm reports. Values are subscribed, so changes made elsewhere appear at once.",
@@ -1763,7 +1763,7 @@
       "file": "audio/bose_powersharex.py",
       "format": "python",
       "files": {
-        "audio/bose_powersharex.py": "2f0841e33af4f04e8cf09951d577c2462211a798d78e1a14253f710e451dc366",
+        "audio/bose_powersharex.py": "07127c48ec68573bdea92efdad0ba3d82ffcb4e512479e2b37d136c44e3a3cd8",
         "audio/bose_powersharex_sim.py": "aa6d3d1efcb9d43111c0c8e589235d2bb93e097f0cbee3a63e78a13b9f8420fe"
       },
       "protocols": [
@@ -3105,7 +3105,7 @@
       "name": "Shure Axient Digital Receivers",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls and monitors Shure Axient Digital AD4D and AD4Q wireless receivers over Shure's command strings on TCP port 2202. Each receiver channel is a child entity with mute, gain, frequency and group/channel preset, interference and encryption warnings, the decoded transmitter's battery, RF power, lock and mute switch, and opt-in audio and RF meters. Each of a channel's eight transmitter slots is a child entity; a linked ADX transmitter's RF mute, power mode, gain offset, polarity, input pad and name are remote-controllable. State pushes live as it changes.",
@@ -3113,7 +3113,7 @@
       "file": "audio/shure_axient_digital.py",
       "format": "python",
       "files": {
-        "audio/shure_axient_digital.py": "893bf3e994b2af26766c91ad8729156209d25d4582e9c3d83df47b6bedf0facf",
+        "audio/shure_axient_digital.py": "f123ace2b30f28223db47ada7860ea46531f261db29e5b336f64bcf9c499a47c",
         "audio/shure_axient_digital_sim.py": "85299caf317d88d6af541c729ab3a035d5718504fe9a75b8fd822b0322081680"
       },
       "ports": [
@@ -3327,7 +3327,7 @@
       "name": "Shure Networked Devices",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "2.2.3",
+      "version": "2.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Shure networked audio devices over the command strings protocol on TCP port 2202: MXA910 / MXA920 / MXA925 / MXA710 ceiling and linear arrays, the MXA320 table array, the MXA902 ceiling array with loudspeaker, ANI interfaces, the P300 IntelliMix processor and the SCM820 automixer. Each audio channel or coverage area is a child entity with mute, gain, name, gate status and live metering; device mute, presets, the status LED, automatic coverage, talker positions and the MXA902's loudspeaker are controlled directly. State pushes live as it changes on the device or another controller.",
@@ -3335,7 +3335,7 @@
       "file": "audio/shure_network.py",
       "format": "python",
       "files": {
-        "audio/shure_network.py": "494a8219f1573249a68a0b81a40c21a8538ba11ec3e0f60d19b1f728727eefa6",
+        "audio/shure_network.py": "b211c1e02d4f1efdb9b53ae752c1e88b1609f7c4f701dbdd7e10c4aa6917bf04",
         "audio/shure_network_sim.py": "193c6f5cb82a0c66f61a17ba26ff17ef2a3d383cb0b65239a3b1943b60fb25e6"
       },
       "ports": [
@@ -4215,7 +4215,7 @@
       "name": "Yamaha DME7/DME5/DME3",
       "manufacturer": "Yamaha",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Yamaha DME installation processors, importing their Remote Control Setup List with live feedback, snapshots, optional metering, audio playback, and public scheduler events.",
@@ -4223,7 +4223,7 @@
       "file": "audio/yamaha_dme.py",
       "format": "python",
       "files": {
-        "audio/yamaha_dme.py": "a12e71e4e5ae6b1b1359d0edd13b0f34bc490ba99ac83164b15f02b4b2a140a5",
+        "audio/yamaha_dme.py": "9814af4280da9b283cd4f5de80b93e4cb6ea52ce1c48ddb7de9f19b6b2e932bc",
         "audio/yamaha_dme_sim.py": "d25dc097125689512b1335de47991762881e9ffaa7dda03526188fdea45fd679"
       },
       "ports": [

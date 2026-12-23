@@ -14186,19 +14186,19 @@
     },
     {
       "id": "spinetix_ibx440",
-      "name": "SpinetiX iBX440",
+      "name": "SpinetiX iBX440, iBX410 and HMP400 Series",
       "manufacturer": "SpinetiX",
       "category": "streaming",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "http",
-      "description": "Monitor four HDMI outputs and the signage player, request a content update, and control named project variables on SYSTEMS players.",
+      "description": "Monitor signage players, HDMI and USB-C DisplayPort outputs, power and Wi-Fi where available. Request a content update and control named project variables on SYSTEMS players.",
       "source_url": "https://support.spinetix.com/w/images/3/3a/SpinetiX_Tech_RPC_API.pdf",
       "file": "streaming/spinetix_ibx440.py",
       "format": "python",
       "files": {
-        "streaming/spinetix_ibx440.py": "49dbe96f373cd25d6142959c6ce06ea7a4f676a0d1ff75d3fc3d35425c3ba078",
-        "streaming/spinetix_ibx440_sim.py": "23be4955d76b210c0f0ce15def1a69b530e67379eef2ebfc8440fd66b5992bba"
+        "streaming/spinetix_ibx440.py": "f8a90ccc3e47ef339674680394da25d6f06ac221f7473316294d48e520bb8024",
+        "streaming/spinetix_ibx440_sim.py": "1394cf72d6067406642b4fbd229fb65bf818111d54ade09f1838da4acbaaa2bc"
       },
       "ports": [
         443,
@@ -14217,7 +14217,7 @@
         "dsos"
       ],
       "help": {
-        "overview": "Read the iBX440's HDMI connector and display reports, temperature and content errors. On a SYSTEMS player, bind a project variable to a control or a trigger.",
+        "overview": "OpenAVC detects the model. Monitor one HDMI output on an iBX410 or iBX410W, four on an iBX440, or HDMI and USB-C DisplayPort on an HMP400 or HMP400W. Only one HMP output can be active at a time. On a SYSTEMS player, bind a project variable to a control or trigger.",
         "setup": "Enter the local player address and credentials from Control Center. A monitoring account can read player and output status. For that feedback plus variable control, use an account with the monitoring and content rights or an admin account. Content downloads and restart require admin rights.",
         "connection": "Uses the player\u2019s HTTPS service, with the self-signed certificate the player ships with. For a player commissioned for plain HTTP, select port 80 and turn off Use HTTPS. Display Power can be unknown even with a connected cable. Gone means the display is missing or did not reply. A blank video mode means the player supplied no active mode. Shared Variable Access shows whether the player reported a valid SYSTEMS license and allowed the list to be read."
       },
@@ -14227,7 +14227,26 @@
           "models": [
             "iBX440"
           ],
-          "confidence": "untested"
+          "confidence": "untested",
+          "notes": "Four HDMI outputs with HDR and canvas reporting where available."
+        },
+        {
+          "manufacturer": "SpinetiX",
+          "models": [
+            "iBX410",
+            "iBX410W"
+          ],
+          "confidence": "untested",
+          "notes": "One HDMI output. The iBX410W also supports Wi-Fi status and scanning."
+        },
+        {
+          "manufacturer": "SpinetiX",
+          "models": [
+            "HMP400",
+            "HMP400W"
+          ],
+          "confidence": "untested",
+          "notes": "HDMI or USB-C DisplayPort, one active at a time. Power source and consumption require DSOS 4.8 or later. Wi-Fi is available on the HMP400W."
         }
       ],
       "discovery": {
@@ -14237,10 +14256,34 @@
             "txt": {
               "model": "iBX440"
             }
+          },
+          {
+            "service": "_spx-hmp._tcp.local.",
+            "txt": {
+              "model": "iBX410"
+            }
+          },
+          {
+            "service": "_spx-hmp._tcp.local.",
+            "txt": {
+              "model": "iBX410W"
+            }
+          },
+          {
+            "service": "_spx-hmp._tcp.local.",
+            "txt": {
+              "model": "HMP400"
+            }
+          },
+          {
+            "service": "_spx-hmp._tcp.local.",
+            "txt": {
+              "model": "HMP400W"
+            }
           }
         ],
         "hostname": [
-          "^spx-dsos-001d5023[0-9a-f]{4}([.]local[.]?)?$"
+          "^spx-(dsos|hmp)-001d502[23][0-9a-f]{4}([.]local[.]?)?$"
         ],
         "manufacturer_alias": [
           "SpinetiX",

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1483,
+    "total_devices": 1487,
     "shards": null
   },
   "devices": [
@@ -15656,12 +15656,61 @@
     },
     {
       "manufacturer": "SpinetiX",
+      "model": "HMP400",
+      "category": "streaming",
+      "drivers": [
+        {
+          "id": "spinetix_ibx440",
+          "confidence": "untested",
+          "notes": "HDMI or USB-C DisplayPort, one active at a time. Power source and consumption require DSOS 4.8 or later. Wi-Fi is available on the HMP400W."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SpinetiX",
+      "model": "HMP400W",
+      "category": "streaming",
+      "drivers": [
+        {
+          "id": "spinetix_ibx440",
+          "confidence": "untested",
+          "notes": "HDMI or USB-C DisplayPort, one active at a time. Power source and consumption require DSOS 4.8 or later. Wi-Fi is available on the HMP400W."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SpinetiX",
+      "model": "iBX410",
+      "category": "streaming",
+      "drivers": [
+        {
+          "id": "spinetix_ibx440",
+          "confidence": "untested",
+          "notes": "One HDMI output. The iBX410W also supports Wi-Fi status and scanning."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SpinetiX",
+      "model": "iBX410W",
+      "category": "streaming",
+      "drivers": [
+        {
+          "id": "spinetix_ibx440",
+          "confidence": "untested",
+          "notes": "One HDMI output. The iBX410W also supports Wi-Fi status and scanning."
+        }
+      ]
+    },
+    {
+      "manufacturer": "SpinetiX",
       "model": "iBX440",
       "category": "streaming",
       "drivers": [
         {
           "id": "spinetix_ibx440",
-          "confidence": "untested"
+          "confidence": "untested",
+          "notes": "Four HDMI outputs with HDR and canvas reporting where available."
         }
       ]
     },

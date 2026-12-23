@@ -22,11 +22,12 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePath, PureWindowsPath
 from typing import Any, Callable
 
 import pytest
@@ -494,13 +495,22 @@ def _catalog(root: Path) -> dict[str, Any]:
     return out
 
 
-def _scrub(value: Any, root: Path) -> Any:
+# A path below one of the marks, as far as a path can run.
+_BELOW_A_MARK = re.compile(r"(?:<root>|<tmp>|<repo>)[\w.\\-]*")
+
+
+def _scrub_text(text: str, root: PurePath) -> str:
+    """``text`` with this run's folders named by a mark and every path below
+    one written with ``/``, so a pin reads the same on Windows."""
+    for folder, mark in ((root, "<root>"), (root.parent, "<tmp>"), (REPO, "<repo>")):
+        for spelled in (str(folder), folder.as_posix()):
+            text = text.replace(spelled, mark)
+    return _BELOW_A_MARK.sub(lambda found: found.group().replace("\\", "/"), text)
+
+
+def _scrub(value: Any, root: PurePath) -> Any:
     if isinstance(value, str):
-        return (
-            value.replace(str(root), "<root>")
-            .replace(str(root.parent), "<tmp>")
-            .replace(str(REPO), "<repo>")
-        )
+        return _scrub_text(value, root)
     if isinstance(value, list):
         return [_scrub(v, root) for v in value]
     if isinstance(value, dict):
@@ -856,6 +866,37 @@ def test_files_an_install_fetches(name: str, suffix: str) -> None:
     assert _run_files(shape, suffix) == _expected()["files"][f"{name}{suffix}"]
 
 
+# --- The same pins on every platform ------------------------------------------
+
+
+@pytest.mark.parametrize(("said", "pinned"), [
+    (r"C:\t\bi_pin_x\audio\drv.avcdriver", "<root>/audio/drv.avcdriver"),
+    ("C:/t/bi_pin_x/audio/drv.avcdriver: JSON", "<root>/audio/drv.avcdriver: JSON"),
+    (r"no such file exists at C:\t\bi_pin_x\audio\a_b-c.py; drivers", "no such file exists at <root>/audio/a_b-c.py; drivers"),
+    (r"C:\t\other.py", "<tmp>/other.py"),
+    (r"a pattern \w+ stays, C:\t\bi_pin_x too", r"a pattern \w+ stays, <root> too"),
+])
+def test_a_windows_path_is_pinned_as_this_one_is(said: str, pinned: str) -> None:
+    assert _scrub(said, PureWindowsPath(r"C:\t\bi_pin_x")) == pinned
+
+
+def test_the_catalog_is_written_with_unix_line_endings(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The bytes are the same wherever the build runs: every text write says
+    its line ending instead of taking the platform's."""
+    written: dict[str, Any] = {}
+    write_text = Path.write_text
+
+    def recording(self: Path, *args: Any, **kwargs: Any) -> int:
+        written[self.name] = kwargs.get("newline")
+        return write_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", recording)
+    build_index.write_outputs(tmp_path, [], [])
+    assert set(written.values()) == {"\n"}, written
+    assert len(written) == 2 + len(build_index.DRIVER_CATEGORIES)
+    assert not any(b"\r" in path.read_bytes() for path in tmp_path.rglob("*.json"))
+
+
 # --- What only a whole process shows -----------------------------------------
 
 
@@ -911,5 +952,5 @@ def test_the_file_loads_without_being_registered(tmp_path: Path) -> None:
 if __name__ == "__main__":
     if sys.argv[1:] != ["--regen"]:
         sys.exit("usage: python tests/test_build_index_main_pins.py --regen")
-    FIXTURE.write_text(json.dumps(_observe(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    FIXTURE.write_text(json.dumps(_observe(), indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {FIXTURE}")

@@ -91,7 +91,7 @@ def main() -> None:
     args = parser.parse_args()
     modules = held_by_all(release_lists(args.version, args.folder))
     out = OUT_DIR / f"{args.version}.txt"
-    out.write_text("\n".join(sorted(modules)) + "\n", encoding="utf-8")
+    out.write_text("\n".join(sorted(modules)) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(modules)} modules -> {out}")
 
 

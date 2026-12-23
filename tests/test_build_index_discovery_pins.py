@@ -21,6 +21,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -611,7 +612,8 @@ def _norm_text(text: str, root: Path | None) -> str:
     # /private in front of it.
     for form in sorted({str(root), str(root.resolve())}, key=len, reverse=True):
         text = text.replace(form, "<dir>")
-    return text
+    # A path below it is pinned with / on Windows too.
+    return re.sub(r"<dir>[\w.\\-]*", lambda found: found.group().replace("\\", "/"), text)
 
 
 def _contract_says(raw: dict) -> list[str]:
@@ -733,5 +735,5 @@ def test_stamp(name: str, discovery: Any) -> None:
 if __name__ == "__main__":
     if sys.argv[1:] != ["--regen"]:
         sys.exit("usage: python tests/test_build_index_discovery_pins.py --regen")
-    FIXTURE.write_text(json.dumps(_observe(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    FIXTURE.write_text(json.dumps(_observe(), indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {FIXTURE}")

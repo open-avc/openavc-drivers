@@ -890,8 +890,10 @@ def _meta_block(total_key: str, total: int, **extra: Any) -> dict[str, Any]:
 
 
 def _write_json(path: Path, data: Any) -> None:
+    """One generated file, with the same bytes on every platform (a text
+    write on Windows would turn each line ending into CRLF)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_outputs(

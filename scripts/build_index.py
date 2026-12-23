@@ -87,19 +87,9 @@ try:
 except ModuleNotFoundError:
     jsonschema_validator_for = None
 
-# We want to import these for type checks, but `JsonSchemaValidationError`
-# is needed at runtime so we redefine it as BaseException.
-#
-# This ensures that the script can run with or without jsonschema_rs, but we
-# still get proper types when it's available.
+# Only an annotation names it, so the script runs with or without jsonschema_rs.
 if TYPE_CHECKING:
-    from jsonschema_rs import (
-        Validator as JsonSchemaValidator,
-        ValidationError as JsonSchemaValidationError,
-    )
-else:
-    JsonSchemaValidator = object
-    JsonSchemaValidationError = BaseException
+    from jsonschema_rs import Validator as JsonSchemaValidator
 
 # --- Constants ---------------------------------------------------------------
 
@@ -457,20 +447,17 @@ def _validate_json_schema(
 
     Returns a list of errors.
     """
-    errors: list[str] = []
     try:
         validator.validate(driver_info)
-    except JsonSchemaValidationError as e:
-        # jsonschema exposes .message; jsonschema_rs raises plain ValueError
-        # for things it cannot even represent (a non-string mapping key, for
-        # instance, which YAML produces from a bare "on:" or "off:"). Reading
-        # .message unconditionally turned that into an AttributeError
-        # traceback, hiding the driver and the reason.
-        detail = getattr(e, "message", None) or str(e)
-        errors.append(f"{filepath}: JSON Schema validation error: {detail}")
     except ValueError as e:
-        errors.append(f"{filepath}: JSON Schema validation error: {e}")
-    return errors
+        # The two ways jsonschema_rs refuses a driver: its ValidationError, a
+        # ValueError with the sentence in .message, and a plain ValueError for
+        # what it cannot represent (a non-string mapping key, for instance,
+        # which YAML produces from a bare "on:" or "off:"). Anything else is
+        # the validator failing, or Ctrl-C, and is not this driver's error.
+        detail = getattr(e, "message", None) or str(e)
+        return [f"{filepath}: JSON Schema validation error: {detail}"]
+    return []
 
 
 class _SchemaValidators(NamedTuple):

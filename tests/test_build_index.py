@@ -1361,6 +1361,30 @@ def test_a_computed_block_is_reported_not_silently_skipped(tmp_path: Path) -> No
 # --- Why schema validation could not run -----------------------------------
 
 
+class _RaisingValidator:
+    """A stand-in for a compiled schema whose check raises."""
+
+    def __init__(self, error: BaseException) -> None:
+        self._error = error
+
+    def validate(self, _instance: Any) -> None:
+        raise self._error
+
+
+def test_a_value_the_schema_library_cannot_represent_is_the_driver_s_error() -> None:
+    validator = _RaisingValidator(ValueError("Dict key must be str"))
+    assert build_index._validate_json_schema("audio/a.avcdriver", {}, validator) == [
+        "audio/a.avcdriver: JSON Schema validation error: Dict key must be str"
+    ]
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt(), RuntimeError("broken"), MemoryError()], ids=repr)
+def test_the_schema_check_failing_is_not_reported_as_the_driver_s_error(error: BaseException) -> None:
+    """Ctrl-C stops the run, and a fault in the validator shows as itself."""
+    with pytest.raises(type(error)):
+        build_index._validate_json_schema("audio/a.avcdriver", {}, _RaisingValidator(error))
+
+
 def test_an_absent_jsonschema_package_is_not_reported_as_a_missing_file(
     tmp_path: Path, monkeypatch
 ) -> None:

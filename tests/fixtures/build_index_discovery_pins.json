@@ -644,7 +644,7 @@
     "python_companion_is_a_directory": {
       "contract": [],
       "errors": [
-        "audio/acme_widget.avcdriver: discovery.python.file='.' but no such file exists at <dir>; drivers must ship the sibling _discovery.py companion alongside the .avcdriver"
+        "audio/acme_widget.avcdriver: The discovery file '.' (discovery.python.file) is in another folder. A discovery file goes beside the driver: write its file name alone and put the file there."
       ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': True, 'hostname': []}",
       "stderr": ""

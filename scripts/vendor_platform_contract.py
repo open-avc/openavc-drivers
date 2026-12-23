@@ -68,6 +68,11 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         (),
     ),
     (
+        "openavc/drivers/driver_file_kind.py",
+        "scripts/_vendor/driver_file_kind.py",
+        (),
+    ),
+    (
         "openavc/drivers/driver_packages.py",
         "scripts/_vendor/driver_packages.py",
         (),
@@ -791,7 +796,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "openavc/drivers/python_driver_class.py",
         "scripts/_vendor/python_driver_class.py",
-        (),
+        (("from openavc.drivers.python_source import", "from .python_source import"),),
     ),
     (
         "openavc/drivers/python_info.py",

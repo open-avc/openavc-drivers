@@ -1,21 +1,39 @@
 """Which files are the catalog's drivers: the one rule every reader asks.
 
-A driver is a ``.avcdriver`` file, or a ``.py`` file that is not a Python
-driver's companion (its ``<id>_discovery.py`` probe or its ``<id>_sim.py``
-simulator), sitting directly in one of the ten category folders. A file in a
-sub-folder, in a new folder or at the repository root is not in the catalog,
-and the build refuses it (``files_outside_folders`` lists the candidates).
+A driver is a ``.avcdriver`` file, or a ``.py`` file whose name the platform's
+loader takes for a driver's, sitting directly in one of the ten category
+folders. The name is the loader's own rule, from the vendored contract: not a
+Python driver's companion (its ``<id>_discovery.py`` probe or its
+``<id>_sim.py`` simulator) and no leading underscore. A file in a sub-folder,
+in a new folder or at the repository root is not in the catalog, and the build
+refuses it (``files_outside_folders`` lists the candidates).
 
 The build, this repository's tests and the platform's corpus sweeps all read
 the library through these functions, so a new category folder is one line in
-``CATEGORY_FOLDERS``. Standard library only: a reader in another repository
-loads this file by its path without the build's dependencies.
+``CATEGORY_FOLDERS``. Standard library only, and nothing taken from
+``sys.path``: a reader in another repository loads this file by its path
+without the build's dependencies.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
+from types import ModuleType
+
+
+def _platform_rule() -> ModuleType:
+    """The vendored ``driver_file_kind``, loaded from beside this file."""
+    path = Path(__file__).resolve().parent / "_vendor" / "driver_file_kind.py"
+    spec = importlib.util.spec_from_file_location("_catalog_driver_file_kind", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_PLATFORM = _platform_rule()
 
 # The contract's categories (``spec.CATEGORIES``) and the folder each one's
 # drivers live in. tests/test_build_index.py holds the keys to the contract.
@@ -37,7 +55,7 @@ DRIVER_DIRS: tuple[str, ...] = tuple(sorted(CATEGORY_FOLDERS.values()))
 # A Python driver's companions sit beside it, named for it: its discovery
 # probe and its simulator. They are not drivers, and an install of the driver
 # fetches them, in this order.
-PYTHON_COMPANION_SUFFIXES = ("_discovery.py", "_sim.py")
+PYTHON_COMPANION_SUFFIXES: tuple[str, ...] = _PLATFORM.COMPANION_SUFFIXES
 
 # The repository's own tooling: test fixtures and the vendored platform rules
 # are not contributions, whatever they declare.
@@ -55,10 +73,8 @@ def category_files(repo_root: Path) -> list[Path]:
 
 
 def is_driver_file(path: Path) -> bool:
-    """A ``.avcdriver`` file, or a ``.py`` file that is not a companion."""
-    if path.suffix == ".avcdriver":
-        return True
-    return path.suffix == ".py" and not path.name.endswith(PYTHON_COMPANION_SUFFIXES)
+    """A ``.avcdriver`` file, or a ``.py`` file the platform would load as a driver."""
+    return path.suffix in (".avcdriver", ".py") and _PLATFORM.is_driver_file(path)
 
 
 def driver_files(repo_root: Path) -> list[Path]:

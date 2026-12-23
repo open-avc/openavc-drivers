@@ -51,9 +51,11 @@ from catalog_contract import ContractReport  # noqa: E402
 from catalog_files import (  # noqa: E402  (driver_files and DRIVER_DIRS are read from here)
     DRIVER_DIRS,
     PYTHON_COMPANION_SUFFIXES,
+    category_files,
     driver_files,
     files_outside_folders,
     folder_for,
+    is_driver_file,
     simulator_files,
 )
 from catalog_simulators import is_simulated, simulator_errors  # noqa: E402
@@ -66,11 +68,9 @@ from discovery_claims import (  # noqa: E402
     validate_locator_disambiguation,
     validate_no_signal_collisions,
 )
-from _vendor.python_info import (  # noqa: E402
-    ExtractError,
-    declares_driver_info,
-    driver_info_ast,
-)
+from _vendor.driver_file_kind import companion_name  # noqa: E402
+from _vendor.python_driver_class import declares_driver_info  # noqa: E402
+from _vendor.python_info import ExtractError, driver_info_ast  # noqa: E402
 from _vendor.spec import (  # noqa: E402
     CATEGORIES,
     CONFIDENCE_LEVELS,
@@ -381,12 +381,59 @@ def extract_yaml_driver_info(filepath: Path) -> dict[str, Any]:
 
 # Which files are drivers is catalog_files' rule (``driver_files``); a Python
 # driver's companions, which an install fetches with it (``_installed_file_set``),
-# are named there too.
+# are named there too. A ``.py`` it answers that declares no ``DRIVER_INFO`` is a
+# helper: no driver, and no reason to stop the build.
 
 
 def collect_drivers(repo_root: Path) -> list[tuple[Path, dict[str, Any]]]:
-    """Read the raw metadata of every driver file. Does not validate."""
-    return [(filepath, _read_driver(filepath)) for filepath in driver_files(repo_root)]
+    """Read the raw metadata of every driver file, naming the helpers it
+    leaves out. Does not validate."""
+    drivers: list[tuple[Path, dict[str, Any]]] = []
+    helpers: list[str] = []
+    for filepath in driver_files(repo_root):
+        try:
+            drivers.append((filepath, _read_driver(filepath)))
+        except ExtractError:
+            if not _is_helper(filepath):
+                raise
+            helpers.append(filepath.relative_to(repo_root).as_posix())
+    _note_helpers(helpers)
+    return drivers
+
+
+def _is_helper(filepath: Path) -> bool:
+    """A ``.py`` file that parses and is not trying to be a driver."""
+    return filepath.suffix == ".py" and _parses(filepath) and not declares_driver_info(filepath)
+
+
+def _parses(filepath: Path) -> bool:
+    try:
+        ast.parse(filepath.read_bytes())
+    except (SyntaxError, ValueError):
+        return False
+    return True
+
+
+def _note_helpers(helpers: list[str]) -> None:
+    """Name the helpers, so a driver missing its ``DRIVER_INFO`` is not left
+    out in silence."""
+    if helpers:
+        print(
+            f"Note: {len(helpers)} .py file(s) declare no DRIVER_INFO, so they are not in the "
+            f"catalog and no install fetches them: {', '.join(helpers)}"
+        )
+
+
+def misnamed_driver_errors(repo_root: Path) -> list[str]:
+    """One error for each driver in a category folder under a name the
+    platform does not load as a driver's."""
+    return [
+        f"{path.relative_to(repo_root).as_posix()}: this file declares a DRIVER_INFO, but "
+        "OpenAVC does not load a driver from a file whose name starts with an underscore or "
+        "ends in _discovery or _sim. Rename the file."
+        for path in category_files(repo_root)
+        if path.suffix == ".py" and not is_driver_file(path) and declares_driver_info(path)
+    ]
 
 
 def _read_driver(filepath: Path) -> dict[str, Any]:
@@ -652,12 +699,15 @@ def _installed_file_set(filepath: Path, raw: dict[str, Any]) -> list[Path]:
 
 
 def _declared_companion_file(filepath: Path, raw: dict[str, Any]) -> list[Path]:
-    """A YAML driver's declared discovery companion, when that file exists."""
+    """A YAML driver's declared discovery companion, when that file exists
+    beside the driver. One declared anywhere else, or missing, is the
+    discovery check's error (``validate_discovery_block``)."""
     discovery = raw.get("discovery")
     relpath = declared_companion(discovery.get("python")) if isinstance(discovery, dict) else None
-    if relpath is None:
+    name = companion_name(relpath) if relpath else None
+    if name is None:
         return []
-    companion = (filepath.parent / relpath).resolve()
+    companion = filepath.with_name(name)
     return [companion] if companion.is_file() else []
 
 
@@ -1170,6 +1220,7 @@ def _check_drivers(
         errors.extend(cross_validate(entries, inputs.manufacturers))
     errors.extend(simulator_errors(simulator_files(repo_root), repo_root))
     errors.extend(outside_folder_errors(repo_root))
+    errors.extend(misnamed_driver_errors(repo_root))
     errors.extend(validate_no_signal_collisions(discovery_per_driver))
     errors.extend(validate_locator_disambiguation(discovery_per_driver))
     return entries, errors

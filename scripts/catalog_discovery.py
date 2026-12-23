@@ -10,7 +10,8 @@ discovery key lands there, and reaches the catalog with the next vendoring.
 On top of that sit the catalog's own rules, here:
 
 * ``validate_discovery_block`` requires a declared ``python:`` companion to
-  ship beside the driver, and the ``requires:`` stamp in the driver file
+  ship beside the driver (where one may be is the platform's rule, the
+  vendored ``driver_file_kind.companion_name``), and the ``requires:`` stamp in the driver file
   wherever the block needs a newer release than the driver's
   ``min_platform_version`` (the vendored
   ``discovery_release.discovery_stamp_errors``: the file is the copy an
@@ -34,6 +35,7 @@ from typing import Any
 from _vendor.discovery_block import read_discovery_block
 from _vendor.discovery_hint import DiscoveryHint
 from _vendor.discovery_release import discovery_requires, discovery_stamp_errors
+from _vendor.driver_file_kind import companion_elsewhere, companion_name
 from _vendor.version_rule import read_version
 
 
@@ -80,6 +82,8 @@ def _companion_errors(file: str, raw: dict[str, Any], yaml_dir: Path | None) -> 
     file_path = declared_companion(discovery.get("python")) if isinstance(discovery, dict) else None
     if not file_path or yaml_dir is None:
         return []
+    if companion_name(file_path) is None:
+        return [f"{file}: {companion_elsewhere(file_path)}"]
     companion_path = (yaml_dir / file_path).resolve()
     if companion_path.is_file():
         return []

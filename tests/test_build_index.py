@@ -1808,6 +1808,85 @@ def test_the_repo_s_own_tests_scripts_and_hidden_folders_hold_no_drivers(tmp_pat
     assert rc == 0, err
 
 
+def test_a_helper_with_no_driver_info_does_not_stop_the_build(tmp_path: Path) -> None:
+    """It is no driver, so it is left out by name and the drivers beside it build."""
+    _write_manufacturers(tmp_path)
+    _write_python_driver(tmp_path)
+    helper = tmp_path / "projectors" / "frames.py"
+    helper.write_text("# DRIVER_INFO lives in the driver\ndef frame(): ...\n", encoding="utf-8")
+    (tmp_path / "projectors" / "_private.py").write_text("def frame(): ...\n", encoding="utf-8")
+    rc, out, err = _run(tmp_path)
+    assert rc == 0, err
+    assert "1 .py file(s) declare no DRIVER_INFO" in out
+    assert "projectors/frames.py" in out
+    index = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
+    assert [d["file"] for d in index["drivers"]] == ["projectors/test_driver.py"]
+
+
+def test_a_file_with_a_syntax_error_is_not_taken_for_a_helper(tmp_path: Path) -> None:
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path)
+    (tmp_path / "audio" / "half_written.py").write_text("class Half(:\n", encoding="utf-8")
+    rc, _, err = _run(tmp_path)
+    assert rc == 1
+    assert "half_written.py has a syntax error" in err
+
+
+@pytest.mark.parametrize("filename", ["_acme_widget.py", "acme_widget_sim.py", "acme_widget_discovery.py"])
+def test_a_driver_under_a_name_the_platform_does_not_load_is_refused(tmp_path: Path, filename: str) -> None:
+    """The platform passes the file over, so publishing it offers a driver no
+    server can install."""
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path)
+    _write_python_driver(tmp_path, filename=filename, info_overrides={"id": filename[:-3]})
+    rc, _, err = _run(tmp_path)
+    assert rc == 1
+    assert f"projectors/{filename}: this file declares a DRIVER_INFO, but OpenAVC does not load" in err
+
+
+def test_the_catalog_s_file_rule_loads_by_path_with_nothing_on_sys_path() -> None:
+    """The platform's own tests read it that way, from another repository."""
+    import subprocess
+
+    code = (
+        "import importlib.util, pathlib, sys\n"
+        "spec = importlib.util.spec_from_file_location('by_path', sys.argv[1])\n"
+        "module = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(module)\n"
+        "P = pathlib.Path\n"
+        "print([module.is_driver_file(P(n)) for n in"
+        " ('a.py', 'a.avcdriver', '_a.py', 'a_sim.py', 'a_discovery.py', 'a.txt')])\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-I", "-c", code, str(SCRIPT_DIR / "catalog_files.py")],
+        capture_output=True, text=True, check=True,
+    )
+    assert done.stdout.strip() == "[True, True, False, False, False, False]"
+
+
+@pytest.mark.parametrize("declared", ["../../outside_discovery.py", "../cameras/x_discovery.py", "/tmp/x_discovery.py"])
+@pytest.mark.parametrize("form", ["path", "mapping"])
+def test_a_discovery_file_in_another_folder_is_refused_naming_what_to_write(
+    tmp_path: Path, declared: str, form: str,
+) -> None:
+    """The platform refuses the driver for it, wherever the path leads."""
+    root = tmp_path / "catalog"
+    root.mkdir()
+    _write_manufacturers(root)
+    (tmp_path / "outside_discovery.py").write_text("", encoding="utf-8")
+    (root / "cameras").mkdir()
+    (root / "cameras" / "x_discovery.py").write_text("", encoding="utf-8")
+    python = declared if form == "path" else {"file": declared}
+    _write_yaml_driver(root, overrides={"discovery": {"python": python, "port_open": [5000]}})
+    rc, _, err = _run(root)
+    assert rc == 1
+    name = Path(declared).name
+    said = [line for line in err.splitlines() if line.startswith("  - ")]
+    assert len(said) == 1, err
+    assert f"The discovery file {declared!r} (discovery.python.file) is in another folder." in said[0]
+    assert f"write {name!r} and put the file there" in said[0]
+
+
 def test_every_contract_category_has_exactly_one_folder() -> None:
     import catalog_files
     from _vendor.spec import CATEGORIES

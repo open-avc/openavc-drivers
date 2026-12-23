@@ -1,0 +1,67 @@
+# GENERATED FILE - DO NOT EDIT.
+# Vendored from the OpenAVC platform repo (github.com/open-avc/openavc),
+# source: openavc/drivers/driver_file_kind.py
+# The platform copy is the source of truth for the driver contract; CI
+# fails when this copy drifts from it. To update, run:
+#     python scripts/vendor_platform_contract.py
+
+"""THE rules for which files in a driver folder are drivers, by name, and
+where a definition's discovery file may be.
+
+A definition always is. A ``.py`` is one unless its name says it belongs to
+something else: a Python driver's companion (its ``<id>_discovery.py`` probe,
+its ``<id>_sim.py`` simulator) or a helper (a leading underscore). A
+definition's discovery file sits beside it (``companion_name``).
+
+The loader, every listing, the installer and ``drivers.check`` ask them here,
+and so does the community catalog's build, so a driver the catalog publishes
+is one the server installs and loads.
+
+Purity contract: standard library only; vendored into openavc-drivers with the
+driver contract.
+"""
+
+from __future__ import annotations
+
+from pathlib import PurePath
+
+# A YAML driver has at most one companion, the discovery file its
+# ``discovery:`` block names; a Python driver's go by name, one per suffix.
+DISCOVERY_COMPANION_SUFFIX = "_discovery.py"
+COMPANION_SUFFIXES: tuple[str, ...] = (DISCOVERY_COMPANION_SUFFIX, "_sim.py")
+
+
+def is_driver_file(filepath: PurePath) -> bool:
+    """Whether a file with a driver file's extension is a driver: every
+    definition, and every ``.py`` that is neither a companion nor a helper."""
+    name = filepath.name
+    if filepath.suffix != ".py":
+        return True
+    return not name.startswith("_") and not name.endswith(COMPANION_SUFFIXES)
+
+
+def companion_name(relpath: str) -> str | None:
+    """THE rule for where a definition's discovery file may be: one file
+    beside the driver, written as its name or as ``./<name>``. That name, or
+    None for a path anywhere else (an absolute path, another folder, ``..``).
+    Only a file beside the driver travels with it and is found by the
+    discovery scan, so the installer and ``missing_companion`` both ask this."""
+    relative = PurePath(relpath)
+    if relative.is_absolute() or relative.parent != PurePath("."):
+        return None
+    if relative.name in ("", ".."):
+        return None
+    return relative.name
+
+
+def companion_elsewhere(relpath: str) -> str:
+    """The sentence for a discovery file named in another folder: it goes
+    beside the driver, under the file name the path ends in, if it ends in
+    one."""
+    base = PurePath(relpath).name
+    write = "its file name alone" if base in ("", "..") else repr(base)
+    return (
+        f"The discovery file {relpath!r} (discovery.python.file) is in another "
+        f"folder. A discovery file goes beside the driver: write {write} and put "
+        "the file there."
+    )

@@ -505,6 +505,7 @@ def _scrub_text(text: str, root: PurePath) -> str:
     for folder, mark in ((root, "<root>"), (root.parent, "<tmp>"), (REPO, "<repo>")):
         for spelled in (str(folder), folder.as_posix()):
             text = text.replace(spelled, mark)
+    text = text.replace(root.name, "<root name>")
     return _BELOW_A_MARK.sub(lambda found: found.group().replace("\\", "/"), text)
 
 

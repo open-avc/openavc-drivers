@@ -840,8 +840,7 @@
     },
     "string_outside.avcdriver": {
       "files": [
-        "<root>/audio/drv.avcdriver",
-        "<root>/outside_discovery.py"
+        "<root>/audio/drv.avcdriver"
       ]
     },
     "string_outside.py": {
@@ -1623,7 +1622,7 @@
       "transcript": [
         [
           "err",
-          "\nFAILED: 1 validation error(s):\n\n  - audio/acme_widget.avcdriver: '<root>_outside_discovery.py' is not in the subpath of '<root>'\n"
+          "\nFAILED: 1 validation error(s):\n\n  - audio/acme_widget.avcdriver: The discovery file '../../<root name>_outside_discovery.py' (discovery.python.file) is in another folder. A discovery file goes beside the driver: write '<root name>_outside_discovery.py' and put the file there.\n"
         ]
       ]
     },

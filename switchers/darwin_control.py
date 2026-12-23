@@ -254,7 +254,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.9",
+        "version": "1.2.10",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -1793,9 +1793,17 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "net_static_mask": {"label": "Network: Static Subnet Mask", "params": {
             "lan": lan, "mask": {"type": "string", "required": True}}},
         "net_reboot": {"label": "Network: Reboot (apply changes)", "params": {}},
-        "net_telnet": {"label": "Network: Telnet", "params": {"state": onoff}},
+        "net_telnet": {"label": "Network: Telnet", "params": {"state": onoff},
+            "help": "Turns Telnet access to the controller on or off. "
+                    "Turning it off cuts this Telnet control connection.",
+            "confirm": "OpenAVC controls this unit over Telnet. Turning Telnet off "
+                       "disconnects it, and OpenAVC cannot turn it back on."},
         "net_telnet_port": {"label": "Network: Telnet Port", "params": {
-            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}}},
+            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}},
+            "help": "Changes the controller's Telnet port (default 23). "
+                    "This control connection then has to use the new port.",
+            "confirm": "OpenAVC is connected on the Telnet port. After the change, set "
+                       "the same port in this device's settings, or it stays offline."},
         "net_ssh": {"label": "Network: SSH", "params": {"state": onoff}},
         "net_ssh_port": {"label": "Network: SSH Port", "params": {
             "port": {"type": "integer", "required": True, "min": 22, "max": 65535}}},

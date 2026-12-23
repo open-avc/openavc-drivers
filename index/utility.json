@@ -12,7 +12,7 @@
       "name": "AVPro Edge MXnet Network Switch",
       "manufacturer": "AVPro Edge",
       "category": "utility",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Monitor and control an AVPro Edge MXnet network switch over its CLI: per-port PoE power-cycling and draw, link state and error counters, IGMP/multicast group membership per port, the endpoint attached to each port, and system health (temperature, CPU, memory, PoE budget). Each physical port is a child entity. This is the switch that carries an MXnet system; video routing lives in the MXnet Control Box driver.",
@@ -20,7 +20,7 @@
       "file": "utility/avproedge_mxnet_switch.py",
       "format": "python",
       "files": {
-        "utility/avproedge_mxnet_switch.py": "c2fe607aeb61fda0f2eadca6bf89cbb61c53b58d00aa26f5e0cd07a5939c49e6",
+        "utility/avproedge_mxnet_switch.py": "aa4a38687761658450bc7553f9c3bd934ce32a49050617f02adb8f25eda28c82",
         "utility/avproedge_mxnet_switch_sim.py": "7adf7bb08490846416a1ea1e9151129f551036ed317d9aed620007d785dca3fd"
       },
       "ports": [
@@ -555,7 +555,7 @@
       "name": "Luminex GigaCore Gen 2",
       "manufacturer": "Luminex",
       "category": "utility",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Monitor GigaCore Gen 2 AV switches, manage named ports and group membership, and control PoE endpoints with live status, power readings and fault feedback.",
@@ -563,8 +563,8 @@
       "file": "utility/luminex_gigacore_gen2.py",
       "format": "python",
       "files": {
-        "utility/luminex_gigacore_gen2.py": "16b553ec47d837673946e67484c891d90e6919fc5920fd12246f5daac6ae6890",
-        "utility/luminex_gigacore_gen2_sim.py": "259191eb435c278bfdd6be5f838295a03e0f31e0e5cf7a10e4b4217ce4137c0e"
+        "utility/luminex_gigacore_gen2.py": "967083150456aa3f1e5478041e67ad6e06c7f06e22c11e1508eaee76aba469d5",
+        "utility/luminex_gigacore_gen2_sim.py": "db6d6316cb4a9bdbffa0a09f3b290f97fda31fe5da22916c4dc37303d329c208"
       },
       "ports": [
         80
@@ -619,7 +619,7 @@
       "name": "NETGEAR M4250 / M4350 AV Line Switch",
       "manufacturer": "NETGEAR",
       "category": "utility",
-      "version": "1.5.1",
+      "version": "1.6.0",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Monitor and control NETGEAR M4250 and M4350 AV Line managed switches over their CLI: per-port PoE power-cycling and draw, link state, multicast/IGMP health, system health (temperature, fans, PSU, CPU), reboot, and config save. Each port is a child entity.",
@@ -627,8 +627,8 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "b8d2e854895aefb65f80cc679dea4bdad11d95607e7c7a7348e3772ca9c3ab07",
-        "utility/netgear_m4250_m4350_sim.py": "7be680d27ea7723224beebfeedb31b1335acd6c34ed2477d54d14eb10b2eda08"
+        "utility/netgear_m4250_m4350.py": "52b7c453ed770a61d8cec3529a1718634ea2b6c046a7b45b62c41ed1626ddcbf",
+        "utility/netgear_m4250_m4350_sim.py": "fb625e8362442244a086237b60e6d27ba7f9c175a5317d0e124b65951d00ad4c"
       },
       "ports": [
         22,

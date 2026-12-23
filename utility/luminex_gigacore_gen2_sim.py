@@ -68,6 +68,9 @@ def _inventory():
             'status_message': {'level': 'none', 'message': ''},
             'lldp': {'neighbor': [{'port_number': 1, 'sys_name': 'Stage Encoder', 'chassis_id': 'SIM-ENC', 'remote_port': 'eth0'},
                                  {'port_number': 30, 'sys_name': 'Core Switch', 'chassis_id': 'SIM-CORE', 'remote_port': '8'}]},
+            'rlinkx': {'enabled': True, 'ports': [{'port_number': 1, 'state': 'non-redundant'},
+                                                  {'port_number': 3, 'state': 'non-redundant'},
+                                                  {'port_number': 30, 'state': 'redundant'}]},
             'mac': {'mac_table': [{'id': 1, 'mac': '02:00:5e:00:53:11', 'port_number': 1, 'vid': 103},
                                   {'id': 2, 'mac': '02:00:5e:00:53:30', 'port_number': 30, 'vid': 1},
                                   {'id': 3, 'mac': '02:00:5e:00:53:31', 'port_number': 30, 'vid': 1}]}}
@@ -156,7 +159,7 @@ class LuminexGigaCoreGen2Simulator(HTTPSimulator):
         parts = path.split('/')
         if path.startswith('/poe/ports/'):
             self._derive_poe(int(parts[3]))
-        elif path.startswith('/ports/port/') and parts[-1] == 'enabled':
+        elif path.startswith('/ports/port/') and parts[4:] == ['enabled']:
             row = self._get('/'.join(parts[:-1]))
             row['link_state'] = ('10gbps fdx' if row['type'] == 'sfp' else '1gbps fdx') if row['enabled'] else 'down'
             self._publish('/'.join(parts[:-1]) + '/link_state')

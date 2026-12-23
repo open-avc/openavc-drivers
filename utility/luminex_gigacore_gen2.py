@@ -19,6 +19,7 @@ from contextlib import suppress
 from copy import deepcopy
 
 import httpx
+import psutil
 from websockets.asyncio.client import connect as websocket_connect
 from websockets.exceptions import InvalidStatus
 
@@ -26,12 +27,19 @@ from openavc.core.connection_fault import ConnectionFaultError
 from openavc.drivers.base import BaseDriver, CommandPartialError, CommandRefusedError
 
 
+def _this_computers_macs():
+    """The MACs of this computer's own network adapters."""
+    return {entry.address.replace('-', ':').lower()
+            for entries in psutil.net_if_addrs().values()
+            for entry in entries if entry.family == psutil.AF_LINK}
+
+
 class LuminexGigaCoreGen2Driver(BaseDriver):
     DRIVER_INFO = {'id': 'luminex_gigacore_gen2',
      'name': 'Luminex GigaCore Gen 2',
      'manufacturer': 'Luminex',
      'category': 'utility',
-     'version': '1.0.1',
+     'version': '1.1.0',
      'author': 'OpenAVC',
      'transport': 'http',
      'min_platform_version': '0.37.1',
@@ -382,8 +390,9 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                         'pattern': '(?s).{0,16}'}},
                                     'sets': {'name': '{name}'}},
                   'set_port_enabled': {'label': 'Set Port Enabled',
-                                       'help': 'Enable or disable the selected network port. Disabling a '
-                                               'control-path port can disconnect OpenAVC.',
+                                       'help': 'Enable or disable the selected network port. Disabling '
+                                               'is refused on the port OpenAVC is connected through and '
+                                               'on an uplink, unless Force is set.',
                                        'params': {'port': {'type': 'child_id',
                                                            'child_type': 'port',
                                                            'required': True,
@@ -392,23 +401,28 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                               'label': 'Enabled',
                                                               'required': True},
                                                   'force': {'type': 'boolean',
-                                                            'label': 'Allow Uplink Change',
+                                                            'label': 'Force',
                                                             'default': False,
-                                                            'help': 'Allow a port with multiple learned '
-                                                                    'devices or a trunk assignment to be '
-                                                                    'disabled. Protected ports remain '
-                                                                    'protected.'}},
+                                                            'help': 'Change the port even when OpenAVC '
+                                                                    'reaches the switch through it. '
+                                                                    'Protected ports remain protected.'}},
                                        'sets': {'enabled': '{enabled}'}},
                   'set_rlinkx_enabled': {'label': 'Set RLinkX Enabled',
                                          'help': 'Enable or disable RLinkX on the selected port. This '
-                                                 'changes redundancy behavior on that port.',
+                                                 'changes redundancy behavior on that port. Turning it '
+                                                 'off is refused on a port in a redundant path, unless '
+                                                 'Force is set.',
                                          'params': {'port': {'type': 'child_id',
                                                              'child_type': 'port',
                                                              'required': True,
                                                              'label': 'Port'},
                                                     'enabled': {'type': 'boolean',
                                                                 'label': 'Enabled',
-                                                                'required': True}},
+                                                                'required': True},
+                                                    'force': {'type': 'boolean', 'label': 'Force', 'default': False,
+                                                              'help': 'Turn RLinkX off even on a port in a '
+                                                                      'redundant path. Protected ports '
+                                                                      'remain protected.'}},
                                          'sets': {'rlinkx_enabled': '{enabled}'}},
                   'assign_port_group': {'label': 'Assign Port to Group',
                                         'help': 'Move the selected port into an existing group and apply '
@@ -425,12 +439,11 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                              'min': 1,
                                                              'max': 254},
                                                    'force': {'type': 'boolean',
-                                                             'label': 'Allow Uplink Change',
+                                                             'label': 'Force',
                                                              'default': False,
-                                                             'help': 'Allow a port with multiple learned '
-                                                                     'devices or a trunk assignment to '
-                                                                     'change group. Protected ports remain '
-                                                                     'protected.'}},
+                                                             'help': 'Change the port even when OpenAVC '
+                                                                     'reaches the switch through it. '
+                                                                     'Protected ports remain protected.'}},
                                         'sets': {'group_id': '{group}'}},
                   'set_poe_enabled': {'label': 'Set PoE Enabled',
                                       'help': 'Turn PoE on or off for the selected port. Turning it off '
@@ -443,11 +456,11 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                            'label': 'Enabled',
                                                            'required': True},
                                                  'force': {'type': 'boolean',
-                                                           'label': 'Allow Uplink Change',
+                                                           'label': 'Force',
                                                            'default': False,
-                                                           'help': 'Allow PoE to be disabled on a port with '
-                                                                   'multiple learned devices. Protected '
-                                                                   'ports remain protected.'}},
+                                                           'help': 'Change the port even when OpenAVC '
+                                                                   'reaches the switch through it. '
+                                                                   'Protected ports remain protected.'}},
                                       'sets': {'enabled': '{value}'}},
                   'set_poe_priority': {'label': 'Set PoE Priority',
                                        'help': 'Set which PoE devices take priority if the switch runs short '
@@ -476,12 +489,19 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                                                {'value': 'none',
                                                                                 'label': 'No User Limit'},
                                                                                {'value': 'user_defined',
-                                                                                'label': 'User Defined'}]}},
+                                                                                'label': 'User Defined'}]},
+                                                          'force': {'type': 'boolean', 'label': 'Force', 'default': False,
+                                                                    'help': 'Change the port even when OpenAVC '
+                                                                            'reaches the switch through it. '
+                                                                            'Protected ports remain protected.'}},
                                                'sets': {'power_limit_type': '{value}'}},
                   'set_poe_power_limit': {'label': 'Set PoE Power Limit',
                                           'help': 'Store a PoE power limit in watts. It takes effect only '
                                                   'when Power Limit Mode is User Defined; the effective '
-                                                  'limit may be lower for the port’s PoE mode.',
+                                                  'limit may be lower for the port’s PoE mode. A limit '
+                                                  'below what the port is drawing is refused on the port '
+                                                  'OpenAVC is connected through and on an uplink, unless '
+                                                  'Force is set.',
                                           'params': {'port': {'type': 'child_id',
                                                               'child_type': 'poe_port',
                                                               'required': True,
@@ -492,7 +512,11 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                                'min': 3,
                                                                'max': 99,
                                                                'decimals': 3,
-                                                               'unit': 'W'}},
+                                                               'unit': 'W'},
+                                                     'force': {'type': 'boolean', 'label': 'Force', 'default': False,
+                                                               'help': 'Change the port even when OpenAVC '
+                                                                       'reaches the switch through it. '
+                                                                       'Protected ports remain protected.'}},
                                           'sets': {'power_limit_w': '{value}'}},
                   'cycle_poe': {'label': 'Power Cycle PoE',
                                 'help': 'Turn the selected port’s PoE off, wait, then restore it. The '
@@ -509,10 +533,11 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                                            'max': 60,
                                                            'unit': 's'},
                                            'force': {'type': 'boolean',
-                                                     'label': 'Allow Uplink Change',
+                                                     'label': 'Force',
                                                      'default': False,
-                                                     'help': 'Allow a port with multiple learned devices to '
-                                                             'be cycled. Protected ports remain protected.'}},
+                                                     'help': 'Change the port even when OpenAVC '
+                                                             'reaches the switch through it. '
+                                                             'Protected ports remain protected.'}},
                                 'confirm': 'Interrupt power to the selected endpoint and restart it?'},
                   'reset_port_counters': {'label': 'Reset Port Counters',
                                           'help': 'Clear the selected port’s traffic and link counters. '
@@ -961,14 +986,43 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
             raise CommandRefusedError('This port is unavailable. Check its license and hardware in the switch web UI.')
         return row
 
-    async def _guard_uplink(self, num, row, params):
+    async def _guard_own_path(self, num, row, params):
+        """Refuse a change that can cut the port OpenAVC reaches the switch through.
+
+        The API reports neither its sessions nor an ARP table, so the port is
+        known by its learned addresses: this computer's own, or more than one.
+        A container behind its host's address has none of the host's adapters;
+        there only the count and the switch's own port protection help.
+        """
         if params.get('force'):
             return
         entries = await self._call('GET', '/mac/mac_table')
-        macs = {entry.get('mac') for entry in entries if entry.get('port_number') == num}
+        macs = {str(entry.get('mac')).lower() for entry in entries if entry.get('port_number') == num}
+        if macs & _this_computers_macs():
+            raise CommandRefusedError(f'OpenAVC reaches this switch through port {num}. This change can disconnect OpenAVC or power it off, and nothing would be able to undo it remotely. Set Force to do it anyway.')
         trunk = (row.get('member_of') or {}).get('type') == 'trunk'
         if len(macs) > 1 or trunk:
-            raise CommandRefusedError('This port appears to be an uplink. Choose an endpoint port, or enable Allow Uplink Change after checking the control path.')
+            raise CommandRefusedError('This port appears to be an uplink. Choose an endpoint port, or set Force after checking the control path.')
+
+    async def _guard_redundant_path(self, num, params):
+        """Refuse turning RLinkX off where the switch reports a redundant path:
+        the ring it was holding open closes, and the loop can take the network
+        and this connection with it."""
+        if params.get('force'):
+            return
+        state = await self._call('GET', f'/rlinkx/ports/{num}/state')
+        if state not in ('non-redundant', 'disabled'):
+            raise CommandRefusedError(f'Port {num} is in a redundant path. Turning RLinkX off there can loop the network and disconnect OpenAVC from the switch. Set Force to do it anyway.')
+
+    async def _guard_poe(self, num, row, params, key, value):
+        """Hold a PoE change that can turn off what the port powers: power off,
+        or a user limit in force below what the port is drawing."""
+        now = await self._call('GET', f'/poe/ports/{num}')
+        after = {**now, key: value}
+        limited = (after.get('power_limit_type') == 'user_defined'
+                   and after.get('user_defined_power_limit', 0) < (now.get('power_output') or 0))
+        if value is False or (limited and key != 'enabled'):
+            await self._guard_own_path(num, row, params)
 
     async def _write_confirmed(self, path, value):
         try:
@@ -1027,7 +1081,9 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                       'set_port_enabled': ('enabled', params.get('enabled')),
                       'set_rlinkx_enabled': ('rlinkx/enabled', params.get('enabled'))}[command]
         if command == 'set_port_enabled' and value is False:
-            await self._guard_uplink(num, row, params)
+            await self._guard_own_path(num, row, params)
+        if command == 'set_rlinkx_enabled' and value is False:
+            await self._guard_redundant_path(num, params)
         await self._write_confirmed(f'/ports/port/{num}/{key}', value)
         await self._read_port(num)
 
@@ -1036,10 +1092,10 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
         row = await self._writable_port(num)
         key = command.removeprefix('set_poe_')
         value = params['value']
-        if key == 'enabled' and value is False:
-            await self._guard_uplink(num, row, params)
         if key == 'power_limit':
             key, value = 'user_defined_power_limit', round(float(value) * 1000)
+        if key != 'priority':
+            await self._guard_poe(num, row, params, key, value)
         await self._write_confirmed(f'/poe/ports/{num}/{key}', value)
         await self._read_poe(num)
 
@@ -1051,7 +1107,7 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
         self._apply_groups(groups)
         if group not in self.list_children('group'):
             raise CommandRefusedError('Choose a group currently listed by the switch.')
-        await self._guard_uplink(num, row, params)
+        await self._guard_own_path(num, row, params)
         try:
             await self._call('PUT', '/groups/assign_ports', {'id': group, 'ports': [num]})
             actual = await self._read_port(num)
@@ -1063,7 +1119,7 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
     async def _cycle_poe(self, command, params):
         num = self._port_id(params, 'poe_port')
         row = await self._writable_port(num)
-        await self._guard_uplink(num, row, params)
+        await self._guard_own_path(num, row, params)
         path = f'/poe/ports/{num}/enabled'
         if await self._call('GET', path) is not True:
             raise CommandRefusedError('PoE must already be enabled before it can be power-cycled.')

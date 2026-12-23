@@ -268,7 +268,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.8",
+        "version": "1.4.9",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -2252,7 +2252,11 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "lan": _lan(), "mask": {"type": "string", "required": True}}},
         "net_reboot": {"label": "Network: Reboot NIC", "params": {}},
         "net_telnet_port": {"label": "Network: Telnet Port", "params": {
-            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}}},
+            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}},
+            "help": "Changes the controller's Telnet port (default 23). "
+                    "This control connection then has to use the new port.",
+            "confirm": "OpenAVC is connected on the Telnet port. After the change, set "
+                       "the same port in this device's settings, or it stays offline."},
         "net_https": {"label": "Network: HTTPS", "params": {"state": onoff}},
         "net_hostname": {"label": "Network: Hostname", "params": {
             "hostname": {"type": "string", "required": True,

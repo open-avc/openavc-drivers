@@ -24,6 +24,7 @@ from __future__ import annotations
 from openavc.simulator.tcp_simulator import TCPSimulator
 
 _NAME = "M4350-AVSWITCH"
+_OPENAVC_MAC = "02:00:00:00:02:04"
 
 
 def _tbl(cols: list[tuple[str, int]], rows: list[tuple]) -> str:
@@ -54,12 +55,17 @@ def _seed_ports() -> dict[str, dict]:
                           poe_voltage=53, poe_priority="High",
                           description="Display Left", vlan="20")
     ports["1/0/3"].update(link="Up", speed="1000 Full", description="AP Lobby")
+    # The OpenAVC server the session comes from, powered by its port.
+    ports["1/0/4"].update(link="Up", speed="1000 Full", poe_status="Delivering Power",
+                          poe_power_mw=4300, poe_class="4", poe_current=81,
+                          poe_voltage=53, description="OpenAVC")
     # The addresses learned on each port: one device on each endpoint, the
-    # rest of the network behind the uplink (what the driver's uplink guard
-    # reads before it cuts a port).
+    # rest of the network behind the uplink (what the driver reads before it
+    # cuts a port).
     ports["1/0/1"]["macs"] = ["00:FC:E3:90:01:0F"]
     ports["1/0/2"]["macs"] = ["B8:27:EB:11:22:33"]
     ports["1/0/3"]["macs"] = ["B0:7F:B9:00:00:03"]
+    ports["1/0/4"]["macs"] = [_OPENAVC_MAC]
     # SFP uplinks (non-PoE).
     ports["1/0/49"] = {
         "admin": "Enable", "link": "Up", "speed": "10G Full",
@@ -129,6 +135,8 @@ class NetgearM4250M4350Simulator(TCPSimulator):
             "igmp_snooping": True,
             "igmp_querier": True,
             "igmp_querier_address": "10.20.0.1",
+            # Where the control session comes from, show loginsession
+            "session_address": "10.20.0.50",
         },
         "controls": [
             {"type": "indicator", "key": "model", "label": "Model"},
@@ -162,6 +170,9 @@ class NetgearM4250M4350Simulator(TCPSimulator):
     def __init__(self, device_id: str, config: dict | None = None):
         super().__init__(device_id, config)
         self._ports = _seed_ports()
+        # show arp: address, MAC, type
+        self._arp = [("10.20.0.1", "02:00:00:00:01:01", "Gateway"),
+                     ("10.20.0.50", _OPENAVC_MAC, "Dynamic")]
         self._mode = "user"   # user -> priv -> config -> interface
         self._cfg_iface = ""
         self._await_reload = False
@@ -436,6 +447,21 @@ class NetgearM4250M4350Simulator(TCPSimulator):
             )
         if low.startswith("show mac-addr-table interface "):
             return self._render_mac_table(ports.get(low.rsplit(" ", 1)[1], {}))
+        if low == "show loginsession":
+            return (
+                "\r\nID   User Name         Connection From       Idle Time  Session Time Session Type\r\n"
+                "---- ----------------- --------------------- ---------- ------------ ------------\r\n"
+                f"00   admin             {s.get('session_address', ''):<21} 00:00:00   00:12:40     Telnet"
+            )
+        if low == "show arp":
+            rows = "".join(f"{address:<16} {mac}  vlan 1          {kind:<10} 0h  0m 32s\r\n"
+                           for address, mac, kind in self._arp)
+            return (
+                f"\r\nTotal Entry Count Current / Peak .............. {len(self._arp)} / {len(self._arp)}\r\n"
+                "\r\n  IP Address        MAC Address      Interface        Type        Age\r\n"
+                "---------------  -----------------  --------------  --------  -----------\r\n"
+                f"{rows}"
+            )
         if low.startswith("show lldp remote-device"):
             return _tbl(
                 [("Intf", 9), ("RemID", 7), ("ChassisID", 20), ("PortID", 20),

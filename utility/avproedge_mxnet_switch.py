@@ -75,6 +75,8 @@ import asyncio
 import re
 from typing import Any
 
+import psutil
+
 from openavc.drivers.base import BaseDriver, CommandParamError, ConnectionFaultError
 from openavc.utils.logger import get_logger
 
@@ -447,17 +449,25 @@ def _unrestored_poe(iface: str, cut_answered: bool, restore_exc: Exception) -> s
 
 
 def _force_param() -> dict[str, Any]:
-    """Opt-out for the uplink guard below.
+    """Opt-out for the guard on OpenAVC's own path, below.
 
-    Not a hidden setting: somebody who really does want to drop power to a
-    port with a switch behind it should be able to, having been told what is
+    Not a hidden setting: somebody who really does want to cut a port with a
+    switch or the server behind it should be able to, having been told what is
     behind it.
     """
     return {
         "type": "boolean", "default": False, "label": "Force",
-        "help": "Cut power even if the port looks like an uplink rather than "
-                "an endpoint. Read the refusal first -- it names what is "
-                "behind the port.",
+        "help": "Cut the port even when OpenAVC reaches the switch through it. "
+                "Read the refusal first: it says what is on the port.",
+    }
+
+
+def _this_computers_macs() -> set[str]:
+    """The MACs of this computer's own network adapters."""
+    return {
+        _normalise_mac(entry.address)
+        for entries in psutil.net_if_addrs().values()
+        for entry in entries if entry.family == psutil.AF_LINK
     }
 
 
@@ -627,7 +637,7 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
         "name": "AVPro Edge MXnet Network Switch",
         "manufacturer": "AVPro Edge",
         "category": "utility",
-        "version": "1.3.3",
+        "version": "1.4.0",
         "author": "OpenAVC",
         # Above the computed floor (0.24.0, from `web_ui`) on purpose: SSH is
         # the default from 1.3.0, and 0.39.0 is the first platform with an SSH
@@ -1438,16 +1448,19 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
         resp = await self._send_request("show mac-address-table")
         return parse_mac_table(resp or "").get(iface, [])
 
-    async def _refuse_if_uplink(
+    async def _refuse_if_own_path(
         self, iface: str, params: dict[str, Any], what: str,
     ) -> None:
-        """Stop a power/link cut on the port carrying everything else.
+        """Stop a power/link cut on the port this driver's session uses.
 
         An MXnet endpoint is one device on one port, so a port with several
         MACs behind it has a switch, a control box, or the building LAN on the
         far side -- and cutting THAT is how a command severs the path its own
         driver is talking over. When it is a PoE cycle, the restore is then
-        undeliverable and the port stays dark.
+        undeliverable and the port stays dark. A port with one MAC is that
+        path too when the MAC is this computer's own. (A container behind its
+        host's address has none of the host's adapters, so there only the
+        count protects it.)
 
         Observed on real hardware 2026-08-27: the uplink port had 27 MACs
         learned on it against exactly one on each endpoint port, so the two
@@ -1460,25 +1473,39 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
             return
         try:
             macs = await self._devices_behind(iface)
+            own_path = len(macs) == 1 and macs[0] in _this_computers_macs()
         except Exception as exc:  # noqa: BLE001 - see "fails OPEN" above
-            log.warning("[%s] Could not read the MAC table before %s on %s: %s",
-                        self.device_id, what, iface, exc)
+            log.warning("[%s] Could not read what is on %s before %s: %s",
+                        self.device_id, iface, what, exc)
             return
-        if len(macs) < 2:
-            return
-        raise CommandParamError(
-            f"Ethernet{iface} has {len(macs)} devices behind it, so it is an "
-            f"uplink rather than an endpoint port. {what} there can cut this "
-            f"switch's own path back to OpenAVC, and nothing would be able to "
-            f"undo it remotely. Pick the port the endpoint is actually on, or "
-            f"set Force to do it anyway."
-        )
+        if own_path:
+            raise CommandParamError(
+                f"OpenAVC reaches this switch through Ethernet{iface}. {what} "
+                f"there can disconnect OpenAVC or power it off, and nothing "
+                f"would be able to undo it remotely. Set Force to do it anyway."
+            )
+        if len(macs) > 1:
+            raise CommandParamError(
+                f"Ethernet{iface} has {len(macs)} devices behind it, so it is an "
+                f"uplink rather than an endpoint port. {what} there can cut this "
+                f"switch's own path back to OpenAVC, and nothing would be able to "
+                f"undo it remotely. Pick the port the endpoint is actually on, or "
+                f"set Force to do it anyway."
+            )
+
+    def _cuts(self, command: str, params: dict[str, Any]) -> str:
+        """What a port command would cut, in the refusal's words, or ""."""
+        if command == "set_poe_max_power":
+            draw = self.get_child_state("port", int(params["port"])).get("poe_power_w")
+            if float(params["watts"]) >= float(draw or 0):
+                return ""
+        return _PORT_COMMANDS[command].get("cuts", "")
 
     async def _port_command(self, command: str, params: dict[str, Any]) -> str:
         iface = self._iface_for(params)
         spec = _PORT_COMMANDS[command]
-        if cuts := spec.get("cuts"):
-            await self._refuse_if_uplink(iface, params, cuts)
+        if cuts := self._cuts(command, params):
+            await self._refuse_if_own_path(iface, params, cuts)
         if derive := spec.get("derive"):
             params.update(derive(params))
         lines = [line.format(**params) for line in spec["lines"]]
@@ -1503,7 +1530,7 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
             self.config.get("poe_cycle_seconds", 4), 4)))
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self._refuse_if_uplink(iface, params, "Power-cycling PoE")
+        await self._refuse_if_own_path(iface, params, "Power-cycling PoE")
         cut_answered = False
         try:
             # Inside the try: a cut the switch never answers may still have
@@ -1600,7 +1627,7 @@ _PORT_COMMANDS: dict[str, dict[str, Any]] = {
         "optimistic": lambda p: {"poe_admin": "enabled"},
     },
     "poe_disable_port": {
-        # Uplink-guarded like poe_cycle_port, and with no restore at all: cut
+        # Guarded like poe_cycle_port, and with no restore at all: cut
         # the uplink here and the switch is gone until someone reaches it
         # another way. Extended from the 2026-08-27 bench incident, where a
         # PoE cycle on the bench SW8P's uplink left Ethernet1/0/1 dark.
@@ -1614,7 +1641,7 @@ _PORT_COMMANDS: dict[str, dict[str, Any]] = {
         "optimistic": lambda p: {"admin_status": "enabled"},
     },
     "port_disable": {
-        # Uplink-guarded too: `shutdown` drops the link even on a port PoE never
+        # Guarded too: `shutdown` drops the link even on a port PoE never
         # powered, so the same 2026-08-27 uplink incident applies here.
         "cuts": "Shutting down a port",
         "lines": ["shutdown"],
@@ -1627,7 +1654,9 @@ _PORT_COMMANDS: dict[str, dict[str, Any]] = {
     },
     "set_poe_max_power": {
         # The CLI takes milliwatts; the parameter is watts because that is what
-        # an endpoint's spec sheet quotes.
+        # an endpoint's spec sheet quotes. Guarded when the cap is under what
+        # the port is drawing (`_cuts`), which can turn its device off.
+        "cuts": "Capping PoE below what the port is drawing",
         "lines": ["power inline max {milliwatts}"],
         "derive": lambda p: {"milliwatts": int(round(float(p["watts"]) * 1000))},
         "optimistic": lambda p: {"poe_max_power_w": float(p["watts"])},
@@ -1644,15 +1673,18 @@ def _port_param() -> dict[str, Any]:
             "label": "Port"}
 
 
+# When a command that cuts a port says no.
+_REFUSED_ON = ("Refused on the port OpenAVC is connected through, and on an uplink "
+               "(a port with several devices behind it), unless Force is set.")
+
+
 def _build_commands() -> dict[str, dict[str, Any]]:
     return {
         "poe_cycle_port": {
             "label": "Power-Cycle PoE Port",
             "params": {"port": _port_param(), "force": _force_param()},
             "help": "Cut PoE on the port and restore it, to reboot a frozen "
-                    "encoder, decoder, or other powered device. Refuses on a "
-                    "port with several devices behind it, which is an uplink "
-                    "rather than an endpoint.",
+                    f"encoder, decoder, or other powered device. {_REFUSED_ON}",
         },
         "poe_enable_port": {
             "label": "Enable PoE on Port",
@@ -1663,8 +1695,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "label": "Disable PoE on Port",
             "params": {"port": _port_param(), "force": _force_param()},
             "help": "Turn PoE off for the port. The attached device loses "
-                    "power. Refuses on a port with several devices behind it, "
-                    "which is an uplink rather than an endpoint.",
+                    f"power. {_REFUSED_ON}",
         },
         "set_poe_priority": {
             "label": "Set PoE Priority",
@@ -1683,8 +1714,12 @@ def _build_commands() -> dict[str, dict[str, Any]]:
                 "port": _port_param(),
                 "watts": {"type": "number", "required": True, "label": "Max Power",
                           "unit": "W", "min": 0, "max": 90},
+                "force": _force_param(),
             },
-            "help": "Cap how much power the port may deliver.",
+            "help": "Cap how much power the port may deliver. A cap below what "
+                    "the port is drawing can turn its device off, so it is "
+                    "refused on the port OpenAVC is connected through and on an "
+                    "uplink, unless Force is set.",
         },
         "port_enable": {
             "label": "Enable Port",
@@ -1694,7 +1729,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "port_disable": {
             "label": "Disable Port",
             "params": {"port": _port_param(), "force": _force_param()},
-            "help": "Shut the port down. Traffic and PoE both stop.",
+            "help": f"Shut the port down. Traffic and PoE both stop. {_REFUSED_ON}",
         },
         "set_port_description": {
             "label": "Set Port Description",

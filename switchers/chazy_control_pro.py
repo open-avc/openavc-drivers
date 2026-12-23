@@ -278,7 +278,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.11",
+        "version": "1.6.12",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -3316,11 +3316,15 @@ def _build_commands() -> dict[str, dict[str, Any]]:
                     "controller is back, at its new address if one was set."},
         "net_telnet": {"label": "Network: Telnet", "params": {"state": onoff},
             "help": "Turns Telnet access to the controller on or off. "
-                    "Turning it off cuts this Telnet control connection."},
+                    "Turning it off cuts this Telnet control connection.",
+            "confirm": "OpenAVC controls this unit over Telnet. Turning Telnet off "
+                       "disconnects it, and OpenAVC cannot turn it back on."},
         "net_telnet_port": {"label": "Network: Telnet Port", "params": {
             "port": {"type": "integer", "required": True, "min": 22, "max": 65535}},
             "help": "Changes the controller's Telnet port (default 23). "
-                    "This control connection then has to use the new port."},
+                    "This control connection then has to use the new port.",
+            "confirm": "OpenAVC is connected on the Telnet port. After the change, set "
+                       "the same port in this device's settings, or it stays offline."},
         "net_ssh": {"label": "Network: SSH", "params": {"state": onoff},
             "help": "Turns SSH access to the controller on or off."},
         "net_ssh_port": {"label": "Network: SSH Port", "params": {

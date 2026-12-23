@@ -41,6 +41,8 @@ import asyncio
 import re
 from typing import Any
 
+import psutil
+
 from openavc.drivers.base import BaseDriver, ConnectionFaultError
 from openavc.transport.tcp import TCPTransport  # the Enable SSH wizard opens its own telnet session
 from openavc.utils.logger import get_logger
@@ -467,6 +469,45 @@ def parse_mac_table(text: str) -> list[str]:
     return [m.group(1).upper() for m in _MAC_ROW_RE.finditer(text)]
 
 
+# One session of `show loginsession`, its address and its idle time:
+# "00   admin             192.168.4.108         00:00:00   00:00:01     Telnet".
+_SESSION_ROW_RE = re.compile(r"^\s*\d+\s+\S+\s+(\S+)\s+(\d+:\d+:\d+)\s+\d+:\d+:\d+\s", re.M)
+
+
+def parse_active_sessions(text: str) -> set[str]:
+    """show loginsession -> the addresses of the sessions typing right now.
+
+    The session that asked always reads idle 00:00:00, so this driver's own
+    address is among them, as the switch sees it."""
+    return {address for address, idle in _SESSION_ROW_RE.findall(text) if idle == "00:00:00"}
+
+
+# One row of `show arp`:
+# "192.168.4.1      D0:CB:DD:4C:3E:4D  vlan 1          Gateway    0h  0m 32s".
+_ARP_ROW_RE = re.compile(
+    r"^\s*(\d+\.\d+\.\d+\.\d+)\s+((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+(\S.*)$", re.M)
+
+
+def parse_arp(text: str) -> tuple[dict[str, str], set[str]]:
+    """show arp -> (the MAC of each address, the MACs of the switch's gateways)."""
+    by_address: dict[str, str] = {}
+    gateways: set[str] = set()
+    for address, mac, rest in _ARP_ROW_RE.findall(text):
+        by_address[address] = mac.upper()
+        if "Gateway" in rest.split():
+            gateways.add(mac.upper())
+    return by_address, gateways
+
+
+def _this_computers_macs() -> set[str]:
+    """The MACs of this computer's own network adapters."""
+    return {
+        entry.address.replace("-", ":").upper()
+        for entries in psutil.net_if_addrs().values()
+        for entry in entries if entry.family == psutil.AF_LINK
+    }
+
+
 def parse_cablestatus(text: str) -> dict[str, str]:
     """cablestatus <iface> -> cable diagnostic result."""
     kv = _kv(text)
@@ -557,7 +598,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         "name": "NETGEAR M4250 / M4350 AV Line Switch",
         "manufacturer": "NETGEAR",
         "category": "utility",
-        "version": "1.5.1",
+        "version": "1.6.0",
         "author": "OpenAVC",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # local_address(), which binds the Enable SSH wizard's own telnet
@@ -1465,7 +1506,7 @@ class NetgearM4250M4350Driver(BaseDriver):
             raise ValueError(f"Port {cid} is not a known interface")
         spec = _PORT_COMMANDS[command]
         if cuts := spec.get("cuts"):
-            await self._refuse_if_uplink(iface, params, cuts)
+            await self._refuse_if_own_path(iface, params, cuts)
         lines = [line.format(**params) for line in spec["lines"]]
         resp = await self._interface_config(iface, lines)
         # Optimistic state so the UI reflects the change before the next poll.
@@ -1473,15 +1514,16 @@ class NetgearM4250M4350Driver(BaseDriver):
             self.set_child_state_batch("port", cid, spec["optimistic"](params))
         return resp
 
-    async def _refuse_if_uplink(self, iface: str, params: dict[str, Any], what: str) -> None:
-        """Stop a power or link cut on a port with several devices behind it.
+    async def _refuse_if_own_path(self, iface: str, params: dict[str, Any], what: str) -> None:
+        """Stop a power or link cut on the port this driver's session uses.
 
         A port with more than one learned address has a switch, a router or
         the building LAN on its far side, and that is the path this driver's
-        own session reaches the switch over: cut it and nothing can undo it
-        remotely. The table is read fresh, at the moment of the cut. Fails
-        OPEN: a table that cannot be read lets the command run, as a refusal
-        on every unfamiliar reply would be worse than the hazard.
+        own session reaches the switch over. A port with one address is that
+        path too when the address is OpenAVC's own. Cut it and nothing can
+        undo it remotely. The table is read fresh, at the moment of the cut.
+        Fails OPEN: a table that cannot be read lets the command run, as a
+        refusal on every unfamiliar reply would be worse than the hazard.
 
         Seen on the bench M4250-10G2F-PoE+ (13.0.4.7): the uplink port held
         41 learned addresses, an endpoint port one, an empty port none.
@@ -1491,19 +1533,41 @@ class NetgearM4250M4350Driver(BaseDriver):
         try:
             macs = parse_mac_table(
                 await self._send_request(f"show mac-addr-table interface {iface}"))
+            own_path = len(macs) == 1 and macs[0] in await self._own_path_macs()
         except Exception as exc:  # noqa: BLE001 - fails open, see above
-            log.warning("[%s] Could not read the MAC table before %s on %s: %s",
-                        self.device_id, what, iface, exc)
+            log.warning("[%s] Could not read what is on %s before %s: %s",
+                        self.device_id, iface, what, exc)
             return
-        if len(macs) < 2:
-            return
-        raise CommandRefusedError(
-            f"Port {iface} has {len(macs)} devices behind it, so it is an uplink "
-            f"rather than an endpoint port. {what} there can cut this switch's "
-            f"own path back to OpenAVC, and nothing would be able to undo it "
-            f"remotely. Pick the port the endpoint is on, or set Force to do it "
-            f"anyway."
-        )
+        if own_path:
+            raise CommandRefusedError(
+                f"OpenAVC reaches this switch through port {iface}. {what} there "
+                f"can disconnect OpenAVC or power it off, and nothing would be "
+                f"able to undo it remotely. Set Force to do it anyway."
+            )
+        if len(macs) > 1:
+            raise CommandRefusedError(
+                f"Port {iface} has {len(macs)} devices behind it, so it is an uplink "
+                f"rather than an endpoint port. {what} there can cut this switch's "
+                f"own path back to OpenAVC, and nothing would be able to undo it "
+                f"remotely. Pick the port the endpoint is on, or set Force to do it "
+                f"anyway."
+            )
+
+    async def _own_path_macs(self) -> set[str]:
+        """The MACs this driver's session can be arriving from.
+
+        The switch's own record of the session comes first: the address it
+        was opened from and that address's ARP entry, or the gateway's when
+        the address is on another network. It is right where this computer's
+        adapters are not, such as a container behind its host's address. The
+        adapters cover a switch that words those tables another way.
+        """
+        sessions = parse_active_sessions(await self._send_request("show loginsession"))
+        by_address, gateways = parse_arp(await self._send_request("show arp"))
+        macs = _this_computers_macs()
+        for address in sessions:
+            macs |= {by_address[address]} if address in by_address else gateways
+        return macs
 
     async def _reboot(self) -> str:
         """reload, answering the confirmation prompt."""
@@ -1573,6 +1637,11 @@ class NetgearM4250M4350Driver(BaseDriver):
 
 # Per-port commands: interface-config line templates + optional optimistic state.
 _PORT_COMMANDS: dict[str, dict[str, Any]] = {
+    # Unguarded, like Reset All PoE Ports and the cable test: the switch runs
+    # the whole cycle itself, so it comes back even on the port OpenAVC is on.
+    # Measured on the bench M4250-10G2F-PoE+ (13.0.4.7) with a 4.3 W panel: a
+    # reset, of one port or of all, leaves no draw for 5 s and then power again;
+    # `cablestatus` drops the link for 6 s and leaves the power on.
     "poe_cycle_port": {"lines": ["poe reset"]},
     "poe_enable_port": {
         "lines": ["poe"],
@@ -1616,19 +1685,18 @@ _RELOAD_SECONDS = 90
 
 
 def _cut_command(label: str, help_text: str) -> dict[str, Any]:
-    """A port command the uplink guard holds, with the Force opt-out for
-    somebody who does mean to cut a port with a switch behind it."""
+    """A port command the guard on OpenAVC's own path holds, with the Force
+    opt-out for somebody who does mean to cut that port."""
     force = {
         "type": "boolean", "default": False, "label": "Force",
-        "help": "Cut the port even when it looks like an uplink rather than an "
-                "endpoint. Read the refusal first: it says how many devices "
-                "are behind the port.",
+        "help": "Cut the port even when OpenAVC reaches the switch through it. "
+                "Read the refusal first: it says what is on the port.",
     }
     return {
         "label": label,
         "params": {"port": _port_param(), "force": force},
-        "help": f"{help_text} Refused on a port with several devices behind "
-                f"it (an uplink, which carries this switch's own connection) "
+        "help": f"{help_text} Refused on the port OpenAVC is connected through, "
+                f"and on an uplink (a port with several devices behind it), "
                 f"unless Force is set.",
     }
 
@@ -1649,7 +1717,9 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "poe_cycle_port": {
             "label": "Power-Cycle PoE Port",
             "params": {"port": _port_param()},
-            "help": "Reset PoE on the port to reboot a frozen powered device.",
+            "help": "Reset PoE on the port to reboot a frozen powered device. "
+                    "The switch turns the power off for a few seconds and back on "
+                    "by itself.",
         },
         "poe_enable_port": {
             "label": "Enable PoE on Port",
@@ -1662,7 +1732,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "label": "Reset All PoE Ports",
             "confirm": "Power-cycles PoE on every port, so every powered device restarts.",
             "params": {},
-            "help": "Reset PoE on every port (bulk recovery).",
+            "help": "Reset PoE on every port (bulk recovery). The switch turns "
+                    "the power off for a few seconds and back on by itself.",
         },
         "port_enable": {
             "label": "Enable Port",
@@ -1692,7 +1763,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "cable_test": {
             "label": "Cable Test",
             "params": {"port": _port_param()},
-            "help": "Run TDR cable diagnostics on the port (briefly disrupts the link).",
+            "help": "Run TDR cable diagnostics on the port. The link drops for a "
+                    "few seconds; PoE stays on.",
         },
         "clear_port_counters": {
             "label": "Clear Port Counters",

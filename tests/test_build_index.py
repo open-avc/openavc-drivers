@@ -1538,6 +1538,57 @@ def test_a_field_both_checks_refuse_is_named_once(tmp_path: Path, field: str, va
     assert "Value error" not in lines[0], err
 
 
+@pytest.mark.parametrize("field", ["id", "name", "transport"])
+def test_a_missing_field_both_checks_ask_for_is_named_once(tmp_path: Path, field: str) -> None:
+    _write_manufacturers(tmp_path)
+    driver = _write_yaml_driver(tmp_path)
+    lines = driver.read_text(encoding="utf-8").splitlines(keepends=True)
+    driver.write_text("".join(ln for ln in lines if not ln.startswith(f"{field}:")), encoding="utf-8")
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    assert [ln for ln in err.splitlines() if ln.startswith("  - ")] == [
+        f"  - audio/test_driver.avcdriver: Missing required field: {field}"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "sentence"),
+    [
+        ("discovery", "x", "'discovery' must be a mapping, got str"),
+        ("min_platform_version", "one", "min_platform_version must be a version number like \"0.25.0\" (got 'one')"),
+        ("min_platform_version", 5, 'min_platform_version must be a version number like "0.25.0" (got 5)'),
+    ],
+)
+def test_a_python_driver_s_wrong_field_is_named_once(
+    tmp_path: Path, field: str, value: Any, sentence: str,
+) -> None:
+    """The place a message is about is recorded with it, so a sentence that
+    does not open with the field's name counts as naming it."""
+    _write_manufacturers(tmp_path)
+    _write_python_driver(tmp_path, info_overrides={field: value})
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    assert [ln for ln in err.splitlines() if ln.startswith("  - ")] == [
+        f"  - projectors/test_driver.py: {sentence}"
+    ]
+
+
+def test_the_catalog_s_own_rule_is_still_said_beside_the_platform_s(tmp_path: Path) -> None:
+    """Two facts about one driver are two lines: only a repeat is dropped."""
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path, overrides={"deprecated": "yes"})
+
+    rc, _, err = _run(tmp_path, "--check")
+
+    assert rc == 1
+    assert "deprecated drivers must set replacement_id" in err
+    assert "deprecated: must be a boolean" in err
+
+
 def test_a_gated_field_with_no_declaration_is_rejected(tmp_path: Path) -> None:
     _write_manufacturers(tmp_path)
     _write_yaml_driver(tmp_path, overrides={"web_ui": True})

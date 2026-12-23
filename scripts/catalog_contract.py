@@ -48,6 +48,7 @@ from _vendor.avcdriver_semantic import (
 from _vendor.driver_id import id_refusals
 from _vendor.simulator_info import check_simulator_file, companion_simulator, read_simulator_info
 from _vendor.spec import DEFS, FIELDS, NULL_AS_ABSENT, NULL_AS_ABSENT_WITHIN
+from _vendor.tagged_errors import TaggedErrors
 from _vendor.python_info import (
     ExtractError,
     extract_python_driver_info_full,
@@ -77,29 +78,26 @@ class ContractReport:
     # not see: never judged, so named.
     simulator_skips: list[str] = field(default_factory=list)
 
-    def check(self, filepath: Path, rel: str, data: dict[str, Any]) -> list[str]:
-        """The errors in one driver file; its notes and warnings are kept here."""
+    def check(self, filepath: Path, rel: str, data: dict[str, Any]) -> TaggedErrors:
+        """The errors in one driver file, each tagged with the place in the
+        driver it is about; its notes and warnings are kept here."""
         if filepath.suffix == ".avcdriver":
             return self._check_yaml(rel, data)
         return self._check_python(filepath, rel)
 
-    def _check_yaml(self, rel: str, data: dict[str, Any]) -> list[str]:
+    def _check_yaml(self, rel: str, data: dict[str, Any]) -> TaggedErrors:
         # strict: publishing is an authoring gate. A key the contract doesn't
         # declare is a typo, and a typo'd section silently does nothing once
         # the driver is installed.
-        errors = [
-            f"{rel}: {err}"
-            for err in [
-                *_empty_sections(data),
-                *_with_catalog_platform_floor(
-                    data, validate_driver_definition(data, strict=True)
-                ),
-            ]
-        ]
+        said = TaggedErrors()
+        said.at_each(_empty_sections(data))
+        said.extend(
+            _with_catalog_platform_floor(data, validate_driver_definition(data, strict=True))
+        )
         self.warnings.extend(f"{rel}: {w}" for w in validate_driver_warnings(data))
-        return errors
+        return _in_file(rel, said)
 
-    def _check_python(self, filepath: Path, rel: str) -> list[str]:
+    def _check_python(self, filepath: Path, rel: str) -> TaggedErrors:
         # Unknown keys and the platform's strict verdict on a DRIVER_INFO,
         # never the YAML wire rules validate_driver_definition also runs. A
         # Python driver may populate commands and state at runtime, so a
@@ -109,21 +107,25 @@ class ContractReport:
         try:
             full_info, opaque_spots = extract_python_driver_info_full(filepath)
         except ExtractError as e:
-            return [str(e)]
+            return TaggedErrors([str(e)])
+        said = TaggedErrors()
+        said.extend(unknown_key_errors(full_info))
         # The id's pattern, which the YAML half gets from the strict verdict.
-        said = unknown_key_errors(full_info) + id_refusals(full_info.get("id"))
-        errors = [f"{rel}: {err}" for err in said]
-        errors += [
-            f"{rel}: {err}"
-            for err in _with_catalog_platform_floor(
+        said.at_each(("id", err) for err in id_refusals(full_info.get("id")))
+        said.extend(
+            _with_catalog_platform_floor(
                 full_info, python_driver_info_issues(full_info), "python"
             )
-        ]
+        )
+        errors = _in_file(rel, said)
         self.unevaluated.extend(f"{rel}: {spot}" for spot in opaque_spots)
         self.reference_skips.extend(
             f"{rel}: {skip}" for skip in python_driver_reference_skips(full_info)
         )
-        return errors + self._check_simulator(filepath, rel)
+        # A simulator's own errors are about another file, so about no place
+        # in this one.
+        errors.extend(self._check_simulator(filepath, rel))
+        return errors
 
     def _check_simulator(self, filepath: Path, rel: str) -> list[str]:
         """The driver's companion simulator, when it has one: its errors, each
@@ -136,7 +138,8 @@ class ContractReport:
         self.warnings.extend(f"{sim_rel}: {w}" for w in verdict.warnings)
         self.simulator_skips.extend(f"{sim_rel}: {skip}" for skip in verdict.skipped)
         empty = _empty_settings(read_simulator_info(sim_path), "SIMULATOR_INFO")
-        return [f"{sim_rel}: {err}" for err in [*empty, *verdict.errors]]
+        said = [*(err for _, err in empty), *verdict.errors]
+        return [f"{sim_rel}: {err}" for err in said]
 
     def print_notes(self) -> None:
         """Say what the checks could not decide: notes to stdout, warnings to stderr."""
@@ -166,6 +169,13 @@ class ContractReport:
             print(f"warning: {warning}", file=sys.stderr)
 
 
+def _in_file(rel: str, said: TaggedErrors) -> TaggedErrors:
+    """``said`` with the driver's path in front of each message, places kept."""
+    named = TaggedErrors()
+    named.at_each((place, f"{rel}: {err}") for place, err in zip(said.tags, said))
+    return named
+
+
 def _files_named(lines: list[str]) -> int:
     """How many driver files a list of ``<file>: <detail>`` lines names."""
     return len({line.split(":", 1)[0] for line in lines})
@@ -182,12 +192,15 @@ def _takes_no_null(name: str) -> bool:
 _LEFT_OUT_WHEN_EMPTY = tuple(name for name in NULL_AS_ABSENT if _takes_no_null(name))
 
 
-def _empty_sections(data: dict[str, Any]) -> list[str]:
+def _empty_sections(data: dict[str, Any]) -> list[tuple[str, str]]:
     """A top-level section written with nothing under it, then a simulator
-    setting, each named with the fix."""
+    setting: each one's place, and the message naming the fix."""
     return [
-        f"{name}: is empty; leave it out (older OpenAVC releases refuse a "
-        "driver with an empty section)"
+        (
+            name,
+            f"{name}: is empty; leave it out (older OpenAVC releases refuse a "
+            "driver with an empty section)",
+        )
         for name in _LEFT_OUT_WHEN_EMPTY
         if name in data and data[name] is None
     ] + _empty_settings(data.get("simulator"), "simulator")
@@ -201,13 +214,17 @@ def _empty_sections(data: dict[str, Any]) -> list[str]:
 _SIMULATOR_SETTINGS = tuple(DEFS[NULL_AS_ABSENT_WITHIN["simulator"]]["fields"])
 
 
-def _empty_settings(settings: Any, where: str) -> list[str]:
-    """A simulator setting written with nothing under it, named with the fix."""
+def _empty_settings(settings: Any, where: str) -> list[tuple[str, str]]:
+    """A simulator setting written with nothing under it: its place, and the
+    message naming the fix."""
     if not isinstance(settings, dict):
         return []
     return [
-        f"{where}.{key}: is empty; leave it out (older OpenAVC releases do not "
-        "read an empty simulator setting as left out)"
+        (
+            f"{where}.{key}",
+            f"{where}.{key}: is empty; leave it out (older OpenAVC releases do not "
+            "read an empty simulator setting as left out)",
+        )
         for key in _SIMULATOR_SETTINGS
         if key in settings and settings[key] is None
     ]
@@ -215,7 +232,7 @@ def _empty_settings(settings: Any, where: str) -> list[str]:
 
 def _with_catalog_platform_floor(
     info: dict[str, Any], errors: list[str], tier: str = "yaml"
-) -> list[str]:
+) -> TaggedErrors:
     """Add the one min_platform_version rule that is publishing-only.
 
     The platform's own rules (which this repo runs verbatim) already reject a
@@ -234,11 +251,11 @@ def _with_catalog_platform_floor(
     YAML driver only, because an older release's YAML loader refuses the
     value while its Python loader runs the driver without it.
     """
-    extra = [
-        err
-        for err in platform_version_errors(
-            info, require_declaration=True, tier=tier
-        )
+    said = TaggedErrors()
+    said.extend(errors)
+    said.at_each(
+        ("min_platform_version", err)
+        for err in platform_version_errors(info, require_declaration=True, tier=tier)
         if err not in errors
-    ]
-    return list(errors) + extra
+    )
+    return said

@@ -81,6 +81,7 @@ from _vendor.spec import (  # noqa: E402
     URL_PATTERN,
     YAML_TRANSPORTS,
 )
+from _vendor.tagged_errors import TaggedErrors  # noqa: E402
 
 try:
     from jsonschema_rs import validator_for as jsonschema_validator_for
@@ -1096,11 +1097,12 @@ def _load_devices_extra(repo_root: Path) -> list[dict[str, Any]]:
     return data.get("devices", []) if isinstance(data, dict) else []
 
 
-def _format_validation_errors(file: str, exc: ValidationError) -> list[str]:
-    out: list[str] = []
+def _format_validation_errors(file: str, exc: ValidationError) -> TaggedErrors:
+    """The entry check's lines, each tagged with the place it is about."""
+    out = TaggedErrors()
     for err in exc.errors():
-        loc = ".".join(str(x) for x in err["loc"]) or "<root>"
-        out.append(f"{file}: {loc}: {err['msg']}")
+        loc = ".".join(str(x) for x in err["loc"])
+        out.at(loc, f"{file}: {loc or '<root>'}: {err['msg']}")
     return out
 
 
@@ -1162,30 +1164,32 @@ def _load_inputs(repo_root: Path) -> _BuildInputs | None:
 
 def _entry_or_errors(
     filepath: Path, data: dict[str, Any], repo_root: Path, rel: str
-) -> tuple[DriverEntry | None, list[str]]:
+) -> tuple[DriverEntry | None, TaggedErrors]:
     """One driver's catalog entry, or the lines saying why it has none."""
     try:
-        return build_entry(filepath, data, repo_root), []
+        return build_entry(filepath, data, repo_root), TaggedErrors()
     except ValidationError as e:
         return None, _format_validation_errors(rel, e)
     except Exception as e:
-        return None, [f"{rel}: {e}"]
+        return None, TaggedErrors([f"{rel}: {e}"])
 
 
-def _unsaid_by_the_platform(entry_errors: list[str], contract_errors: list[str], rel: str) -> list[str]:
+def _unsaid_by_the_platform(entry_errors: TaggedErrors, contract_errors: TaggedErrors) -> list[str]:
     """The entry check's lines for fields the platform's rules did not name.
 
     Both hold some fields to one rule (a category, a version, a source_url, a
     tag, a port); the platform's sentence says what to write, so a field is
     named once, in its words."""
-    named = {_field_of(line, rel) for line in contract_errors}
-    return [line for line in entry_errors if _field_of(line, rel) not in named]
+    named = {_field_of(place) for place in contract_errors.tags if place}
+    return [
+        line
+        for place, line in zip(entry_errors.tags, entry_errors)
+        if _field_of(place) not in named
+    ]
 
 
-def _field_of(line: str, rel: str) -> str:
-    """The top-level field a "<rel>: <place>: <sentence>" line is about
-    (``tags`` for ``tags[0]``)."""
-    place = line[len(rel) + 2:].split(":", 1)[0]
+def _field_of(place: str) -> str:
+    """The top-level field a place is in (``tags`` for ``tags[0]``)."""
     return re.split(r"[.\[]", place, maxsplit=1)[0]
 
 
@@ -1207,7 +1211,7 @@ def _check_drivers(
         if entry is not None:
             entries.append(entry)
         contract_errors = contract.check(filepath, rel, data)
-        errors.extend(_unsaid_by_the_platform(entry_errors, contract_errors, rel))
+        errors.extend(_unsaid_by_the_platform(entry_errors, contract_errors))
         errors.extend(contract_errors)
         disc_errors, normalized = validate_discovery_block(
             rel, data, yaml_dir=filepath.parent,

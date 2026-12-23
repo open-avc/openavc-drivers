@@ -75,6 +75,13 @@ def _num(value):
     return int(value)
 
 
+def _route_sources(inputs, count):
+    # Model the 1.07 stereo route as successive left/right pairs.
+    if len(inputs) == 2 and count > 2:
+        return [inputs[i % 2] for i in range(count)]
+    return inputs
+
+
 class AVProEdgeMXNetDanteSimulator(TCPSimulator):
     SIMULATOR_INFO: ClassVar[dict] = {
         "driver_id": "avproedge_mxnet_dante",
@@ -151,7 +158,15 @@ class AVProEdgeMXNetDanteSimulator(TCPSimulator):
         pair = mac, available.index(name)
         if pair not in self._ports[port]:
             self._ports[port].append(pair)
-        item["bindin" if port.startswith("IN") else "bindout"] = port
+
+    def _device_list(self):
+        # Derive bindings from the current grid, including after a resize.
+        devices = {mac: dict(item) for mac, item in self._devices.items()}
+        for port, entries in self._ports.items():
+            field = "bindin" if port.startswith("IN") else "bindout"
+            for mac, _ in entries:
+                devices[mac][field] = port
+        return {ep["id"]: ep for ep in devices.values()}
 
     def _binding(self, port, mac, offset, index):
         item = self._devices[mac]
@@ -176,10 +191,13 @@ class AVProEdgeMXNetDanteSimulator(TCPSimulator):
         subs = [self._rx(p)["subscribe"] for p in output]
         if not subs:
             return ""
-        for name, ports in self._ports.items():
-            if name.startswith("IN") and subs == [self._sub(p) for p in ports]:
-                return name
-        return ""
+        matches = [
+            name
+            for name, inputs in self._ports.items()
+            if name.startswith("IN")
+            and subs == [self._sub(p) for p in _route_sources(inputs, len(subs))]
+        ]
+        return matches[0] if len(matches) == 1 else ""
 
     def _matrix(self):
         if self.state["summary_only"]:
@@ -204,7 +222,7 @@ class AVProEdgeMXNetDanteSimulator(TCPSimulator):
             target = _at(outputs, args[4])
             self._rx(target)["subscribe"] = self._sub(source)
             return None
-        for source, target in zip(inputs, outputs):
+        for source, target in zip(_route_sources(inputs, len(outputs)), outputs):
             self._rx(target)["subscribe"] = self._sub(source)
         return "OK"
 
@@ -346,7 +364,7 @@ class AVProEdgeMXNetDanteSimulator(TCPSimulator):
                 "serverstatus": int(self.state["server_online"]),
             }[words[1]]
         if op == "devicelist":
-            return {ep["id"]: ep for ep in self._devices.values()}
+            return self._device_list()
         if op == "list":
             return self._matrix()
         return self._change(words)

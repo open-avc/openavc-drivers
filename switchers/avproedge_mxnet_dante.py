@@ -325,17 +325,17 @@ def _endpoint_values(item):
 
 
 def _attributes(item):
+    # A device list is a snapshot. Child updates merge, so omitted fields
+    # must explicitly clear the previous assignment.
     values = {
-        key: item[key]
+        key: item[key] if isinstance(item.get(key), str) else ""
         for key in ("default_name", "ip", "version", "bindin", "bindout")
-        if isinstance(item.get(key), str)
     }
     for key in ("is_host", "is_client", "selectedtx", "selectedrx"):
-        if str(item.get(key)) in ("0", "1"):
-            values[key] = str(item[key]) == "1"
+        values[key] = {"0": False, "1": True}.get(str(item.get(key)))
     # The device list contains a numeric heartbeat, with no expiry interval.
-    if re.fullmatch("[0-9]{1,19}", str(item.get("online", ""))):
-        values["heartbeat"] = int(item["online"])
+    beat = str(item.get("online", ""))
+    values["heartbeat"] = int(beat) if re.fullmatch("[0-9]{1,19}", beat) else None
     return values
 
 
@@ -472,8 +472,7 @@ def _bound(port, num, index, entry):
         "channel": name,
         "name": f"{port}.{index} · {device} · {name}",
     }
-    if rate is not None:
-        props["sample_rate"] = _positive(rate)
+    props["sample_rate"] = _positive(rate) if rate is not None else None
     return props
 
 
@@ -504,11 +503,24 @@ def _port_status(positions, ports):
     return _whole_source(positions, ports)
 
 
+def _source_indices(inputs, outputs):
+    if len(inputs) == len(outputs):
+        return outputs
+    # Firmware 1.07 can feed every output stream from a stereo input.
+    # Require a complete sequence of ordered repeats, even after a manual edit.
+    if tuple(inputs) != (1, 2) or len(outputs) < 3:
+        return []
+    if outputs != list(range(1, len(outputs) + 1)):
+        return []
+    return [1 + i % 2 for i in range(len(outputs))]
+
+
 def _whole_source(positions, ports):
     pairs = [_slot(p["source"]) for p in positions.values()]
     source = pairs[0][0]
-    expected = [(source, p["index"]) for p in positions.values()]
-    if pairs != expected or len(ports[f"IN{source}"]) != len(pairs):
+    outputs = [p["index"] for p in positions.values()]
+    expected = _source_indices(ports[f"IN{source}"], outputs)
+    if pairs != [(source, index) for index in expected]:
         return "Split or remapped", 0
     return "Routed", source
 
@@ -601,7 +613,7 @@ class AVProEdgeMXNetDanteDriver(BaseDriver):
         "name": "AVPro Edge MXNet Dante",
         "manufacturer": "AVPro Edge",
         "category": "switcher",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "min_platform_version": "0.36.0",
         "source_url": "https://avproglobal.egnyte.com/dl/wgfnjhLP7P",
@@ -956,7 +968,7 @@ class AVProEdgeMXNetDanteDriver(BaseDriver):
             },
             "route": {
                 "label": "Route input to output",
-                "help": "Send all assigned channels. Check the individual channels when the ports differ in size.",
+                "help": "Send all assigned channels. On firmware 1.07 or later, a stereo input feeds every channel of a multichannel output.",
                 "params": {
                     "input": {
                         "type": "child_id",
@@ -1647,27 +1659,36 @@ class AVProEdgeMXNetDanteDriver(BaseDriver):
 
     def _invalidate(self):
         self.set_state("routes_current", False)
+        # Retain the picker entries, but invalidate every view of the route.
+        unknown = {
+            "endpoint": {
+                "bindin": "",
+                "bindout": "",
+                "selectedtx": None,
+                "selectedrx": None,
+                "subscriptions": "",
+            },
+            "receiver": {"subscription": "Unknown"},
+            "input": {"bindings_known": False, "bindings": ""},
+            "output": {
+                "bindings_known": False,
+                "bindings": "",
+                "source": 0,
+                "current": False,
+                "status": "Unknown",
+                "subscriptions": "",
+            },
+            "output_channel": {
+                "source": "",
+                "status": "Unknown",
+                "subscription": "Unknown",
+            },
+        }
         writes = [
-            (
-                "output",
-                n,
-                {
-                    "source": 0,
-                    "current": False,
-                    "status": "Unknown",
-                    "subscriptions": "",
-                },
-            )
-            for n in self.list_children("output")
+            (kind, n, fields)
+            for kind, fields in unknown.items()
+            for n in self.list_children(kind)
         ]
-        writes.extend(
-            (
-                "output_channel",
-                n,
-                {"source": "", "status": "Unknown", "subscription": "Unknown"},
-            )
-            for n in self.list_children("output_channel")
-        )
         if writes:
             self.set_children_state_batch(writes)
 

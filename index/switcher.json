@@ -892,7 +892,7 @@
       "name": "AVPro Edge MXNet Dante",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Route Dante audio by matrix port or individual channel through an MXNet control box. View subscriptions, assign channels, name devices and adjust sample rate, encoding and latency.",
@@ -900,8 +900,8 @@
       "file": "switchers/avproedge_mxnet_dante.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_dante.py": "4b46e10713a925dfe01784198c496e04aa1dda8e23c102e47bf45cd46dfafd2f",
-        "switchers/avproedge_mxnet_dante_sim.py": "64708dfba294308f5d75d361a916d97024e2aaed2e81ddc07d18af7800cd59d5"
+        "switchers/avproedge_mxnet_dante.py": "d57a25633733618139e2276ca662a36ae41c673bac438870942f487d807ca9f6",
+        "switchers/avproedge_mxnet_dante_sim.py": "2b96d24cc31bd8cfed6c18ab80a33c88721c40ff8a2fb4e771c82a0f4c02b9a4"
       },
       "ports": [
         24

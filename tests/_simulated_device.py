@@ -8,7 +8,6 @@ import importlib.util
 import sys
 from pathlib import Path
 
-
 # --- Per-driver config the simulator expects (nothing here = generic path) ---
 #
 # host/port are always injected. These add what a driver needs to complete its
@@ -89,6 +88,7 @@ CONFIG: dict[str, dict] = {
     "promethean_activpanel_le": {"transport": "tcp"},
     "smart_board_gx_plus_v4": {"transport": "tcp"},
     "lumens_pc193": {"transport": "tcp"},
+    "lumens_ps753": {"transport": "tcp"},
     # Same case as the NETGEAR switch: the NAVigator's SIS interface is SSH on
     # 22023 and the SSH transport shells out to the OS client, while the
     # simulator serves the identical SIS grammar on a plain socket. The driver's

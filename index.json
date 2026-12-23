@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 232,
+    "total_drivers": 233,
     "shards": null
   },
   "drivers": [
@@ -8996,6 +8996,53 @@
           ],
           "confidence": "untested",
           "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "id": "lumens_ps753",
+      "name": "Lumens PS753 Document Camera",
+      "manufacturer": "Lumens",
+      "category": "camera",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "serial",
+      "description": "Control the Lumens PS753 over RS-232. Frame and freeze a page, switch to HDMI, recall eight presets, select the microphone or line input and adjust the light or backlight.",
+      "source_url": "https://www.mylumens.com/Download/RS155%20-%20PS753%20RS-232%20command%20set_1_1.pdf",
+      "file": "cameras/lumens_ps753.py",
+      "format": "python",
+      "files": {
+        "cameras/lumens_ps753.py": "6f1309cd0f214ccf8809655b374409193f79730ab4b605caae2b495cf39768d6",
+        "cameras/lumens_ps753_sim.py": "607e21120e153cf796310ab39c59f198116d4e1f819ca4fa050734bf3c14c1dc"
+      },
+      "protocols": [
+        "lumens_rs155"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "document-camera",
+        "visualizer",
+        "4k",
+        "lectern",
+        "classroom",
+        "rs232",
+        "ps753",
+        "ladibug"
+      ],
+      "help": {
+        "overview": "Use RS-232 for camera control. Power, lighting, lens and audio settings update when the camera answers. Check Unavailable readings before using saved values. Playback, recording and presentation keys have no independent status.",
+        "setup": "1. On the camera, open Settings > Advanced > Firmware Version. Use the original PS753 with PVX110 or later PVX firmware for eight preset slots. Check Auto Erase before using standby.\n\n2. Connect the RS-232 port with a DB9 female-to-female crossover cable. Wire 2 to 3, 3 to 2 and 5 to 5. Choose a local serial port or a serial bridge at 9600 baud, 8 data bits, no parity and 1 stop bit.\n\n3. Try Refresh status and Auto tune. Bind Stop zoom or Stop focus to button release for continuous moves. Use step commands for single presses.\n\n4. For optional preview, choose Ethernet streaming on the camera and copy the RTSP URL from its streaming settings. Leave the field blank for USB video or protected streams.",
+        "connection": "If power does not update, check the port, crossover wiring and 9600 8N1. A container needs access to the serial device or a supported bridge. Video uses a separate connection."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Lumens",
+          "models": [
+            "PS753"
+          ],
+          "confidence": "untested",
+          "notes": "Original PS753 with PVX110 or later PVX firmware. Check the version on the camera. PS753 V1 with PWA firmware is outside this listing."
         }
       ]
     },

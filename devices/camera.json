@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 174,
+    "total_devices": 175,
     "shards": null,
     "category": "camera"
   },
@@ -962,6 +962,18 @@
           "id": "lumens_pc193",
           "confidence": "untested",
           "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version. Tested in simulation."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Lumens",
+      "model": "PS753",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "lumens_ps753",
+          "confidence": "untested",
+          "notes": "Original PS753 with PVX110 or later PVX firmware. Check the version on the camera. PS753 V1 with PWA firmware is outside this listing."
         }
       ]
     },

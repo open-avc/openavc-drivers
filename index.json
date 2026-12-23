@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 233,
+    "total_drivers": 234,
     "shards": null
   },
   "drivers": [
@@ -2435,6 +2435,78 @@
           "extract": {
             "model": {
               "regex": "\"info\"\\s*:\\s*\"(AC-MXNET-CBOX[^\"]*)\""
+            }
+          },
+          "timeout_ms": 2000
+        }
+      }
+    },
+    {
+      "id": "avproedge_mxnet_dante",
+      "name": "AVPro Edge MXNet Dante",
+      "manufacturer": "AVPro Edge",
+      "category": "switcher",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Route Dante audio by matrix port or individual channel through an MXNet control box. View subscriptions, assign channels, name devices and adjust sample rate, encoding and latency.",
+      "source_url": "https://avproglobal.egnyte.com/dl/wgfnjhLP7P",
+      "file": "switchers/avproedge_mxnet_dante.py",
+      "format": "python",
+      "files": {
+        "switchers/avproedge_mxnet_dante.py": "4b46e10713a925dfe01784198c496e04aa1dda8e23c102e47bf45cd46dfafd2f",
+        "switchers/avproedge_mxnet_dante_sim.py": "64708dfba294308f5d75d361a916d97024e2aaed2e81ddc07d18af7800cd59d5"
+      },
+      "ports": [
+        24
+      ],
+      "protocols": [
+        "mxnet_api"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.36.0",
+      "tags": [
+        "dante",
+        "mxnet",
+        "audio",
+        "matrix",
+        "routing",
+        "av-over-ip"
+      ],
+      "help": {
+        "overview": "Add the control box once. OpenAVC lists the Dante devices it manages and the channels assigned to each matrix port. Use Route input to output for a group, or Route one channel to split audio. The two matrix views use the channel order in MENTOR.",
+        "setup": "1. Select Dante mode on the AC-MXNET-CBOX-HA. This mode needs a dedicated box. Switching modes interrupts MXNet video control.\n2. Connect AV/DANTE to the audio network and MENTOR/LAN to the control network. Enter the MENTOR/LAN address and TCP port 24.\n3. In MENTOR, expand each device and drag its transmit channels to inputs and receive channels to outputs. You can also use the Assign commands here. Refresh the system after making changes.\n4. Check sample rates and channel order. Matrix channel numbers start at 1 within each port. Device channel numbers start at 1 in the device list.",
+        "connection": "If Discovery misses a renamed box, add its MENTOR/LAN address manually. Check Dante server online separately from the control connection. If only whole ports appear, use Route by channel number with the positions in MENTOR. When a channel appears on multiple inputs, check its subscription before choosing a route."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "AVPro Edge",
+          "models": [
+            "AC-MXNET-CBOX-HA",
+            "AC-MXNET-DANTE-CBOX",
+            "AC-MXNET-DANTE-CBOX-HA"
+          ],
+          "confidence": "untested",
+          "notes": "Use the AC-MXNET-CBOX-HA in Dante mode. The other names identify the Dante software and its control interface. For multiple channels per matrix port, use Dante firmware 1.07 or later."
+        }
+      ],
+      "discovery": {
+        "port_open": [
+          24
+        ],
+        "manufacturer_alias": [
+          "avpro edge",
+          "avpro global",
+          "avproedge"
+        ],
+        "tcp_probe": {
+          "port": 24,
+          "send_ascii": "config get name\r\n",
+          "expect_regex": "\"info\"\\s*:\\s*\"AC-MXNET-DANTE-CBOX(?:-HA)?\"",
+          "extract_manufacturer": "AVPro Edge",
+          "extract": {
+            "model": {
+              "regex": "\"info\"\\s*:\\s*\"(AC-MXNET-DANTE-CBOX(?:-HA)?)\""
             }
           },
           "timeout_ms": 2000

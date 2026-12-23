@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 175,
+    "total_devices": 177,
     "shards": null,
     "category": "switcher"
   },
@@ -510,9 +510,38 @@
           "notes": "Add the CONTROL BOX as the device \u2014 the encoders and decoders it manages appear as children. Endpoints covered: AC-MXNET-1G-E / -EV2 / -EWP / -AVDM-E / -DANTE-E encoders and AC-MXNET-1G-D / -DV2 / -AVDM-D / -DANTE-D decoders. The CBOX-HA's high-availability pairing and the MV41V2 multiview companion are configured in MENTOR, not here."
         },
         {
+          "id": "avproedge_mxnet_dante",
+          "confidence": "untested",
+          "notes": "Use the AC-MXNET-CBOX-HA in Dante mode. The other names identify the Dante software and its control interface. For multiple channels per matrix port, use Dante firmware 1.07 or later."
+        },
+        {
           "id": "avproedge_mxnet_usp",
           "confidence": "untested",
           "notes": "In its MXnet USP mode only (the mode is chosen when the control box is first set up). In MXnet 1G mode use the AVPro Edge MXNet 1G driver, in MXnet 10G mode the MXNet 10G driver."
+        }
+      ]
+    },
+    {
+      "manufacturer": "AVPro Edge",
+      "model": "AC-MXNET-DANTE-CBOX",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "avproedge_mxnet_dante",
+          "confidence": "untested",
+          "notes": "Use the AC-MXNET-CBOX-HA in Dante mode. The other names identify the Dante software and its control interface. For multiple channels per matrix port, use Dante firmware 1.07 or later."
+        }
+      ]
+    },
+    {
+      "manufacturer": "AVPro Edge",
+      "model": "AC-MXNET-DANTE-CBOX-HA",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "avproedge_mxnet_dante",
+          "confidence": "untested",
+          "notes": "Use the AC-MXNET-CBOX-HA in Dante mode. The other names identify the Dante software and its control interface. For multiple channels per matrix port, use Dante firmware 1.07 or later."
         }
       ]
     },

@@ -25,15 +25,12 @@ Transport: http (plus VISCA over IP on UDP, same port number)
 
 from __future__ import annotations
 
-import logging
 import struct
 from typing import Any
 from urllib.parse import urlsplit
 
 from openavc.simulator.datagram_server import DatagramServerMixin
 from openavc.simulator.http_simulator import HTTPSimulator
-
-logger = logging.getLogger(__name__)
 
 _REPLY = 0x0111
 _CONTROL_REPLY = 0x0201
@@ -55,6 +52,10 @@ def _nibbles(data: bytes) -> int:
 
 def _to_nibbles(value: int, count: int = 4) -> bytes:
     return bytes((value >> (4 * (count - 1 - i))) & 0x0F for i in range(count))
+
+
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
 
 
 class AverTrSimulator(DatagramServerMixin, HTTPSimulator):
@@ -183,11 +184,17 @@ class AverTrSimulator(DatagramServerMixin, HTTPSimulator):
         self._last_suffix = ""
 
     async def start(self, port: int) -> None:
-        await super().start(port)
-        try:
-            await self.start_datagram_server(self.port)
-        except OSError as exc:
-            logger.warning("%s: VISCA not served on UDP %d: %s", self.name, self.port, exc)
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
+            try:
+                await super().start(port)
+                await self.start_datagram_server(self.port)
+                return
+            except OSError:
+                await self.stop()
+                if port or not tries_left:
+                    raise
 
     async def stop(self) -> None:
         await self.stop_datagram_server()

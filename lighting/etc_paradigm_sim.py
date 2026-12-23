@@ -48,15 +48,12 @@ Driver side: ``lighting/etc_paradigm.py``.
 from __future__ import annotations
 
 import asyncio
-import logging
 import re
 from typing import Any
 
 from openavc.simulator.base import BaseSimulator
 from openavc.simulator.datagram_server import DatagramServerMixin
 from openavc.simulator.tcp_simulator import TCPSimulator
-
-logger = logging.getLogger(__name__)
 
 END_OF_MESSAGE = {"cr": "\r", "crlf": "\r\n", "lf": "\n"}
 DEFAULT_SPACE = "Main Floor"
@@ -121,6 +118,10 @@ def _amount(text: str | None) -> int | None:
         return max(0, min(255, int(float(text))))
     except ValueError:
         return None
+
+
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
 
 
 class EtcParadigmSimulator(DatagramServerMixin, TCPSimulator):
@@ -202,11 +203,17 @@ class EtcParadigmSimulator(DatagramServerMixin, TCPSimulator):
     # ── Servers ──
 
     async def start(self, port: int) -> None:
-        await super().start(port)
-        try:
-            await self.start_datagram_server(self.port)
-        except OSError as exc:
-            logger.warning("%s: UDP not served on port %d: %s", self.name, self.port, exc)
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
+            try:
+                await super().start(port)
+                await self.start_datagram_server(self.port)
+                return
+            except OSError:
+                await self.stop()
+                if port or not tries_left:
+                    raise
 
     async def stop(self) -> None:
         await self.stop_datagram_server()

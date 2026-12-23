@@ -134,7 +134,7 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
      'name': 'Visionary 5 Series Encoder',
      'manufacturer': 'Visionary Solutions',
      'category': 'switcher',
-     'version': '1.0.3',
+     'version': '1.0.4',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 8000],

@@ -37,7 +37,6 @@ Transport: http (plus VISCA over IP on UDP, same port number)
 from __future__ import annotations
 
 import asyncio
-import logging
 import struct
 import time
 from typing import Any
@@ -45,8 +44,6 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 from openavc.simulator.datagram_server import DatagramServerMixin
 from openavc.simulator.http_simulator import HTTPSimulator
-
-logger = logging.getLogger(__name__)
 
 _REPLY = 0x0111
 _CONTROL_CMD = 0x0200
@@ -216,6 +213,10 @@ def _cgi_of(path: str) -> str | None:
     return cgi if folder == ("analytics" if analytics else "command") else None
 
 
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
+
+
 class SonySrgASimulator(DatagramServerMixin, HTTPSimulator):
 
     # Neither capacity model describes an HTTP server with a UDP side.
@@ -359,11 +360,17 @@ class SonySrgASimulator(DatagramServerMixin, HTTPSimulator):
         self.model = model if model in ("SRG-A40", "SRG-A12") else "SRG-A40"
 
     async def start(self, port: int) -> None:
-        await super().start(port)
-        try:
-            await self.start_datagram_server(self.port)
-        except OSError as exc:
-            logger.warning("%s: VISCA not served on UDP %d: %s", self.name, self.port, exc)
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
+            try:
+                await super().start(port)
+                await self.start_datagram_server(self.port)
+                return
+            except OSError:
+                await self.stop()
+                if port or not tries_left:
+                    raise
 
     async def stop(self) -> None:
         await self.stop_datagram_server()

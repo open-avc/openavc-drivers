@@ -983,7 +983,7 @@
       "name": "SMART Board GX Plus V4",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Control SMART Board GX (V4) Plus displays over RS-232. Select a source, adjust sound and brightness, freeze or shade the picture, and follow changes made at the display. Wake-on-LAN is available with Network standby enabled.",
@@ -991,8 +991,8 @@
       "file": "displays/smart_board_gx_plus_v4.py",
       "format": "python",
       "files": {
-        "displays/smart_board_gx_plus_v4.py": "8d8968ca806cf325aae69eb370ede5e34c90724ad8d5d47aeee31ebd31a54c47",
-        "displays/smart_board_gx_plus_v4_sim.py": "c19c4ffa09763dfaf2c100340df6dcfb6bdcee225b6b3740f332088d96860ec2"
+        "displays/smart_board_gx_plus_v4.py": "78171e44ae44bc987b1afd7a60065707f56029c8269ac26f2a168da2c3a54ec1",
+        "displays/smart_board_gx_plus_v4_sim.py": "d1b7a54247fc55f373160c89dd9098990d6b4cd4b832c156398df414d4e5f6b3"
       },
       "protocols": [
         "smart_board_rs232"

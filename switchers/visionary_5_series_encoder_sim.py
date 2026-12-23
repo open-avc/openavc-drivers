@@ -109,6 +109,10 @@ INTS = ['AUDIO.VOLUME',
  'VW.VISIBLE_HEIGHT']
 
 
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
+
+
 class Visionary5SeriesEncoderSimulator(DatagramServerMixin, HTTPSimulator):
     SIMULATOR_INFO = {'driver_id': 'visionary_5_series_encoder',
      'name': 'Visionary 5 Series Encoder',
@@ -159,12 +163,17 @@ class Visionary5SeriesEncoderSimulator(DatagramServerMixin, HTTPSimulator):
             self.set_state(key, value)
 
     async def start(self, port):
-        await super().start(port)
-        try:
-            await self.start_datagram_server(self.port)
-        except Exception:
-            await super().stop()
-            raise
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
+            try:
+                await super().start(port)
+                await self.start_datagram_server(self.port)
+                return
+            except OSError:
+                await self.stop()
+                if port or not tries_left:
+                    raise
 
     async def stop(self):
         await self.stop_datagram_server()

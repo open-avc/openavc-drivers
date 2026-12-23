@@ -83,7 +83,7 @@
       "name": "ETC Paradigm",
       "manufacturer": "ETC",
       "category": "lighting",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls ETC Paradigm architectural lighting processors (P-ACP-E Mk2, P-ACP-D Mk2) through the Paradigm Serial Access Protocol over UDP or RS-232. List the channels, groups, presets, sequences, spaces, walls, macros and overrides to control by their LightDesigner names; each one shows its level or state.",
@@ -91,8 +91,8 @@
       "file": "lighting/etc_paradigm.py",
       "format": "python",
       "files": {
-        "lighting/etc_paradigm.py": "0ade2dbc5238726509ff24ee6fcecb01c5b06f10233cb3382aa21ca95b71d491",
-        "lighting/etc_paradigm_sim.py": "8243ac2002fa56c7f1cd6ba4046d842dcfefc3c577ae483685d98fb3624ae8fd"
+        "lighting/etc_paradigm.py": "1f5720ce473a0208a6ff9e1cf268bd2751760899d670aa905dc658b95f037b15",
+        "lighting/etc_paradigm_sim.py": "41a0542bd33e10a7e168142ffd9d318fad5a17dbd7a3df92dc0d8cae09fb1893"
       },
       "ports": [
         4703
@@ -452,7 +452,7 @@
       "name": "Lunatone DALI-2 IoT",
       "manufacturer": "Lunatone",
       "category": "lighting",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control named DALI lights, zones and stored sequences through a Lunatone DALI-2 IoT or IoT4 gateway. Imports registered lights automatically, follows live lighting updates, and provides named scene selections.",
@@ -460,8 +460,8 @@
       "file": "lighting/lunatone_dali_iot.py",
       "format": "python",
       "files": {
-        "lighting/lunatone_dali_iot.py": "1aac4bed0ff9fff58d7b79d778c9bb233780b795759f75f1f83f5fdeadc2648e",
-        "lighting/lunatone_dali_iot_sim.py": "2d441469c12bb5998f21c2cf55417c6dfdcc7696ec6feb0b45335b9314f701b9"
+        "lighting/lunatone_dali_iot.py": "ab58be4907a88fe58ebf2ba372207c16fe53ede05dbf382f7423ab6e458546e4",
+        "lighting/lunatone_dali_iot_sim.py": "1ab960378a2078a7983c82699870cebdac4251e3f72d574a13a0dd202dd3532d"
       },
       "ports": [
         80

@@ -2777,7 +2777,7 @@
       "name": "Visionary 5 Series Decoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series decoder: named sources, independent video/audio/USB routing, scaling, audio, CEC and video walls.",
@@ -2785,8 +2785,8 @@
       "file": "switchers/visionary_5_series_decoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_decoder.py": "2c049485dd31c663fa14e74fafa560c76c6bb67cb08dd6a80a6f5851cd956442",
-        "switchers/visionary_5_series_decoder_sim.py": "982e75e52871a8779258bbb6224f094bf60ed425e056ed8d3e84cf545a2a5686"
+        "switchers/visionary_5_series_decoder.py": "0fec0730b2613f157dbf8758e8c7acd7826c4f7d63f1018944aef9dfe372d979",
+        "switchers/visionary_5_series_decoder_sim.py": "8636806fdfc36a1313f9ec5b8a193212919ea4e7ad33328bb623872096a54e07"
       },
       "ports": [
         80,
@@ -2838,7 +2838,7 @@
       "name": "Visionary 5 Series Encoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series encoder: input and loop output, audio, bandwidth, USB and device configuration.",
@@ -2846,8 +2846,8 @@
       "file": "switchers/visionary_5_series_encoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_encoder.py": "0d74b9127ec981cb8b6aa56d32de91f03aca55ddb99e208bc7267288fdda1a9b",
-        "switchers/visionary_5_series_encoder_sim.py": "92f5c7cc3e20d38876549aaff7b5fe71adbd7eb54d3e3c69901156f3fb716371"
+        "switchers/visionary_5_series_encoder.py": "5ad0c64f216936ecf51c5d4fda5480cd573a1d6ca9ca319a68d2929eee1e12c6",
+        "switchers/visionary_5_series_encoder_sim.py": "bf4b49228149723f00c287bd3b3d2195afb3a907f3a7374fe9be78cbf05e5afa"
       },
       "ports": [
         80,

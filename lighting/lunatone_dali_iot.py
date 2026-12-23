@@ -34,7 +34,7 @@ class LunatoneDaliIotDriver(BaseDriver):
      'name': 'Lunatone DALI-2 IoT',
      'manufacturer': 'Lunatone',
      'category': 'lighting',
-     'version': '1.0.0',
+     'version': '1.0.1',
      'author': 'OpenAVC',
      'transport': 'http',
      'description': 'Control named DALI lights, zones and stored sequences through a Lunatone DALI-2 IoT or '

@@ -64,7 +64,7 @@ class SmartBoardGXPlusV4Driver(BaseDriver):
         "name": "SMART Board GX Plus V4",
         "manufacturer": "SMART Technologies",
         "category": "display",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "description": "Control SMART Board GX (V4) Plus displays over RS-232. Select a source, adjust sound and "
         "brightness, freeze or shade the picture, and follow changes made at the display. Wake-on-LAN is "

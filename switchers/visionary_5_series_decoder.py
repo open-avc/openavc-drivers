@@ -171,7 +171,7 @@ class Visionary5SeriesDecoderDriver(BaseDriver):
      'name': 'Visionary 5 Series Decoder',
      'manufacturer': 'Visionary Solutions',
      'category': 'switcher',
-     'version': '1.0.2',
+     'version': '1.0.3',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 8000],

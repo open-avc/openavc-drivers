@@ -2099,7 +2099,7 @@
       "name": "AVer TR Auto Tracking Camera (TR615, TR335 / TR315 / TR211)",
       "manufacturer": "AVer",
       "category": "camera",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "AVer TR615 and TR211 / TR315 / TR335 AI auto tracking PTZ cameras. VISCA over IP (UDP 52381) for power, pan, tilt, zoom, focus, presets, exposure, white balance, tally, freeze and auto tracking, with every value the camera reports read back; the HTTP CGI for tracking mode, preset save and recall, saturation, contrast, flip, theme mode and factory reset.",
@@ -2107,8 +2107,8 @@
       "file": "cameras/aver_tr.py",
       "format": "python",
       "files": {
-        "cameras/aver_tr.py": "72a16d5d8136940077d43f94d107b99da0f2f30cc40a4f67bcc313245d25e89d",
-        "cameras/aver_tr_sim.py": "107292d6c24fbfbac0e563e72736598fcdaae43914b0b2afc62c17eb19f6910c"
+        "cameras/aver_tr.py": "bbc5feddb068b1fe159a6185a35fef558c353eb788f8da69270a8d8143e45455",
+        "cameras/aver_tr_sim.py": "e63a12cedb3f262116721defb078980789460558fa8ce4b80e5edd1dbbea05ae"
       },
       "ports": [
         80,
@@ -2166,7 +2166,7 @@
       "name": "AVer TR535 / TR535N Dual-Lens Auto Tracking Camera",
       "manufacturer": "AVer",
       "category": "camera",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "AVer TR535 and TR535N dual-lens AI auto tracking cameras. VISCA over IP (UDP 52381) for power, pan, tilt, zoom, focus, exposure, white balance, tally, freeze, auto tracking and tracking mode, theme mode, the HDMI 1 and HDMI 2 sources and the PIP / PBP layout, with every value the camera reports read back; the HTTP CGI for preset save and recall, saturation, contrast, factory reset and the RTMP stream's server, key and status. Both lenses' streams are offered for preview.",
@@ -2174,8 +2174,8 @@
       "file": "cameras/aver_tr535.py",
       "format": "python",
       "files": {
-        "cameras/aver_tr535.py": "affc72796f5811a4a4e270709f94a99b148e970b1d4abe50091c356c14fa9f63",
-        "cameras/aver_tr535_sim.py": "f2aad3add37bc5f74c274657d038dbb7ce30dd442b54b6c0e9ab3f46aaf2eb8c"
+        "cameras/aver_tr535.py": "a8cc473fe83f5a6ade770522ccf5ff69724abcdd7b048a70e49c4327b0ed9cb2",
+        "cameras/aver_tr535_sim.py": "8b6c27e37cab700b2b93a5120b6dac8e68ba29edf63aa81e16996e4447f0fcd2"
       },
       "ports": [
         80,
@@ -5877,7 +5877,7 @@
       "name": "ETC Paradigm",
       "manufacturer": "ETC",
       "category": "lighting",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls ETC Paradigm architectural lighting processors (P-ACP-E Mk2, P-ACP-D Mk2) through the Paradigm Serial Access Protocol over UDP or RS-232. List the channels, groups, presets, sequences, spaces, walls, macros and overrides to control by their LightDesigner names; each one shows its level or state.",
@@ -5885,8 +5885,8 @@
       "file": "lighting/etc_paradigm.py",
       "format": "python",
       "files": {
-        "lighting/etc_paradigm.py": "0ade2dbc5238726509ff24ee6fcecb01c5b06f10233cb3382aa21ca95b71d491",
-        "lighting/etc_paradigm_sim.py": "8243ac2002fa56c7f1cd6ba4046d842dcfefc3c577ae483685d98fb3624ae8fd"
+        "lighting/etc_paradigm.py": "1f5720ce473a0208a6ff9e1cf268bd2751760899d670aa905dc658b95f037b15",
+        "lighting/etc_paradigm_sim.py": "41a0542bd33e10a7e168142ffd9d318fad5a17dbd7a3df92dc0d8cae09fb1893"
       },
       "ports": [
         4703
@@ -9187,7 +9187,7 @@
       "name": "Lunatone DALI-2 IoT",
       "manufacturer": "Lunatone",
       "category": "lighting",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control named DALI lights, zones and stored sequences through a Lunatone DALI-2 IoT or IoT4 gateway. Imports registered lights automatically, follows live lighting updates, and provides named scene selections.",
@@ -9195,8 +9195,8 @@
       "file": "lighting/lunatone_dali_iot.py",
       "format": "python",
       "files": {
-        "lighting/lunatone_dali_iot.py": "1aac4bed0ff9fff58d7b79d778c9bb233780b795759f75f1f83f5fdeadc2648e",
-        "lighting/lunatone_dali_iot_sim.py": "2d441469c12bb5998f21c2cf55417c6dfdcc7696ec6feb0b45335b9314f701b9"
+        "lighting/lunatone_dali_iot.py": "ab58be4907a88fe58ebf2ba372207c16fe53ede05dbf382f7423ab6e458546e4",
+        "lighting/lunatone_dali_iot_sim.py": "1ab960378a2078a7983c82699870cebdac4251e3f72d574a13a0dd202dd3532d"
       },
       "ports": [
         80
@@ -13384,7 +13384,7 @@
       "name": "SMART Board GX Plus V4",
       "manufacturer": "SMART Technologies",
       "category": "display",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Control SMART Board GX (V4) Plus displays over RS-232. Select a source, adjust sound and brightness, freeze or shade the picture, and follow changes made at the display. Wake-on-LAN is available with Network standby enabled.",
@@ -13392,8 +13392,8 @@
       "file": "displays/smart_board_gx_plus_v4.py",
       "format": "python",
       "files": {
-        "displays/smart_board_gx_plus_v4.py": "8d8968ca806cf325aae69eb370ede5e34c90724ad8d5d47aeee31ebd31a54c47",
-        "displays/smart_board_gx_plus_v4_sim.py": "c19c4ffa09763dfaf2c100340df6dcfb6bdcee225b6b3740f332088d96860ec2"
+        "displays/smart_board_gx_plus_v4.py": "78171e44ae44bc987b1afd7a60065707f56029c8269ac26f2a168da2c3a54ec1",
+        "displays/smart_board_gx_plus_v4_sim.py": "d1b7a54247fc55f373160c89dd9098990d6b4cd4b832c156398df414d4e5f6b3"
       },
       "protocols": [
         "smart_board_rs232"
@@ -13978,7 +13978,7 @@
       "name": "Sony SRG-A40 / SRG-A12 PTZ Auto Framing Camera",
       "manufacturer": "Sony",
       "category": "camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Sony SRG-A40 and SRG-A12 PTZ cameras with PTZ Auto Framing. VISCA over IP (UDP 52381) for power, pan, tilt, zoom, focus, presets 1-64, exposure, white balance, picture, tally and auto framing start and stop, every value the camera reports read back; the web interface (HTTP CGI, Digest login) for presets 1-256 with names, PTZ Auto Framing's settings, compositions and status, RTMP, SRT and NDI|HX streaming, reboot and factory reset. The camera's RTSP, MJPEG and snapshot URLs are offered for preview.",
@@ -13986,8 +13986,8 @@
       "file": "cameras/sony_srg_a.py",
       "format": "python",
       "files": {
-        "cameras/sony_srg_a.py": "61e77c2768b3b0daabb5480fa7f26fa361011b55dc92f3ef89f250b0402d8625",
-        "cameras/sony_srg_a_sim.py": "2e98d2e8d864244c9e25c77fa83ac1a4fc8a7a109cf0240609e3c7ea473725f9"
+        "cameras/sony_srg_a.py": "1bbeb594a7a03b2094adf6332f3501c4612d9f6ba678989f3b75f3d094df1e1e",
+        "cameras/sony_srg_a_sim.py": "20788b2f9c899e0e20f8e5289ee70ebe13ef4e11176ce4a647d35baba3c4e541"
       },
       "ports": [
         80,
@@ -15554,7 +15554,7 @@
       "name": "Visionary 5 Series Decoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series decoder: named sources, independent video/audio/USB routing, scaling, audio, CEC and video walls.",
@@ -15562,8 +15562,8 @@
       "file": "switchers/visionary_5_series_decoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_decoder.py": "2c049485dd31c663fa14e74fafa560c76c6bb67cb08dd6a80a6f5851cd956442",
-        "switchers/visionary_5_series_decoder_sim.py": "982e75e52871a8779258bbb6224f094bf60ed425e056ed8d3e84cf545a2a5686"
+        "switchers/visionary_5_series_decoder.py": "0fec0730b2613f157dbf8758e8c7acd7826c4f7d63f1018944aef9dfe372d979",
+        "switchers/visionary_5_series_decoder_sim.py": "8636806fdfc36a1313f9ec5b8a193212919ea4e7ad33328bb623872096a54e07"
       },
       "ports": [
         80,
@@ -15615,7 +15615,7 @@
       "name": "Visionary 5 Series Encoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series encoder: input and loop output, audio, bandwidth, USB and device configuration.",
@@ -15623,8 +15623,8 @@
       "file": "switchers/visionary_5_series_encoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_encoder.py": "0d74b9127ec981cb8b6aa56d32de91f03aca55ddb99e208bc7267288fdda1a9b",
-        "switchers/visionary_5_series_encoder_sim.py": "92f5c7cc3e20d38876549aaff7b5fe71adbd7eb54d3e3c69901156f3fb716371"
+        "switchers/visionary_5_series_encoder.py": "5ad0c64f216936ecf51c5d4fda5480cd573a1d6ca9ca319a68d2929eee1e12c6",
+        "switchers/visionary_5_series_encoder_sim.py": "bf4b49228149723f00c287bd3b3d2195afb3a907f3a7374fe9be78cbf05e5afa"
       },
       "ports": [
         80,

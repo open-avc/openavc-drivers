@@ -981,7 +981,7 @@ class SonySRGADriver(BaseDriver):
         "name": "Sony SRG-A40 / SRG-A12 PTZ Auto Framing Camera",
         "manufacturer": "Sony",
         "category": "camera",
-        "version": "1.0.0",
+        "version": "1.0.1",
         # Binding the VISCA socket to Reach devices through (local_address)
         # needs 0.37.0; the contract check cannot see a method call.
         "min_platform_version": "0.37.0",

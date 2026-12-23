@@ -17,6 +17,9 @@ from aiohttp import web
 from openavc.simulator.datagram_server import DatagramServerMixin
 from openavc.simulator.http_simulator import HTTPSimulator
 
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
+
 
 class LunatoneDaliIotSimulator(DatagramServerMixin, HTTPSimulator):
     CAPACITY_KIND = None
@@ -66,12 +69,17 @@ class LunatoneDaliIotSimulator(DatagramServerMixin, HTTPSimulator):
         self._initialized = True
 
     async def start(self, port):
-        await super().start(port)
-        try:
-            await self.start_datagram_server(self.port)
-        except OSError:
-            await super().stop()
-            raise
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
+            try:
+                await super().start(port)
+                await self.start_datagram_server(self.port)
+                return
+            except OSError:
+                await self.stop()
+                if port or not tries_left:
+                    raise
 
     async def stop(self):
         for socket in list(self._clients):

@@ -25,6 +25,9 @@ _INFO = {
 }
 _REPORTS = {v: k for k, v in _FIELDS.items()}
 
+# How many numbers start(0) tries for one that is free on TCP and UDP alike.
+_PORT_TRIES = 20
+
 
 class SmartBoardGXPlusV4Simulator(DatagramServerMixin, TCPSimulator):
     SIMULATOR_INFO = {
@@ -126,13 +129,18 @@ class SmartBoardGXPlusV4Simulator(DatagramServerMixin, TCPSimulator):
             self.set_state("serial_number", model.replace("SBID-", "SIM-"))
 
     async def start(self, port: int) -> None:
-        await super().start(port)
-        if self.config.get("mac_address"):
+        """Both servers on one number, or neither. For port 0 a number that is
+        taken on either protocol is passed over for another."""
+        for tries_left in reversed(range(_PORT_TRIES)):
             try:
-                await self.start_datagram_server(self.port)
-            except BaseException:
+                await super().start(port)
+                if self.config.get("mac_address"):
+                    await self.start_datagram_server(self.port)
+                return
+            except OSError:
                 await self.stop()
-                raise
+                if port or not tries_left:
+                    raise
 
     async def stop(self) -> None:
         await self.stop_datagram_server()

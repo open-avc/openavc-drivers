@@ -348,6 +348,8 @@ The `verified` flag stays maintainer-controlled: always submit `false`. A mainta
 ## Naming Conventions
 
 - Driver IDs: lowercase, underscores (e.g., `extron_sis`, `biamp_tesira`)
+- File name: the driver ID (e.g., `extron_sis.avcdriver`). A Python driver's file name cannot start with an underscore or end in `_sim` or `_discovery`: OpenAVC does not load a driver from a file with such a name, and the catalog build refuses it.
+- One file per driver. Installing a Python driver downloads the driver and its own `<driver_id>_sim.py` and `<driver_id>_discovery.py`, and nothing else, so put any helper code the driver needs in the driver file. The catalog build leaves out a `.py` file with no `DRIVER_INFO` and names it in a note.
 - One driver per device family, not per model
 - Name should include manufacturer and protocol (e.g., "Extron SIS Protocol")
 

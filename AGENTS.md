@@ -181,7 +181,8 @@ in. There is no "miscellaneous" directory; gear that fits nowhere else goes in
 ### Naming Conventions
 
 - **Driver ID:** Lowercase with underscores. (e.g., `extron_sis`, `samsung_mdc`, `biamp_tesira_ttp`)
-- **File name:** Same as driver ID. (e.g., `extron_sis.avcdriver`, `samsung_mdc.py`)
+- **File name:** Same as driver ID. (e.g., `extron_sis.avcdriver`, `samsung_mdc.py`) A `.py` name that starts with an underscore or ends in `_sim` or `_discovery` is not a driver's, and the build refuses a driver under one.
+- **One file per driver.** An install fetches the driver and its own `_sim.py` / `_discovery.py` only, so helper code goes in the driver file. The build leaves out a `.py` with no `DRIVER_INFO` and names it in a note.
 - **One driver per device family,** not per model. A single `extron_sis.avcdriver` covers all Extron SIS products.
 - **Simulator files:** `_sim.py` suffix alongside their driver. (e.g., `pjlink_class1_sim.py`)
 

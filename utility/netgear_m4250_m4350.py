@@ -111,10 +111,6 @@ def _iface_to_id(iface: str) -> int | None:
     return unit * 10000 + slot * 1000 + port
 
 
-def _iface_sort_key(iface: str) -> tuple[int, int, int]:
-    return _iface_parts(iface) or (0, 0, 0)
-
-
 # ────────────────────────── generic parse helpers ──────────────────────────
 
 def _clean(text: str) -> str:
@@ -471,16 +467,8 @@ def parse_mac_table(text: str) -> list[str]:
 
 # One session of `show loginsession`, its address and its idle time:
 # "00   admin             192.168.4.108         00:00:00   00:00:01     Telnet".
-_SESSION_ROW_RE = re.compile(r"^\s*\d+\s+\S+\s+(\S+)\s+(\d+:\d+:\d+)\s+\d+:\d+:\d+\s", re.M)
-
-
-def parse_active_sessions(text: str) -> set[str]:
-    """show loginsession -> the addresses of the sessions typing right now.
-
-    The session that asked always reads idle 00:00:00, so this driver's own
-    address is among them, as the switch sees it."""
-    return {address for address, idle in _SESSION_ROW_RE.findall(text) if idle == "00:00:00"}
-
+# The session that asks always reads idle 00:00:00.
+_ACTIVE_SESSION_RE = re.compile(r"^\s*\d+\s+\S+\s+(\S+)\s+00:00:00\s+\d+:\d+:\d+\s", re.M)
 
 # One row of `show arp`:
 # "192.168.4.1      D0:CB:DD:4C:3E:4D  vlan 1          Gateway    0h  0m 32s".
@@ -488,24 +476,24 @@ _ARP_ROW_RE = re.compile(
     r"^\s*(\d+\.\d+\.\d+\.\d+)\s+((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})\s+(\S.*)$", re.M)
 
 
-def parse_arp(text: str) -> tuple[dict[str, str], set[str]]:
-    """show arp -> (the MAC of each address, the MACs of the switch's gateways)."""
-    by_address: dict[str, str] = {}
-    gateways: set[str] = set()
-    for address, mac, rest in _ARP_ROW_RE.findall(text):
-        by_address[address] = mac.upper()
-        if "Gateway" in rest.split():
-            gateways.add(mac.upper())
-    return by_address, gateways
+def _own_path_macs(sessions: str, arp: str) -> set[str]:
+    """The MACs this driver's session can be arriving from, from `show
+    loginsession`, `show arp` and this computer's own network adapters.
 
-
-def _this_computers_macs() -> set[str]:
-    """The MACs of this computer's own network adapters."""
-    return {
-        entry.address.replace("-", ":").upper()
-        for entries in psutil.net_if_addrs().values()
-        for entry in entries if entry.family == psutil.AF_LINK
-    }
+    The switch's own record comes first: the address the session was opened
+    from and that address's ARP entry, or the gateway's when the address is on
+    another network. It is right where this computer's adapters are not, such
+    as a container behind its host's address. The adapters cover a switch that
+    words those tables another way.
+    """
+    rows = [(address, mac.upper(), rest.split()) for address, mac, rest in _ARP_ROW_RE.findall(arp)]
+    by_address = {address: {mac} for address, mac, _rest in rows}
+    gateways = {mac for _address, mac, rest in rows if "Gateway" in rest}
+    adapters = {entry.address.replace("-", ":").upper()
+                for entries in psutil.net_if_addrs().values()
+                for entry in entries if entry.family == psutil.AF_LINK}
+    return adapters.union(*(by_address.get(address, gateways)
+                            for address in _ACTIVE_SESSION_RE.findall(sessions)))
 
 
 def parse_cablestatus(text: str) -> dict[str, str]:
@@ -588,15 +576,6 @@ def _port_state_vars() -> dict[str, dict[str, Any]]:
         "av_profile": {"type": "string", "label": "AV Profile (RGB LED)",
                        "cloud_priority": "low"},
     }
-
-
-def _one_line(line: str) -> str:
-    """The line as it goes out. A line break in a value is refused: what
-    follows it would run as a second command.
-    """
-    if "\r" in line or "\n" in line:
-        raise CommandParamError("A name or value must be on one line. Take out the line break.")
-    return line
 
 
 class NetgearM4250M4350Driver(BaseDriver):
@@ -998,7 +977,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         """
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        await self.transport.send(_one_line(wire).encode("ascii", errors="replace") + b"\r\n")
+        await self.transport.send(wire.encode("ascii", errors="replace") + b"\r\n")
         try:
             raw, kind = await asyncio.wait_for(self._responses.get(), timeout=timeout)
         except asyncio.TimeoutError as e:
@@ -1009,20 +988,18 @@ class NetgearM4250M4350Driver(BaseDriver):
         """Send one command line and return its response text (echo + prompt
         stripped). Serialised so responses correlate to commands.
         """
-        async with self._cmd_lock:
-            self._clear()
-            text, _kind = await self._exchange(wire, timeout)
-            return text
+        return await self._send_sequence([wire], timeout)
 
     async def _send_sequence(self, lines: list[str], timeout: float = 8.0) -> str:
         """Run several command lines atomically (e.g. a config-mode sequence)
         without another command interleaving. Returns the last response.
 
-        Every line is checked before the first goes out: a refusal halfway
+        A line break in a value is refused, as what follows it would run as a
+        second command, and before the first line goes out: a refusal halfway
         would leave the CLI in config mode.
         """
-        for line in lines:
-            _one_line(line)
+        if any("\r" in line or "\n" in line for line in lines):
+            raise CommandParamError("A name or value must be on one line. Take out the line break.")
         async with self._cmd_lock:
             last = ""
             for line in lines:
@@ -1547,7 +1524,9 @@ class NetgearM4250M4350Driver(BaseDriver):
         try:
             macs = parse_mac_table(
                 await self._send_request(f"show mac-addr-table interface {iface}"))
-            own_path = len(macs) == 1 and macs[0] in await self._own_path_macs()
+            own_path = len(macs) == 1 and macs[0] in _own_path_macs(
+                await self._send_request("show loginsession"),
+                await self._send_request("show arp"))
         except Exception as exc:  # noqa: BLE001 - fails open, see above
             log.warning("[%s] Could not read what is on %s before %s: %s",
                         self.device_id, iface, what, exc)
@@ -1566,22 +1545,6 @@ class NetgearM4250M4350Driver(BaseDriver):
                 f"remotely. Pick the port the endpoint is on, or set Force to do it "
                 f"anyway."
             )
-
-    async def _own_path_macs(self) -> set[str]:
-        """The MACs this driver's session can be arriving from.
-
-        The switch's own record of the session comes first: the address it
-        was opened from and that address's ARP entry, or the gateway's when
-        the address is on another network. It is right where this computer's
-        adapters are not, such as a container behind its host's address. The
-        adapters cover a switch that words those tables another way.
-        """
-        sessions = parse_active_sessions(await self._send_request("show loginsession"))
-        by_address, gateways = parse_arp(await self._send_request("show arp"))
-        macs = _this_computers_macs()
-        for address in sessions:
-            macs |= {by_address[address]} if address in by_address else gateways
-        return macs
 
     async def _reboot(self) -> str:
         """reload, answering the confirmation prompt."""
@@ -1731,9 +1694,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "poe_cycle_port": {
             "label": "Power-Cycle PoE Port",
             "params": {"port": _port_param()},
-            "help": "Reset PoE on the port to reboot a frozen powered device. "
-                    "The switch turns the power off for a few seconds and back on "
-                    "by itself.",
+            "help": "Reset PoE on the port to reboot a frozen powered device. The "
+                    "switch turns the power off for a few seconds, then back on.",
         },
         "poe_enable_port": {
             "label": "Enable PoE on Port",
@@ -1746,8 +1708,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "label": "Reset All PoE Ports",
             "confirm": "Power-cycles PoE on every port, so every powered device restarts.",
             "params": {},
-            "help": "Reset PoE on every port (bulk recovery). The switch turns "
-                    "the power off for a few seconds and back on by itself.",
+            "help": "Turns PoE off on every port for a few seconds, then back on.",
         },
         "port_enable": {
             "label": "Enable Port",

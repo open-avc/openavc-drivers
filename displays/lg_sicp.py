@@ -161,18 +161,14 @@ _HEX_PROPS = {
 _KEY_LOCK_PROPS = {"tp": "ir_lock", "to": "button_lock"}
 
 
-def _one_line(line: str) -> str:
-    """The line as it goes out. A line break in a value is refused: what
-    follows it would run as a second command.
+def _build_sicp_command(cmd: str, set_id: int, data: str) -> bytes:
+    """Render one SICP line: two command chars, hex Set ID, data, CR. A line
+    break in a value is refused: what follows it would run as a second command.
     """
+    line = f"{cmd} {format(set_id, '02X')} {data}"
     if "\r" in line or "\n" in line:
         raise CommandParamError("A name or value must be on one line. Take out the line break.")
-    return line
-
-
-def _build_sicp_command(cmd: str, set_id: int, data: str) -> bytes:
-    """Render one SICP line: two command chars, hex Set ID, data, CR."""
-    return (_one_line(f"{cmd} {format(set_id, '02X')} {data}") + "\r").encode("ascii")
+    return (line + "\r").encode("ascii")
 
 
 # One complete ack anywhere in the stream: Cmd2, hex Set ID, OK/NG, then

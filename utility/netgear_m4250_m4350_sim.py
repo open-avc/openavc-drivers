@@ -256,7 +256,7 @@ class NetgearM4250M4350Simulator(TCPSimulator):
 
         # show commands
         if low.startswith("show "):
-            return self._render_show(low)
+            return self._show(low)
 
         return ""  # unknown — just re-prompt, like a lenient CLI
 
@@ -303,6 +303,26 @@ class NetgearM4250M4350Simulator(TCPSimulator):
         return None
 
     # ── renderers ──
+
+    def _show(self, low: str) -> str:
+        """The CLI sessions and the ARP table, which name where a session
+        comes from, and every other show command."""
+        if low == "show loginsession":
+            return (
+                "\r\nID   User Name         Connection From       Idle Time  Session Time Session Type\r\n"
+                "---- ----------------- --------------------- ---------- ------------ ------------\r\n"
+                f"00   admin             {self.state.get('session_address', ''):<21} 00:00:00   00:12:40     Telnet"
+            )
+        if low == "show arp":
+            rows = "".join(f"{address:<16} {mac}  vlan 1          {kind:<10} 0h  0m 32s\r\n"
+                           for address, mac, kind in self._arp)
+            return (
+                f"\r\nTotal Entry Count Current / Peak .............. {len(self._arp)} / {len(self._arp)}\r\n"
+                "\r\n  IP Address        MAC Address      Interface        Type        Age\r\n"
+                "---------------  -----------------  --------------  --------  -----------\r\n"
+                f"{rows}"
+            )
+        return self._render_show(low)
 
     def _render_show(self, low: str) -> str:
         ports = self._ports
@@ -447,21 +467,6 @@ class NetgearM4250M4350Simulator(TCPSimulator):
             )
         if low.startswith("show mac-addr-table interface "):
             return self._render_mac_table(ports.get(low.rsplit(" ", 1)[1], {}))
-        if low == "show loginsession":
-            return (
-                "\r\nID   User Name         Connection From       Idle Time  Session Time Session Type\r\n"
-                "---- ----------------- --------------------- ---------- ------------ ------------\r\n"
-                f"00   admin             {s.get('session_address', ''):<21} 00:00:00   00:12:40     Telnet"
-            )
-        if low == "show arp":
-            rows = "".join(f"{address:<16} {mac}  vlan 1          {kind:<10} 0h  0m 32s\r\n"
-                           for address, mac, kind in self._arp)
-            return (
-                f"\r\nTotal Entry Count Current / Peak .............. {len(self._arp)} / {len(self._arp)}\r\n"
-                "\r\n  IP Address        MAC Address      Interface        Type        Age\r\n"
-                "---------------  -----------------  --------------  --------  -----------\r\n"
-                f"{rows}"
-            )
         if low.startswith("show lldp remote-device"):
             return _tbl(
                 [("Intf", 9), ("RemID", 7), ("ChassisID", 20), ("PortID", 20),

@@ -27,6 +27,10 @@ from openavc.core.connection_fault import ConnectionFaultError
 from openavc.drivers.base import BaseDriver, CommandPartialError, CommandRefusedError
 
 
+def _in_trunk(row):
+    return (row.get('member_of') or {}).get('type') == 'trunk'
+
+
 def _this_computers_macs():
     """The MACs of this computer's own network adapters."""
     return {entry.address.replace('-', ':').lower()
@@ -986,6 +990,10 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
             raise CommandRefusedError('This port is unavailable. Check its license and hardware in the switch web UI.')
         return row
 
+    async def _learned_macs(self, num):
+        entries = await self._call('GET', '/mac/mac_table')
+        return {str(entry.get('mac')).lower() for entry in entries if entry.get('port_number') == num}
+
     async def _guard_own_path(self, num, row, params):
         """Refuse a change that can cut the port OpenAVC reaches the switch through.
 
@@ -996,12 +1004,10 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
         """
         if params.get('force'):
             return
-        entries = await self._call('GET', '/mac/mac_table')
-        macs = {str(entry.get('mac')).lower() for entry in entries if entry.get('port_number') == num}
+        macs = await self._learned_macs(num)
         if macs & _this_computers_macs():
             raise CommandRefusedError(f'OpenAVC reaches this switch through port {num}. This change can disconnect OpenAVC or power it off, and nothing would be able to undo it remotely. Set Force to do it anyway.')
-        trunk = (row.get('member_of') or {}).get('type') == 'trunk'
-        if len(macs) > 1 or trunk:
+        if len(macs) > 1 or _in_trunk(row):
             raise CommandRefusedError('This port appears to be an uplink. Choose an endpoint port, or set Force after checking the control path.')
 
     async def _guard_redundant_path(self, num, params):
@@ -1014,15 +1020,16 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
         if state not in ('non-redundant', 'disabled'):
             raise CommandRefusedError(f'Port {num} is in a redundant path. Turning RLinkX off there can loop the network and disconnect OpenAVC from the switch. Set Force to do it anyway.')
 
-    async def _guard_poe(self, num, row, params, key, value):
-        """Hold a PoE change that can turn off what the port powers: power off,
+    async def _takes_power(self, num, key, value):
+        """Whether a PoE change can turn off what the port powers: power off,
         or a user limit in force below what the port is drawing."""
+        if key == 'enabled':
+            return value is False
         now = await self._call('GET', f'/poe/ports/{num}')
         after = {**now, key: value}
-        limited = (after.get('power_limit_type') == 'user_defined'
-                   and after.get('user_defined_power_limit', 0) < (now.get('power_output') or 0))
-        if value is False or (limited and key != 'enabled'):
-            await self._guard_own_path(num, row, params)
+        if after.get('power_limit_type') != 'user_defined':
+            return False
+        return after.get('user_defined_power_limit', 0) < (now.get('power_output') or 0)
 
     async def _write_confirmed(self, path, value):
         try:
@@ -1094,8 +1101,8 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
         value = params['value']
         if key == 'power_limit':
             key, value = 'user_defined_power_limit', round(float(value) * 1000)
-        if key != 'priority':
-            await self._guard_poe(num, row, params, key, value)
+        if key != 'priority' and await self._takes_power(num, key, value):
+            await self._guard_own_path(num, row, params)
         await self._write_confirmed(f'/poe/ports/{num}/{key}', value)
         await self._read_poe(num)
 

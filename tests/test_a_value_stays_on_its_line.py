@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from functools import partial
 from pathlib import Path
 
 import pytest
@@ -99,6 +100,15 @@ class _Wire:
 
             monkeypatch.setattr(UDPTransport, name, udp_send)
 
+    async def writes_again(self, sending: asyncio.Future) -> bool:
+        """Wait for the next write. False once the call is over, or has
+        written nothing for a while."""
+        self.wrote.clear()
+        wrote = asyncio.ensure_future(self.wrote.wait())
+        await asyncio.wait({sending, wrote}, timeout=_SILENCE, return_when=asyncio.FIRST_COMPLETED)
+        wrote.cancel()
+        return wrote.done() and not wrote.cancelled() and not sending.done()
+
     def starts_a_line(self, text: str) -> bool:
         return any(end + text.encode() in sent for sent in self.sent for end in (b"\n", b"\r"))
 
@@ -112,6 +122,12 @@ def _shorten_pacing(monkeypatch) -> None:
     sleep = asyncio.sleep
     monkeypatch.setattr(asyncio, "sleep", lambda delay, *result: sleep(
         delay / 25 if delay <= _PACING else delay, *result))
+
+
+def _text_params(commands: dict) -> list[tuple[str, str]]:
+    return [(command, name) for command, cdef in commands.items()
+            for name, pdef in (cdef.get("params") or {}).items()
+            if (pdef or {}).get("type") not in ("integer", "number", "float", "boolean", "file")]
 
 
 def _live_options(driver, pdef: dict) -> list:
@@ -140,73 +156,76 @@ def _fillers(driver, pdef: dict) -> list:
     return [True] if kind == "boolean" else list(_FILLERS)
 
 
-def _calls(driver, command: str, cdef: dict, name: str, value: str):
-    """The command's parameters with ``value`` for ``name``, as the platform
-    hands them to a driver, once for each filling of the others it accepts.
-    None at all when it refuses the value itself."""
-    from openavc.core.command_gates import coerce_child_id_params, validate_command_params
+class _Driver:
+    """A connected driver and the values that reach it: every command
+    parameter and device setting that takes text."""
 
-    others = {n: _fillers(driver, p or {}) for n, p in (cdef.get("params") or {}).items() if n != name}
-    for turn in range(max(map(len, others.values()), default=1)):
-        params = {n: choices[turn % len(choices)] for n, choices in others.items()} | {name: value}
-        try:
-            yield validate_command_params(driver, command, coerce_child_id_params(driver, command, params))
-        except ValueError:
-            continue
+    def __init__(self, driver, wire: _Wire) -> None:
+        self.driver, self.wire = driver, wire
+        self.commands = driver.DRIVER_INFO.get("commands") or {}
+        self.settings = driver.DRIVER_INFO.get("device_settings") or {}
 
+    def _fillings(self, command: str, name: str):
+        """Plain values for the command's other parameters, a set at a time."""
+        pdefs = self.commands[command]["params"]
+        others = {n: _fillers(self.driver, p or {}) for n, p in pdefs.items() if n != name}
+        for turn in range(max(map(len, others.values()), default=1)):
+            yield {n: choices[turn % len(choices)] for n, choices in others.items()}
 
-def _attempts(driver, value: str):
-    """Every (what, coroutine maker) that carries ``value`` to the driver."""
-    from openavc.drivers.param_validation import validate_device_setting_value
+    def _command_calls(self, value: str):
+        from openavc.core.command_gates import coerce_child_id_params, validate_command_params
 
-    info = driver.DRIVER_INFO
-    for command, cdef in (info.get("commands") or {}).items():
-        for name, pdef in (cdef.get("params") or {}).items():
-            if (pdef or {}).get("type") in ("integer", "number", "float", "boolean", "file"):
+        for command, name in _text_params(self.commands):
+            for others in self._fillings(command, name):
+                try:
+                    params = coerce_child_id_params(self.driver, command, others | {name: value})
+                    params = validate_command_params(self.driver, command, params)
+                except ValueError:
+                    continue
+                yield f"{command}.{name}", partial(self.driver.send_command, command, params)
+
+    def _setting_calls(self, value: str):
+        from openavc.drivers.param_validation import validate_device_setting_value
+
+        for key, sdef in self.settings.items():
+            try:
+                checked = validate_device_setting_value(key, sdef, value)
+            except ValueError:
                 continue
-            for params in _calls(driver, command, cdef, name, value):
-                yield f"{command}.{name}", lambda c=command, p=params: driver.send_command(c, p)
-    for key, sdef in (info.get("device_settings") or {}).items():
+            if isinstance(checked, str):
+                yield f"setting {key}", partial(self.driver.set_device_setting, key, checked)
+
+    def calls(self, value: str) -> list:
+        """(what takes it, the call) for ``value``, as the platform hands it
+        to the driver. Nothing for a value the platform refuses itself."""
+        return [*self._command_calls(value), *self._setting_calls(value)]
+
+    async def sends(self, call, seen) -> bool:
+        """Make the call and say whether ``seen()`` came true. It is given up
+        on as soon as it has: what a simulator answers is not the question."""
+        if not self.driver.connected:
+            await asyncio.wait_for(self.driver.connect(), _CONNECT_TIMEOUT)
+        self.wire.sent.clear()
+        sending = asyncio.ensure_future(call())
         try:
-            checked = validate_device_setting_value(key, sdef, value)
-        except ValueError:
-            continue
-        if isinstance(checked, str):
-            yield f"setting {key}", lambda k=key, v=checked: driver.set_device_setting(k, v)
+            async with asyncio.timeout(_COMMAND_CAP):
+                while not seen() and await self.wire.writes_again(sending):
+                    pass
+        except TimeoutError:
+            pass
+        sending.cancel()
+        await asyncio.gather(sending, return_exceptions=True)
+        return seen()
 
-
-async def _send(driver, wire: _Wire, send, seen) -> bool:
-    """Send one value and say whether ``seen()`` came true. The send is given
-    up on as soon as it has: what a simulator answers is not the question."""
-    if not driver.connected:
-        await asyncio.wait_for(driver.connect(), _CONNECT_TIMEOUT)
-    wire.sent.clear()
-    sending = asyncio.ensure_future(send())
-    clock = asyncio.get_running_loop().time
-    until, wrote_last = clock() + _COMMAND_CAP, True
-    while not sending.done() and not seen() and wrote_last and clock() < until:
-        wire.wrote.clear()
-        wrote = asyncio.ensure_future(wire.wrote.wait())
-        await asyncio.wait({sending, wrote}, timeout=_SILENCE, return_when=asyncio.FIRST_COMPLETED)
-        wrote_last = wrote.done()
-        wrote.cancel()
-    sending.cancel()
-    await asyncio.gather(sending, return_exceptions=True)
-    return seen()
-
-
-async def _breaks_out(driver, wire: _Wire) -> set[str]:
-    """The values whose second half started a line. A value whose plain text
-    never reaches the wire (one the driver looks up, or refuses) has none."""
-    broke: set[str] = set()
-    for text in _TEXTS:
-        reached = {what for what, send in list(_attempts(driver, text))
-                   if what not in broke and await _send(driver, wire, send, lambda: wire.carries(text))}
-        broken = [attempt for end in _BREAKS for attempt in _attempts(driver, text + end + text)]
-        for what, send in broken:
-            if what in reached - broke and await _send(driver, wire, send, lambda: wire.starts_a_line(text)):
-                broke.add(what)
-    return broke
+    async def broken_out(self, text: str) -> set[str]:
+        """What let ``text`` start a line after a line break. A value whose
+        plain text never reaches the wire (one the driver looks up, or
+        refuses) is not in question."""
+        reached = {what for what, call in self.calls(text)
+                   if await self.sends(call, partial(self.wire.carries, text))}
+        broken = [call for end in _BREAKS for call in self.calls(text + end + text) if call[0] in reached]
+        return {what for what, call in broken
+                if await self.sends(call, partial(self.wire.starts_a_line, text))}
 
 
 async def _try_driver(driver_id: str, path: Path, monkeypatch) -> set[str]:
@@ -233,7 +252,8 @@ async def _try_driver(driver_id: str, path: Path, monkeypatch) -> set[str]:
             # A roster read by the first poll (a switch's ports) is what the
             # commands name their target from.
             await asyncio.wait_for(driver.poll(), _CONNECT_TIMEOUT)
-        return await _breaks_out(driver, wire)
+        tried = _Driver(driver, wire)
+        return set().union(*[await tried.broken_out(text) for text in _TEXTS])
     finally:
         await driver.disconnect()
         await sim.stop()

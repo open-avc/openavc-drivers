@@ -260,15 +260,6 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
     }
 
 
-def _one_line(line: str) -> str:
-    """The line as it goes out. A line break in a value is refused: what
-    follows it would run as a second command.
-    """
-    if "\r" in line or "\n" in line:
-        raise CommandParamError("A name or value must be on one line. Take out the line break.")
-    return line
-
-
 class ChazyControlDriver(BaseDriver):
     """TurtleAV Chazy Control (standard) AV-over-IP matrix controller."""
 
@@ -808,16 +799,24 @@ class ChazyControlDriver(BaseDriver):
         if cid in found and self.is_child_registered(ctype, cid):
             self.set_child_state_batch(ctype, cid, found[cid])
 
+    def _line_to_send(self, wire: str) -> bytes:
+        """The command line as it goes out. A line break in a value is
+        refused: what follows it would run as a second command.
+        """
+        if "\r" in wire or "\n" in wire:
+            raise CommandParamError("A name or value must be on one line. Take out the line break.")
+        if not self.transport or not self.transport.connected:
+            raise ConnectionError(f"[{self.device_id}] Not connected")
+        return wire.encode("ascii", errors="replace")
+
     async def _send_request(
         self, wire: str, timeout: float = REQUEST_TIMEOUT_S
     ) -> str:
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
         """
-        if not self.transport or not self.transport.connected:
-            raise ConnectionError(f"[{self.device_id}] Not connected")
+        payload = self._line_to_send(wire)
         async with self._cmd_lock:
-            payload = _one_line(wire).encode("ascii", errors="replace")
             echo = payload.decode("ascii")
             fut = self._new_future()
             self._pending = (echo, fut)
@@ -1921,6 +1920,15 @@ _POST_SET_STATE: dict[str, tuple[str, str, Any]] = {
 }
 
 
+# Telnet is the connection this driver controls the unit over.
+_TELNET_PORT_WORDS = {
+    "help": "Changes the controller's Telnet port (default 23). "
+            "This control connection then has to use the new port.",
+    "confirm": "OpenAVC is connected on the Telnet port. After the change, set "
+               "the same port in this device's settings, or it stays offline.",
+}
+
+
 def _build_commands() -> dict[str, dict[str, Any]]:
     """Build the DRIVER_INFO['commands'] dict (labels, params, help) that the
     IDE renders. Wire formats live in _COMMAND_TEMPLATES / _LIFECYCLE_COMMANDS.
@@ -2261,11 +2269,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "lan": _lan(), "mask": {"type": "string", "required": True}}},
         "net_reboot": {"label": "Network: Reboot NIC", "params": {}},
         "net_telnet_port": {"label": "Network: Telnet Port", "params": {
-            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}},
-            "help": "Changes the controller's Telnet port (default 23). "
-                    "This control connection then has to use the new port.",
-            "confirm": "OpenAVC is connected on the Telnet port. After the change, set "
-                       "the same port in this device's settings, or it stays offline."},
+            "port": {"type": "integer", "required": True, "min": 22, "max": 65535}}, **_TELNET_PORT_WORDS},
         "net_https": {"label": "Network: HTTPS", "params": {"state": onoff}},
         "net_hostname": {"label": "Network: Hostname", "params": {
             "hostname": {"type": "string", "required": True,

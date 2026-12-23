@@ -563,7 +563,7 @@
       "file": "utility/luminex_gigacore_gen2.py",
       "format": "python",
       "files": {
-        "utility/luminex_gigacore_gen2.py": "967083150456aa3f1e5478041e67ad6e06c7f06e22c11e1508eaee76aba469d5",
+        "utility/luminex_gigacore_gen2.py": "9e804afcf67523a0189fd6b61b3c0fd5cc1bcc1f61f5b2c8233815cbd62e5887",
         "utility/luminex_gigacore_gen2_sim.py": "db6d6316cb4a9bdbffa0a09f3b290f97fda31fe5da22916c4dc37303d329c208"
       },
       "ports": [
@@ -627,8 +627,8 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "e14c1349298370a47751aaee81bc275ded074f355b1a7a85f5b538ad9a9a67a2",
-        "utility/netgear_m4250_m4350_sim.py": "fb625e8362442244a086237b60e6d27ba7f9c175a5317d0e124b65951d00ad4c"
+        "utility/netgear_m4250_m4350.py": "5a6c8bbaaca6461f4228253419933b0c75c4f8448b9e6e681b3eab940b91c958",
+        "utility/netgear_m4250_m4350_sim.py": "6a17ee762e5c9a62db786b7a8380fc455f5b9d2565f763389075fd10ae0ac785"
       },
       "ports": [
         22,

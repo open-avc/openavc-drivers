@@ -8553,7 +8553,7 @@
       "file": "displays/lg_sicp.py",
       "format": "python",
       "files": {
-        "displays/lg_sicp.py": "81fe2b889403bf1f3584fc38a0481ecd75911a293a6736e0af66a1359bb33c5e",
+        "displays/lg_sicp.py": "35626071aeb3cc7fdcc0085923e00ef20a253cbf381346e44943edc35043f1f5",
         "displays/lg_sicp_sim.py": "f922eac206f6aff6e14bee33d6bd277191db4cd023ec43f7b4bcf22935b73cf7"
       },
       "ports": [
@@ -9012,7 +9012,7 @@
       "file": "utility/luminex_gigacore_gen2.py",
       "format": "python",
       "files": {
-        "utility/luminex_gigacore_gen2.py": "967083150456aa3f1e5478041e67ad6e06c7f06e22c11e1508eaee76aba469d5",
+        "utility/luminex_gigacore_gen2.py": "9e804afcf67523a0189fd6b61b3c0fd5cc1bcc1f61f5b2c8233815cbd62e5887",
         "utility/luminex_gigacore_gen2_sim.py": "db6d6316cb4a9bdbffa0a09f3b290f97fda31fe5da22916c4dc37303d329c208"
       },
       "ports": [
@@ -9853,8 +9853,8 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "e14c1349298370a47751aaee81bc275ded074f355b1a7a85f5b538ad9a9a67a2",
-        "utility/netgear_m4250_m4350_sim.py": "fb625e8362442244a086237b60e6d27ba7f9c175a5317d0e124b65951d00ad4c"
+        "utility/netgear_m4250_m4350.py": "5a6c8bbaaca6461f4228253419933b0c75c4f8448b9e6e681b3eab940b91c958",
+        "utility/netgear_m4250_m4350_sim.py": "6a17ee762e5c9a62db786b7a8380fc455f5b9d2565f763389075fd10ae0ac785"
       },
       "ports": [
         22,
@@ -14725,7 +14725,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "d29a72858a1e270e7c152d09e64fc35c0f9de2c5e1aca60b413156e4657dae55",
+        "switchers/chazy_control.py": "d320a65630d9882fe1dc00a186dc51155fb6f17f6a7ef452d95e136135747184",
         "switchers/chazy_control_sim.py": "0c41f64c2831ac3cc52761a2dcac382e0e2902e104a356e9947d2b3d984bac6f"
       },
       "ports": [
@@ -14884,7 +14884,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "884ad1de31231e18805154386474a41aecdb3a48db937bda836f5065b2e44d35",
+        "switchers/darwin_control.py": "0b9a64baac56dd642423d38497004452e79108005efd32c625e3636cadc81656",
         "switchers/darwin_control_sim.py": "4eaf64b512123673a10b4bf28eec0967ab5de3b9ad090d878b3859da1b4cdc9d"
       },
       "ports": [

@@ -36,8 +36,8 @@
     },
     "full_self_overlap": {
       "errors": [
-        "f1: claims full support for Acme M, but f1 already does. Add a `notes:` field on both entries justifying the overlap.",
-        "f1: claims full support for Acme M, but f1 already does. Add a `notes:` field on both entries justifying the overlap."
+        "f1: lists Acme M twice with `confidence: full`. List it once.",
+        "f1: lists Acme M twice with `confidence: full`. List it once."
       ]
     },
     "full_three_ways": {
@@ -77,7 +77,7 @@
   },
   "devices": {
     "clean+collide_with_each_other": {
-      "raised": "ValueError: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver."
+      "raised": "ValueError: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries."
     },
     "clean+collides_with_driver": {
       "raised": "ValueError: devices-extra.json: (Acme, M) is also produced from a driver's compatible_models. Move the entry into the driver."
@@ -132,7 +132,7 @@
       "raised": "AttributeError: 'str' object has no attribute 'get'"
     },
     "devices_order+collide_with_each_other": {
-      "raised": "ValueError: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver."
+      "raised": "ValueError: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries."
     },
     "devices_order+collides_with_driver": {
       "raised": "ValueError: devices-extra.json: (Acme, M) is also produced from a driver's compatible_models. Move the entry into the driver."
@@ -281,7 +281,7 @@
       "raised": "AttributeError: 'str' object has no attribute 'get'"
     },
     "empty+collide_with_each_other": {
-      "raised": "ValueError: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver."
+      "raised": "ValueError: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries."
     },
     "empty+collides_with_driver": {
       "devices": [
@@ -318,7 +318,7 @@
       "raised": "AttributeError: 'str' object has no attribute 'get'"
     },
     "full_self_overlap+collide_with_each_other": {
-      "raised": "ValueError: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver."
+      "raised": "ValueError: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries."
     },
     "full_self_overlap+collides_with_driver": {
       "raised": "ValueError: devices-extra.json: (Acme, M) is also produced from a driver's compatible_models. Move the entry into the driver."
@@ -391,7 +391,7 @@
       "raised": "AttributeError: 'str' object has no attribute 'get'"
     },
     "manufacturers+collide_with_each_other": {
-      "raised": "ValueError: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver."
+      "raised": "ValueError: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries."
     },
     "manufacturers+collides_with_driver": {
       "devices": [
@@ -1735,7 +1735,7 @@
       "transcript": [
         [
           "err",
-          "WARNING: jsonschema-rs is not installed, so JSON Schema validation cannot run (pip install -r requirements-dev.txt), skipping schema validation.\n\nFAILED: 13 validation error(s):\n\n  - audio/e.avcdriver: id: Field required\n  - audio/e.avcdriver: Missing required field: id\n  - audio/f.avcdriver: id: an empty id names no driver; use only lowercase letters, digits and underscores\n  - audio/g.avcdriver: id: must be a string\n  - duplicate driver id 'dup': audio/a.avcdriver vs audio/b.avcdriver\n  - audio/a.avcdriver: manufacturer 'Nobody' not in manufacturers.json. Add it there first if it's legitimately new.\n  - audio/a.avcdriver: compatible_models manufacturer 'Ghost' not in manufacturers.json\n  - audio/b.avcdriver: replacement_id 'gone' does not match any driver\n  - audio/c.avcdriver: claims full support for Acme M1, but audio/b.avcdriver already does. Add a `notes:` field on both entries justifying the overlap.\n  - audio/c.avcdriver: claims full support for Acme M1, but audio/c.avcdriver already does. Add a `notes:` field on both entries justifying the overlap.\n  - Signal collision: mdns:_acme._tcp. claimed by both 'dup' (audio/a.avcdriver) and 'c_drv' (audio/c.avcdriver)\n  - Signal collision: mdns:_other._tcp. claimed by both 'dup' (audio/b.avcdriver) and '' (audio/e.avcdriver)\n  - Locator ambiguity: 'd_drv' (audio/d.avcdriver) shares the hostname pattern '^acme-' with ['c_drv'] but declares no pre-install fingerprint (tcp_probe / udp_probe / mdns / ssdp / amx_ddp). An uninstalled device matching that hostname can't be told apart from its siblings; a python: companion only runs once the driver is installed, so it can't disambiguate first. Add a declarative fingerprint (e.g. a tcp_probe matching this driver's banner token).\n"
+          "WARNING: jsonschema-rs is not installed, so JSON Schema validation cannot run (pip install -r requirements-dev.txt), skipping schema validation.\n\nFAILED: 13 validation error(s):\n\n  - audio/e.avcdriver: id: Field required\n  - audio/e.avcdriver: Missing required field: id\n  - audio/f.avcdriver: id: an empty id names no driver; use only lowercase letters, digits and underscores\n  - audio/g.avcdriver: id: must be a string\n  - duplicate driver id 'dup': audio/a.avcdriver vs audio/b.avcdriver\n  - audio/a.avcdriver: manufacturer 'Nobody' not in manufacturers.json. Add it there first if it's legitimately new.\n  - audio/a.avcdriver: compatible_models manufacturer 'Ghost' not in manufacturers.json\n  - audio/b.avcdriver: replacement_id 'gone' does not match any driver\n  - audio/c.avcdriver: claims full support for Acme M1, but audio/b.avcdriver already does. Add a `notes:` field on both entries justifying the overlap.\n  - audio/c.avcdriver: lists Acme M1 twice with `confidence: full`. List it once.\n  - Signal collision: mdns:_acme._tcp. claimed by both 'dup' (audio/a.avcdriver) and 'c_drv' (audio/c.avcdriver)\n  - Signal collision: mdns:_other._tcp. claimed by both 'dup' (audio/b.avcdriver) and '' (audio/e.avcdriver)\n  - Locator ambiguity: 'd_drv' (audio/d.avcdriver) shares the hostname pattern '^acme-' with ['c_drv'] but declares no pre-install fingerprint (tcp_probe / udp_probe / mdns / ssdp / amx_ddp). An uninstalled device matching that hostname can't be told apart from its siblings; a python: companion only runs once the driver is installed, so it can't disambiguate first. Add a declarative fingerprint (e.g. a tcp_probe matching this driver's banner token).\n"
         ]
       ]
     },
@@ -1878,7 +1878,7 @@
       "transcript": [
         [
           "err",
-          "ERROR building devices catalog: devices-extra.json: (Other, Q) is also produced from a driver's compatible_models. Move the entry into the driver.\n"
+          "ERROR building devices catalog: devices-extra.json: (Other, Q) is listed twice. Remove one of the entries.\n"
         ]
       ]
     },

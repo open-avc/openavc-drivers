@@ -1019,6 +1019,31 @@ def test_devices_extra_collision_with_driver_rejected(tmp_path: Path) -> None:
     assert "Model-X" in err
 
 
+def test_a_device_listed_twice_in_the_extras_is_named_as_that(tmp_path: Path) -> None:
+    """No driver lists it, so the message does not send the reader to one."""
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path)
+    extra = {"manufacturer": "Other", "model": "Q", "category": "audio", "drivers": [], "status": "no_driver"}
+    (tmp_path / "devices-extra.json").write_text(json.dumps({"devices": [extra, extra]}), encoding="utf-8")
+    rc, _, err = _run(tmp_path)
+    assert rc == 1
+    assert "devices-extra.json: (Other, Q) is listed twice. Remove one of the entries." in err
+    assert "compatible_models" not in err
+
+
+@pytest.mark.parametrize("models", [
+    [{"manufacturer": "Acme", "models": ["Model-X", "Model-X"], "confidence": "full"}],
+    [{"manufacturer": "Acme", "models": ["Model-X"], "confidence": "full"}] * 2,
+], ids=["in_one_entry", "in_two_entries"])
+def test_a_model_one_driver_lists_twice_is_not_blamed_on_another(tmp_path: Path, models: list) -> None:
+    _write_manufacturers(tmp_path)
+    _write_yaml_driver(tmp_path, overrides={"compatible_models": models})
+    rc, _, err = _run(tmp_path)
+    assert rc == 1
+    assert "audio/test_driver.avcdriver: lists Acme Model-X twice with `confidence: full`. List it once." in err
+    assert "already does" not in err
+
+
 # --- platform validation rules (the vendored copy build_index runs) ---------
 # Rejection behavior is pinned case-by-case in test_vendored_contract.py;
 # these spot-check the wiring plus the valid shapes the rejection corpus

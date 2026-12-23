@@ -763,12 +763,17 @@ def _overlapping_full_support(entries: list[DriverEntry]) -> Iterator[str]:
         key = (cm.manufacturer, model)
         prior = seen_full.get(key)
         if prior is not None and not _justified(prior, cm):
-            yield (
-                f"{e.file}: claims full support for "
-                f"{cm.manufacturer} {model}, but {prior.file} already does. "
-                f"Add a `notes:` field on both entries justifying the overlap."
-            )
+            yield _overlap_error(e.file, prior.file, f"{cm.manufacturer} {model}")
         seen_full[key] = _FullClaim(e.file, bool(cm.notes))
+
+
+def _overlap_error(file: str, prior_file: str, device: str) -> str:
+    if prior_file == file:
+        return f"{file}: lists {device} twice with `confidence: full`. List it once."
+    return (
+        f"{file}: claims full support for {device}, but {prior_file} already does. "
+        f"Add a `notes:` field on both entries justifying the overlap."
+    )
 
 
 class _FullClaim(NamedTuple):
@@ -838,10 +843,15 @@ def _merge_devices_extra(
     devices: dict[tuple[str, str], dict[str, Any]], devices_extra: list[dict[str, Any]]
 ) -> None:
     """Add devices-extra.json's entries: catalog gaps no driver produces."""
+    from_drivers = frozenset(devices)
     for extra in devices_extra:
         mfr = extra.get("manufacturer", "")
         model = extra.get("model", "")
         key = (mfr, model)
+        if key in devices and key not in from_drivers:
+            raise ValueError(
+                f"devices-extra.json: ({mfr}, {model}) is listed twice. Remove one of the entries."
+            )
         if key in devices:
             raise ValueError(
                 f"devices-extra.json: ({mfr}, {model}) is also produced from a "

@@ -15187,7 +15187,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.13",
+      "version": "1.4.14",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -15195,7 +15195,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "a6af2325687109f098a351607be5933597a6f4f57b5f80dbabaed66a0d248d1b",
+        "switchers/chazy_control.py": "d3b2a93d60ca8f75f05b875828fa2f480151999d165e1412bdb6247a8696b957",
         "switchers/chazy_control_sim.py": "de7bf33ad0eea41495ad647fc946bac8863971d60590f8e3555b25e2ca4fc7d9"
       },
       "ports": [
@@ -15266,7 +15266,7 @@
       "name": "TurtleAV Chazy Control Pro",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.6.15",
+      "version": "1.6.16",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control Pro AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX) and decoders (RX), video walls, decoder groups, events, schedules, NAS/FTP media sources, Dante presets, and configuration presets.",
@@ -15274,7 +15274,7 @@
       "file": "switchers/chazy_control_pro.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control_pro.py": "c3f3d8f501319335b3e40c982fc65bc38b9faa0b5316f6169c7ae5cb7c524788",
+        "switchers/chazy_control_pro.py": "5158b73f22d5d7262a4e517fb13d81e8e14421550a309f949f3ae2f15390a2b9",
         "switchers/chazy_control_pro_sim.py": "f5c4807b02a02b0257925d69aa0f4ba4364c4c357d4ce0ae2c27c1f6b3e40b75"
       },
       "ports": [

@@ -161,6 +161,9 @@ _LOCKABLE_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
 
 # A decoder's Rotate column, which holds its flip as well.
 _ROTATIONS = {"1": "90", "2": "180", "3": "270", "4": "HOR", "5": "VER"}
+# The turns Output Rotate takes: the number sent, and the degrees the reading shows.
+_ROTATE_CHOICES = [{"value": "0", "label": "0"},
+                   *({"value": code, "label": _ROTATIONS[code]} for code in ("1", "2", "3"))]
 
 
 def _enc_state_vars() -> dict[str, dict[str, Any]]:
@@ -279,7 +282,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.13",
+        "version": "1.4.14",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -2337,8 +2340,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "decoder_id": dec_id(), "resolution": {"type": "string", "required": True,
                                                    "help": "Resolution index (00-13)."}}},
         "dec_output_rotate": {"label": "Decoder: Output Rotate", "params": {
-            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": ["0", "1", "2", "3"],
-                                               "required": True, "help": "0:0 1:90 2:180 3:270"}}},
+            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": _ROTATE_CHOICES,
+                                               "required": True, "help": "Degrees."}}},
         "dec_output_flip": {"label": "Decoder: Output Flip", "params": {
             "decoder_id": dec_id(), "flip": {"type": "enum", "values": ["HOR", "VER", "OFF"],
                                              "required": True}}},

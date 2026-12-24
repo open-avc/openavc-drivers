@@ -181,6 +181,12 @@ _LOCKABLE_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
 
 # A decoder's Rotate column, which holds its flip as well.
 _ROTATIONS = {"1": "90", "2": "180", "3": "270", "4": "HOR", "5": "VER"}
+# The turns Output Rotate takes: the number sent, and the degrees the reading shows.
+_ROTATE_CHOICES = [{"value": "0", "label": "0"},
+                   *({"value": code, "label": _ROTATIONS[code]} for code in ("1", "2", "3"))]
+# The baud rates the controller takes: the number sent, and the rate the reading shows.
+_BAUD_CHOICES = [{"value": str(code), "label": rate}
+                 for code, rate in enumerate(("115200", "57600", "38400", "19200", "9600"))]
 
 # The keys a KVM hotkey can use, by character. The controller takes the ASCII
 # code of these and refuses every other, capital letters included (FW 1.10.11).
@@ -316,7 +322,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.15",
+        "version": "1.6.16",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -2593,8 +2599,7 @@ def _build_commands() -> dict[str, dict[str, Any]]:
                               "help": "Reboot the controller."},
         "set_rs232_baud": {
             "label": "Set RS-232 Baud", "params": {
-                "baud": {"type": "enum", "values": ["0", "1", "2", "3", "4"], "required": True,
-                         "help": "0:115200 1:57600 2:38400 3:19200 4:9600"},
+                "baud": {"type": "enum", "values": _BAUD_CHOICES, "required": True},
             }, "help": "Set the controller RS-232 baud rate."},
         "reset_system_confirm": {"label": "Factory Reset: System Settings", "params": {},
                                  "help": "Resets the controller's system settings to their factory defaults.",
@@ -2865,8 +2870,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "help": "Sets the color space of the decoder's output: RGB, YUV "
                     "4:4:4, YUV 4:2:2, or YUV 4:2:0 (4:2:0 only at 4K50 or 4K60)."},
         "dec_output_rotate": {"label": "Decoder: Output Rotate", "params": {
-            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": ["0", "1", "2", "3"],
-                                               "required": True, "help": "0:0 1:90 2:180 3:270"}},
+            "decoder_id": dec_id(), "rotate": {"type": "enum", "values": _ROTATE_CHOICES,
+                                               "required": True, "help": "Degrees."}},
             "help": "Rotates the decoder's picture by 0, 90, 180, or 270 degrees. "
                     "A rotation replaces any flip."},
         "dec_output_flip": {"label": "Decoder: Output Flip", "params": {

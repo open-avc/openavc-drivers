@@ -52,13 +52,21 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _KNOWN_GAPS: dict[str, str] = {}
 
 
-# Budget for a single connect(). Matched to what the platform itself allows a
-# driver (DeviceManager waits 30 s), because a device whose protocol mandates
-# pacing between commands legitimately spends seconds in its handshake and
-# initial sync — the Atlona MS-series requires 500 ms per command, so its
-# identity read alone is ~9 s. A tighter budget here reports healthy drivers as
-# broken rather than measuring anything the product cares about.
+# Budget for a single connect(), so one that hangs fails here instead of
+# holding up the run. The platform itself sets no limit: a device whose
+# protocol mandates pacing between commands legitimately spends seconds in its
+# handshake and initial sync — the Atlona MS-series requires 500 ms per
+# command, so its identity read alone is ~9 s. A tighter budget here reports
+# healthy drivers as broken rather than measuring anything the product cares
+# about.
 _CONNECT_TIMEOUT = 30
+
+# Drivers whose pacing alone comes near that, with the budget each gets.
+_PACED_CONNECT_TIMEOUT = {
+    # Reads 2412 values 10 ms apart as it connects: 24.1 s of pacing, 25.7 s
+    # measured on an idle machine and past 30 s on a busy one.
+    "allenheath_dlive": 90,
+}
 
 
 def _discover() -> list[tuple[str, str]]:
@@ -200,9 +208,10 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
     # beside its transport (a wake) goes to the simulator, not the network.
     driver.udp_redirect = ("127.0.0.1", bound)
     said_of_children = _record_what_is_said_of_children(driver)
+    connect_timeout = _PACED_CONNECT_TIMEOUT.get(driver_id, _CONNECT_TIMEOUT)
 
     try:
-        await asyncio.wait_for(driver.connect(), timeout=_CONNECT_TIMEOUT)
+        await asyncio.wait_for(driver.connect(), timeout=connect_timeout)
         await asyncio.sleep(0.25)  # let any on-connect sync / first push settle
 
         assert "device.connected.smoke" in seen, f"{driver_id}: no device.connected event"
@@ -235,7 +244,7 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
         # power on, a player's reboot), which a reconnect straight after it
         # would find away.
         seen.clear()
-        await asyncio.wait_for(driver.connect(), timeout=_CONNECT_TIMEOUT)
+        await asyncio.wait_for(driver.connect(), timeout=connect_timeout)
         assert "device.connected.smoke" in seen, f"{driver_id}: no device.connected event after a drop"
         missing = await _still_unsaid(driver, said)
         assert not missing, (

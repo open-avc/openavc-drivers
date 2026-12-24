@@ -2,11 +2,35 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 177,
+    "total_devices": 179,
     "shards": null,
     "category": "switcher"
   },
   "devices": [
+    {
+      "manufacturer": "Adder",
+      "model": "ADDERLink INFINITY Manager",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "adder_aim",
+          "confidence": "untested",
+          "notes": "Use the primary manager with API version 14 (AIM 5.10 or later with v14 support). Add the manager once for its managed endpoints."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Adder",
+      "model": "AIM",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "adder_aim",
+          "confidence": "untested",
+          "notes": "Use the primary manager with API version 14 (AIM 5.10 or later with v14 support). Add the manager once for its managed endpoints."
+        }
+      ]
+    },
     {
       "manufacturer": "AMX",
       "model": "NMX-DEC-N2422A",

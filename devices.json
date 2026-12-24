@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1490,
+    "total_devices": 1492,
     "shards": null
   },
   "devices": [
@@ -39,6 +39,30 @@
           "id": "2n_ip_intercom",
           "confidence": "untested",
           "notes": "Camera, display and I/O availability depend on the fitted modules."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Adder",
+      "model": "ADDERLink INFINITY Manager",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "adder_aim",
+          "confidence": "untested",
+          "notes": "Use the primary manager with API version 14 (AIM 5.10 or later with v14 support). Add the manager once for its managed endpoints."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Adder",
+      "model": "AIM",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "adder_aim",
+          "confidence": "untested",
+          "notes": "Use the primary manager with API version 14 (AIM 5.10 or later with v14 support). Add the manager once for its managed endpoints."
         }
       ]
     },

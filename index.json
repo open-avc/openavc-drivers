@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 235,
+    "total_drivers": 236,
     "shards": null
   },
   "drivers": [
@@ -97,6 +97,74 @@
               "group": 1
             }
           }
+        }
+      }
+    },
+    {
+      "id": "adder_aim",
+      "name": "ADDERLink INFINITY Manager",
+      "manufacturer": "Adder",
+      "category": "switcher",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "http",
+      "description": "Route KVM channels to receivers, recall multi-station presets, pair C-USB extenders and monitor endpoints and servers through AIM.",
+      "source_url": "https://support.adder.com/tiki/tiki-index.php?page=ALIF%3A+AIM+API",
+      "file": "switchers/adder_aim.py",
+      "format": "python",
+      "files": {
+        "switchers/adder_aim.py": "2490c3cfc2a37fdfa52407c3b80812e9032524cbbdfff6ee155532377341d1c1",
+        "switchers/adder_aim_sim.py": "df9324d455ec58e117b81562e6c6990c4f04b44ef39fa69673aec9d5e273f3a4"
+      },
+      "ports": [
+        443,
+        80
+      ],
+      "protocols": [
+        "https",
+        "http"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.1",
+      "tags": [
+        "kvm",
+        "matrix",
+        "infinity",
+        "aim",
+        "usb",
+        "av-over-ip"
+      ],
+      "help": {
+        "overview": "Each AIM channel combines sources such as video, audio and USB. Route one channel to a receiver or use a preset for several stations. The KVM Matrix keeps the current access mode when switching. An idle receiver starts shared. Check connection modes for the receiver before taking exclusive or private control. The USB Matrix is for separate C-USB LAN extenders.",
+        "setup": "1. Enter the primary AIM address and an AIM account with access to the required receivers, channels and presets. Use anonymous access only if configured on AIM.\n2. Match the web port and HTTPS setting. Prefer HTTPS since AIM sends login details in the request URL. Use HTTP only on a trusted isolated network.\n3. Test access, then refresh the system to load the pickers. Check receiver status and preset coverage before switching. Disconnect an existing C-USB pair before making a new one.",
+        "connection": "Use API version 14. For an HTTPS-only site, add the address manually if discovery misses it. Check certificate trust and keep OpenAVC on a stable source IP. For a refused connection check account permissions, endpoint availability and the selected mode. After failover check server roles and point OpenAVC at the active manager."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Adder",
+          "models": [
+            "ADDERLink INFINITY Manager",
+            "AIM"
+          ],
+          "confidence": "untested",
+          "notes": "Use the primary manager with API version 14 (AIM 5.10 or later with v14 support). Add the manager once for its managed endpoints."
+        }
+      ],
+      "discovery": {
+        "manufacturer_alias": [
+          "Adder",
+          "Adder Technology",
+          "Adder Technology Ltd"
+        ],
+        "tcp_probe": {
+          "port": 80,
+          "send_ascii": "GET /api/ HTTP/1.1\r\nHost: aim\r\nConnection: close\r\n\r\n",
+          "expect_regex": "(?is)(?:<title>[^<]{0,100}\\bAIM API\\b[^<]{0,100}</title>|\\bAIM API\\b.{0,3500}\\bget_devices\\b|\\bget_devices\\b.{0,1600}\\bconnect_channel\\b.{0,1600}\\bconnect_preset\\b)",
+          "extract_manufacturer": "Adder",
+          "extract": {
+            "model": "ADDERLink INFINITY Manager"
+          },
+          "timeout_ms": 2500
         }
       }
     },

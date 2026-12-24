@@ -174,6 +174,36 @@ async def _still_unsaid(driver, said: dict[tuple, set[str]]) -> list[str]:
     return missing
 
 
+async def _drop(driver, driver_id: str, seen: list[str]) -> None:
+    """The connection closes under the driver.
+
+    This is what an unanswered liveness probe calls, and it runs the same
+    cleanup a transport that saw the close runs, for a UDP driver too, whose
+    transport never sees one. The cleanup ends with device.disconnected, the
+    event that starts the reconnect, so a driver whose session close cuts it
+    short leaves its device offline until someone presses Reconnect.
+    """
+    driver._force_disconnect()
+    for _ in range(50):
+        if "device.disconnected.smoke" in seen:
+            return
+        await asyncio.sleep(0.1)
+    raise AssertionError(
+        f"{driver_id}: a drop emitted no device.disconnected, so no reconnect would start"
+    )
+
+
+async def _send_one_command(driver) -> None:
+    """The first command with no required parameter, through the real send
+    path: it must not raise."""
+    commands = driver.DRIVER_INFO.get("commands", {}) or {}
+    for name, command in commands.items():
+        params = (command.get("params") or {}).values()
+        if not any((param or {}).get("required") for param in params):
+            await asyncio.wait_for(driver.send_command(name), timeout=5)
+            return
+
+
 async def _run_smoke(driver_id: str, driver_rel: str) -> None:
     driver_mod = load(f"_lc_{driver_id}", REPO_ROOT / driver_rel)
     sim_mod = load(f"_lc_{driver_id}_sim", (REPO_ROOT / driver_rel).with_name(f"{driver_id}_sim.py"))
@@ -217,21 +247,7 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
         assert "device.connected.smoke" in seen, f"{driver_id}: no device.connected event"
         assert state.get("device.smoke.connected") is True, f"{driver_id}: connected state not True"
 
-        # A drop: the connection closes under the driver. This is what an
-        # unanswered liveness probe calls, and it runs the same cleanup a
-        # transport that saw the close runs, for a UDP driver too, whose
-        # transport never sees one. The cleanup ends with
-        # device.disconnected, the event that starts the reconnect, so a
-        # driver whose session close cuts it short leaves its device offline
-        # until someone presses Reconnect.
-        driver._force_disconnect()
-        for _ in range(50):
-            if "device.disconnected.smoke" in seen:
-                break
-            await asyncio.sleep(0.1)
-        assert "device.disconnected.smoke" in seen, (
-            f"{driver_id}: a drop emitted no device.disconnected, so no reconnect would start"
-        )
+        await _drop(driver, driver_id, seen)
         assert state.get("device.smoke.connected") is False, f"{driver_id}: connected state not False after a drop"
 
         # What Stop Simulation does before the equipment connects: every
@@ -253,16 +269,7 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
             f"on each connect; for one already registered it only fills what was cleared"
         )
 
-        commands = driver_cls.DRIVER_INFO.get("commands", {}) or {}
-        param_free = [
-            cid
-            for cid, cmd in commands.items()
-            if not any((p or {}).get("required") for p in (cmd.get("params") or {}).values())
-        ]
-        if param_free:
-            # One command through the real send path — must not raise.
-            await asyncio.wait_for(driver.send_command(param_free[0]), timeout=5)
-
+        await _send_one_command(driver)
         await asyncio.wait_for(driver.disconnect(), timeout=5)
         await asyncio.sleep(0.1)
         assert "device.disconnected.smoke" in seen, f"{driver_id}: no device.disconnected event"

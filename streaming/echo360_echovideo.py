@@ -49,7 +49,7 @@ UNAVAILABLE = {
     "capture_state": "Unknown",
     "reported_state": "",
     "recording": None,
-    "paused": None,
+    "capture_paused": None,
     "session_active": None,
     "can_start": False,
     "can_pause": False,
@@ -298,7 +298,7 @@ def capture_flags(phase, raw):
         "reported_state": raw,
         "session_active": None if phase == "Unknown" else phase in ACTIVE,
         "recording": {"Recording": True, "Paused": False, "Idle": False, "Preparing": False}.get(phase),
-        "paused": {"Recording": False, "Paused": True, "Idle": False, "Preparing": False}.get(phase),
+        "capture_paused": {"Recording": False, "Paused": True, "Idle": False, "Preparing": False}.get(phase),
     }
 
 
@@ -377,7 +377,7 @@ class EchoVideo(BaseDriver):
         "name": "Echo360 EchoVideo Capture",
         "manufacturer": "Echo360",
         "category": "streaming",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "author": "OpenAVC",
         "min_platform_version": "0.37.2",
         "description": "Control the classroom recorder directly. Start the scheduled class or an unscheduled "
@@ -479,7 +479,7 @@ class EchoVideo(BaseDriver):
             "transfer_status": {"type": "string", "label": "Upload status"},
             "session_active": {"type": "boolean", "label": "Capture in progress"},
             "recording": {"type": "boolean", "label": "Recording explicitly reported"},
-            "paused": {"type": "boolean", "label": "Pause explicitly reported"},
+            "capture_paused": {"type": "boolean", "label": "Pause explicitly reported"},
             "can_start": {"type": "boolean", "label": "Start available"},
             "can_pause": {"type": "boolean", "label": "Pause available"},
             "can_resume": {"type": "boolean", "label": "Resume available"},
@@ -567,13 +567,13 @@ class EchoVideo(BaseDriver):
             "pause": {
                 "label": "Pause lecture",
                 "help": "Pause the current recording. Check Capture status for the recorder’s response.",
-                "sets": {"paused": True},
+                "sets": {"capture_paused": True},
             },
             "resume": {
                 "label": "Resume lecture",
                 "help": "Resume the current paused lecture. Check Capture status for the recorder’s "
                 "response.",
-                "sets": {"paused": False},
+                "sets": {"capture_paused": False},
             },
             "finish": {
                 "label": "Finish lecture",

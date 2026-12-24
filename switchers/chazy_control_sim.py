@@ -782,6 +782,14 @@ class ChazyControlSimulator(TCPSimulator):
         wall["cells"] = cells | {spot: did}
         return f"[SUCCESS]Assign decoder {did:03d} to video wall {wall['id']}."
 
+    @staticmethod
+    def _drop_preset(wall: dict, pid: int) -> str:
+        """The deleted preset's name. The wall reports preset 0 once the one it
+        shows is gone."""
+        if wall["cfgsel"] == pid:
+            wall["cfgsel"] = 0
+        return wall["presets"].pop(pid)
+
     def _wall_preset(self, verb: str, wall: dict, pid: int, words: list[str]) -> str:
         presets = wall["presets"]
         if verb == "CREATE":
@@ -792,7 +800,7 @@ class ChazyControlSimulator(TCPSimulator):
         if pid not in presets:
             return f"[ERROR]Video wall preset {pid} does not exist."
         if verb == "DELETE":
-            return f"[SUCCESS]Delete preset: {presets.pop(pid) or 'NULL'}."
+            return f"[SUCCESS]Delete preset: {self._drop_preset(wall, pid) or 'NULL'}."
         if verb == "APPLY":
             wall["cfgsel"] = pid
             return f"[SUCCESS]Apply preset: {presets[pid] or 'NULL'}."

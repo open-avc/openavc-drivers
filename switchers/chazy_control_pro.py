@@ -316,7 +316,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.14",
+        "version": "1.6.15",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -567,8 +567,13 @@ class ChazyControlProDriver(BaseDriver):
                     "name": {"type": "string", "label": "Name"},
                     "columns": {"type": "integer", "label": "Columns"},
                     "rows": {"type": "integer", "label": "Rows"},
+                    "active_preset": {
+                        "type": "integer", "label": "Active Preset",
+                        "help": "The preset last applied to the wall. 0 when that preset "
+                                "has been deleted.",
+                    },
                 },
-                "summary_fields": ["name", "columns", "rows"],
+                "summary_fields": ["name", "columns", "rows", "active_preset"],
                 "label_field": "name",
             },
             "group": {
@@ -1840,10 +1845,12 @@ def _parse_wall_status(text: str) -> dict[int, dict[str, Any]]:
                 name = ""
             col = cols.get("Col", "")
             row = cols.get("Row", "")
+            preset = cols.get("CfgSel", "")
             out[int(vid)] = {
                 "name": name,
                 "columns": int(col) if col.isdigit() else 0,
                 "rows": int(row) if row.isdigit() else 0,
+                "active_preset": int(preset) if preset.isdigit() else 0,
             }
     return out
 

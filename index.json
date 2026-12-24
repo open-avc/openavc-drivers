@@ -4306,7 +4306,7 @@
       "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerMatch PM8500N, PM8250N, PM4500N and PM4250N amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level, mute and polarity, each input's mute and source, the matrix with its signal generator, limiters, delays, EQs, parameter sets, volume groups, signal levels, each channel's output configuration, and the amplifier's fault and alarm reports and alarm log. Values are subscribed, so changes made elsewhere appear at once.",
@@ -4314,7 +4314,7 @@
       "file": "audio/bose_powermatch.py",
       "format": "python",
       "files": {
-        "audio/bose_powermatch.py": "8e55d4100445338100f5d936964a0859fbcc974fec92b35a50e5a4e102306d39",
+        "audio/bose_powermatch.py": "5bdb12c56a5b0f42d37734934dce3c5bf060c1d8faa537616a3309b9044885cc",
         "audio/bose_powermatch_sim.py": "74aea24158ea5a92c59bc63d8a5803241730716da45f97a95a596caa55012808"
       },
       "ports": [
@@ -5597,7 +5597,7 @@
       "name": "Dahua Camera / NVR (HTTP API)",
       "manufacturer": "Dahua",
       "category": "camera",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "author": "Gorse Labs",
       "transport": "http",
       "description": "Controls Dahua IP cameras and NVR/XVR recorders over the Dahua HTTP API: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion rules, privacy mask, alarm outputs, storage health and live events from eventManager.",
@@ -5605,7 +5605,7 @@
       "file": "cameras/dahua_http.py",
       "format": "python",
       "files": {
-        "cameras/dahua_http.py": "3f6b5b97db6aea526ce97b1f58dcbef5ebb581d0e3be25da738e58c96749b3ea",
+        "cameras/dahua_http.py": "0ab6fb2069c5192f5bb903a2e3c3dd32ecfc7f04b1f3b8f3266ddb7486b3ed0a",
         "cameras/dahua_http_sim.py": "90d9aeb75447a88566f4406a5d021d931f04fdfa96336a3e8f0551e67528c1ab"
       },
       "ports": [
@@ -6395,7 +6395,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.6",
+      "version": "1.1.7",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -6403,7 +6403,7 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "880ef246aeed0a96e8a7794b2344d694c5389fb5c9e9a77b23c8cef137d13394",
+        "switchers/extron_nav.py": "eaca023a9c4431f035b2a84e498942637662140c8ca53972d16d0c16a0f414ad",
         "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
       },
       "ports": [
@@ -8057,7 +8057,7 @@
       "name": "Hikvision Camera / NVR (ISAPI)",
       "manufacturer": "Hikvision",
       "category": "camera",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "author": "Gorse Labs",
       "transport": "http",
       "description": "Controls Hikvision IP cameras and NVR/DVR recorders over ISAPI: device information, recorder channels, PTZ and presets, day/night, motion, line crossing and intrusion detection, privacy mask, alarm outputs, storage health and live events from the alertStream.",
@@ -8065,7 +8065,7 @@
       "file": "cameras/hikvision_isapi.py",
       "format": "python",
       "files": {
-        "cameras/hikvision_isapi.py": "5db0fbd95b63c21088e7e5140f96d55b188f1ec143cae0fcb35ca8e6df2c8a03",
+        "cameras/hikvision_isapi.py": "ae15e5b1c9d6638604bd7eee10ec664ccea593dd5bc0ce05ffb48aab13d7ae5d",
         "cameras/hikvision_isapi_sim.py": "7c6d35bb4c8d9c1179299ce17b843955a8ccde4f36554683c3ad8878c72211f1"
       },
       "ports": [
@@ -10605,7 +10605,7 @@
       "name": "OBS Studio",
       "manufacturer": "OBS Project",
       "category": "video",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls OBS Studio through its built-in WebSocket server: switch program and preview scenes, run the studio-mode transition, start and stop streaming, recording, the virtual camera and the replay buffer, mute and set the level of any audio input, play media sources, change text sources, show and hide scene items, switch filters, scene collections and profiles, and watch OBS's CPU, frame rate and dropped frames.",
@@ -10613,7 +10613,7 @@
       "file": "video/obs_studio.py",
       "format": "python",
       "files": {
-        "video/obs_studio.py": "39468d4d40da55b20225ed47aeb3dad29d3c9c1224e91875d5f5134130e5bc01",
+        "video/obs_studio.py": "9f2f5e695be8fb0bf69bc97fa8c06225e78ecf9a86190da145bb2b433ffd51e3",
         "video/obs_studio_sim.py": "c3ec95511908dc98f0980cf50e48b6097e9954ba33bf343e78af759555cbf551"
       },
       "ports": [
@@ -10824,7 +10824,7 @@
       "name": "ONVIF Camera",
       "manufacturer": "ONVIF",
       "category": "camera",
-      "version": "2.0.14",
+      "version": "2.0.15",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls any ONVIF Profile S or Profile T camera or video encoder: pan, tilt, zoom and focus, presets and home, image settings, relay outputs and digital inputs, plus the camera's RTSP stream and snapshot addresses for the Video Panel. Motion, tamper, signal-loss and input changes arrive as events. Use a brand's own driver when the catalog has one; this one covers everything else.",
@@ -10832,7 +10832,7 @@
       "file": "cameras/onvif_camera.py",
       "format": "python",
       "files": {
-        "cameras/onvif_camera.py": "dea5aa03d385b7d11f2984fb69e6bc6a06449ae99ca0cb6853e856438e5c4ecd",
+        "cameras/onvif_camera.py": "a4533084a1bd23472efa37c3bfc2a26375bdac37b7ac1ffacb368bb4ba20de4f",
         "cameras/onvif_camera_sim.py": "39b2055e43a5d825942a0c40e3f6bd659060cd216cc9e004b2e35373610fc2b3"
       },
       "ports": [
@@ -13474,7 +13474,7 @@
       "name": "Philips Hue Bridge",
       "manufacturer": "Signify",
       "category": "lighting",
-      "version": "3.0.4",
+      "version": "3.0.5",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Philips Hue lights, rooms, zones, and scenes via the CLIP v2 API on a Hue Bridge (HTTPS). Live push state from the bridge's event stream; every light and group is a child entity; pair with the bridge's link button straight from the device page. Requires the square v2 bridge (BSB002).",
@@ -13482,7 +13482,7 @@
       "file": "lighting/philips_hue.py",
       "format": "python",
       "files": {
-        "lighting/philips_hue.py": "6841075357c87dfdd9ac2a75cab45f47d2d406f71c91bd7f42494a6fbf8a34d1",
+        "lighting/philips_hue.py": "7604500c7bc89266f3af95dc0f45f32b829733facec5d571d924245cc11f01b7",
         "lighting/philips_hue_sim.py": "3bad5e6fd00345582681fa00e3c24bc26abadb4e27501b308d1725def4a3ead9"
       },
       "ports": [
@@ -14458,7 +14458,7 @@
       "name": "vMix",
       "manufacturer": "StudioCoast",
       "category": "video",
-      "version": "2.3.9",
+      "version": "2.3.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls vMix video production software via the TCP API. Supports transitions, input switching, audio, overlays, recording, streaming, titles, replay, PTZ, and the numbered outputs including their SRT streams.",
@@ -14466,7 +14466,7 @@
       "file": "video/vmix.py",
       "format": "python",
       "files": {
-        "video/vmix.py": "8630688fed2fd0f1699507d17b5646fb2bc95b7f7b41d78182809645372595d1",
+        "video/vmix.py": "d930824e336cd6bf3ca6e6c0403947279fe9775ecb4f58b59abb7b88d76ecb25",
         "video/vmix_sim.py": "1e1e935c474e77c675004d38c61e73833d7f782ed6c4b86da2d98b8d0d081e39"
       },
       "ports": [
@@ -15334,7 +15334,7 @@
       "name": "tvONE CORIOmaster",
       "manufacturer": "tvONE",
       "category": "video",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmaster, CORIOmaster mini/micro, and CORIOmaster2 video wall processors over the CORIOmax command-line API (TCP 10001). Windows, canvases, and the installed input/output cards are discovered from the unit and modeled as child entities \u2014 route sources into wall windows, move and resize windows, recall presets and storyboards, run canvas audio, and drive the Streaming Media card's playback, with live updates over the unit's event subscription.",
@@ -15342,7 +15342,7 @@
       "file": "video/tvone_coriomaster.py",
       "format": "python",
       "files": {
-        "video/tvone_coriomaster.py": "d06837f7266355481e37dff153c8a13f3ef18aa74168d0b76bbf3421cb754944",
+        "video/tvone_coriomaster.py": "4e8c698901f5ded97309d74159b8009f90f1490df00cc24dcb3cbc550cb33579",
         "video/tvone_coriomaster_sim.py": "0b75d09fb25b28bc6d2459e794f4055d1dbc785591a19c93c5a60096f9c37618"
       },
       "ports": [
@@ -15393,7 +15393,7 @@
       "name": "tvONE CORIOmatrix",
       "manufacturer": "tvONE",
       "category": "switcher",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmatrix and CORIOmatrix mini modular matrix routers over the CORIOmax command-line API (TCP 10001). The installed input/output cards are discovered from the frame, so every port appears as a child entity with its routing, signal status, and cut-to-black state. Includes routing preset recall and save with a live preset picker.",
@@ -15401,7 +15401,7 @@
       "file": "switchers/tvone_coriomatrix.py",
       "format": "python",
       "files": {
-        "switchers/tvone_coriomatrix.py": "14587c05f575ed24851416bbe254dfba379ff009e23d3452783628281cf92d93",
+        "switchers/tvone_coriomatrix.py": "9940eb7776fc8295c1e7fd1e9d945cffb583ddc880b37d838e57a7ab61f308c8",
         "switchers/tvone_coriomatrix_sim.py": "5c8d8bfd4e663da9806e49c2bb9ee136bc9cec16b9373002e956eb2db0593a07"
       },
       "ports": [

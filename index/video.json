@@ -805,7 +805,7 @@
       "name": "OBS Studio",
       "manufacturer": "OBS Project",
       "category": "video",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls OBS Studio through its built-in WebSocket server: switch program and preview scenes, run the studio-mode transition, start and stop streaming, recording, the virtual camera and the replay buffer, mute and set the level of any audio input, play media sources, change text sources, show and hide scene items, switch filters, scene collections and profiles, and watch OBS's CPU, frame rate and dropped frames.",
@@ -813,7 +813,7 @@
       "file": "video/obs_studio.py",
       "format": "python",
       "files": {
-        "video/obs_studio.py": "39468d4d40da55b20225ed47aeb3dad29d3c9c1224e91875d5f5134130e5bc01",
+        "video/obs_studio.py": "9f2f5e695be8fb0bf69bc97fa8c06225e78ecf9a86190da145bb2b433ffd51e3",
         "video/obs_studio_sim.py": "c3ec95511908dc98f0980cf50e48b6097e9954ba33bf343e78af759555cbf551"
       },
       "ports": [
@@ -1122,7 +1122,7 @@
       "name": "vMix",
       "manufacturer": "StudioCoast",
       "category": "video",
-      "version": "2.3.9",
+      "version": "2.3.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls vMix video production software via the TCP API. Supports transitions, input switching, audio, overlays, recording, streaming, titles, replay, PTZ, and the numbered outputs including their SRT streams.",
@@ -1130,7 +1130,7 @@
       "file": "video/vmix.py",
       "format": "python",
       "files": {
-        "video/vmix.py": "8630688fed2fd0f1699507d17b5646fb2bc95b7f7b41d78182809645372595d1",
+        "video/vmix.py": "d930824e336cd6bf3ca6e6c0403947279fe9775ecb4f58b59abb7b88d76ecb25",
         "video/vmix_sim.py": "1e1e935c474e77c675004d38c61e73833d7f782ed6c4b86da2d98b8d0d081e39"
       },
       "ports": [
@@ -1240,7 +1240,7 @@
       "name": "tvONE CORIOmaster",
       "manufacturer": "tvONE",
       "category": "video",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls tvONE CORIOmaster, CORIOmaster mini/micro, and CORIOmaster2 video wall processors over the CORIOmax command-line API (TCP 10001). Windows, canvases, and the installed input/output cards are discovered from the unit and modeled as child entities \u2014 route sources into wall windows, move and resize windows, recall presets and storyboards, run canvas audio, and drive the Streaming Media card's playback, with live updates over the unit's event subscription.",
@@ -1248,7 +1248,7 @@
       "file": "video/tvone_coriomaster.py",
       "format": "python",
       "files": {
-        "video/tvone_coriomaster.py": "d06837f7266355481e37dff153c8a13f3ef18aa74168d0b76bbf3421cb754944",
+        "video/tvone_coriomaster.py": "4e8c698901f5ded97309d74159b8009f90f1490df00cc24dcb3cbc550cb33579",
         "video/tvone_coriomaster_sim.py": "0b75d09fb25b28bc6d2459e794f4055d1dbc785591a19c93c5a60096f9c37618"
       },
       "ports": [

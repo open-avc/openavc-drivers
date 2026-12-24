@@ -643,7 +643,7 @@
       "name": "Philips Hue Bridge",
       "manufacturer": "Signify",
       "category": "lighting",
-      "version": "3.0.4",
+      "version": "3.0.5",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Philips Hue lights, rooms, zones, and scenes via the CLIP v2 API on a Hue Bridge (HTTPS). Live push state from the bridge's event stream; every light and group is a child entity; pair with the bridge's link button straight from the device page. Requires the square v2 bridge (BSB002).",
@@ -651,7 +651,7 @@
       "file": "lighting/philips_hue.py",
       "format": "python",
       "files": {
-        "lighting/philips_hue.py": "6841075357c87dfdd9ac2a75cab45f47d2d406f71c91bd7f42494a6fbf8a34d1",
+        "lighting/philips_hue.py": "7604500c7bc89266f3af95dc0f45f32b829733facec5d571d924245cc11f01b7",
         "lighting/philips_hue_sim.py": "3bad5e6fd00345582681fa00e3c24bc26abadb4e27501b308d1725def4a3ead9"
       },
       "ports": [

@@ -1576,7 +1576,7 @@
       "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerMatch PM8500N, PM8250N, PM4500N and PM4250N amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level, mute and polarity, each input's mute and source, the matrix with its signal generator, limiters, delays, EQs, parameter sets, volume groups, signal levels, each channel's output configuration, and the amplifier's fault and alarm reports and alarm log. Values are subscribed, so changes made elsewhere appear at once.",
@@ -1584,7 +1584,7 @@
       "file": "audio/bose_powermatch.py",
       "format": "python",
       "files": {
-        "audio/bose_powermatch.py": "8e55d4100445338100f5d936964a0859fbcc974fec92b35a50e5a4e102306d39",
+        "audio/bose_powermatch.py": "5bdb12c56a5b0f42d37734934dce3c5bf060c1d8faa537616a3309b9044885cc",
         "audio/bose_powermatch_sim.py": "74aea24158ea5a92c59bc63d8a5803241730716da45f97a95a596caa55012808"
       },
       "ports": [

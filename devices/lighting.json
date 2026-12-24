@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 71,
+    "total_devices": 76,
     "shards": null,
     "category": "lighting"
   },
@@ -28,6 +28,66 @@
           "id": "artnet_dmx",
           "confidence": "untested",
           "notes": "American DJ network DMX gateways."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Advatek Lighting",
+      "model": "PixLite A4-S Mk3",
+      "category": "lighting",
+      "drivers": [
+        {
+          "id": "advatek_pixlite_mk3",
+          "confidence": "partial",
+          "notes": "Tested on firmware 3.15.0, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Advatek Lighting",
+      "model": "PixLite E16-S Mk3",
+      "category": "lighting",
+      "drivers": [
+        {
+          "id": "advatek_pixlite_mk3",
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S. They do not power the pixels, so output current and power stay blank."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Advatek Lighting",
+      "model": "PixLite E4-S Mk3",
+      "category": "lighting",
+      "drivers": [
+        {
+          "id": "advatek_pixlite_mk3",
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S. They do not power the pixels, so output current and power stay blank."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Advatek Lighting",
+      "model": "PixLite T16X-S Mk3",
+      "category": "lighting",
+      "drivers": [
+        {
+          "id": "advatek_pixlite_mk3",
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S and feed PixLite receivers (R1F-S, R2F-S, R4D-S) over Cat5. Add the transmitter to OpenAVC, not the receivers."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Advatek Lighting",
+      "model": "PixLite T8-S Mk3",
+      "category": "lighting",
+      "drivers": [
+        {
+          "id": "advatek_pixlite_mk3",
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S and feed PixLite receivers (R1F-S, R2F-S, R4D-S) over Cat5. Add the transmitter to OpenAVC, not the receivers."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 238,
+    "total_drivers": 239,
     "shards": null
   },
   "drivers": [
@@ -165,6 +165,102 @@
             "model": "ADDERLink INFINITY Manager"
           },
           "timeout_ms": 2500
+        }
+      }
+    },
+    {
+      "id": "advatek_pixlite_mk3",
+      "name": "Advatek PixLite Mk3",
+      "manufacturer": "Advatek Lighting",
+      "category": "lighting",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Control Advatek PixLite Mk3 pixel controllers. Play the scenes and playlists on the microSD card, show a color, dim or blank the pixels, record incoming data to a scene, and watch the voltage, current and power of each output, the temperature and the incoming data.",
+      "source_url": "https://cdn.sanity.io/files/3y31615s/production/d0479426de860ead559553c8704c67109cd50b96.pdf",
+      "file": "lighting/advatek_pixlite_mk3.py",
+      "format": "python",
+      "files": {
+        "lighting/advatek_pixlite_mk3.py": "32fce663e1a283d079d5fa3944e5599938638987fb2d8a91a9a43f8f441a6ea2",
+        "lighting/advatek_pixlite_mk3_sim.py": "7538868faf5f300af855729341d9dba7b98e21a330777d018644a87a9452f1ec"
+      },
+      "ports": [
+        80,
+        4443
+      ],
+      "protocols": [
+        "advatek_pixlite_mk3"
+      ],
+      "simulated": true,
+      "verified": true,
+      "min_platform_version": "0.41.0",
+      "tags": [
+        "pixel",
+        "led",
+        "sacn",
+        "art-net",
+        "dmx",
+        "scenes",
+        "architectural-lighting",
+        "showtime"
+      ],
+      "help": {
+        "overview": "The PixLite Mk3 drives addressable LED pixels from sACN, Art-Net or DMX512, and plays scenes and playlists from a microSD card without a lighting console (Advatek calls this SHOWTime).\n\nOpenAVC plays those scenes, shows a color, blanks or freezes the pixels, dims them, and returns them to live data. It can record live data to a new scene, copy scenes to and from the card, and run the test patterns.\n\nEach output, aux port, scene, playlist and trigger is listed under the device with its own readings. Total Power and each output's power are worked out from the measured voltage and current.",
+        "setup": "1. Power the controller and connect it to the network. It takes an address by DHCP from the factory.\n2. Enter its IP address. The PixLite shows up in a device scan, and in Advatek's own Assistant software.\n3. If its web page asks for a password, enter the same one here. Sign In As Operator can play scenes and dim, but cannot change settings, record or manage files.\n4. Set up the pixel type and the outputs on the controller's web page (Open Web UI), or with Set Pixel Type and Configure Output here.\n5. To play scenes, fit a FAT32 microSD card. Record a scene with Start Recording, or copy one to the card with Upload Scene.\n\nThe controller takes three connections at a time, its own web pages included. A fourth drops one of the others.",
+        "connection": "Check the IP address, and that the controller's web page opens from this network. If its web page asks for a password, the same one goes here."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Advatek Lighting",
+          "models": [
+            "PixLite A4-S Mk3"
+          ],
+          "confidence": "partial",
+          "notes": "Tested on firmware 3.15.0, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
+        },
+        {
+          "manufacturer": "Advatek Lighting",
+          "models": [
+            "PixLite E4-S Mk3",
+            "PixLite E16-S Mk3"
+          ],
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S. They do not power the pixels, so output current and power stay blank."
+        },
+        {
+          "manufacturer": "Advatek Lighting",
+          "models": [
+            "PixLite T8-S Mk3",
+            "PixLite T16X-S Mk3"
+          ],
+          "confidence": "untested",
+          "notes": "These use the same control protocol as the A4-S and feed PixLite receivers (R1F-S, R2F-S, R4D-S) over Cat5. Add the transmitter to OpenAVC, not the receivers."
+        }
+      ],
+      "discovery": {
+        "requires": "0.36.0",
+        "oui": [
+          "e0:b6:f5:e"
+        ],
+        "tcp_probe": {
+          "port": 80,
+          "send_ascii": "GET /ver HTTP/1.1\r\nHost: pixlite\r\nConnection: close\r\n\r\n",
+          "expect": "\"prodFamilyName\":\"PixLite Mk3\"",
+          "extract_manufacturer": "Advatek Lighting",
+          "extract": {
+            "model": {
+              "regex": "\"prodName\"\\s*:\\s*\"([^\"]+)\"",
+              "group": 1
+            },
+            "name": {
+              "regex": "\"nickname\"\\s*:\\s*\"([^\"]+)\"",
+              "group": 1
+            },
+            "firmware": {
+              "regex": "\"fwVer\"\\s*:\\s*\"([^\"]+)\"",
+              "group": 1
+            }
+          }
         }
       }
     },

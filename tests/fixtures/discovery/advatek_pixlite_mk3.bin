@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+Server: PixLite
+Content-Length: 297
+Connection: close
+Cache-Control: no-store
+Content-type: application/json
+
+{"resp":"version","result":{"apiVer":[{"maj":"v1","min":[0,9]}],"fwVer":"3.15.0","prodName":"PixLite A4-S Mk3","prodFamily":1349089331,"prodFamilyName":"PixLite Mk3","nickname":"PixLite A4-S Mk3","oem":0,"fwCheckBit":0,"authReqd":false,"operUser":{"en":true,"authReqd":false},"spaVer":"59432fdd"}}

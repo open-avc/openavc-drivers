@@ -59,7 +59,7 @@ from .declared_names import (
     config_field_names,
 )
 from .driver_model import READ_BACK, THEN_QUERY, QueryLine, read_driver
-from openavc.drivers.query_entry import EACH_CHILD
+from .query_entry import EACH_CHILD
 from .send_shape import (
     COMMAND,
     START_UP_MESSAGE,

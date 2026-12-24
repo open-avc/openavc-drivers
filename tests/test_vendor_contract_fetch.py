@@ -22,6 +22,8 @@ import sys
 import urllib.error
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
@@ -74,3 +76,29 @@ def test_files_are_fetched_at_the_resolved_ref(monkeypatch):
     assert vendor._fetch_upstream("openavc/drivers/spec.py") == b"contents"
     assert seen == [f"{vendor.RAW_BASE}{sha}/openavc/drivers/spec.py"]
     assert vendor.UPSTREAM_BRANCH not in seen[0].rsplit("/", 3)[0]
+
+
+def test_every_vendored_module_imports_only_its_siblings():
+    """The catalog checks run with nothing but requirements-dev.txt installed,
+    so a copy that still imports the platform package cannot load there."""
+    left = {
+        path.name: found
+        for path in sorted(vendor.VENDOR_DIR.glob("*.py"))
+        if (found := vendor.platform_imports(path.read_text(encoding="utf-8")))
+    }
+    assert left == {}
+
+
+def test_a_platform_import_with_no_rewrite_stops_the_vendoring():
+    """A module the platform starts importing needs its own entry in FILES;
+    without one the copy loads only where the platform is installed."""
+    source = (
+        b"from openavc.drivers.spec import COMMANDS\n"
+        b"from openavc.drivers.acme_widget import (\n    WIDGET,\n)\n"
+    )
+    with pytest.raises(SystemExit) as stopped:
+        vendor.transform("openavc/drivers/command_form.py", source)
+    message = str(stopped.value)
+    assert "openavc/drivers/command_form.py" in message
+    assert "from openavc.drivers.acme_widget import (" in message
+    assert "openavc.drivers.spec" not in message

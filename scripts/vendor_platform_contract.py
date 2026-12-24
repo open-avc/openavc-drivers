@@ -33,6 +33,7 @@ import argparse
 import difflib
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -424,6 +425,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .declared_names import (",
             ),
             ("from openavc.drivers.driver_model import", "from .driver_model import"),
+            ("from openavc.drivers.query_entry import", "from .query_entry import"),
             ("from openavc.drivers.send_shape import (", "from .send_shape import ("),
             ("from openavc.drivers.spec import", "from .spec import"),
         ),
@@ -923,6 +925,15 @@ Do not edit these files here. The platform repo
 '''
 
 
+_PLATFORM_IMPORT = re.compile(r"^[ \t]*(?:from|import)[ \t]+openavc\b.*$", re.MULTILINE)
+
+
+def platform_imports(text: str) -> list[str]:
+    """The import lines in ``text`` that need the platform installed: a
+    vendored copy that keeps one does not load in this repo's own checks."""
+    return [line.strip() for line in _PLATFORM_IMPORT.findall(text)]
+
+
 def _banner(source_path: str) -> str:
     return (
         "# GENERATED FILE - DO NOT EDIT.\n"
@@ -951,8 +962,19 @@ def transform(source_path: str, raw: bytes) -> str:
             )
         text = text.replace(old, new)
     if source_path.endswith(".py"):
+        _refuse_platform_imports(source_path, text)
         text = _banner(source_path) + text
     return text
+
+
+def _refuse_platform_imports(source_path: str, text: str) -> None:
+    left = platform_imports(text)
+    if left:
+        raise SystemExit(
+            f"ERROR: {source_path} imports a platform module FILES in "
+            f"{__file__} does not rewrite: {'; '.join(left)}. Add the "
+            f"rewrite to its entry, and an entry for the module if it has none"
+        )
 
 
 def _read_local(openavc: Path, source_path: str) -> bytes:

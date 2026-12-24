@@ -524,6 +524,9 @@
   "discovery.tcp_probe.tls must be a bool",
   "discovery.tcp_probe has unknown keys: ['bogus']"
  ],
+ "discovery_file_the_scan_never_runs": [
+  "The discovery file './acme_probe.py' (discovery.python.file) is never run: a discovery file's name ends in _discovery.py. Rename the file to acme_widget_discovery.py and write './acme_widget_discovery.py' here."
+ ],
  "discovery_follow_up_contents": [
   "discovery.tcp_probe.then.send_hex is not valid hex: non-hexadecimal number found in fromhex() arg at position 0",
   "discovery.tcp_probe.then declares multiple matchers (expect, expect_regex); pick exactly one of expect, expect_regex, or expect_hex"
@@ -1028,6 +1031,9 @@
  "query_entry_query_for_undeclared_var": [
   "polling.queries[0]: query_for 'ghost' is not a declared state variable"
  ],
+ "query_entry_reads_a_property_the_type_does_not_declare": [
+  "min_platform_version is \"0.42.0\", but platform releases before 0.43.0 refuse a query that reports a property its child type does not declare (polling.queries[0] reads 'online'). Declare it under that child type's state_variables, or raise min_platform_version to \"0.43.0\"."
+ ],
  "quick_action_entry_empty": [
   "quick_actions[0]: must be a non-empty command id string"
  ],
@@ -1267,6 +1273,9 @@
  ],
  "state_variable_missing_label": [
   "State variable 'power': missing 'label'"
+ ],
+ "state_variable_named_as_a_platform_key": [
+  "State variable 'paused': OpenAVC writes 'paused' itself on every device, so the driver's value and OpenAVC's would replace each other. Name it for what it reports, such as 'unit_paused'"
  ],
  "state_variable_not_dict": [
   "State variable 'power': must be a dict"

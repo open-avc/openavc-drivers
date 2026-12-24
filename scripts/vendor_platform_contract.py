@@ -117,6 +117,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         (
             ("from openavc.drivers.discovery_hint import (", "from .discovery_hint import ("),
             ("from openavc.drivers.discovery_reading import (", "from .discovery_reading import ("),
+            ("from openavc.drivers.driver_file_kind import", "from .driver_file_kind import"),
             ("from openavc.drivers.spec import (", "from .spec import ("),
         ),
     ),
@@ -464,6 +465,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "scripts/_vendor/driver_warnings.py",
         (
             ("from openavc.drivers.child_ids import", "from .child_ids import"),
+            ("from openavc.drivers.declared_names import", "from .declared_names import"),
             ("from openavc.drivers.needed_params import", "from .needed_params import"),
             ("from openavc.drivers.param_aid_checks import", "from .param_aid_checks import"),
             ("from openavc.drivers.roster_source import", "from .roster_source import"),
@@ -488,6 +490,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "openavc/drivers/conversion_checks.py",
         "scripts/_vendor/conversion_checks.py",
         (
+            ("from openavc.drivers.declared_names import", "from .declared_names import"),
             (
                 "from openavc.drivers.setting_checks import",
                 "from .setting_checks import",
@@ -570,7 +573,9 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
         "openavc/drivers/platform_floor_checks.py",
         "scripts/_vendor/platform_floor_checks.py",
         (
+            ("from openavc.drivers.declared_names import", "from .declared_names import"),
             ("from openavc.drivers.driver_model import", "from .driver_model import"),
+            ("from openavc.drivers.query_entry_checks import", "from .query_entry_checks import"),
             ("from openavc.drivers.serial_line import", "from .serial_line import"),
             ("from openavc.drivers.spec import", "from .spec import"),
             ("from openavc.drivers.transport_choice import", "from .transport_choice import"),
@@ -637,6 +642,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.declared_names import",
                 "from .declared_names import",
             ),
+            ("from openavc.drivers.driver_model import", "from .driver_model import"),
             (
                 "from openavc.drivers.query_entry import",
                 "from .query_entry import",

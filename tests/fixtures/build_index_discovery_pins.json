@@ -701,7 +701,7 @@
     "python_mapping_missing_companion": {
       "contract": [],
       "errors": [
-        "audio/acme_widget.avcdriver: discovery.python.file='missing.py' but no such file exists at <dir>/missing.py; drivers must ship the sibling _discovery.py companion alongside the .avcdriver"
+        "audio/acme_widget.avcdriver: discovery.python.file='missing_discovery.py' but no such file exists at <dir>/missing_discovery.py; drivers must ship the sibling _discovery.py companion alongside the .avcdriver"
       ],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': True, 'hostname': []}",
       "stderr": ""
@@ -729,6 +729,14 @@
     "python_mapping_unknown": {
       "contract": [
         "discovery.python has unknown keys: ['module']"
+      ],
+      "errors": [],
+      "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': True, 'hostname': []}",
+      "stderr": ""
+    },
+    "python_misnamed": {
+      "contract": [
+        "The discovery file './acme_probe.py' (discovery.python.file) is never run: a discovery file's name ends in _discovery.py. Rename the file to acme_widget_discovery.py and write './acme_widget_discovery.py' here."
       ],
       "errors": [],
       "normalized": "{'mdns': [], 'ssdp': [], 'amx_ddp': [], 'has_tcp_probe': False, 'has_udp_probe': False, 'has_python': True, 'hostname': []}",

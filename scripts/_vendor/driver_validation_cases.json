@@ -4850,6 +4850,25 @@
   },
   "transport": "tcp"
  },
+ "discovery_file_the_scan_never_runs": {
+  "commands": {
+   "noop": {
+    "send": "NOOP\r"
+   }
+  },
+  "discovery": {
+   "python": "./acme_probe.py"
+  },
+  "id": "acme_widget",
+  "name": "Acme Widget",
+  "state_variables": {
+   "power": {
+    "label": "Power",
+    "type": "string"
+   }
+  },
+  "transport": "tcp"
+ },
  "discovery_follow_up_contents": {
   "commands": {
    "noop": {
@@ -9670,6 +9689,50 @@
   },
   "transport": "tcp"
  },
+ "query_entry_reads_a_property_the_type_does_not_declare": {
+  "child_entity_types": {
+   "zone": {
+    "id_format": {
+     "max": 8,
+     "min": 1,
+     "type": "integer"
+    },
+    "instances": {
+     "count": 4
+    },
+    "state_variables": {
+     "level": {
+      "label": "Level",
+      "type": "number"
+     }
+    }
+   }
+  },
+  "commands": {
+   "noop": {
+    "send": "NOOP\r"
+   }
+  },
+  "id": "acme_widget",
+  "min_platform_version": "0.42.0",
+  "name": "Acme Widget",
+  "polling": {
+   "queries": [
+    {
+     "each_child": "zone",
+     "query_for": "online",
+     "send": "ZO{child_id}?"
+    }
+   ]
+  },
+  "state_variables": {
+   "power": {
+    "label": "Power",
+    "type": "string"
+   }
+  },
+  "transport": "tcp"
+ },
  "quick_action_entry_empty": {
   "commands": {
    "noop": {
@@ -11583,6 +11646,22 @@
   "state_variables": {
    "power": {
     "type": "string"
+   }
+  },
+  "transport": "tcp"
+ },
+ "state_variable_named_as_a_platform_key": {
+  "commands": {
+   "noop": {
+    "send": "NOOP\r"
+   }
+  },
+  "id": "acme_widget",
+  "name": "Acme Widget",
+  "state_variables": {
+   "paused": {
+    "label": "Paused",
+    "type": "boolean"
    }
   },
   "transport": "tcp"

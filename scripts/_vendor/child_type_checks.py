@@ -63,6 +63,8 @@ from .spec import CHILD_ID_TYPES, INSTANCE_SOURCES
 from .state_variable_checks import CHILD_VARIABLE, state_variable_errors
 from .usable_number import is_number_value
 
+# The characters that make a pattern a glob: core/pattern_index.GLOB_CHARS,
+# written out because this module imports nothing outside the driver contract.
 _GLOB_CHARACTERS = "*?["
 
 
@@ -425,6 +427,8 @@ def child_param_reference_errors(
     """
     errors: list[str] = []
     skipped: list[str] = []
+    # As written, not through declared_names.DeclaredSections: a block that is
+    # not a mapping is one a Python driver computes, and is named as skipped.
     commands = driver_def.get("commands")
     if commands is None:
         return errors, skipped

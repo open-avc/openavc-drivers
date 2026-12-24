@@ -140,6 +140,7 @@ from .spec import (
 )
 from .state_variable_checks import (
     DEVICE_VARIABLE,
+    platform_key_errors,
     state_variable_errors,
 )
 from .substitution_checks import (
@@ -347,7 +348,16 @@ class _DefinitionWalk:
             (self.params_unread, "commands"),
             (self.secret_types, "commands"),
             (self.seed_keys, "simulator"),
+            (self.platform_names, "state_variables"),
         ]
+
+    def platform_names(self) -> None:
+        """Each device state variable named as a key the platform writes on
+        every device (``state_variable_checks.platform_key_errors``)."""
+        errors = self.authored
+        for name in self.declared.state_variables:
+            errors.ctx = f"state_variables.{name}"
+            errors.extend(platform_key_errors(name))
 
     def seed_keys(self) -> None:
         """Each ``simulator: initial_state`` key that is not text (``5:``,
@@ -383,30 +393,28 @@ class _DefinitionWalk:
         if not transport:
             self.authored.append(transport_refusal(transport))
 
-    def rule_names(self) -> None:
-        """The state variables each response rule writes and gates on, read
-        against those the driver declares (reply_name_checks)."""
+    def _each_rule(self, check: Callable[[int, Any], list[str]]) -> None:
+        """What only the author's doors say of each response rule, at its place."""
         errors = self.authored
         for i, rule in enumerate(self.declared.responses):
             errors.ctx = f"responses[{i}]"
-            errors.extend(undeclared_name_errors(i, rule, self.declared))
+            errors.extend(check(i, rule))
+
+    def rule_names(self) -> None:
+        """The state variables each response rule writes and gates on, read
+        against those the driver declares (reply_name_checks)."""
+        self._each_rule(lambda i, rule: undeclared_name_errors(i, rule, self.declared))
 
     def child_fault_codes(self) -> None:
         """The fault code each response rule writes on a child, read against
         those a driver may assert (child_fault_checks)."""
-        errors = self.authored
-        for i, rule in enumerate(self.declared.responses):
-            errors.ctx = f"responses[{i}]"
-            errors.extend(child_fault_code_errors(i, rule))
+        self._each_rule(child_fault_code_errors)
 
     def capture_refs(self) -> None:
         """Each capture reference a text rule writes that names no capture,
         or one its pattern does not have (capture_ref_checks); the runtime
         skips it, so the value is never written."""
-        errors = self.authored
-        for i, rule in enumerate(self.declared.responses):
-            errors.ctx = f"responses[{i}]"
-            errors.extend(capture_ref_errors(i, rule))
+        self._each_rule(capture_ref_errors)
 
     def routing_authored(self) -> None:
         """What the ``routing:`` block sends that only the author's doors
@@ -418,10 +426,7 @@ class _DefinitionWalk:
     def rules_as_meant(self) -> None:
         """What each response rule writes that the runtime reads, but not as
         meant (authored_rule_checks)."""
-        errors = self.authored
-        for i, rule in enumerate(self.declared.responses):
-            errors.ctx = f"responses[{i}]"
-            errors.extend(authored_rule_errors(i, rule, self.declared.child_types))
+        self._each_rule(lambda i, rule: authored_rule_errors(i, rule, self.declared.child_types))
 
     def model_problems(self) -> None:
         """What the driver model reads and what a send carries that only the

@@ -176,6 +176,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .command_checks import",
             ),
             (
+                "from openavc.drivers.connection_settings import",
+                "from .connection_settings import",
+            ),
+            (
                 "from openavc.drivers.conversion_checks import (",
                 "from .conversion_checks import (",
             ),
@@ -488,6 +492,25 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .setting_checks import",
             ),
             ("from openavc.drivers.spec import", "from .spec import"),
+        ),
+    ),
+    (
+        "openavc/drivers/connection_settings.py",
+        "scripts/_vendor/connection_settings.py",
+        (
+            ("from openavc.drivers.line_ending import", "from .line_ending import"),
+            ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.transport_choice import (", "from .transport_choice import ("),
+            ("from openavc.drivers.usable_number import", "from .usable_number import"),
+        ),
+    ),
+    (
+        "openavc/drivers/line_ending.py",
+        "scripts/_vendor/line_ending.py",
+        (
+            ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.transport_choice import", "from .transport_choice import"),
+            ("from openavc.transport.binary_helpers import", "from .binary_helpers import"),
         ),
     ),
     (
@@ -821,6 +844,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
             (
                 "from openavc.drivers.command_checks import",
                 "from .command_checks import",
+            ),
+            (
+                "from openavc.drivers.connection_settings import",
+                "from .connection_settings import",
             ),
             (
                 "from openavc.drivers.conversion_checks import",

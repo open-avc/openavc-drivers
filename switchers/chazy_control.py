@@ -927,7 +927,10 @@ class ChazyControlDriver(BaseDriver):
         if template is None:
             log.warning(f"[{self.device_id}] Unknown command: {command}")
             raise ValueError(f"Unknown command: {command}")
-        wire = template.format(**params)
+        return await self._send_wire(command, params, template.format(**params))
+
+    async def _send_wire(self, command: str, params: dict[str, Any], wire: str) -> str:
+        """Send a one-line command and show what it changed."""
         if command in _RESTART_COMMANDS:
             async with self._cmd_lock:
                 return await self._exchange_restart(wire)

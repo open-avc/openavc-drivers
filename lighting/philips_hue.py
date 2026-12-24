@@ -177,7 +177,7 @@ class PhilipsHueDriver(BaseDriver):
         "name": "Philips Hue Bridge",
         "manufacturer": "Signify",
         "category": "lighting",
-        "version": "3.0.4",
+        "version": "3.0.5",
         # The connection lifecycle hooks this driver overrides landed in
         # 0.24.0 (which also covers the 0.23.0 needs: the HTTPS simulation
         # redirect and the SSE push generation).
@@ -427,13 +427,6 @@ class PhilipsHueDriver(BaseDriver):
                 "label": "Pair with Bridge (Link Button)",
                 "icon": "link",
                 "availability": "always",
-                "params": {
-                    "save": {
-                        "type": "boolean",
-                        "default": True,
-                        "label": "Save app key and reconnect",
-                    },
-                },
             },
         ],
         "commands": {
@@ -1348,7 +1341,8 @@ class PhilipsHueDriver(BaseDriver):
         """Pair with the bridge (out-of-band; runs while the device is
         offline). Verifies a Hue bridge answers at the configured host,
         requests an app key (the user must have pressed the link button),
-        and optionally saves the key + reconnects.
+        saves the key and reconnects. The bridge holds the key from the
+        moment it answers, so it is always saved.
 
         App-key creation is still the v1 POST /api endpoint — there is no
         v2 pairing call. The bridge-identity check uses the unauthenticated
@@ -1360,7 +1354,6 @@ class PhilipsHueDriver(BaseDriver):
         host = str(self.config.get("host", "")).strip()
         if not host:
             raise ValueError("No bridge IP address configured")
-        save = bool(params.get("save", True))
 
         async with httpx.AsyncClient(
             base_url=self._base_url(),
@@ -1412,20 +1405,15 @@ class PhilipsHueDriver(BaseDriver):
                     "pressing the link button."
                 )
 
-        saved = False
-        if save:
-            # The app key is the bridge's standing credential — persist it
-            # so every future connect uses it.
-            await self.request_config_update({"app_key": username})
-            saved = True
-            await progress("Reconnecting with the new app key…", 90)
-            await self.request_reconnect()
+        # The app key is the bridge's standing credential — persist it so
+        # every future connect uses it.
+        await self.request_config_update({"app_key": username})
+        await progress("Reconnecting with the new app key…", 90)
+        await self.request_reconnect()
         await progress("Done", 100)
 
         return {
             "paired": True,
             "bridge_name": str(info.get("name", "")),
             "bridge_id": str(info.get("bridgeid", "")),
-            "app_key": username,
-            "saved": saved,
         }

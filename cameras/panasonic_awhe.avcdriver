@@ -46,7 +46,7 @@ id: panasonic_awhe
 name: Panasonic AW-HE/UE/UN PTZ Camera
 manufacturer: Panasonic
 category: camera
-version: 1.3.4
+version: 1.3.5
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -260,7 +260,7 @@ state_variables:
   iris_position:
     type: string
     label: Iris Position (hex)
-    help: "Current iris position as 3-char uppercase hex (#GI) — 555h = closed, FFFh = open."
+    help: "Current iris position as 3-char uppercase hex (#AXI) — 555h = closed, FFFh = open."
   iris_auto:
     type: boolean
     label: Auto Iris
@@ -805,8 +805,8 @@ responses:
   - match: '^d1([01])$'
     set: { focus_auto: "$1" }
 
-  # Iris absolute position: "axiNNN" or "giNNN"
-  - match: '^(?:axi|gi)([0-9A-Fa-f]{3})$'
+  # Iris absolute position: "axiNNN", or "giNNN" and the auto iris digit
+  - match: '^(?:axi|gi)([0-9A-Fa-f]{3})[01]?$'
     set: { iris_position: "$1" }
 
   # Auto iris mode: "d30" / "d31"
@@ -1063,6 +1063,9 @@ simulator:
           v = match.group(1).upper()
           state['iris_position'] = v
           respond(f"axi{v}")
+    - match: '^GET /cgi-bin/aw_ptz\?cmd=#AXI&res=1$'
+      handler: |
+        respond(f"axi{state['iris_position']}")
     - match: '^GET /cgi-bin/aw_ptz\?cmd=#I(\d{2})&res=1$'
       handler: |
         if state['iris_auto']:
@@ -1076,7 +1079,7 @@ simulator:
         respond(f"d3{v}")
     - match: '^GET /cgi-bin/aw_ptz\?cmd=#GI&res=1$'
       handler: |
-        respond(f"gi{state['iris_position']}")
+        respond(f"gi{state['iris_position']}{1 if state['iris_auto'] else 0}")
     - match: '^GET /cgi-bin/aw_ptz\?cmd=#D3&res=1$'
       handler: |
         respond(f"d3{1 if state['iris_auto'] else 0}")

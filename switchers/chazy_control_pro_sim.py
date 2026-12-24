@@ -45,15 +45,13 @@ from openavc.simulator.tcp_simulator import TCPSimulator
 # End-of-response marker re-printed after the connect banner and every reply.
 PROMPT = b"CONTROLLER> "
 
-# Telnet IAC option negotiation sent at connect. The real controller sends
-# twelve bytes, WILL SGA / WILL ECHO / DONT ECHO / DO BINARY (captured by a
-# device audit: tests/fixtures/chazy_control_pro/connect_greeting.response.bin).
-# The driver strips all IAC regardless; this sends three of the four, enough to
-# exercise the driver's _filter_telnet path.
+# Telnet IAC option negotiation sent at connect, as captured by a device audit
+# (tests/fixtures/chazy_control_pro/connect_greeting.response.bin).
 _IAC = 0xFF
 _IAC_GREETING = bytes([
     _IAC, 0xFB, 0x03,   # IAC WILL SGA (suppress go-ahead)
     _IAC, 0xFB, 0x01,   # IAC WILL ECHO
+    _IAC, 0xFE, 0x01,   # IAC DONT ECHO
     _IAC, 0xFD, 0x00,   # IAC DO BINARY
 ])
 
@@ -881,18 +879,20 @@ class ChazyControlProSimulator(TCPSimulator):
             return [store[k] for k in sorted(store)]
         return [store[handle]] if handle in store else []
 
-    def _child_banner(
-        self, label: str, body_lines: list[str], empty: str
-    ) -> str:
+    @staticmethod
+    def _child_banner(label: str, body: list[str], kept: dict, empty: str) -> str:
+        """One list report. With none ``kept`` it says so, and only the wall
+        report closes after that; asked for a number that is not there, the
+        report is blank."""
         lines = [
             _SENTINEL,
             f"              TAV-CHAZY-CLTPRO {label}",
             "              FW Version: 1.10.11",
             "",
         ]
-        lines += body_lines if body_lines else [empty]
-        lines.append(_SENTINEL)
-        return "\n".join(lines)
+        if kept:
+            return "\n".join([*lines, *body, _SENTINEL])
+        return "\n".join([*lines, empty, *([_SENTINEL] if label == "Video Wall Info" else [])])
 
     def _render_group(self, handle: int | None) -> str:
         body: list[str] = []
@@ -900,7 +900,7 @@ class ChazyControlProSimulator(TCPSimulator):
             body.append(f"ID {g['id']:03d} Name: {g['name']}")
             body.append("       Decoders: " + "".join(f" {d}" for d in g["decoders"]))
         # FW header bug: groups are labelled "Dante Preset Info".
-        return self._child_banner("Dante Preset Info", body, "No Group")
+        return self._child_banner("Dante Preset Info", body, self._items["GROUP"], "No Group")
 
     def _render_event(self, handle: int | None) -> str:
         body: list[str] = []
@@ -915,14 +915,14 @@ class ChazyControlProSimulator(TCPSimulator):
             body.append(f"       Resend Delay: {e['resend_delay']}")
             body.append(f"       Resending: {e['resending']}")
         # FW header bug: events are also labelled "Dante Preset Info".
-        return self._child_banner("Dante Preset Info", body, "No Event")
+        return self._child_banner("Dante Preset Info", body, self._items["EVENT"], "No Event")
 
     def _render_wall(self, handle: int | None) -> str:
         # One blank line between walls, as the live unit answers.
         body: list[str] = []
         for w in self._select(self._walls, handle):
             body += [""] * bool(body) + self._wall_block(w)
-        return self._child_banner("Video Wall Info", body, "No Video Wall")
+        return self._child_banner("Video Wall Info", body, self._walls, "No Video Wall")
 
     def _wall_block(self, w: dict) -> list[str]:
         spots = [(h, v) for v in range(1, w["rows"] + 1) for h in range(1, w["columns"] + 1)]
@@ -955,7 +955,7 @@ class ChazyControlProSimulator(TCPSimulator):
             for dev, rtype, chn, subdev, subchn in p["routes"]:
                 body.append(_line((6, dev), (38, rtype), (44, chn),
                                   (49, subdev), (81, subchn)))
-        return self._child_banner("Dante Preset Info", body, "No Dante Preset")
+        return self._child_banner("Dante Preset Info", body, self._items["DANTE PRESET"], "No Dante Preset")
 
     # ── Mutations (SET / CREATE / DELETE / ADD) ──
 

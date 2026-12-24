@@ -15275,7 +15275,7 @@
       "format": "python",
       "files": {
         "switchers/chazy_control_pro.py": "7cce2d91d3107e0ee68f0faf657e9307bbc4038a8102980f0c3996b799abc57a",
-        "switchers/chazy_control_pro_sim.py": "66eeb77ca55de31b105353b4e9622d48a0f62d4607584630e941bbbece0e7cd1"
+        "switchers/chazy_control_pro_sim.py": "269b4e897c5e0b756cd4af30f9dbfa9b9cdae39a20520f4d7073b2bda2189afd"
       },
       "ports": [
         23

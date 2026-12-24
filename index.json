@@ -5734,7 +5734,7 @@
       "format": "python",
       "files": {
         "switchers/datavideo_dvip.py": "31ede549fe32a198c4f780683e048928bb6ac90cf432fc385e22b00b0fab30e9",
-        "switchers/datavideo_dvip_sim.py": "16859629e5aeaf20af36e2d78b40144638a1ddf7b09676467f32a952118b6a74"
+        "switchers/datavideo_dvip_sim.py": "89c4858e030ed63e6be80e97fe174aff85b401071460b46bb2265e04d8615f0e"
       },
       "ports": [
         5009

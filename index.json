@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 236,
+    "total_drivers": 237,
     "shards": null
   },
   "drivers": [
@@ -15442,6 +15442,75 @@
           "tvone",
           "tv one"
         ]
+      }
+    },
+    {
+      "id": "userful_infinity",
+      "name": "Userful Infinity Platform",
+      "manufacturer": "Userful",
+      "category": "video",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "http",
+      "description": "Control Userful Infinity video walls. Recall layouts, route canvases to displays, position sources and playlists, and adjust audio for individual windows.",
+      "source_url": "https://docs.userful.com/api/userful-api-docs",
+      "file": "video/userful_infinity.py",
+      "format": "python",
+      "files": {
+        "video/userful_infinity.py": "6b6c016fc204885d12c4c2a2436023283baf6e4db88a1c718a81ac8c3199d0e3",
+        "video/userful_infinity_sim.py": "96bd9b4a3b86ba5cbd89234a45b71cc71bcb82e9d758d5418d86e7f541229583"
+      },
+      "ports": [
+        443
+      ],
+      "protocols": [
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.1",
+      "tags": [
+        "video-wall",
+        "layouts",
+        "multiviewer",
+        "av-over-ip",
+        "decisions",
+        "infinity"
+      ],
+      "help": {
+        "overview": "Add one Infinity server. A canvas is the work area for a wall. Each inset is a source or playlist window on that canvas. Apply a saved layout to recall the whole scene, or change individual windows. Use Map destination to send a canvas to a display.",
+        "setup": "1. Enter the server\u2019s fully qualified domain name and HTTPS port. Use your own authorized Infinity account or a current SDK token. The account must have access to the apps and canvases you want to control.\n2. Run Test Infinity access and refresh the system. Pick targets by name or enter the exact IDs from your server. Select an app when its sources or playlists are only available in that app.\n3. Start with a spare display. Applying a layout replaces the current windows. To save changes to an existing layout, use Overwrite layout.",
+        "connection": "If Discovery misses the server, enter its DNS name manually. Check DNS, certificate trust and the SDK version. Replace an expired supplied token or use account sign-in for automatic renewal. A refused command can indicate missing rights. Check the feedback status and refresh the affected canvas before repeating a change."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Userful",
+          "models": [
+            "Infinity Platform",
+            "Infinity 12.10"
+          ],
+          "confidence": "untested",
+          "notes": "Use the Infinity server running SDK API v1.0. The driver targets the server and its managed canvases, including Decisions."
+        }
+      ],
+      "discovery": {
+        "requires": "0.24.0",
+        "manufacturer_alias": [
+          "Userful",
+          "Userful Corporation"
+        ],
+        "hostname": [
+          "(?i)^userful-discovery(?:[1-9]|[12][0-9]|30)?(?:\\.|$)"
+        ],
+        "tcp_probe": {
+          "port": 443,
+          "tls": true,
+          "cert_subject": "(?i)(?:^|[=, :])userful-discovery(?:[1-9]|[12][0-9]|30)?(?:[.][a-z0-9.-]+)?(?:$|[, \\n])",
+          "extract_manufacturer": "Userful",
+          "extract": {
+            "model": "Infinity Platform"
+          },
+          "timeout_ms": 2400
+        }
       }
     },
     {

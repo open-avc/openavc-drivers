@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1492,
+    "total_devices": 1494,
     "shards": null
   },
   "devices": [
@@ -16359,6 +16359,30 @@
           "id": "tvone_coriomatrix",
           "confidence": "untested",
           "notes": "Both frames speak the same CORIOmax command-line API (document v2.0.8, System API 4.5+). The unit accepts ONE controlling connection at a time (serial or Ethernet) \u2014 close CORIOdiscover / CORIOgrapher sessions before connecting OpenAVC. Factory login is admin / adminpw."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Userful",
+      "model": "Infinity 12.10",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "userful_infinity",
+          "confidence": "untested",
+          "notes": "Use the Infinity server running SDK API v1.0. The driver targets the server and its managed canvases, including Decisions."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Userful",
+      "model": "Infinity Platform",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "userful_infinity",
+          "confidence": "untested",
+          "notes": "Use the Infinity server running SDK API v1.0. The driver targets the server and its managed canvases, including Decisions."
         }
       ]
     },

@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 93,
+    "total_devices": 95,
     "shards": null,
     "category": "video"
   },
@@ -1023,6 +1023,30 @@
           "id": "tvone_coriomaster",
           "confidence": "untested",
           "notes": "All frames speak the same CORIOmax command-line API (CORIOmaster document v411.0.1, CORIOmaster2 document v503.0.1). Live event updates need firmware with the AddEvents mechanism (M411 / G503 documents); older firmware falls back to polling automatically. The unit accepts ONE controlling connection at a time \u2014 close CORIOgrapher before connecting OpenAVC. Standby mode is supported on the CORIOmaster micro only. Factory login is admin / adminpw."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Userful",
+      "model": "Infinity 12.10",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "userful_infinity",
+          "confidence": "untested",
+          "notes": "Use the Infinity server running SDK API v1.0. The driver targets the server and its managed canvases, including Decisions."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Userful",
+      "model": "Infinity Platform",
+      "category": "video",
+      "drivers": [
+        {
+          "id": "userful_infinity",
+          "confidence": "untested",
+          "notes": "Use the Infinity server running SDK API v1.0. The driver targets the server and its managed canvases, including Decisions."
         }
       ]
     },

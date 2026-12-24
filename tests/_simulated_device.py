@@ -19,6 +19,7 @@ from pathlib import Path
 CONFIG: dict[str, dict] = {
     "2n_ip_intercom": {"username": "smoke", "password": "smokepw"},
     "adder_aim": {"username": "smoke", "password": "smokepw"},
+    "userful_infinity": {"username": "smoke", "password": "smokepw", "verify_ssl": False},
     "yealink_ct": {"client_id": "smoke", "client_secret": "smokepw", "verify_ssl": False},
     "yealink_roomconnect": {"password": "smokepw"},
     "haivision_makito_x4_decoder": {"username": "operator", "password": "smokepw", "verify_ssl": False},

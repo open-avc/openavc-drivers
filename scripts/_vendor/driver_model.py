@@ -51,7 +51,8 @@ What it holds so far:
   (``framing_checks.push_frame_field_issues``), an ``auth:`` timeout of 0
   or less, which every reader takes as the default (``auth_block``), a
   command whose only form is an address or IR code left empty, which sends
-  nothing (``command_form.left_empty_forms``), and a command parameter or
+  nothing (``command_form.left_empty_forms``), a device setting whose
+  ``write`` fills no form (``formless_writes``), and a command parameter or
   config field whose name no placeholder can carry, which is never filled in
   (``spec.is_placeholder_name``), a reply map's key, or a value it writes
   where its variable holds text, that YAML did not read as text
@@ -95,7 +96,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .auth_block import TIMEOUT_NOT_POSITIVE, auth_problems
-from .command_form import FORM_LEFT_EMPTY, left_empty_forms
+from .command_form import FORM_LEFT_EMPTY, formless_writes, left_empty_forms
 from .enum_options import repeated_option_problems
 from .framing_checks import push_frame_field_issues
 from .pattern_fill import effective_config, unfillable_pattern
@@ -248,6 +249,7 @@ def _problems(definition: Mapping[str, Any], queries: tuple[QueryLine, ...]) -> 
         (FRAME_FIELD, push_frame_field_issues(definition)),
         (TIMEOUT_NOT_POSITIVE, auth_problems(definition.get("auth"))),
         (FORM_LEFT_EMPTY, left_empty_forms(definition.get("commands"))),
+        (FORM_LEFT_EMPTY, formless_writes(definition.get("device_settings"))),
         (PLACEHOLDER_NAME, ((place, _PLACEHOLDER_NAME_WORDS) for place in _unfillable_names(definition))),
         (NOT_TEXT, reply_map_problems(definition)),
         (NOT_TEXT, text_field_problems(definition)),

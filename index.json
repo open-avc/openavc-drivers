@@ -11,7 +11,7 @@
       "name": "2N IP Intercom",
       "manufacturer": "2N",
       "category": "utility",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Monitor doors, calls and SIP registration. Control switches, outputs and calls, view the entrance camera and show images on supported displays.",
@@ -19,8 +19,8 @@
       "file": "utility/2n_ip_intercom.py",
       "format": "python",
       "files": {
-        "utility/2n_ip_intercom.py": "75c422f78de2151f89bfaad90534b096619b3ffc365e82464b11da43959173e7",
-        "utility/2n_ip_intercom_sim.py": "14e7c55c9d2ef07f9ab94b10b225fe5f1d0da0ff7e89fd664c5f6340a0630ffb"
+        "utility/2n_ip_intercom.py": "11767d4a3092cac86ac1e4884246e293ce474841332b34fcee5706bcd470c80e",
+        "utility/2n_ip_intercom_sim.py": "abfc27ec3d304980d985d92126984694f903cbeedc88f1c716e44c5ce4a85003"
       },
       "ports": [
         443,

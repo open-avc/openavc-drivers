@@ -7,6 +7,7 @@ never implies that somebody moved the door.
 """
 
 import asyncio
+import hashlib
 import re
 from contextlib import suppress
 from typing import ClassVar
@@ -17,6 +18,7 @@ import httpx
 from openavc.drivers.base import (
     BaseDriver,
     CommandParamError,
+    CommandPartialError,
     CommandRefusedError,
     ConnectionFaultError,
 )
@@ -32,8 +34,7 @@ _READINGS = {
     "call": ("call/status", "sessions"), "account": ("phone/status", "accounts"),
     "access": ("accesspoint/blocking/status", "accessPoints"),
 }
-_CAPS = {"switch": ("switch/caps", "switches"), "io": ("io/caps", "ports"),
-         "camera": ("camera/caps", "sources"), "display": ("display/caps", "displays")}
+_CAPS = {"switch": ("switch/caps", "switches"), "io": ("io/caps", "ports")}
 _EVENT_REFRESH = {
     "InputChanged": "io", "OutputChanged": "io", "SwitchStateChanged": "switch",
     "CallStateChanged": "call", "CallSessionStateChanged": "call", "RegistrationStateChanged": "account",
@@ -112,6 +113,8 @@ def _identity(info):
     model = next((x for x in _MODELS if x.lower() == name.lower()), None)
     if model is None:
         raise ConnectionFaultError("Expected a 2N IP Verso 2.0, IP Force 2.0 or IP Style.", code="invalid_config")
+    if not str(info.get("serialNumber") or "").strip():
+        raise ConnectionFaultError("The intercom did not identify its serial number.", code="invalid_config")
     return {"model": model, "device_name": info.get("deviceName"), "serial_number": info.get("serialNumber"),
             "firmware_version": info.get("swVersion"), "hardware_version": info.get("hwVersion"),
             "mac_address": info.get("macAddr")}
@@ -123,10 +126,22 @@ def _number(raw, low=0, high=4294967295):
     return int(raw)
 
 
+def _local_id(value):
+    # Module port names can contain dots, which separate OpenAVC state keys.
+    # Keep existing simple IDs and use the unmodified port for labels and control.
+    if re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", value):
+        return value
+    if not value.strip():
+        raise ConnectionError("Missing module identifier.")
+    return "module_" + hashlib.sha256(value.encode()).hexdigest()[:32]
+
+
 def _index(rows, key):
     result = {}
     for row in _records(rows):
         value = str(row[key])
+        if key in ("port", "display"):
+            value = _local_id(_require(row[key], str))
         if key in ("session", "switch", "account", "id"):
             value = str(_number(value))
         if not re.fullmatch(r"[a-zA-Z0-9_-]+", value) or value in result:
@@ -201,7 +216,7 @@ def _account(row):
 
 def _ports(rows, caps, direction):
     ports = _index(rows, "port")
-    return {key: {"active": {0: False, 1: True}.get(ports.get(key, {}).get("state"))}
+    return {key: {"port": cap["port"], "active": {0: False, 1: True}.get(ports.get(key, {}).get("state"))}
             for key, cap in caps.items() if cap.get("type") == direction}
 
 
@@ -216,12 +231,11 @@ def _entries(kind, rows, caps):
     return {key: {"blocked": row["blocked"]} for key, row in _index(rows, "id").items() if key in ("0", "1")}
 
 
-def _label(kind, key):
+def _label(kind, key, values):
     if kind == "access":
         return {"0": "Entry", "1": "Exit"}[key]
-    if kind in ("input", "output", "display", "camera"):
-        return key
-    return f"{kind.title()} {key}"
+    field = {"input": "port", "output": "port", "display": "display", "camera": "source"}.get(kind)
+    return values[field] if field else f"{kind.title()} {key}"
 
 
 def _event_value(name, params):
@@ -236,14 +250,107 @@ def _event_value(name, params):
 
 
 def _fault(errors):
-    code = "auth_failed" if any(e.code in (8, 9) for e in errors) else "invalid_config"
-    return ConnectionFaultError(str(errors[0]) + " Check the HTTP API services and monitoring rights.", code=code)
+    auth = next((e for e in errors if isinstance(e, Refusal) and e.code in (8, 9)), None)
+    if auth:
+        return ConnectionFaultError(str(auth), code="auth_failed")
+    # A temporary outage must not stop automatic retries as a configuration error would.
+    for error in errors:
+        if isinstance(error, ConnectionError):
+            return error
+    return ConnectionFaultError(str(errors[0]) + " Check the HTTP API services and monitoring rights.",
+                                code="invalid_config")
+
+
+_SERVICES = {"switch": "Switches", "io": "I/O", "call": "Calls", "account": "SIP",
+             "access": "Access", "camera": "Camera", "display": "Display", "system": "System"}
+_EDGES = {"InputChanged": ("input", "port"), "OutputChanged": ("output", "port"),
+          "SwitchStateChanged": ("switch", "switch")}
+
+
+def _camera_data(data):
+    sizes = {_size(row) for row in _records(data["jpegResolution"])}
+    sources = _index(data["sources"], "source")
+    return sources, sorted(sizes, key=lambda s: int(s.split("x")[0]))
+
+
+def _screens(data):
+    return {key: {"display": row["display"], "resolution": _size(row["resolution"])}
+            for key, row in _index(data["displays"], "display").items()}
+
+
+async def _service(client, kind, caps):
+    """Decode the same replies for commissioning and runtime, without publishing state."""
+    if kind == "system":
+        return (await _read(client, "system/status"))["upTime"]
+    if kind == "camera":
+        return _camera_data(await _read(client, "camera/caps"))
+    if kind == "display":
+        return _screens(await _read(client, "display/caps"))
+    if kind == "log":
+        return await _check_logging(client)
+    return await _read_rows(client, kind, caps)
+
+
+async def _read_rows(client, kind, caps):
+    if kind in _CAPS and kind not in caps:
+        path, field = _CAPS[kind]
+        data = await _read(client, path)
+        caps[kind] = _index(data[field], "switch" if kind == "switch" else "port")
+    path, field = _READINGS[kind]
+    rows = (await _read(client, path))[field]
+    if kind == "io":
+        return {side: _ports(rows, caps[kind], side) for side in ("input", "output")}
+    return _entries(kind, rows, caps.get(kind, {}))
+
+
+def _check_readings(kind, data):
+    if kind == "switch":
+        _check_levels(data)
+    if kind == "io":
+        _check_levels(data["input"])
+        _check_levels(data["output"])
+
+
+def _check_levels(entries):
+    for key, row in entries.items():
+        if not isinstance(row["active"], bool):
+            raise ConnectionError(f"Missing status for {row.get('port', key)}.")
+
+
+async def _check_logging(client):
+    # A separate, nonblocking check never consumes the live listener's events.
+    _, token = await _subscribe(client)
+    try:
+        result = await _read(client, "log/pull", id=token, timeout=0)
+        _records(result["events"])
+    finally:
+        await _unsubscribe(client, token)
+
+
+async def _event_types(client):
+    names = _require((await _read(client, "log/caps")).get("events"), list)
+    selected = sorted(_EVENTS.intersection(names))
+    if not selected:
+        raise ConnectionError("No supported events. Check Logging and the account’s monitoring rights.")
+    return selected
+
+
+async def _subscribe(client):
+    selected = await _event_types(client)
+    channel = await _read(client, "log/subscribe", include="new", duration=90, filter=",".join(selected))
+    return selected, _number(channel["id"])
+
+
+async def _unsubscribe(client, token):
+    with suppress(Refusal, ConnectionError, TimeoutError):
+        response = await asyncio.wait_for(_exchange(client, "GET", "log/unsubscribe", params={"id": token}), timeout=2)
+        _decode(response, "log/unsubscribe", write=True)
 
 
 class TwoNIntercomDriver(BaseDriver):
     DRIVER_INFO: ClassVar[dict] = {
         "id": "2n_ip_intercom", "name": "2N IP Intercom", "manufacturer": "2N",
-        "category": "utility", "version": "1.0.0", "author": "OpenAVC",
+        "category": "utility", "version": "1.0.1", "author": "OpenAVC",
         "description": "Monitor doors, calls and SIP registration. Control switches, outputs and calls, view the entrance camera and show images on supported displays.",
         "transport": "http", "ports": [443, 80], "protocols": ["http", "https"],
         "source_url": "https://wiki.2n.com/download/attachments/123498082/2N_IP_HTTP_API_manual_EN_3.3.pdf",
@@ -294,7 +401,8 @@ class TwoNIntercomDriver(BaseDriver):
             "connection": "Use HTTPS on port 443. A door contact and the Door State setting are needed for physical door events. Door readings stay unknown until the first event after connection. For video, use the camera account in Video Streams. The preview address contains no password. A successful switch command confirms the request, not passage through a door.",
         },
         "actions": [{"id": "check_access", "kind": "setup", "label": "Check Intercom Access",
-                     "icon": "plug-zap", "availability": "always"}],
+                     "icon": "plug-zap", "availability": "always",
+                     "confirm": "Check live readings and, when enabled, event access. This does not operate the door, change settings or test control rights."}],
         "state_variables": {
             "model": {"type": "string", "label": "Model"},
             "device_name": {"type": "string", "label": "Intercom Name"},
@@ -337,6 +445,7 @@ class TwoNIntercomDriver(BaseDriver):
                 "summary_fields": ["mode", "active", "locked", "held"],
                 "state_variables": {
                     "mode": {"type": "string", "label": "Switch Mode"},
+                    "last_activation": {"type": "integer", "label": "Last Activation Event ID"},
                     "enabled": {"type": "boolean", "label": "Enabled"},
                     "switch_type": {"type": "string", "label": "Switch Type"},
                     "duration": {"type": "integer", "label": "Activation Time", "unit": "s"},
@@ -346,9 +455,15 @@ class TwoNIntercomDriver(BaseDriver):
                     "hold_timeout": {"type": "integer", "label": "Hold Timeout", "unit": "s"},
                 }},
             "input": {"label": "Input", "label_plural": "Inputs", "id_format": {"type": "string"},
-                "summary_fields": ["active"], "state_variables": {"active": {"type": "boolean", "label": "Active"}}},
+                "summary_fields": ["active"], "state_variables": {
+                    "port": {"type": "string", "label": "Intercom Port"},
+                    "last_activation": {"type": "integer", "label": "Last Activation Event ID"},
+                    "active": {"type": "boolean", "label": "Active"}}},
             "output": {"label": "Output", "label_plural": "Outputs", "id_format": {"type": "string"},
-                "summary_fields": ["active"], "state_variables": {"active": {"type": "boolean", "label": "Active"}}},
+                "summary_fields": ["active"], "state_variables": {
+                    "port": {"type": "string", "label": "Intercom Port"},
+                    "last_activation": {"type": "integer", "label": "Last Activation Event ID"},
+                    "active": {"type": "boolean", "label": "Active"}}},
             "access": {"label": "Access Point", "label_plural": "Access Points", "id_format": {"type": "string"},
                 "summary_fields": ["blocked"], "state_variables": {"blocked": {"type": "boolean", "label": "Access Blocked"}}},
             "call": {"label": "Call", "label_plural": "Calls", "id_format": {"type": "string"},
@@ -376,7 +491,8 @@ class TwoNIntercomDriver(BaseDriver):
                     "preview_format": {"type": "string", "label": "Stream Format"},
                 }},
             "display": {"label": "Display", "label_plural": "Displays", "id_format": {"type": "string"},
-                "summary_fields": ["resolution"], "state_variables": {"resolution": {"type": "string", "label": "Resolution"}}},
+                "summary_fields": ["resolution"], "state_variables": {"display": {"type": "string", "label": "Display Identifier"},
+                    "resolution": {"type": "string", "label": "Resolution"}}},
         },
         "commands": {
             "refresh": {
@@ -559,6 +675,7 @@ class TwoNIntercomDriver(BaseDriver):
         self._identity = {}
         self._has_layers = False
         self._ticks = 0
+        self._epoch = 0
         self._base = ""
 
     def _address(self):
@@ -596,17 +713,41 @@ class TwoNIntercomDriver(BaseDriver):
     async def _liveness_probe(self):
         if not self._lock.locked():
             async with self._lock:
-                await _read(self._client, "system/info")
+                await self._identify()
+
+    @staticmethod
+    def _station_key(info):
+        return info["model"], info["serial_number"]
+
+    def _check_identity(self, data):
+        info = _identity(data)
+        if self._identity and self._station_key(self._identity) != self._station_key(info):
+            raise ConnectionFaultError("The intercom changed. Check its address and serial number.", code="invalid_config")
+        return info
 
     async def _identify(self):
-        info = _identity(await _read(self._client, "system/info"))
-        if self._identity and any(self._identity[k] != info[k] for k in ("model", "serial_number")):
-            raise ConnectionError("The intercom changed. Check its address before reconnecting.")
+        try:
+            data = await _read(self._client, "system/info")
+            info = self._check_identity(data)
+        except (Refusal, ConnectionError) as exc:
+            self._lost_identity(exc)
+            raise
+
         self._identity = info
         match = re.match(r"(\d+)\.(\d+)", str(info["firmware_version"]))
         self._version = tuple(map(int, match.groups())) if match else ()
         self._has_layers = info["model"] == "IP Style" and self._version >= (2, 47)
         self.set_states(info)
+
+    def _lost_identity(self, error):
+        self._forget_readings()
+        self._report()
+        if isinstance(error, Refusal):
+            raise _fault([error]) from error
+        if isinstance(error, ConnectionFaultError):
+            self._epoch += 1
+            if self.config["events"]:
+                self.set_states({"event_status": "retrying", "event_error": str(error), "event_types": ""})
 
     async def _post_connect(self):
         await self._refresh(True)
@@ -618,15 +759,18 @@ class TwoNIntercomDriver(BaseDriver):
         if self.config["events"]:
             self._listener = asyncio.create_task(self._events())
 
+    async def disconnect(self):
+        # An explicit disconnect permits commissioning a replacement. A dropped
+        # connection alone must never switch stations on the programmer.
+        await super().disconnect()
+        self._identity.clear()
+
     async def _close_session(self):
         await self._stop_push()
         client, self._client = self._client, None
         if client:
             await client.aclose()
-        self._identity.clear()
-        self._issues.clear()
-        self._caps.clear()
-        self._sizes = []
+        self._epoch += 1
         self._forget_readings()
         self.set_states({"available_services": "", "unavailable_services": "", "event_status": "offline",
                          "event_types": "", "event_error": "", **_UNKNOWN})
@@ -637,35 +781,44 @@ class TwoNIntercomDriver(BaseDriver):
         await progress("Reading the intercom model…", 10)
         try:
             async with self._session() as client:
-                model = _identity(await _read(client, "system/info"))["model"]
+                model = self._check_identity(await _read(client, "system/info"))["model"]
                 await progress("Checking HTTP API services without operating the door…", 30)
-                message = await self._check_services(client)
-        except (ConnectionError, ConnectionFaultError, Refusal, ValueError) as exc:
+                success, message = await self._check_services(client)
+        except (ConnectionError, Refusal, ValueError) as exc:
             return {"success": False, "message": str(exc)}
         await progress("Service check complete.", 100)
-        return {"success": True, "message": f"2N {model}. {message}"}
+        return {"success": success, "message": f"2N {model}. {message}"}
 
     async def _check_services(self, client):
-        checks = {"Switches": "switch/caps", "I/O": "io/caps", "Calls": "call/status", "SIP": "phone/status",
-                  "Camera": "camera/caps", "Display": "display/caps", "Access": "accesspoint/blocking/status",
-                  "System": "system/status"}
+        checks = dict(_SERVICES)
+        if self.config["events"]:
+            checks["log"] = "Logging"
         passed, failed = [], []
-        for label, path in checks.items():
+        caps = {}
+        for kind, label in checks.items():
             try:
-                await _read(client, path)
+                data = await _service(client, kind, caps)
+                _check_readings(kind, data)
                 passed.append(label)
-            except Refusal as exc:
-                failed.append(exc)
-        if not passed:
-            raise _fault(failed)
-        message = "Readable services include " + ", ".join(passed) + "."
+            except (Refusal, ConnectionError, KeyError, TypeError, ValueError) as exc:
+                failed.append(f"{label} — {exc}")
+        return self._access_report(passed, failed, caps)
+
+    def _access_report(self, passed, failed, caps):
+        # Optional services may be disabled. Never pass a service that advertised
+        # ports but failed its status read, or an enabled event channel that failed.
+        required = {_SERVICES[key] for key in caps}
+        if self.config["events"]:
+            required.add("Logging")
+        usable = bool(set(passed) - {"Logging"}) and required.issubset(passed)
+        message = "Readable services include " + (", ".join(passed) or "none") + "."
         if failed:
-            message += " " + " ".join(map(str, failed))
-        return message + " Control rights were not tested."
+            message += " Unavailable services include " + " ".join(failed)
+        return usable, message + " Control rights were not tested."
 
     def _sync(self, kind, entries):
         for key, values in entries.items():
-            self.register_child(kind, key, initial_state={"label": _label(kind, key), **values})
+            self.register_child(kind, key, initial_state={"label": _label(kind, key, values), **values})
             self.set_child_state_batch(kind, key, values)
         for key in set(self.list_children(kind)) - entries.keys():
             self.deregister_child(kind, key)
@@ -674,7 +827,11 @@ class TwoNIntercomDriver(BaseDriver):
         for kind in self.DRIVER_INFO["child_entity_types"]:
             self._sync(kind, {})
         self._available.clear()
-        self.set_states({**_NO_CALL, **_NO_VIDEO, **_UNKNOWN, "uptime": None, "available_services": ""})
+        self._caps.clear()
+        self._issues.clear()
+        self._sizes = []
+        self.set_states({**_NO_CALL, **_NO_VIDEO, **_UNKNOWN, "uptime": None, "available_services": "",
+                         "last_event": "", "event_id": None, "event_time": None})
 
     def _unavailable(self, service, error):
         self._issues[service] = error
@@ -730,18 +887,18 @@ class TwoNIntercomDriver(BaseDriver):
                     params.pop("layer")
                     commands[name] = {**commands[name], "params": params}
 
-    async def _capabilities(self, kind):
-        path, key = _CAPS[kind]
-        data = await _read(self._client, path)
-        rows = data.get(key)
-        if kind == "camera":
-            sizes = {_size(row) for row in _records(data.get("jpegResolution"))}
-            self._cameras(_index(rows, "source"), sorted(sizes, key=lambda s: int(s.split("x")[0])))
-        elif kind == "display":
-            panels = _index(rows, "display")
-            self._sync("display", {k: {"resolution": _size(p["resolution"])} for k, p in panels.items()})
+    def _apply(self, kind, data):
+        if kind == "system":
+            self.set_state("uptime", data)
+        elif kind == "camera":
+            self._cameras(*data)
+        elif kind == "io":
+            self._sync("input", data["input"])
+            self._sync("output", data["output"])
         else:
-            self._caps[kind] = _index(rows, "switch" if kind == "switch" else "port")
+            self._sync(kind, data)
+        if kind == "call":
+            self.set_states(_call_summary(data))
 
     def _cameras(self, sources, sizes):
         self._sizes = sizes
@@ -754,52 +911,34 @@ class TwoNIntercomDriver(BaseDriver):
         self._sync("camera", entries)
         self.set_states(_video(self._base, entries, sizes))
 
-    async def _status(self, kind):
-        if kind == "system":
-            self.set_state("uptime", (await _read(self._client, "system/status"))["upTime"])
-            return
-        path, field = _READINGS[kind]
-        rows = (await _read(self._client, path)).get(field)
-        caps = self._caps.get(kind, {})
-        if kind == "io":
-            for direction in ("input", "output"):
-                self._sync(direction, _ports(rows, caps, direction))
-            return
-        entries = _entries(kind, rows, caps)
-        if kind == "call":
-            self.set_states(_call_summary(entries))
-        self._sync(kind, entries)
-
     async def _read_group(self, kind, discover=False):
+        if discover:
+            self._caps.pop(kind, None)
         try:
-            if discover and kind in _CAPS:
-                await self._capabilities(kind)
-            if kind in _READINGS or kind == "system":
-                await self._status(kind)
+            data = await _service(self._client, kind, self._caps)
+            self._apply(kind, data)
         except Refusal as exc:
             self._unavailable(kind, exc)
             return
         except (ConnectionError, KeyError, TypeError, ValueError) as exc:
-            self._unavailable(kind, Refusal(kind, "incomplete reply"))
-            raise ConnectionError(f"Could not read {kind} status. {exc}") from exc
+            # A failed SIP or camera read tells us nothing about the door contact.
+            self._unavailable(kind, ConnectionError(f"{_SERVICES[kind]} unavailable. {exc}"))
+            return
         self._available.add(kind)
         self._issues.pop(kind, None)
 
     async def _refresh(self, full):
-        try:
-            await self._identify()
-            groups = ("switch", "io", "call", "account", "access", "camera", "display", "system")
-            for kind in groups if full else sorted(self._available):
-                await self._read_group(kind, discover=full)
-            self._report()
-            if not self._available:
-                raise _fault(list(self._issues.values()))
-        except Refusal as exc:
-            self._forget_readings()
-            raise _fault([exc]) from exc
-        except (ConnectionError, ConnectionFaultError):
-            self._forget_readings()
-            raise
+        await self._identify()
+        groups = _SERVICES if full else self._poll_services()
+        for kind in groups:
+            await self._read_group(kind, discover=full or kind in self._issues)
+        self._report()
+        if not self._available:
+            raise _fault(list(self._issues.values()))
+
+    def _poll_services(self):
+        retry = {k for k, error in self._issues.items() if isinstance(error, ConnectionError)}
+        return sorted(self._available | retry)
 
     async def poll(self):
         async with self._lock:
@@ -830,45 +969,76 @@ class TwoNIntercomDriver(BaseDriver):
                     await asyncio.sleep(10)
 
     async def _listen(self, client):
-        names = _require((await _read(client, "log/caps")).get("events"), list)
-        selected = sorted(_EVENTS.intersection(names))
-        if not selected:
-            raise ConnectionError("No supported events. Check Logging and the account’s monitoring rights.")
-        channel = await _read(client, "log/subscribe", include="new", duration=90, filter=",".join(selected))
-        token = _number(channel["id"])
+        epoch = self._epoch
+        info = await _read(client, "system/info")
+        async with self._lock:
+            if epoch != self._epoch:
+                return
+            self._verify_event_source(info)
+        selected, token = await _subscribe(client)
         try:
-            self.set_states({"event_status": "listening", "event_types": ", ".join(selected), "event_error": ""})
-            await self._pull(client, token)
+            if epoch == self._epoch:
+                self.set_states({"event_status": "listening", "event_types": ", ".join(selected), "event_error": ""})
+                await self._pull(client, token, epoch)
         finally:
-            with suppress(Refusal, ConnectionError, TimeoutError):
-                await asyncio.wait_for(_read(client, "log/unsubscribe", id=token), timeout=2)
+            await _unsubscribe(client, token)
 
-    async def _pull(self, client, token):
-        while True:
+    def _verify_event_source(self, info):
+        try:
+            self._check_identity(info)
+        except ConnectionFaultError as exc:
+            self._lost_identity(exc)
+            raise
+
+    async def _pull(self, client, token, epoch):
+        while epoch == self._epoch:
             result = await _read(client, "log/pull", id=token, timeout=15)
             rows = _records(result.get("events"))
-            refresh = set()
-            for row in rows:
-                self._event(row)
-                if row["event"] in _EVENT_REFRESH:
-                    refresh.add(_EVENT_REFRESH[row["event"]])
-            if refresh:
-                await self._follow_up(refresh)
             if not rows:
                 await asyncio.sleep(.15)
+                continue
+            # Never hold up commands for the long poll. Verify the station on the
+            # event connection before trusting a batch, even after a resubscribe.
+            info = await _read(client, "system/info")
+            async with self._lock:
+                if epoch != self._epoch:
+                    return
+                self._verify_event_source(info)
+                await self._process_events(rows)
 
-    def _event(self, row):
-        name = row["event"]
-        if name not in _EVENTS:
-            return
-        values = _event_value(name, _require(row.get("params", {})))
-        self.set_states({**values, "last_event": name, "event_id": row["id"], "event_time": row.get("utcTime")})
-
-    async def _follow_up(self, kinds):
-        async with self._lock:
-            for kind in sorted(kinds & self._available):
-                await self._read_group(kind)
+    async def _process_events(self, rows):
+        refresh = set()
+        for row in rows:
+            name = row["event"]
+            if name not in _EVENTS:
+                continue
+            params = _require(row.get("params", {}))
+            if name in _EDGES:
+                self._edge(name, params, row["id"])
+            self.set_states({**_event_value(name, params), "last_event": name,
+                             "event_id": row["id"], "event_time": row.get("utcTime")})
+            if name in _EVENT_REFRESH:
+                refresh.add(_EVENT_REFRESH[name])
+        for kind in sorted(refresh & self._available):
+            await self._read_group(kind)
+        if refresh:
             self._report()
+
+    def _edge(self, name, params, event_id):
+        # A single log pull can contain both edges. Publish each transition in
+        # order before reconciling the final level with the station.
+        kind, field = _EDGES[name]
+        raw = params.get(field)
+        active = params.get("state")
+        if raw is None or not isinstance(active, bool):
+            return
+        key = _local_id(str(raw))
+        if key not in self.list_children(kind):
+            return
+        values = {"active": active}
+        if active:
+            values["last_activation"] = event_id
+        self.set_child_state_batch(kind, key, values)
 
     async def send_command(self, command, params=None):
         if not self.connected:
@@ -876,7 +1046,10 @@ class TwoNIntercomDriver(BaseDriver):
         async with self._lock:
             try:
                 result = await self._command(command, params or {})
-            except (ConnectionError, CommandRefusedError, ValueError) as exc:
+            except ConnectionFaultError as exc:
+                self.set_state("last_error", str(exc))
+                raise CommandRefusedError(str(exc)) from exc
+            except (ConnectionError, CommandPartialError, CommandRefusedError, ValueError) as exc:
                 self.set_state("last_error", str(exc))
                 raise
             self.set_state("last_error", "")
@@ -920,39 +1093,59 @@ class TwoNIntercomDriver(BaseDriver):
         response = await _exchange(self._client, method, service, **kwargs)
         return _decode(response, service, write=True)
 
-    async def _read_back(self, kind):
-        try:
-            await self._read_group(kind)
-        finally:
-            self._report()
+    async def _read_back(self, kind, discover=False):
+        await self._read_group(kind, discover)
+        self._report()
         if kind in self._issues:
-            raise self._issues[kind]
+            raise CommandRefusedError(str(self._issues[kind]))
+
+    async def _confirm(self, kind, accepted, target=None, expected=None):
+        # Never turn an acknowledged operation into an apparent refusal. A
+        # second trigger would reverse a latching switch.
+        try:
+            await self._read_back("io" if kind == "output" else kind)
+            if target is not None:
+                return self._confirmed_state(kind, target, expected)
+        except CommandRefusedError as exc:
+            raise CommandPartialError(f"{accepted} Verify the {kind} state before retrying. {exc}") from exc
+
+    def _confirmed_state(self, kind, target, expected):
+        status = self.get_child_state(kind, target)
+        if kind == "switch" and not isinstance(status.get("active"), bool):
+            raise CommandRefusedError("The switch state was missing.")
+        for field, value in (expected or {}).items():
+            if status.get(field) is not value:
+                raise CommandRefusedError("The reported state differs from the requested state.")
+        return status
+
+    def _switch_expectation(self, command, key):
+        before = self.get_child_state("switch", key)
+        action = _SWITCH[command]
+        if action == "trigger" and not isinstance(before.get("active"), bool):
+            raise CommandRefusedError("Cannot trigger a switch with unknown state. Refresh the intercom first.")
+        if before["mode"] == "bistable" and action in ("trigger", "on", "off"):
+            return {"active": not before["active"] if action == "trigger" else action == "on"}
+        return type(self).DRIVER_INFO["commands"][command].get("sets")
 
     async def _operate_switch(self, command, params):
-        await self._read_group("switch", discover=True)
+        await self._read_back("switch", discover=True)
         key = self._target("switch", params)
         action = _SWITCH[command]
+        expected = self._switch_expectation(command, key)
+
         data = {"switch": key, "action": action}
         if action == "hold":
             data["timeout"] = str(_number(params.get("timeout", 30), 1, 86400))
         await self._write("switch/ctrl", data=data)
-        await self._read_back("switch")
-        status = self.get_child_state("switch", key)
-        expected = self.DRIVER_INFO["commands"][command].get("sets", {})
-        for field, value in expected.items():
-            self._check_value("switch", key, field, value)
-        return status
+        label = type(self).DRIVER_INFO["commands"][command]["label"]
+        return await self._confirm("switch", f"The intercom accepted {label} for switch {key}.", key, expected)
 
     async def _output(self, command, params):
         key = self._target("output", params)
+        port = self.get_child_state("output", key)["port"]
         active = command == "output_on"
-        await self._write("io/ctrl", data={"port": key, "action": "on" if active else "off"})
-        await self._read_back("io")
-        self._check_value("output", key, "active", active)
-
-    def _check_value(self, kind, key, prop, expected):
-        if self.get_child_state(kind, key).get(prop) is not expected:
-            raise CommandRefusedError(f"The intercom did not confirm the requested {kind} state.")
+        await self._write("io/ctrl", data={"port": port, "action": "on" if active else "off"})
+        await self._confirm("output", f"The intercom accepted the change to {port}.", key, {"active": active})
 
     async def _access_command(self, command, params):
         key = self._target("access", params)
@@ -964,19 +1157,22 @@ class TwoNIntercomDriver(BaseDriver):
             if result.get("accessGranted") is not True:
                 raise CommandRefusedError("Access was not granted. " + str(result.get("reason", "")))
             if "switch" in self._available:
-                await self._read_back("switch")
+                await self._confirm("switch", "The intercom granted access.")
             return result
         block = command == "block_access"
         await self._write("accesspoint/blocking/ctrl", params={"id": key, "action": "on" if block else "off"})
-        await self._read_back("access")
-        self._check_value("access", key, "blocked", block)
+        await self._confirm("access", "The intercom accepted the access change.", key, {"blocked": block})
 
     async def _call_command(self, command, params):
         if command in ("dial", "dial_users"):
             data = _destinations(command, params)
             result = await self._write("call/dial", data=data)
-            await self._read_back("call")
-            return _number(result.get("session"))
+            try:
+                session = _number(result.get("session"))
+            except ValueError as exc:
+                raise CommandPartialError("The intercom accepted the call but returned no valid session. Check active calls.") from exc
+            await self._confirm("call", f"The intercom started call {session}.")
+            return session
         # A second call can arrive, or the first can end, while a picker is open.
         await self._read_back("call")
         key = self._session_target(command, params)
@@ -984,7 +1180,7 @@ class TwoNIntercomDriver(BaseDriver):
             await self._answer(key)
         else:
             await self._end_call(key, params.get("reason", "normal"))
-        await self._read_back("call")
+        await self._confirm("call", f"The intercom accepted the request for call {key}.")
 
     def _session_target(self, command, params):
         if command in ("answer", "hang_up"):
@@ -1038,7 +1234,7 @@ class TwoNIntercomDriver(BaseDriver):
         return await self._write("display/image", "PUT", params=query, files={"blob-image": image})
 
     def _display_target(self, key, params):
-        query = {"display": key}
+        query = {"display": self.get_child_state("display", key)["display"]}
         layer = params.get("layer", "top")
         if self._has_layers:
             if layer not in ("top", "popup", "main", "default"):

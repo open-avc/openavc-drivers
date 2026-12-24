@@ -139,7 +139,8 @@ class TwoNIntercomSimulator(HTTPSimulator):
         state = value
         if key in ("held_alarm", "alarm", "tamper", "motion", "noise"):
             state = "in" if value else "out"
-        self._emit(_CHANGES[key], {"state": state})
+        target = {"input": {"port": "in1"}, "output": {"port": "relay1"}, "active": {"switch": 1}}
+        self._emit(_CHANGES[key], {"state": state, **target.get(key, {})})
 
     def _emit(self, event, params):
         self._sequence += 1

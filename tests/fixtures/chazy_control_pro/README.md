@@ -117,3 +117,39 @@ What each command answered, where `n` is the item's number:
 | `SET GPIO 1 LEVEL LOW`, port 1 an output | `[SUCCESS]Set GPIO 01 output level 0.`; `GET GPIO 0 STATUS` then shows Set 0 and Get still 1, with nothing wired to it |
 | `SET NETWORK LAN2 STATIC IP ...`, DHCP on | `[ERROR]lan2 DHCP is on, can't config static IP/Gate/Mask, set DHCP off first.` |
 | `SET DEC 1 NAME x`, decoder off the network | `[ERROR]Decoder 001 is offline.` |
+
+## With the encoder and decoder online, 2026-12-24
+
+The same controller an hour later, encoder 1 (TAV-CHAZY4K-TX) and decoder 1
+(TAV-CHAZY4K-RX) on the Video LAN, both on firmware 2.10.07, with no source and
+no display.
+
+- `get_group_250_status_two_decoders.response.txt`: a group holding decoders 1
+  and 5. The `Decoders:` line lists their IDs. A decoder given a new ID stays in
+  its groups under the old one.
+- `get_status_video_locked.response.txt`, `get_dec_1_status_video_locked.response.txt`:
+  the video routed on its own to encoder 1, then every signal to no source.
+  `From` in the status report is the main route; the `>>Fix` row holds the
+  signals locked to a source of their own, and `>>Sel` what each one shows.
+- `get_status_decoder_on_wall_9.response.txt`, `get_wall_9_status_one_decoder.response.txt`:
+  the decoder at the top left of wall 9, in video wall mode. Its mode reads
+  `VW009` in the status report and `VW` in its own.
+- `get_dec_1_status_flipped.response.txt`: the picture flipped vertically, with
+  5 V pins, port 1 an input, relay 2 closed and the serial guest mode on. The
+  `Rotate` column is 0 to 3 for a rotation in quarter turns, 4 for a horizontal
+  flip and 5 for a vertical one; the last of either to be sent replaces it.
+
+| Sent | Answered |
+|---|---|
+| `SET DEC 1 SWITCH 1 VIDEO`, `... 0 VIDEO` | `[SUCCESS]Set decoder 001 video from encoder 001.`, `[SUCCESS]Set decoder 001 unlocking video signals.` |
+| `SET DEC 1 SWITCH 0 ALL` | `[SUCCESS]Set decoder 001 VARSUC unselect encoder.` |
+| `SET DEC 1 SWITCH 700 MEDIA` | `[SUCCESS]Set decoder 001 from media 700.`; neither report shows it |
+| `SET GROUP 250 SWITCH 1 VIDEO` | `[ERROR]GROUP unknow param. ...`; a group takes `ALL` and `MEDIA` only |
+| `SET DEC 1 HOTKEY 1 KEY 1 97 ACTION PULL SRC 1` | `[SUCCESS]Set decoder 001 hotkey 1 done.` The key is an ASCII code: 32, 39, 44 to 57, 59, 61, 91 to 93 or 96 to 122. Any other, capital letters included, is `[ERROR]Key value error.` The modifier is 1 to 9, with or without a leading zero |
+| `SET DEC 1 MODE VW`, decoder on no wall | `[ERROR]Decoder 001 not assign to video wall.` |
+| `SET ENC 1 SAC CEC`, `SET DEC 1 USB DATA ON` | a success line, then the unit restarts and is off the network for about 40 s; a setting sent just before that can be lost |
+| `SET ENC 1 NET COPPER`, `... LAN2 IPMODE DHCP` | `[ERROR]Encoder 001 does not support this command.` |
+| `SET ENC 1 FAN AUTO`, `... USBMODE AUTO`, `... SOURCE AUTO` | `[ERROR]The operation is not supported by encoder 001.` |
+| `SET ENC 1 DANTE VLAN TAG 20` | `[ERROR]Encoder 001 does not support this command.` and `[SUCCESS]Set encoder 001 dante VLAN tag to 20.`, in one reply |
+| `SET ENC 1 EDID COPY 1`, `SET DEC 1 EARC DOWNGRADE OFF`, no display | `[ERROR]Decoder 001 not connect.`, `[ERROR]TV do not support ARC.` |
+| `SET ENC 1 SENDGUEST ASCII x`, serial guest mode off | `[ERROR]Enable encoder 001 serial guest mode first by "SET ENC [enc] ON GUEST BR [br] BIT [bit]".` |

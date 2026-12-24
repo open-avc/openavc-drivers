@@ -38,6 +38,7 @@ License: MIT.
 from __future__ import annotations
 
 import re
+import string
 from typing import NamedTuple
 
 from openavc.simulator.tcp_simulator import TCPSimulator
@@ -185,24 +186,125 @@ _MEDIA_TYPES = ("", "SAMBA", "NFS", "FTP")
 # The endpoint settings kept here, by how the rest of the line starts, and the
 # method that takes each. The first that fits wins.
 _ENDPOINT_SETTINGS = {
-    "NAME ": "_name_endpoint",
     "DELETE": "_delete_endpoint",
     "ID ": "_renumber_endpoint",
     "NETWORK REBOOT": "_reboot_endpoint",
-    "MULTICAST ": "_set_multicast",
+    "IO ": "_set_io",
+    "SENDGUEST ": "_send_guest",
+    "EDID ": "_set_edid",
 }
 _DECODER_SETTINGS = _ENDPOINT_SETTINGS | {
     "SWITCH ": "_switch_decoder",
-    "OUTPUT MUTE ": "_set_video_mute",
-    "OUTPUT ON": "_set_video_output",
-    "OUTPUT OFF": "_set_video_output",
+    "OUTPUT RESOLUTION ": "_set_resolution",
     "OUTPUT COLORSPACE ": "_set_color_space",
+    "MODE ": "_set_mode",
+    "HOTKEY ": "_set_hotkey",
+}
+# The settings that are only taken and, where a report shows them, kept: the
+# line, the reply, and what it changes. {who} is "encoder 001", {n} its number,
+# {0} the first word matched. An IP reply calls a decoder an encoder too.
+_REBOOTS = "the {kind} will reboot if setting changed."
+_APPLY = '\n\t Use "SET {short} xx NETWORK REBOOT" command to apply new config!!!'
+_PLAIN_SETTINGS = (
+    (r"NAME (.+)", "Set {who} name:{0}.", lambda d, name: d.update(name=name)),
+    (r"MULTICAST (ON|OFF)", "Set {who} multicast {0}.", lambda d, on: d.update(multicast=on == "ON")),
+    (r"LED ON", "Flash power LED on {who}.", None),
+    (r"LED ON 90", "Flash power LED on {who} and keep 90 seconds.", None),
+    (r"LED OFF", "Disable flash power LED on {who}.", None),
+    (r"DANTE BRIDGE (ON|OFF)", "Set {who} dante bridge {0}.", None),
+    (r"DANTE VLAN (ON|OFF)", "Set {who} dante VLAN {0}.", None),
+    (r"AUDIO STREAM NONE", "Set {who} audio stream none.", None),
+    (r"AUDIO STREAM (DANTE|AES67)", "Set {who} audio stream {0!u}.", None),
+    (r"IR VOL (5|12)V", "Set {who} IR voltage {0}V.", lambda d, volts: d["io1"].update(irvol=volts)),
+    (r"IO VOL (5|12)V", "Set {who} io voltage {0}V.",
+     lambda d, volts: (d["io1"].update(iovol=volts), d["io2"].update(iovol=volts))),
+    (r"RELAY ([12]) (OPEN|CLOSE)", "Set {who} Relay {0} {1}.",
+     lambda d, relay, way: d[f"io{relay}"].update(relay=way.capitalize())),
+    (r"SAC (ARC|CEC)", "Set {who} select {0!u}, " + _REBOOTS, lambda d, sac: d.update(sac=sac)),
+    (r"SAC (OFF)", "Set {who} disable CEC and ARC, " + _REBOOTS, lambda d, sac: d.update(sac=sac)),
+    (r"(CEC|IR) SEND .+", "Send {0!u} data to {who} done.", None),
+    (r"GUEST (ON|OFF) BR (\d+) BIT (\S+)", "Set serial guest mode config done.",
+     lambda d, on, baud, bits: d.update(
+         guest_sgen=on.capitalize(), guest_baud=baud, guest_framing=bits.lower())),
+    (r"IPMODE (DHCP|STATIC)", "Set encoder {n} ip mode to {0}." + _APPLY,
+     lambda d, mode: d.update(ip_mode={"DHCP": "DHCP"}.get(mode, "Static"))),
+    (r"STATIC GATEWAY ([\d.]+)", "Set encoder {n} gateway to {0!i}." + _APPLY,
+     lambda d, ip: d.update(gateway=_wide_ip(ip))),
+    (r"STATIC MASK ([\d.]+)", "Set encoder {n} subnet mask to {0!i}." + _APPLY,
+     lambda d, ip: d.update(subnet_mask=_wide_ip(ip))),
+    (r"LANMODE ([12])", "Set {who} LAN mode to {0}.", lambda d, mode: d.update(lan2_num=mode)),
+)
+_ENCODER_PLAIN_SETTINGS = _PLAIN_SETTINGS + (
+    (r"SWITCH 0+ ARC", "Set {who} ARC unselect input.", lambda d: d.update(arc_source=0)),
+    (r"SWITCH (\d+) ARC", "Set {who} ARC select decoder {0!n}.", lambda d, n: d.update(arc_source=int(n))),
+    (r"AUDIO INPUT HDMI", "Set {who} audio select hdmi.", lambda d: d.update(audio_input="HDMI")),
+    (r"AUDIO INPUT ANA", "Set {who} audio select analog.", lambda d: d.update(audio_input="ANA")),
+)
+_DECODER_PLAIN_SETTINGS = _PLAIN_SETTINGS + (
+    (r"OUTPUT (ON|OFF)", "Set {who} output {0}.", lambda d, on: d.update(video_output=on == "ON")),
+    (r"OUTPUT MUTE (ON|OFF)", "Set {who} output mute {0}.", lambda d, on: d.update(video_mute=on == "ON")),
+    (r"OUTPUT FREEZE (ON|OFF)", "Set {who} output freeze {0}.", None),
+    (r"OUTPUT OSD ON", "Show OSD on {who}.", None),
+    (r"OUTPUT OSD OFF", "Hide OSD on {who}.", None),
+    (r"OUTPUT ROTATE ([0-3])", "Set {who} rotate {0!r} degree.", lambda d, turn: d.update(rotate=turn)),
+    (r"OUTPUT FLIP (HOR|VER|OFF)", "Set {who} flip done.",
+     lambda d, way: d.update(rotate={"HOR": "4", "VER": "5"}.get(way, "0"))),
+    (r"ULL (ON|OFF)", "Set {who} ultra low latency mode {0}.", None),
+    (r"DANTE AUDIO SOURCE (DANTE|NATIVE)", "Set {who} dante audio source {0}.", None),
+    (r"ARP ARC", "Set {who} audio return path to ARC.", None),
+    (r"ARP SPDIF", "Set {who} audio return path to S/PDIF.", None),
+    (r"USB DATA (ON|OFF)", "Set {who} usb data {0}.", None),
+)
+# What is always refused here: what this model of encoder or decoder does not
+# have, and what needs a display that is on.
+_REFUSED_SETTINGS = (
+    (r"(NET|LAN2) .+", "{Who} does not support this command."),
+    (r"(USBMODE|SOURCE|FAN) .+", "The operation is not supported by {who}."),
+    (r"RELAY \d+ (OPEN|CLOSE)", "IO number error."),
+    (r"EARC DOWNGRADE (ON|OFF)", "TV do not support ARC."),
+    (r"DANTE VLAN TAG (\d+)", "{Who} does not support this command.\n[SUCCESS]Set {who} dante VLAN tag to {0}."),
+)
+_EDIDS = [f"{size},{audio} SDR{depth}" for size, depth in (
+    ("1080P", ""), ("1080I", ""), ("3D", ""), ("4K2K30_444", ""),
+    ("4K2K60_420", " (10/12-bit)"), ("4K2K60_444", " (10/12-bit)"),
+) for audio in ("Stereo Audio 2.0", "Dolby/DTS 5.1", "HD Audio 7.1")] + [
+    f"4K2K60_444,{audio} HDR (10/12-bit)" for audio in ("Stereo Audio 2.0", "Dolby/DTS 5.1", "HD Audio 7.1")
+] + [f"DVI {size}@60Hz, Audio None" for size in ("1280x1024", "1920x1080", "1920x1200")] + [
+    f"{size}@60Hz,Stereo Audio 2.0 SDR" for size in ("2560x1440", "2560x1080", "3440x1440", "3840x1600")]
+_RESOLUTIONS = ("Bypass", "1080p@50Hz", "1080p@60Hz", "720p@50Hz", "720p@60Hz", "2160p@24Hz",
+                "2160p@30Hz", "2160p@50Hz", "2160p@60Hz", "1280x1024@60Hz", "1360x768@60Hz",
+                "1440x900@60Hz", "1680x1050@60Hz", "1920x1200@60Hz", "2560x1440@60Hz",
+                "2560x1080@60Hz", "3440x1440@60Hz", "3840x1600@60Hz")
+_HOTKEY = re.compile(r"HOTKEY (\d+) (?:(DEL)|KEY (\d+) (\S+) ACTION (PULL|PUSH) SRC (\d+))")
+_HOTKEY_CODES = {ord(c) for c in " ',-./0123456789;=[\\]`abcdefghijklmnopqrstuvwxyz"}
+# What a decoder's reply says of a route, by signal: from a source, and from
+# source 0. The rest of the signals go by their own names.
+_ROUTE_WORDS = {
+    "ALL": ("from encoder {source:03d}", "VARSUC unselect encoder"),
+    "MEDIA": ("from media {source}", "media unselect encoder"),
+} | {
+    name: (f"{said} from encoder {{source:03d}}", f"unlocking {said} signals")
+    for name, said in (("VIDEO", "video"), ("AUDIO", "audio"), ("IR", "IR"),
+                       ("RS232", "RS232"), ("USB", "USB"), ("CEC", "CEC"))
 }
 _ENDPOINT_LINE = re.compile(r"SET (?:ENC|DEC) \d+ \S")
 _ROUTE = re.compile(r"SWITCH (\d+)(?: (\S+))?")
 # The ones the controller takes with the endpoint off the Video LAN.
 _TAKEN_OFFLINE = ("DELETE", "NETWORK REBOOT", "OUTPUT ON", "OUTPUT OFF")
 _COLOR_SPACES = {"00": "RGB", "01": "YUV444", "02": "YUV422", "03": "YUV420"}
+
+
+class _Reply(string.Formatter):
+    """A reply's words: as sent in lower case, or by {0!u} upper case, {0!i} as
+    an address, {0!n} as an endpoint's number, {0!r} as degrees."""
+
+    _SAID = {
+        "u": str.upper, "i": lambda ip: _wide_ip(ip), "n": lambda n: f"{int(n):03d}",
+        "r": lambda turn: str(int(turn) * 90),
+    }
+
+    def convert_field(self, value: str, conversion: str | None) -> str:
+        return self._SAID[conversion](value) if conversion else value
 
 
 def _wide_ip(ip: str) -> str:
@@ -243,6 +345,10 @@ def _line(*parts: tuple[int, str], width: int | None = None) -> str:
             if 0 <= i + k < size:
                 buf[i + k] = ch
     return "".join(buf)
+
+
+# The signals a decoder can take from a source of their own.
+_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
 
 
 def _io_default() -> dict:
@@ -376,7 +482,7 @@ class ChazyControlProSimulator(TCPSimulator):
             "model": "TAV-CHAZY4K-RX", "firmware": "1.10.03",
             "hpd": False, "mode": "MX", "resolution": "02", "rotate": "0",
             "name": f"Decoder {did:03d}",
-            "source_video": 1, "source_audio": 1, "source_ir": 1,
+            "route": 1, "source_video": 1, "source_audio": 1, "source_ir": 1,
             "source_rs232": 1, "source_usb": 1, "source_cec": 1,
             "fix_video": 0, "fix_audio": 0, "fix_ir": 0,
             "fix_rs232": 0, "fix_usb": 0, "fix_cec": 0,
@@ -582,14 +688,19 @@ class ChazyControlProSimulator(TCPSimulator):
         online = self._online(d)
         did = f"{d['id']:03d}"
         model = d["model"] if online else ""
-        frm = f"{d['source_video']:03d}"
+        frm = f"{d['route']:03d}"  # the main route, whatever is locked
         net = "On" if online else "Off"
         hpd = "On" if d["hpd"] else "Off"
         nethdmi = f"{net:<3}/{hpd}"
         return (
             f"{did:<8}{model:<20}{frm:<8}{d['ip']:<17}"
-            f"{nethdmi:<10}{d['resolution']:<5}{d['mode']}"
+            f"{nethdmi:<10}{d['resolution']:<5}{d['mode']}{self._wall_of(d)}"
         )
+
+    def _wall_of(self, d: dict) -> str:
+        """009 after the mode of a decoder that is showing its part of wall 9."""
+        on = (w["id"] for w in self._walls.values() if d["id"] in w["cells"].values())
+        return f"{next(on, 0):03d}" if d["mode"] == "VW" else ""
 
     # ── GET GPIO 0 STATUS ──
 
@@ -690,7 +801,7 @@ class ChazyControlProSimulator(TCPSimulator):
         lines.append("      >>SAC    SGEn/Br/Bit")
         lines.append(_line(
             (8, e["sac"]),
-            (15, f"{e['guest_sgen']} /{e['guest_baud']} /{e['guest_framing']}"),
+            (15, f"{e['guest_sgen']:<4}/{e['guest_baud']} /{e['guest_framing']}"),
         ))
         lines.append("      >>Pin    IOVOL/IODIR/IODAT IRVOL RLY   PHY")
         lines += self._pin_rows(e) if online else [_line((15, "NA"))]
@@ -757,7 +868,7 @@ class ChazyControlProSimulator(TCPSimulator):
                   (60, f"/{d['source_cec']:03d}"), width=69),
             "      >>SAC    OSP   SGEn/Br/Bit",
             _line((8, d["sac"]), (15, str(d["osp"])),
-                  (21, f"{d['guest_sgen']} /{d['guest_baud']} /{d['guest_framing']}")),
+                  (21, f"{d['guest_sgen']:<4}/{d['guest_baud']} /{d['guest_framing']}")),
             "      >>Pin    IOVOL/IODIR/IODAT IRVOL RLY   PHY",
         ]
         lines += self._pin_rows(d) if online else [_line((15, "NA"))]
@@ -1142,7 +1253,8 @@ class ChazyControlProSimulator(TCPSimulator):
         if source and source not in sources:
             return None  # the unit's control software restarts, answering nothing
         if signal == "ALL":
-            for did in group["decoders"]:
+            # A decoder given a new ID stays in the group under its old one.
+            for did in filter(self._decoders.__contains__, group["decoders"]):
                 self._route_decoder(self._decoders[did], source, "ALL")
         to = f"encoder {source:03d}" if source else "no source"
         return f"[SUCCESS}}Set the {what} of group {group['id']} to {to}."
@@ -1323,11 +1435,79 @@ class ChazyControlProSimulator(TCPSimulator):
         refusal = self._endpoint_refusal(kind, n, rest)
         if refusal is not None:
             return refusal
+        plain = self._plain_setting(kind, n, " ".join(toks[3:]))
+        if plain is not None:
+            return plain
         settings = _DECODER_SETTINGS if kind == "dec" else _ENDPOINT_SETTINGS
         change = next((name for words, name in settings.items() if rest.startswith(words)), None)
-        if change is None:
-            return "[SUCCESS]OK."  # kept nowhere: no report shows it
-        return getattr(self, change)(kind, n, toks[3:])
+        return getattr(self, change)(kind, n, toks[3:]) if change else self._other_setting(kind, n, rest)
+
+    def _plain_setting(self, kind: str, n: int, line: str) -> str | None:
+        """A setting that is only taken, and kept where a report shows it."""
+        store, word = self._endpoints(kind)
+        for pattern, reply, keep in _DECODER_PLAIN_SETTINGS if kind == "dec" else _ENCODER_PLAIN_SETTINGS:
+            found = re.fullmatch(pattern, line, re.IGNORECASE)
+            if found is None:
+                continue
+            named = pattern.startswith("NAME")
+            if keep is not None:
+                keep(store[n], *(found.groups() if named else [g.upper() for g in found.groups()]))
+            said = found.groups() if named else [g.lower() for g in found.groups()]
+            return "[SUCCESS]" + _Reply().format(
+                reply, *said, who=f"{word} {n:03d}", n=f"{n:03d}", kind=word, short=kind.upper())
+        return None
+
+    def _other_setting(self, kind: str, n: int, rest: str) -> str:
+        who = f"{self._endpoints(kind)[1]} {n:03d}"
+        for pattern, refusal in _REFUSED_SETTINGS:
+            found = re.fullmatch(pattern, rest)
+            if found is not None:
+                return "[ERROR]" + refusal.format(*found.groups(), who=who, Who=who.capitalize())
+        if rest.startswith("STATIC IP ") and _wide_ip(rest.split()[2]) in self._addresses():
+            return "[ERROR]IP already exists in the system."
+        # A new address and the guest session: taken and not kept.
+        if re.fullmatch(r"STATIC IP \S+|GUEST|REBOOT|RESET", rest):
+            return "[SUCCESS]OK."
+        return _err_unknow_param(kind)
+
+    def _addresses(self) -> set[str]:
+        return {dev["ip"] for dev in (*self._encoders.values(), *self._decoders.values())}
+
+    def _set_io(self, kind: str, n: int, toks: list[str]) -> str:
+        """IO <port> DIR IN|OUT, or OUT 0|1 on a port that is an output."""
+        dev, who = self._endpoints(kind)[0][n], f"{self._endpoints(kind)[1]} {n:03d}"
+        port, what, value = toks[1], *(t.upper() for t in toks[2:4])
+        if port not in ("1", "2"):
+            return "[ERROR]IO number error."
+        pin = dev[f"io{port}"]
+        if what == "DIR" and value in ("IN", "OUT"):
+            pin["iodir"] = value.capitalize()
+            return f"[SUCCESS]Set {who} IO {port} as {value.lower()}put port."
+        if what != "OUT" or value not in ("0", "1"):
+            return _err_unknow_param(kind)
+        if pin["iodir"] == "In":
+            return f"[ERROR]{who.capitalize()} IO {port} used as input port."
+        pin["iodat"] = value
+        return f"[SUCCESS]Set {who} IO {port} output level {value}."
+
+    def _send_guest(self, kind: str, n: int, _toks: list[str]) -> str:
+        store, word = self._endpoints(kind)
+        if store[n]["guest_sgen"] == "On":
+            return f"[SUCCESS]Set {word} {n:03d} serial guest message success."
+        short = kind.upper()
+        return (f"[ERROR]Enable {word} {n:03d} serial guest mode first by "
+                f'"SET {short} [{kind}] ON GUEST BR [br] BIT [bit]".')
+
+    def _set_edid(self, kind: str, n: int, toks: list[str]) -> str:
+        if kind != "enc" or toks[1].upper() not in ("COPY", "DEFAULT"):
+            return _err_unknow_param(kind)
+        if toks[1].upper() == "COPY":  # no display to copy from
+            return f"[ERROR]Decoder {int(toks[2]):03d} not connect.\n"
+        code = int(toks[2])
+        if code >= len(_EDIDS):
+            return '[ERROR]EDID param out of range. Type "HELP" for more reference.'
+        self._encoders[n]["edid"] = f"DF{code:03d}"
+        return f"[SUCCESS]Set encoder {n:03d} edid with default edid: {_EDIDS[code]}."
 
     def _endpoint_refusal(self, kind: str, n: int, rest: str) -> str | None:
         """Why the controller will not take a setting for this endpoint: it, or
@@ -1343,10 +1523,6 @@ class ChazyControlProSimulator(TCPSimulator):
             return None
         return f"[ERROR]{word.capitalize()} {n:03d} is offline."
 
-    def _name_endpoint(self, kind: str, n: int, toks: list[str]) -> str:
-        self._endpoints(kind)[0][n]["name"] = " ".join(toks[1:])
-        return f"[SUCCESS]Set {kind} {n:03d} name."
-
     def _delete_endpoint(self, kind: str, n: int, _toks: list[str]) -> str:
         del self._endpoints(kind)[0][n]
         self._reassign_phys(kind, n, 0)
@@ -1358,32 +1534,63 @@ class ChazyControlProSimulator(TCPSimulator):
         if new not in store:
             store[new] = store.pop(n) | {"id": new}
             self._reassign_phys(kind, n, new)
-        return f"[SUCCESS]Set {kind} {n:03d} id {new:03d}."
+        return f"[SUCCESS]Set {self._endpoints(kind)[1]} {n:03d} ID to {new:03d}."
 
     def _reboot_endpoint(self, kind: str, n: int, _toks: list[str]) -> str:
         return f"[SUCCESS]Set {self._endpoints(kind)[1]} {n:03d} reboot and apply all the new config."
 
-    def _set_multicast(self, kind: str, n: int, toks: list[str]) -> str:
-        return self._switch_setting(kind, n, "multicast", toks[-1]) or f"[SUCCESS]Set {kind} {n:03d} multicast."
-
-    def _set_video_mute(self, kind: str, n: int, toks: list[str]) -> str:
-        return self._switch_setting(kind, n, "video_mute", toks[-1]) or f"[SUCCESS]Set dec {n:03d} mute."
-
-    def _set_video_output(self, kind: str, n: int, toks: list[str]) -> str:
-        way = toks[-1].lower()
-        return self._switch_setting(kind, n, "video_output", way) or f"[SUCCESS]Set decoder {n:03d} output {way}."
-
-    def _switch_setting(self, kind: str, n: int, key: str, way: str) -> str | None:
-        """Turn one of an endpoint's settings on or off; the refusal of
-        anything else, or None."""
-        if way.upper() not in ("ON", "OFF"):
+    def _switch_decoder(self, kind: str, n: int, toks: list[str]) -> str:
+        source, signal = int(toks[1]), " ".join(toks[2:]).upper()
+        if signal not in _ROUTE_WORDS:
             return _err_unknow_param(kind)
-        self._endpoints(kind)[0][n][key] = way.upper() == "ON"
-        return None
+        self._route_decoder(self._decoders[n], source, signal)
+        routed, cleared = _ROUTE_WORDS[signal]
+        return f"[SUCCESS]Set decoder {n:03d} {(routed if source else cleared).format(source=source)}."
 
-    def _switch_decoder(self, _kind: str, n: int, toks: list[str]) -> str:
-        self._route_decoder(self._decoders[n], int(toks[1]), toks[2].upper() if len(toks) > 2 else "ALL")
-        return f"[SUCCESS]Set dec {n:03d} switch."
+    def _set_resolution(self, _kind: str, n: int, toks: list[str]) -> str:
+        code = int(toks[-1])
+        if code >= len(_RESOLUTIONS):
+            return '[ERROR]DEC param out of range. Type "HELP" for more reference.'
+        self._decoders[n]["resolution"] = f"{code:02d}"
+        return f"[SUCCESS]Set decoder {n:03d} resolution to {_RESOLUTIONS[code]}."
+
+    def _set_mode(self, kind: str, n: int, toks: list[str]) -> str:
+        mode = toks[1].upper()
+        if mode not in ("MX", "VW"):
+            return _err_unknow_param(kind)
+        if mode == "VW" and not any(n in w["cells"].values() for w in self._walls.values()):
+            return f"[ERROR]Decoder {n:03d} not assign to video wall."
+        self._decoders[n]["mode"] = mode
+        return f"[SUCCESS]Set decoder {n:03d} to {'matrix' if mode == 'MX' else 'video wall'} mode."
+
+    def _set_hotkey(self, kind: str, n: int, toks: list[str]) -> str:
+        """HOTKEY <number> DEL, or KEY <modifier> <ASCII code> ACTION ... SRC <id>."""
+        found = _HOTKEY.fullmatch(" ".join(toks).upper())
+        if found is None:
+            return _err_unknow_param(kind)
+        number = int(found[1])
+        if not 1 <= number <= 20:
+            return "[ERROR]Hotkey number range 1~20."
+        if found[2]:
+            return f"[SUCCESS]Delete decoder {n:03d} hotkey {number} done."
+        return (
+            self._hotkey_source_refusal(n, found[5], int(found[6]))
+            or self._hotkey_key_refusal(found[3], found[4])
+            or f"[SUCCESS]Set decoder {n:03d} hotkey {number} done."
+        )
+
+    def _hotkey_source_refusal(self, n: int, action: str, source: int) -> str | None:
+        """PULL names an encoder, PUSH another decoder."""
+        if action == "PUSH" and source == n:
+            return "[ERROR]Source ID is the same as this decoder ID."
+        store, word = self._endpoints("enc" if action == "PULL" else "dec")
+        return None if source in store else f"[ERROR]{word.capitalize()} {source:03d} does not exist."
+
+    @staticmethod
+    def _hotkey_key_refusal(modifier: str, key: str) -> str | None:
+        code = int(key) if key.isdigit() else None
+        known = int(modifier) in range(1, 10) and code in _HOTKEY_CODES
+        return None if known else "[ERROR]Key value error."
 
     def _set_color_space(self, _kind: str, n: int, toks: list[str]) -> str:
         code = toks[-1]
@@ -1404,15 +1611,13 @@ class ChazyControlProSimulator(TCPSimulator):
 
     @staticmethod
     def _route_decoder(dev: dict, src: int, signal: str) -> None:
-        targets = {
-            "VIDEO": ["source_video"], "AUDIO": ["source_audio"],
-            "IR": ["source_ir"], "RS232": ["source_rs232"],
-            "USB": ["source_usb"], "CEC": ["source_cec"],
-            "ALL": ["source_video", "source_audio", "source_ir",
-                    "source_rs232", "source_usb", "source_cec"],
-        }
-        for key in targets.get(signal, []):
+        """ALL moves the main route. A signal routed on its own is locked to
+        that source, and source 0 lets it follow the main route again."""
+        key = "route" if signal == "ALL" else f"fix_{signal.lower()}"
+        if key in dev:  # not MEDIA, which no report shows
             dev[key] = src
+        for name in _SIGNALS:
+            dev[f"source_{name}"] = dev[f"fix_{name}"] or dev["route"]
 
     def _reassign_phys(self, kind: str, old_id: int, new_id: int) -> None:
         for p in self._phys:

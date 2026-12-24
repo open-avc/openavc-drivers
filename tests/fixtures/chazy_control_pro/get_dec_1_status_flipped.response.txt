@@ -1,0 +1,22 @@
+================================================================
+              TAV-CHAZY-CLTPRO Decoder Info
+              FW Version: 1.10.11
+
+ID      Type                Net    HPD   Ver      Mode   Res   Rotate  Name
+001     TAV-CHAZY4K-RX      On     Off   2.10.07  MX     00    5       Main Display
+      >>Fix    Vid      /Aud     /IR      /Ser     /USB     /CEC     MCast Video Mute
+               000      /000     /000     /000     /000     /000     Off   On    On 
+      >>Sel    Vid      /Aud     /IR      /Ser     /USB     /CEC
+               001      /001     /001     /001     /001     /001     
+      >>SAC    OSP   SGEn/Br/Bit
+        ARC    4     On  /8 /7e1
+      >>Pin    IOVOL/IODIR/IODAT IRVOL RLY   PHY
+        (1)    5     In    0     5     Open  Copper
+        (2)    5     Out   1           Close
+      >>IM     MAC
+        Static 18:66:96:11:08:C0
+      >>IP               GW               SM
+        169.254.020.001  169.254.001.001  255.255.000.000
+      >>LAN2 Mode  IM
+             1     DHCP  
+================================================================

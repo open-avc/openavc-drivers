@@ -1,0 +1,13 @@
+================================================================
+              TAV-CHAZY-CLTPRO Video Wall Info
+              FW Version: 1.10.11
+
+VW  Col    Row    CfgSel  Name
+09  02     02     01      NULL
+    OutID
+    001 --- --- ---
+    Cfg    Name
+    01     Preset 1
+           Class  From    Screen
+           A      001     H01V01 H02V01 H01V02 H02V02
+================================================================

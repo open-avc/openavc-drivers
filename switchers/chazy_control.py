@@ -156,6 +156,11 @@ HDL_MAX = 9  # video-wall handle range is [01..09] (FW 1.00.17 §7)
 # SWITCH route signal types. The standard Control has no Media Player module, so
 # MEDIA routing (a Pro-only signal) is not offered here (FW 1.00.17 §3.3-3.9).
 SIGNAL_TYPES = ["ALL", "VIDEO", "AUDIO", "IR", "RS232", "USB", "CEC"]
+# The signals a decoder can take from a source of their own.
+_LOCKABLE_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
+
+# A decoder's Rotate column, which holds its flip as well.
+_ROTATIONS = {"1": "90", "2": "180", "3": "270", "4": "HOR", "5": "VER"}
 
 
 def _enc_state_vars() -> dict[str, dict[str, Any]]:
@@ -225,7 +230,8 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
         "hpd": {"type": "boolean", "label": "Display Connected (HPD)", "cloud_priority": "high"},
         "mode": {"type": "enum", "values": ["MX", "VW"], "label": "Output Mode"},
         "resolution": {"type": "string", "label": "Output Resolution"},
-        "rotate": {"type": "enum", "values": ["0", "90", "180", "270"], "label": "Rotation"},
+        "rotate": {"type": "enum", "values": ["0", "90", "180", "270", "HOR", "VER"],
+                   "label": "Rotation or Flip"},
         "source_video": {"type": "integer", "label": "Video Source", "cloud_priority": "high"},
         "source_audio": {"type": "integer", "label": "Audio Source", "cloud_priority": "high"},
         "source_ir": {"type": "integer", "label": "IR Source", "cloud_priority": "low"},
@@ -1173,7 +1179,25 @@ class ChazyControlDriver(BaseDriver):
         self, ctype: str, parsed_map: dict[int, dict[str, Any]]
     ) -> None:
         """Encoder/decoder roster reconcile (online derived from the net flag)."""
+        if ctype == "decoder":
+            parsed_map = {
+                cid: props | self._following(cid, props["main_route"])
+                for cid, props in parsed_map.items()
+            }
         self._reconcile_children(ctype, parsed_map, online_from_net=True)
+
+    def _following(self, cid: int, main_route: int) -> dict[str, int]:
+        """The sources of a decoder's signals that follow its main route, which
+        is all the roster reports. A signal routed on its own is locked to that
+        source (its >>Fix column) whatever the main route does. Until the locks
+        have been read, only the video is taken to follow."""
+        state = self.get_child_state("decoder", cid)
+        if state.get("fix_video") is None:
+            return {"source_video": main_route}
+        return {
+            f"source_{signal}": main_route
+            for signal in _LOCKABLE_SIGNALS if not state.get(f"fix_{signal}")
+        }
 
     async def _reconcile_config_children(self) -> None:
         """Enumerate the standard Control's one queryable non-encoder/decoder
@@ -1427,12 +1451,12 @@ def _parse_status(text: str) -> dict[str, Any]:
                     frm = cols.get("From", "")
                     decoders[int(did)] = {
                         "gen": cols.get("Type", ""),
-                        "source_video": int(frm) if frm.isdigit() else 0,
+                        "main_route": int(frm) if frm.isdigit() else 0,
                         "ip": _norm_ip(cols.get("IP", "")),
                         "net": net,
                         "hpd": hpd,
                         "resolution": cols.get("Res", ""),
-                        "mode": cols.get("Mode", ""),
+                        "mode": cols.get("Mode", "")[:2],  # VW009: on wall 9
                     }
                 i += 1
             continue
@@ -1780,7 +1804,7 @@ def _parse_decoder_detail(text: str) -> dict[str, Any]:
             out["firmware"] = c.get("Ver", "")
         out["mode"] = c.get("Mode", "")
         out["resolution"] = c.get("Res", "")
-        out["rotate"] = c.get("Rotate", "")
+        out["rotate"] = _ROTATIONS.get(c.get("Rotate", ""), c.get("Rotate", ""))
         if c.get("Name"):
             out["name"] = c.get("Name", "")
     fix_keys = ["fix_video", "fix_audio", "fix_ir", "fix_rs232", "fix_usb", "fix_cec"]
@@ -2283,8 +2307,9 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "decoder_id": dec_id(), "encoder_id": enc_id("Encoder (0 = clear/follow)"),
             "signal": {"type": "enum", "values": SIGNAL_TYPES, "required": True}},
             "help": "Routes the chosen encoder to the decoder, for every signal (ALL) or one "
-                    "signal only. Encoder 0 clears the route; for video, audio, IR, RS-232, "
-                    "USB, or CEC alone, that signal goes back to following the main route."},
+                    "signal only. Video, audio, IR, RS-232, USB, or CEC routed alone stays on "
+                    "that encoder when ALL is routed later; route it to encoder 0 to have it "
+                    "follow ALL again. With ALL, encoder 0 clears the route."},
         "dec_led": {"label": "Decoder: Power LED Flash", "params": {
             "decoder_id": dec_id(), "state": onoff}},
         "dec_multicast": {"label": "Decoder: Multicast", "params": {

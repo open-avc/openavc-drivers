@@ -176,6 +176,15 @@ MEDIA_MAX = 762
 CONFIG_PRESET_MAX = 10
 
 SIGNAL_TYPES = ["ALL", "VIDEO", "AUDIO", "IR", "RS232", "USB", "CEC", "MEDIA"]
+# The signals a decoder can take from a source of their own.
+_LOCKABLE_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
+
+# A decoder's Rotate column, which holds its flip as well.
+_ROTATIONS = {"1": "90", "2": "180", "3": "270", "4": "HOR", "5": "VER"}
+
+# The keys a KVM hotkey can use, by character. The controller takes the ASCII
+# code of these and refuses every other, capital letters included (FW 1.10.11).
+_HOTKEY_KEYS = " ',-./0123456789;=[\\]`abcdefghijklmnopqrstuvwxyz"
 
 
 def _enc_state_vars() -> dict[str, dict[str, Any]]:
@@ -243,7 +252,8 @@ def _dec_state_vars() -> dict[str, dict[str, Any]]:
         "hpd": {"type": "boolean", "label": "Display Connected (HPD)", "cloud_priority": "high"},
         "mode": {"type": "enum", "values": ["MX", "VW"], "label": "Output Mode"},
         "resolution": {"type": "string", "label": "Output Resolution"},
-        "rotate": {"type": "enum", "values": ["0", "90", "180", "270"], "label": "Rotation"},
+        "rotate": {"type": "enum", "values": ["0", "90", "180", "270", "HOR", "VER"],
+                   "label": "Rotation or Flip"},
         "source_video": {"type": "integer", "label": "Video Source", "cloud_priority": "high"},
         "source_audio": {"type": "integer", "label": "Audio Source", "cloud_priority": "high"},
         "source_ir": {"type": "integer", "label": "IR Source", "cloud_priority": "low"},
@@ -1087,6 +1097,8 @@ class ChazyControlProDriver(BaseDriver):
     ) -> Any:
         params = dict(params or {})
         self._coerce_child_ids(command, params)
+        if command == "dec_hotkey":
+            params["k1"] = _hotkey_code(params["k1"])
 
         # Lifecycle commands that register/deregister children, plus the few
         # multi-step flows, are handled explicitly. Everything else maps
@@ -1397,7 +1409,25 @@ class ChazyControlProDriver(BaseDriver):
         self, ctype: str, parsed_map: dict[int, dict[str, Any]]
     ) -> None:
         """Encoder/decoder roster reconcile (online derived from the net flag)."""
+        if ctype == "decoder":
+            parsed_map = {
+                cid: props | self._following(cid, props["main_route"])
+                for cid, props in parsed_map.items()
+            }
         self._reconcile_children(ctype, parsed_map, online_from_net=True)
+
+    def _following(self, cid: int, main_route: int) -> dict[str, int]:
+        """The sources of a decoder's signals that follow its main route, which
+        is all the roster reports. A signal routed on its own is locked to that
+        source (its >>Fix column) whatever the main route does. Until the locks
+        have been read, only the video is taken to follow."""
+        state = self.get_child_state("decoder", cid)
+        if state.get("fix_video") is None:
+            return {"source_video": main_route}
+        return {
+            f"source_{signal}": main_route
+            for signal in _LOCKABLE_SIGNALS if not state.get(f"fix_{signal}")
+        }
 
     async def _reconcile_config_children(self) -> None:
         """Enumerate the queryable non-encoder/decoder child types from their
@@ -1645,12 +1675,12 @@ def _parse_status(text: str) -> dict[str, Any]:
                     frm = cols.get("From", "")
                     decoders[int(did)] = {
                         "gen": cols.get("Type", ""),
-                        "source_video": int(frm) if frm.isdigit() else 0,
+                        "main_route": int(frm) if frm.isdigit() else 0,
                         "ip": _norm_ip(cols.get("IP", "")),
                         "net": net,
                         "hpd": hpd,
                         "resolution": cols.get("Res", ""),
-                        "mode": cols.get("Mode", ""),
+                        "mode": cols.get("Mode", "")[:2],  # VW009: on wall 9
                     }
                 i += 1
             continue
@@ -1873,6 +1903,21 @@ def _detail_is_for(text: str, kind: str, want_id: int) -> bool:
         return False
     rid = _split_columns(header, data).get("ID", "")
     return rid.isdigit() and int(rid) == want_id
+
+
+def _hotkey_code(key: Any) -> int:
+    """The code the controller takes for a hotkey's key, given the key itself
+    or its code. A single digit is the key: no key's code is that short."""
+    text = str(key)
+    if len(text) > 1 and text.isdecimal():
+        text = chr(min(int(text), 127))
+    char = text.lower()
+    if len(char) != 1 or char not in _HOTKEY_KEYS:
+        raise ValueError(
+            f"A hotkey cannot use the key {str(key)!r}. Use a letter, a digit, 32 for "
+            "the space bar, or one of ' , - . / ; = [ \\ ] `."
+        )
+    return ord(char)
 
 
 def _change_target(command: str) -> tuple[str, int] | str | None:
@@ -2130,7 +2175,7 @@ def _parse_decoder_detail(text: str) -> dict[str, Any]:
             out["firmware"] = c.get("Ver", "")
         out["mode"] = c.get("Mode", "")
         out["resolution"] = c.get("Res", "")
-        out["rotate"] = c.get("Rotate", "")
+        out["rotate"] = _ROTATIONS.get(c.get("Rotate", ""), c.get("Rotate", ""))
         if c.get("Name"):
             out["name"] = c.get("Name", "")
     fix_keys = ["fix_video", "fix_audio", "fix_ir", "fix_rs232", "fix_usb", "fix_cec"]
@@ -2753,8 +2798,9 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "decoder_id": dec_id(), "encoder_id": enc_id("Encoder (0 = clear/follow)"),
             "signal": {"type": "enum", "values": SIGNAL_TYPES, "required": True}},
             "help": "Routes the chosen encoder to the decoder, for every signal (ALL) or one "
-                    "signal only. Encoder 0 clears the route; for video, audio, IR, RS-232, "
-                    "USB, or CEC alone, that signal goes back to following the main route. "
+                    "signal only. Video, audio, IR, RS-232, USB, or CEC routed alone stays on "
+                    "that encoder when ALL is routed later; route it to encoder 0 to have it "
+                    "follow ALL again. With ALL, encoder 0 clears the route. "
                     "For MEDIA, enter a media source's ID instead of an encoder's."},
         "dec_led": {"label": "Decoder: Power LED Flash", "params": {
             "decoder_id": dec_id(), "state": onoff},
@@ -2814,12 +2860,13 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "dec_output_rotate": {"label": "Decoder: Output Rotate", "params": {
             "decoder_id": dec_id(), "rotate": {"type": "enum", "values": ["0", "1", "2", "3"],
                                                "required": True, "help": "0:0 1:90 2:180 3:270"}},
-            "help": "Rotates the decoder's picture by 0, 90, 180, or 270 degrees."},
+            "help": "Rotates the decoder's picture by 0, 90, 180, or 270 degrees. "
+                    "A rotation replaces any flip."},
         "dec_output_flip": {"label": "Decoder: Output Flip", "params": {
             "decoder_id": dec_id(), "flip": {"type": "enum", "values": ["HOR", "VER", "OFF"],
                                              "required": True}},
-            "help": "Flips the decoder's picture horizontally "
-                    "or vertically, or turns flipping off."},
+            "help": "Flips the decoder's picture horizontally or vertically, or turns "
+                    "flipping off. A flip replaces any rotation, and OFF clears both."},
         "dec_mode": {"label": "Decoder: Output Mode", "params": {
             "decoder_id": dec_id(), "mode": {"type": "enum", "values": ["MX", "VW"], "required": True}},
             "help": "For a decoder in a video wall, switches between showing the whole image "
@@ -2869,7 +2916,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "dec_usb_data": {"label": "Decoder: USB Data", "params": {
             "decoder_id": dec_id(), "state": onoff},
             "help": "Allows (on) or blocks (off) USB storage and cameras on the "
-                    "decoder's USB route. Keyboards and mice pass either way."},
+                    "decoder's USB route. Keyboards and mice pass either way. The "
+                    "decoder restarts to apply it, which takes about 40 seconds."},
         "dec_cec_send": {"label": "Decoder: Send CEC", "params": {
             "decoder_id": dec_id(), "data": {"type": "string", "required": True}},
             "help": "Sends a CEC message (hex bytes) from the decoder to its display over HDMI."},
@@ -2895,7 +2943,9 @@ def _build_commands() -> dict[str, dict[str, Any]]:
                    "required": True, "label": "Modifier",
                    "help": "01:LCtrl 02:RCtrl 03:LShift 04:RShift 05:LAlt 06:RAlt "
                            "07:LCtrl+LShift 08:LCtrl+LAlt 09:LShift+LAlt"},
-            "k1": {"type": "string", "required": True, "label": "Key", "help": "ASCII code"},
+            "k1": {"type": "string", "required": True, "label": "Key",
+                   "help": "A letter, a digit, or one of ' , - . / ; = [ \\ ] `. "
+                           "Enter 32 for the space bar."},
             "action": {"type": "enum", "values": ["PULL", "PUSH"], "required": True},
             "src": {"type": "integer", "required": True, "label": "Source ID",
                     "help": "Encoder or decoder ID"}},

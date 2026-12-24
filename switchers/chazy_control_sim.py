@@ -129,6 +129,19 @@ def _line(*parts: tuple[int, str], width: int | None = None) -> str:
     return "".join(buf)
 
 
+# The signals a decoder can take from a source of their own.
+_SIGNALS = ("video", "audio", "ir", "rs232", "usb", "cec")
+
+
+# The other decoder settings a report shows, by the words that set them. One
+# column holds the rotation and the flip.
+_SHOWN = {
+    "MODE MX": ("mode", "MX"), "MODE VW": ("mode", "VW"),
+    "OUTPUT FLIP OFF": ("rotate", "0"), "OUTPUT FLIP HOR": ("rotate", "4"),
+    "OUTPUT FLIP VER": ("rotate", "5"),
+} | {f"OUTPUT ROTATE {turn}": ("rotate", turn) for turn in "0123"}
+
+
 def _io_default() -> dict:
     return {"iovol": 12, "iodir": "Out", "iodat": 0, "irvol": 12,
             "relay": "Open", "phy": "Copper"}
@@ -251,7 +264,7 @@ class ChazyControlSimulator(TCPSimulator):
             "model": "TAV-CHAZY4K-RX", "firmware": "1.10.03",
             "hpd": False, "mode": "MX", "resolution": "02", "rotate": "0",
             "name": f"Decoder {did:03d}",
-            "source_video": 1, "source_audio": 1, "source_ir": 1,
+            "route": 1, "source_video": 1, "source_audio": 1, "source_ir": 1,
             "source_rs232": 1, "source_usb": 1, "source_cec": 1,
             "fix_video": 0, "fix_audio": 0, "fix_ir": 0,
             "fix_rs232": 0, "fix_usb": 0, "fix_cec": 0,
@@ -388,7 +401,7 @@ class ChazyControlSimulator(TCPSimulator):
         online = self._online(d)
         did = f"{d['id']:03d}"
         model = d["model"] if online else ""
-        frm = f"{d['source_video']:03d}"
+        frm = f"{d['route']:03d}"  # the main route, whatever is locked
         net = "On" if online else "Off"
         hpd = "On" if d["hpd"] else "Off"
         nethdmi = f"{net:<3}/{hpd}"
@@ -826,19 +839,20 @@ class ChazyControlSimulator(TCPSimulator):
         if kind == "dec" and rest[:1] == ["OUTPUT"] and len(rest) == 2:
             dev["video_output"] = rest[1] == "ON"
             return f"[SUCCESS]Set dec {n:03d} output."
+        key, value = _SHOWN.get(" ".join(rest), (None, None))
+        if key in dev:
+            dev[key] = value
         return "[SUCCESS]OK."
 
     @staticmethod
     def _route_decoder(dev: dict, src: int, signal: str) -> None:
-        targets = {
-            "VIDEO": ["source_video"], "AUDIO": ["source_audio"],
-            "IR": ["source_ir"], "RS232": ["source_rs232"],
-            "USB": ["source_usb"], "CEC": ["source_cec"],
-            "ALL": ["source_video", "source_audio", "source_ir",
-                    "source_rs232", "source_usb", "source_cec"],
-        }
-        for key in targets.get(signal, []):
+        """ALL moves the main route. A signal routed on its own is locked to
+        that source, and source 0 lets it follow the main route again."""
+        key = "route" if signal == "ALL" else f"fix_{signal.lower()}"
+        if key in dev:  # not MEDIA, which no report shows
             dev[key] = src
+        for name in _SIGNALS:
+            dev[f"source_{name}"] = dev[f"fix_{name}"] or dev["route"]
 
     def _reassign_phys(self, kind: str, old_id: int, new_id: int) -> None:
         for p in self._phys:

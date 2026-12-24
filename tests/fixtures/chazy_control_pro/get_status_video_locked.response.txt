@@ -1,0 +1,27 @@
+================================================================
+              TAV-CHAZY-CLTPRO Status Info
+              FW Version: 1.10.11
+
+Power	IR	Baud
+On 	On 	57600 
+
+ENC     Type                EDID    IP               NET/Sig
+001     TAV-CHAZY4K-TX      DF000   169.254.010.001  On /Off
+
+DEC     Type                From    IP               NET/HDMI  Res  Mode
+001     TAV-CHAZY4K-RX      000     169.254.020.001  On /Off   02   MX
+
+LAN     DHCP    IP              Gateway         SubnetMask
+01_POE  Off     169.254.008.100 169.254.008.001 255.255.000.000
+02_CTRL On      192.168.004.043 192.168.004.001 255.255.252.000
+        (static:192.168.006.100 192.168.006.001 255.255.255.000)
+
+Telnet  SSH     HTTPS   LAN01 MAC           LAN02 MAC
+0023    Off     Off     18:66:96:11:11:E0   18:66:96:11:11:E1
+
+DNS     Mode    LAN     Preferred           Alternate
+        Auto    02_CTRL 209.18.47.63        209.18.47.61
+
+Domain Name
+controller.local
+================================================================

@@ -165,7 +165,7 @@ class CrestronAirMedia3Driver(BaseDriver):
         "name": "Crestron AirMedia Series 3",
         "manufacturer": "Crestron",
         "category": "streaming",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "author": "OpenAVC",
         "min_platform_version": "0.37.0",
         "description": (
@@ -227,12 +227,10 @@ class CrestronAirMedia3Driver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Built from the API for AirMedia Series 3 Receivers "
-                    "(firmware 3.0800.0157) and tested against the simulator. "
-                    "The commands and readings a model lacks are left off: no "
-                    "wireless conferencing on the AM-3000-WF, no HDMI input on "
-                    "the AM-3000-WF and AM-3100-WF, no AirMedia Connect "
-                    "adaptors on the AM-3200 and AM-3200-GV."
+                    "For AirMedia Series 3 receivers running firmware 3.0800.0157. The commands and "
+                    "readings a model lacks are left off: no wireless conferencing on the AM-3000-WF, no "
+                    "HDMI input on the AM-3000-WF and AM-3100-WF, no AirMedia Connect adaptors on the "
+                    "AM-3200 and AM-3200-GV."
                 ),
             },
         ],

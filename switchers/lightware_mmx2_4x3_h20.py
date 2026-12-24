@@ -160,7 +160,7 @@ class LightwareMMX2Driver(BaseDriver):
         "protocols": ["lightware_lw3"],
         "id": "lightware_mmx2_4x3_h20",
         "name": "Lightware MMX2-4x3-H20",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "min_platform_version": "0.36.0",
         "source_url": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/MMX2_series_UserManual.pdf",
         "verified": False,
@@ -176,10 +176,9 @@ class LightwareMMX2Driver(BaseDriver):
                 "manufacturer": "Lightware",
                 "models": ["MMX2-4x3-H20"],
                 "confidence": "untested",
-                "notes": "Built from the manufacturer manual. Serial-over-IP must be "
-                "enabled in Lightware Device Controller. The downstream driver "
-                "supplies baud rate, parity and stop bits; hardware testing is "
-                "outstanding.",
+                "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled "
+                    "in Lightware Device Controller. The downstream driver supplies baud "
+                    "rate, parity and stop bits.",
             }
         ],
         "bridge": {

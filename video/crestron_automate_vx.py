@@ -240,7 +240,7 @@ class CrestronAutomateVXDriver(BaseDriver):
         "name": "Crestron Automate VX",
         "manufacturer": "Crestron",
         "category": "video",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -274,10 +274,8 @@ class CrestronAutomateVXDriver(BaseDriver):
                 "models": ["IV-SAM-VX2-S", "IV-SAM-VX2-P"],
                 "confidence": "untested",
                 "notes": (
-                    "Automate VX Series 2 (Standard and Pro), firmware 6.4.2 or newer: "
-                    "the API on HTTPS port 4443, as Crestron's API reference (current "
-                    "as of 6.4.1.8) and the product manual (current as of 6.7) give "
-                    "it. Not yet tested on this hardware."
+                    "For Automate VX Series 2 Standard and Pro on firmware 6.4.2 or later, use HTTPS on "
+                    "port 4443."
                 ),
             },
             {
@@ -285,11 +283,9 @@ class CrestronAutomateVXDriver(BaseDriver):
                 "models": ["IV-SAM-VXP-1B", "IV-SAM-VSX-1B"],
                 "confidence": "untested",
                 "notes": (
-                    "The first-generation Automate VX systems the API reference names, "
-                    "on the same API. Firmware before 6.4.2, on any Automate VX, serves "
-                    "the API over HTTP: turn Use HTTPS off and enter the port its web "
-                    "page opens on (3579 in the product manual). Not yet tested on this "
-                    "hardware."
+                    "For first-generation systems, check the firmware version. On any Automate VX running "
+                    "firmware before 6.4.2, turn off Use HTTPS and enter the HTTP port shown in the web "
+                    "interface (normally 3579)."
                 ),
             },
         ],

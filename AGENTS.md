@@ -260,6 +260,8 @@ Confidence values (`docs/contributing-drivers.md` holds the same words):
 - `partial`: confirmed on the hardware, but a command or status value did not work, or was not tried.
 - `untested`: expected to work on these models, from the protocol manual or a related model, but not yet confirmed on the hardware.
 
+**Model notes are public.** The equipment catalog, manufacturer pages and Programmer display `compatible_models[].notes`. Write for the installer. Name the exact model and firmware where relevant, the functions confirmed on it, setup requirements and any limitations. For example, “Tested on firmware 2.04 for routing and input status. RS-232 remains unverified.” Keep test logs, personal or customer details, capture paths and future checks out of the driver and repository. Check the wording when reviewing a change. The catalog build rejects common work notes but cannot judge every sentence.
+
 When real-hardware results come in (via a [Driver test report](https://github.com/open-avc/openavc-drivers/issues/new?template=driver-test-report.yml) issue or a PR), raise a model's confidence from `untested` to `partial` or `full` and split it into its own `compatible_models` entry if its results differ from the rest of the family. Never set `verified: true` yourself — that flag is maintainer-controlled and always submitted as `false`.
 
 ### How models become discoverable

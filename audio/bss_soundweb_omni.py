@@ -315,7 +315,7 @@ class BssSoundwebOmniDriver(BaseDriver):
         "name": "BSS Soundweb OMNI",
         "manufacturer": "BSS Audio",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         # Set by hand (the contract check cannot see a method call):
         # BaseDriver.child_fault, 0.29.0.
         "min_platform_version": "0.29.0",
@@ -361,9 +361,8 @@ class BssSoundwebOmniDriver(BaseDriver):
                 "models": ["Soundweb OMNI 512p", "Soundweb OMNI 256p"],
                 "confidence": "untested",
                 "notes": (
-                    "Built from HARMAN's HControl Protocol Integration Guide; "
-                    "not yet run on a processor. Not the OMNI 32e / 16e I/O "
-                    "expanders: no document gives their HControl paths."
+                    "Built from HARMAN's HControl Protocol Integration Guide. Not the OMNI 32e "
+                    "/ 16e I/O expanders: no document gives their HControl paths."
                 ),
             },
         ],

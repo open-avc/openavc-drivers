@@ -1152,7 +1152,7 @@ class BSSSoundwebLondonDriver(BaseDriver):
         "name": "BSS Soundweb London (BLU)",
         "manufacturer": "BSS Audio",
         "category": "audio",
-        "version": "1.1.11",
+        "version": "1.1.12",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), 0.37.0.
         "min_platform_version": "0.37.0",
@@ -1198,14 +1198,11 @@ class BSSSoundwebLondonDriver(BaseDriver):
                 "models": ["BLU-100"],
                 "confidence": "full",
                 "notes": (
-                    "Run against a BLU-100 on firmware 86.4.2 with an Audio "
-                    "Architect design: gain, N-input gain, source selector, "
-                    "mixer, meter and input card controls set and read back, "
-                    "a parameter preset recalled, and changes made in "
-                    "Architect arriving live. Not run on a unit: venue "
-                    "presets (London Architect designs only), string state "
-                    "variables (a BLU-100 has none), and the matrix object "
-                    "types."
+                    "Tested on firmware 86.4.2 with Audio Architect. Verified functions "
+                    "include gain, source selection, mixing, metering, input card controls, "
+                    "parameter preset recall and live feedback. Matrix objects remain "
+                    "unverified. Venue presets require London Architect. The BLU-100 has no "
+                    "string state variables."
                 ),
             },
             {

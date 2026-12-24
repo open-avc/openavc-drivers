@@ -646,7 +646,7 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
         "name": "AVPro Edge MXnet Network Switch",
         "manufacturer": "AVPro Edge",
         "category": "utility",
-        "version": "1.4.0",
+        "version": "1.4.1",
         "author": "OpenAVC",
         # Above the computed floor (0.24.0, from `web_ui`) on purpose: SSH is
         # the default from 1.3.0, and 0.39.0 is the first platform with an SSH
@@ -714,12 +714,9 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
                 "models": ["AC-MXNET-SW8P", "AC-MXNET-SW12"],
                 "confidence": "full",
                 "notes": (
-                    "Validated against an AC-MXNET-SW8P (software "
-                    "V705R002C013): identity, all 12 ports, PoE draw and "
-                    "enable/disable/power-cycle against a live encoder, IGMP "
-                    "membership, MAC table, counters, and system health "
-                    "exercised on hardware. SW12 is the same switch under its "
-                    "former SKU."
+                    "Verified on an AC-MXNET-SW8P running V705R002C013, including port status, "
+                    "PoE control, power monitoring, IGMP membership, MAC addresses, counters "
+                    "and system health. SW12 is the former model number for the same switch."
                 ),
             },
             {
@@ -728,9 +725,7 @@ class AVProEdgeMXnetSwitchDriver(BaseDriver):
                            "AC-MXNET-SW48", "AC-MXNET-SW48P"],
                 "confidence": "untested",
                 "notes": (
-                    "Same CLI and the same published command guide; the port "
-                    "roster is read from the switch, so port count is not "
-                    "assumed. Not yet validated on this hardware."
+                    "The driver reads the port count and port list from the switch."
                 ),
             },
         ],

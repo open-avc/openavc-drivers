@@ -57,7 +57,7 @@ id: shure_qlxd
 name: Shure QLX-D Receiver
 manufacturer: Shure
 category: audio
-version: 1.0.0
+version: 1.0.1
 author: OpenAVC
 # offset / unknown on state variables and command parameters, and map on a
 # device setting.
@@ -82,12 +82,11 @@ compatible_models:
       - QLXD4
     confidence: untested
     notes: >
-      Built from Shure's QLX-D command strings bulletin; not yet run against
-      a receiver. Covers the QLXD4 receiver in every band and the systems
-      built on it (QLXD14, QLXD24, QLXD124 and the rest). The transmitters
-      (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through the
-      receiver; the mute switch and power source readings come from ULXD6
-      and ULXD8 transmitters only.
+      Built from Shure's QLX-D command strings bulletin. Covers the QLXD4 receiver in
+      every band and the systems built on it (QLXD14, QLXD24, QLXD124 and the rest).
+      The transmitters (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through
+      the receiver; the mute switch and power source readings come from ULXD6 and
+      ULXD8 transmitters only.
 
 transport: tcp
 delimiter: ">"

@@ -250,7 +250,7 @@ class BiampParleVBC2800Driver(BaseDriver):
         "name": "Biamp Parlé VBC 2800",
         "manufacturer": "Biamp",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.0.2",
         # The contract check computes 0.24.0 (the ssh transport), but 0.24.0
         # still shipped the platform as `server` and the code's hooks were
         # checked on 0.36.0, so this is the floor the driver was run on.
@@ -289,10 +289,9 @@ class BiampParleVBC2800Driver(BaseDriver):
                 "models": ["Parlé VBC 2800"],
                 "confidence": "untested",
                 "notes": (
-                    "Firmware 1.6.0 or later (the Network API arrived in 1.6.0). "
-                    "Built from Biamp's Network API Control article; not yet run "
-                    "against a bar. The VBC 2500, VBC 2500a and ABC 2500 have no "
-                    "network control."
+                    "Firmware 1.6.0 or later (the Network API arrived in 1.6.0). Built from "
+                    "Biamp's Network API Control article. The VBC 2500, VBC 2500a and ABC 2500 "
+                    "have no network control."
                 ),
             },
         ],

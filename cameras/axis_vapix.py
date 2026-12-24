@@ -382,7 +382,7 @@ class AxisVapixDriver(BaseDriver):
         "name": "Axis Camera (VAPIX)",
         "manufacturer": "Axis",
         "category": "camera",
-        "version": "1.1.9",
+        "version": "1.1.10",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # binding the event WebSocket to Reach devices through, 0.37.0.
         "min_platform_version": "0.37.0",
@@ -443,12 +443,11 @@ class AxisVapixDriver(BaseDriver):
                 "models": ["P3265-V"],
                 "confidence": "partial",
                 "notes": (
-                    "Bench-tested on AXIS OS 10.12: identity, remote zoom and "
-                    "focus, IR cut filter and day/night, image settings, "
-                    "overlays, the I/O ports and their events, view areas with "
-                    "stream and snapshot addresses. It is a fixed dome, so the "
-                    "PTZ, guard tour and IR illuminator control were verified "
-                    "in the simulator only."
+                    "Tested on AXIS OS 10.12: identity, remote zoom and focus, IR cut filter "
+                    "and day/night, image settings, overlays, the I/O ports and their events, "
+                    "view areas with stream and snapshot addresses. It is a fixed dome, so the "
+                    "PTZ, guard tour and IR illuminator control were verified in the simulator "
+                    "only."
                 ),
             },
             {

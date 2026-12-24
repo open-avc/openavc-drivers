@@ -604,7 +604,7 @@ class SonosDriver(BaseDriver):
         "name": "Sonos Speaker",
         "manufacturer": "Sonos",
         "category": "audio",
-        "version": "2.1.2",
+        "version": "2.1.3",
         "author": "OpenAVC",
         "description": (
             "Controls Sonos speakers, amps and home theater products via the "
@@ -629,12 +629,20 @@ class SonosDriver(BaseDriver):
                     "Sonos S1 platform speakers",
                     "Sonos S2 platform speakers",
                 ],
+                "confidence": "untested",
+                "notes": (
+                    "The UPnP controls available depend on the speaker. Hardware "
+                    "tests covered an Amp and a One running S2. Home theater "
+                    "settings appear only on a speaker that reports them."
+                ),
+            },
+            {
+                "manufacturer": "Sonos",
+                "models": ["Sonos Amp (S16)", "Sonos One (S18)"],
                 "confidence": "full",
                 "notes": (
-                    "UPnP API stable across all Sonos models. Control, "
-                    "grouping and eventing verified on a Sonos Amp (S16) and a "
-                    "Sonos One (S18), S2. Home theater settings appear only on "
-                    "a speaker that reports them."
+                    "Tested on S2 firmware 95.1-78010, including control, "
+                    "grouping and live status updates. The One has no line input."
                 ),
             },
         ],

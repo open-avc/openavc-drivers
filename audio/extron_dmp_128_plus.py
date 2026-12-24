@@ -83,7 +83,7 @@ class ExtronDmp128Plus(BaseDriver):
         "name": "Extron DMP 128 Plus",
         "manufacturer": "Extron",
         "category": "audio",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/dmp_128_plus_68-2826-01_N.pdf",
@@ -106,8 +106,8 @@ class ExtronDmp128Plus(BaseDriver):
                     "DMP 128 Plus C V AT",
                 ],
                 "confidence": "untested",
-                "notes": "Shared room DSP controls from the 128 Plus User Guide, revision "
-                "N. Includes the C AT. Physical qualification pending.",
+                "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning "
+                         "room controls.",
             }
         ],
         "transport": "ssh",

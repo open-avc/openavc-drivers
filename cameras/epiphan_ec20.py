@@ -481,7 +481,7 @@ class EpiphanEC20Driver(BaseDriver):
         "name": "Epiphan EC20 PTZ Camera",
         "manufacturer": "Epiphan",
         "category": "camera",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -516,8 +516,7 @@ class EpiphanEC20Driver(BaseDriver):
                 "models": ["EC20"],
                 "confidence": "untested",
                 "notes": (
-                    "EC20 REST API v1 (firmware 3.6.44 was current when this "
-                    "driver was written). Not yet tested on this hardware."
+                    "Uses version 1 of the EC20 REST API."
                 ),
             },
         ],

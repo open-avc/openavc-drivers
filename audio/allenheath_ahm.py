@@ -168,7 +168,7 @@ class AllenHeathAHM(BaseDriver):
         "name": "Allen & Heath AHM",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.37.2",
         "author": "OpenAVC",
         "source_url": "https://www.allen-heath.com/content/uploads/2024/10/AHM-TCP-Protocol-V1.5.pdf",
@@ -181,8 +181,7 @@ class AllenHeathAHM(BaseDriver):
                 "manufacturer": "Allen & Heath",
                 "models": ["AHM-16", "AHM-32", "AHM-64"],
                 "confidence": "untested",
-                "notes": "Based on TCP/IP Protocol V1.5 and checked in simulation. Physical verification "
-                "pending.",
+                "notes": "Uses the AHM TCP/IP protocol, version 1.5.",
             }
         ],
         "transport": "tcp",

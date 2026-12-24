@@ -33,7 +33,7 @@ class HaivisionMakitoX4EncoderDriver(BaseDriver):
      'name': 'Haivision Makito X4 Encoder',
      'manufacturer': 'Haivision',
      'category': 'streaming',
-     'version': '1.0.0',
+     'version': '1.0.1',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [443],
@@ -48,8 +48,8 @@ class HaivisionMakitoX4EncoderDriver(BaseDriver):
      'compatible_models': [{'manufacturer': 'Haivision',
                             'models': ['Makito X4 Encoder Single', 'Makito X4 Encoder Quad'],
                             'confidence': 'untested',
-                            'notes': 'REST API on firmware 1.7 or later. Recording requires storage-equipped '
-                                     'hardware and firmware 1.10. Hardware testing is pending.'}],
+                            'notes': "The REST API requires firmware 1.7 or later. Recording requires onboard "
+                                     "storage and firmware 1.10 or later."}],
      'help': {'overview': 'Controls configured streams and recordings independently, recalls actual saved '
                           'presets, and reports input signals, encoder state and both SRT paths. Configure '
                           'stream destinations and encoding profiles in the encoder web interface.',

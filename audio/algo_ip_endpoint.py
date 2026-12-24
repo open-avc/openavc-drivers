@@ -355,7 +355,7 @@ class AlgoIpEndpointDriver(BaseDriver):
         "name": "Algo IP Endpoint",
         "manufacturer": "Algo",
         "category": "audio",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "author": "OpenAVC",
         "description": (
             "Controls Algo IP speakers, paging adapters, visual alerters, "
@@ -388,9 +388,8 @@ class AlgoIpEndpointDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "IP speakers. Built from Algo's RESTful API Guide; not yet "
-                    "run against a device. Firmware 5.4 or newer is needed for "
-                    "the status page and model detection, 5.7 for emergency "
+                    "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer "
+                    "is needed for the status page and model detection, 5.7 for emergency "
                     "alerts and play durations."
                 ),
             },

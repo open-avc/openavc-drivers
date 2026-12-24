@@ -333,7 +333,7 @@ class QSCQRCDriver(BaseDriver):
         "name": "QSC Q-SYS QRC",
         "manufacturer": "QSC",
         "category": "audio",
-        "version": "4.3.11",
+        "version": "4.3.12",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -385,10 +385,8 @@ class QSCQRCDriver(BaseDriver):
                 "models": ["Core 24f"],
                 "confidence": "full",
                 "notes": (
-                    "Verified end-to-end against a live Core 24f: auto-discovery "
-                    "(Component.GetComponents / GetControls), change-group push, "
-                    "and round-trips for gain/mute, mixer crosspoint, router, "
-                    "snapshot, and Named Controls."
+                    "Verified on a Core 24f for component discovery, live feedback, gain, "
+                    "mute, mixer crosspoints, routing, snapshots and Named Controls."
                 ),
             },
             {
@@ -405,13 +403,10 @@ class QSCQRCDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Every Q-SYS Core that runs Q-SYS Designer speaks QRC "
-                    "(TCP 1710) — the same protocol verified on the Core 24f — so "
-                    "these are expected to work but haven't been tested on real "
-                    "hardware. This driver uses QRC, not the legacy ECP "
-                    "(TCP 1702). In Designer, set each block's Script Access to "
-                    "External (or All) so it appears in auto-discovery; add Named "
-                    "Controls to the Named Controls list to monitor them."
+                    "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For "
+                    "automatic discovery in Designer, set each block’s Script Access to "
+                    "External or All. Add Named Controls to the Named Controls list for "
+                    "monitoring. Hardware tests covered the Core 24f."
                 ),
             },
         ],

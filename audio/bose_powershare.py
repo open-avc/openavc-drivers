@@ -484,7 +484,7 @@ class BosePowerShareDriver(BaseDriver):
         "name": "Bose Professional PowerShare (PS404D / PS604D)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -531,10 +531,9 @@ class BosePowerShareDriver(BaseDriver):
                 "models": ["PS404D", "PS604D"],
                 "confidence": "untested",
                 "notes": (
-                    "PowerShare adaptable power amplifiers: four inputs (analog or Dante), "
-                    "four outputs, TCP 10055 (fixed, up to eight connections). Built from "
-                    "the ControlSpace Serial Control Protocol v5.15 and the simulator; not "
-                    "yet run against an amplifier."
+                    "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, "
+                    "TCP 10055 (fixed, up to eight connections). Uses ControlSpace Serial Control Protocol "
+                    "5.15."
                 ),
             },
         ],

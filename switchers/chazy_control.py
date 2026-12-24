@@ -268,7 +268,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.10",
+        "version": "1.4.11",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -366,10 +366,8 @@ class ChazyControlDriver(BaseDriver):
                 "models": ["Chazy Control"],
                 "confidence": "untested",
                 "notes": (
-                    "Adapted from the hardware-validated Control Pro driver; "
-                    "the standard Control API is a documented strict subset "
-                    "(Chazy Control API reference, FW 1.00.17). Not yet "
-                    "validated against a standalone Control unit."
+                    "For the standard Chazy Control API on firmware 1.00.17. Use the Chazy Control Pro "
+                    "driver for Pro features."
                 ),
             },
         ],

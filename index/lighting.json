@@ -586,7 +586,7 @@
       "name": "Pharos Designer LPC",
       "manufacturer": "Pharos",
       "category": "lighting",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control Pharos Designer 2 lighting projects on LPC and LPC X controllers. Start named scenes and timelines, dim fixture groups, run project triggers, and follow live playback and controller status.",
@@ -594,7 +594,7 @@
       "file": "lighting/pharos_designer.py",
       "format": "python",
       "files": {
-        "lighting/pharos_designer.py": "532d87b1dc38138bc953b75c9bfd1ad14b48adde0e8bcdf2400a624308c618e8",
+        "lighting/pharos_designer.py": "5794ce18d0eb44c8b982984e712485126901567de09a73ea31a728aae6a75178",
         "lighting/pharos_designer_sim.py": "d25575495990aa840b4e9eb1b86cf05f1d15dc2863288596b88639c9a7da2807"
       },
       "ports": [
@@ -625,7 +625,7 @@
             "LPC X Series 3"
           ],
           "confidence": "untested",
-          "notes": "Designer 2 with project API version 8 or later. Built from Designer API v12 documentation; not tested on hardware. Express and ETC Mosaic are not included."
+          "notes": "Designer 2 with project API version 8 or later. Express and ETC Mosaic are not included."
         }
       ],
       "discovery": {
@@ -643,7 +643,7 @@
       "name": "Philips Hue Bridge",
       "manufacturer": "Signify",
       "category": "lighting",
-      "version": "3.0.5",
+      "version": "3.0.6",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Philips Hue lights, rooms, zones, and scenes via the CLIP v2 API on a Hue Bridge (HTTPS). Live push state from the bridge's event stream; every light and group is a child entity; pair with the bridge's link button straight from the device page. Requires the square v2 bridge (BSB002).",
@@ -651,7 +651,7 @@
       "file": "lighting/philips_hue.py",
       "format": "python",
       "files": {
-        "lighting/philips_hue.py": "7604500c7bc89266f3af95dc0f45f32b829733facec5d571d924245cc11f01b7",
+        "lighting/philips_hue.py": "e8c1def4eb75972e5a90b623ab117677f326e8a1449a5d65564a55f8dbf99408",
         "lighting/philips_hue_sim.py": "3bad5e6fd00345582681fa00e3c24bc26abadb4e27501b308d1725def4a3ead9"
       },
       "ports": [
@@ -683,7 +683,7 @@
             "Hue Bridge V2 (BSB002)"
           ],
           "confidence": "full",
-          "notes": "Verified against a BSB002 bridge (firmware 1.78.1978074000): HTTPS + application-key connect, enumeration of a 19-light install with rooms/zones/scenes, live event-stream updates, and a light write confirmed back over the stream. The CLIP v2 API requires firmware 1948086000 or newer (any bridge updated since late 2019). The link-button pairing flow is unchanged from the previous driver generation, which was verified on the same bridge."
+          "notes": "The CLIP v2 API requires bridge firmware 1948086000 or newer. Pair using the bridge link button. Verified on firmware 1.78.1978074000 for HTTPS control, lights, rooms, zones, scenes and live feedback."
         }
       ],
       "discovery": {

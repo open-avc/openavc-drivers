@@ -318,7 +318,7 @@ class AMXN2625WPDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],
@@ -340,8 +340,8 @@ class AMXN2625WPDriver(BaseDriver):
                     "NMX-DEC-N2625-WP-EK",
                 ],
                 "confidence": "untested",
-                "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on "
-                "all four models. Physical qualification pending.",
+                "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route "
+                         "independently.",
             }
         ],
         "help": {

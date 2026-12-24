@@ -377,7 +377,7 @@ class EchoVideo(BaseDriver):
         "name": "Echo360 EchoVideo Capture",
         "manufacturer": "Echo360",
         "category": "streaming",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "min_platform_version": "0.37.2",
         "description": "Control the classroom recorder directly. Start the scheduled class or an unscheduled "
@@ -399,8 +399,7 @@ class EchoVideo(BaseDriver):
                     "EchoVideo Pod",
                 ],
                 "confidence": "untested",
-                "notes": "Managed recorders using the public Capture API 3.0.2. Documented and "
-                "simulated. Field verification pending.",
+                "notes": "For managed recorders using Capture API 3.0.2.",
             }
         ],
         "help": {

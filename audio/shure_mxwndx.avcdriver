@@ -58,7 +58,7 @@ id: shure_mxwndx
 name: Shure MXW neXt Networked Docking Station
 manufacturer: Shure
 category: audio
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 # unknown on state variables.
 min_platform_version: "0.37.0"
@@ -85,11 +85,10 @@ compatible_models:
       - MXWNDX8G
     confidence: untested
     notes: >
-      Built from Shure's MXW neXt command strings page and user guide; not
-      yet run against a docking station. The NDX2, NDX4 and NDX8 charge
-      bodypack, handheld and boundary microphones; the NDX4G and NDX8G
-      charge gooseneck and boundary microphones. The access point is a
-      separate device (Shure MXW neXt Access Point driver).
+      Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4
+      and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G
+      charge gooseneck and boundary microphones. The access point is a separate device
+      (Shure MXW neXt Access Point driver).
 
 transport: tcp
 delimiter: ">"

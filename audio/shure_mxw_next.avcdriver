@@ -72,7 +72,7 @@ id: shure_mxw_next
 name: Shure MXW neXt Access Point
 manufacturer: Shure
 category: audio
-version: 1.2.0
+version: 1.2.1
 author: OpenAVC
 # scale / offset / unknown on state variables and command parameters, and
 # map on a device setting. then_query does not raise it: an older platform
@@ -100,11 +100,10 @@ compatible_models:
       - MXWAPXD2
     confidence: untested
     notes: >
-      Built from Shure's MXW neXt and MXW command strings pages; not yet run
-      against an access point. The microphones (MXW1X, MXW2X in every head,
-      MXW6X, MXW8X) are reported through the access point channel they are
-      linked to. The MXWNDX charging stations are separate devices and are
-      not controlled by this driver.
+      Built from Shure's MXW neXt and MXW command strings pages. The microphones
+      (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point
+      channel they are linked to. The MXWNDX charging stations are separate devices
+      and are not controlled by this driver.
 
 transport: tcp
 delimiter: ">"

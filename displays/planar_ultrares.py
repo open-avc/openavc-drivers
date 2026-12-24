@@ -72,7 +72,7 @@ class PlanarUltraResDriver(BaseDriver):
         "name": "Planar UltraRes L / X",
         "manufacturer": "Planar",
         "category": "display",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "source_url": "https://www.planar.com/media/iuant51m/planar-ultrares-l-series-rs232-user-manual.pdf",
@@ -88,8 +88,7 @@ class PlanarUltraResDriver(BaseDriver):
                 "manufacturer": "Planar",
                 "models": ["URL109-MFT", "URL122-MFT", "URL136-MFT", "URL136-T"],
                 "confidence": "untested",
-                "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort. "
-                "Manufacturer documentation and simulation.",
+                "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort.",
             },
             {
                 "manufacturer": "Planar",
@@ -105,8 +104,7 @@ class PlanarUltraResDriver(BaseDriver):
                     "URX100-ERO-T",
                 ],
                 "confidence": "untested",
-                "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer "
-                "documentation and simulation.",
+                "notes": "UltraRes X LCD displays. Adds the OPS source.",
             },
         ],
         "transport": "tcp",

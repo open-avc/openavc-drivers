@@ -683,7 +683,7 @@ class BosePowerMatchDriver(BaseDriver):
         "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.3",
+        "version": "1.0.4",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -729,11 +729,9 @@ class BosePowerMatchDriver(BaseDriver):
                 "models": ["PM8500N", "PM8250N"],
                 "confidence": "untested",
                 "notes": (
-                    "Networked PowerMatch amplifiers with eight inputs and eight output "
-                    "channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold "
-                    "while stock lasts; the PM8250N is discontinued. Built from the "
-                    "ControlSpace Serial Control Protocol v5.15 and the simulator; not yet "
-                    "run against an amplifier."
+                    "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP "
+                    "10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the "
+                    "PM8250N is discontinued. Uses ControlSpace Serial Control Protocol 5.15."
                 ),
             },
             {
@@ -741,9 +739,8 @@ class BosePowerMatchDriver(BaseDriver):
                 "models": ["PM4500N", "PM4250N"],
                 "confidence": "untested",
                 "notes": (
-                    "Networked PowerMatch amplifiers with four inputs and four output "
-                    "channels (discontinued). Built from the ControlSpace Serial Control "
-                    "Protocol v5.15 and the simulator; not yet run against an amplifier."
+                    "Networked PowerMatch amplifiers with four inputs and four output channels "
+                    "(discontinued). Uses ControlSpace Serial Control Protocol 5.15."
                 ),
             },
         ],

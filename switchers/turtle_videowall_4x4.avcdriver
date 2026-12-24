@@ -12,7 +12,7 @@ manufacturer: TurtleAV
 
 category: switcher
 
-version: 1.0.1
+version: 1.0.2
 
 author: OpenAVC
 
@@ -35,7 +35,9 @@ compatible_models:
   - manufacturer: TurtleAV
     models: [4x4 Videowall]
     confidence: untested
-    notes: Exact-model control guide and simulator. Physical hardware qualification is open.
+    notes: >-
+      Select Matrix, Video Wall or Multiview before routing. In Multiview, all four outputs
+      show the same layout.
 
 transport: tcp
 

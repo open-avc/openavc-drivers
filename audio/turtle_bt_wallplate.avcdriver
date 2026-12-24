@@ -44,7 +44,7 @@ id: turtle_bt_wallplate
 name: Turtle AV Dante Bluetooth Wallplate
 manufacturer: TurtleAV
 category: audio
-version: 1.2.4
+version: 1.2.5
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -64,17 +64,14 @@ compatible_models:
     models: [TAV-BTWPEU-BLACK]
     confidence: full
     notes: >
-      EU / black variant. Verified on a live bench unit (FW WEB V1.00.12,
-      MCU V2.0.0, DEP V1.3.3.5_20260415, Bluetooth V0.4.2). "get type" answers
-      TAV-BTWPEU-BLACK. Reports a single "Connected device:" line for one
-      connected source (the family supports two devices / multipoint; the
-      driver also parses the manual's numbered device1/device2 form).
+      EU model in black. Tested with web firmware V1.00.12, MCU V2.0.0, DEP
+      V1.3.3.5_20260415 and Bluetooth V0.4.2. Connection feedback identifies the
+      paired source. The wallplate supports up to two connected devices.
   - manufacturer: TurtleAV
     models: [WPD20BUS]
     confidence: untested
-    notes: >
-      US variant. Same control protocol per the manufacturer manual; "get type"
-      is documented to answer WPD20BUS. Not yet tested on US hardware.
+    notes: >-
+      The US wallplate identifies itself as WPD20BUS in response to “get type”.
 
 transport: tcp
 delimiter: "\r\n"

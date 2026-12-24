@@ -172,7 +172,7 @@ class LumensPC193Driver(BaseDriver):
         "name": "Lumens PC193 / DC193 Document Camera",
         "manufacturer": "Lumens",
         "category": "camera",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "author": "OpenAVC",
         "description": "Control Lumens PC193 V01 and DC193 document cameras over RS-232. Frame and "
         "focus a page, freeze the image, select the lights or switch to a computer. "
@@ -198,15 +198,14 @@ class LumensPC193Driver(BaseDriver):
                 "manufacturer": "Lumens",
                 "models": ["PC193"],
                 "confidence": "untested",
-                "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > "
-                "Advanced > Firmware Version. Tested in simulation.",
+                "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version.",
             },
             {
                 "manufacturer": "Lumens",
                 "models": ["DC193"],
                 "confidence": "untested",
-                "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). "
-                "Select the camera revision and video output to match the lens range. Tested in simulation.",
+                "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision "
+                         "and video output to match the lens range.",
             },
         ],
         "protocols": ["lumens_rs093"],

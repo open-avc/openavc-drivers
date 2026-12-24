@@ -1968,3 +1968,36 @@ def test_the_catalog_s_files_are_the_top_level_of_the_ten_folders(tmp_path: Path
     assert [p.name for p, _ in build_index.collect_drivers(tmp_path)] == [
         "test_driver.avcdriver", "test_driver.py",
     ]
+
+@pytest.mark.parametrize("note", [
+    "Recovery after a long outage not yet tried.",
+    "We still need to test the serial port.",
+    "Internal note: run this tomorrow.",
+    "Test\nchecklist: collect more data.",
+    "Not yet run against a receiver.",
+    "See /Users/example/bench/run.txt",
+    "TODO: get hardware",
+    "Follow up on issue #1234.",
+    "Physical qualification pending.",
+    "Hardware verification is pending.",
+    "Awaiting field testing.",
+])
+def test_catalog_rejects_private_work_notes(note):
+    with pytest.raises(ValueError, match="Model notes are public"):
+        build_index.CompatibleModelsEntry(
+            manufacturer="Example", models=["A"], confidence="partial", notes=note
+        )
+
+
+@pytest.mark.parametrize("note", [
+    "Tested on firmware 2.04 for routing. RS-232 remains unverified.",
+    "Choose an overnight schedule on the device.",
+    "The status reports pending uploads.",
+    "Use Wireless Workbench to set the IP address.",
+    "The hardware does not support microphone gain.",
+])
+def test_model_notes_can_state_actual_limits(note):
+    entry = build_index.CompatibleModelsEntry(
+        manufacturer="Example", models=["A"], confidence="partial", notes=note
+    )
+    assert entry.notes == note

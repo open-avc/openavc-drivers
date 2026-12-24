@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 179,
+    "total_devices": 182,
     "shards": null,
     "category": "switcher"
   },
@@ -39,7 +39,7 @@
         {
           "id": "amx_svsi_n2622s",
           "confidence": "untested",
-          "notes": "Standalone N2400 JPEG 2000 decoder with independent audio and keyboard/mouse routing. Hardware verification pending."
+          "notes": "Standalone N2400 JPEG 2000 decoder with separate routes for audio and keyboard/mouse signals."
         }
       ]
     },
@@ -51,7 +51,7 @@
         {
           "id": "amx_svsi_n2622s",
           "confidence": "untested",
-          "notes": "Standalone decoder. Derived from AMX Direct Control API v1.3 and the N2600S HControl guide. Hardware verification pending."
+          "notes": "Standalone N2600S decoder using the AMX Direct Control API 1.3 and HControl."
         }
       ]
     },
@@ -63,7 +63,7 @@
         {
           "id": "amx_svsi_n2625_wp",
           "confidence": "untested",
-          "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on all four models. Physical qualification pending."
+          "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route independently."
         }
       ]
     },
@@ -75,7 +75,7 @@
         {
           "id": "amx_svsi_n2625_wp",
           "confidence": "untested",
-          "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on all four models. Physical qualification pending."
+          "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route independently."
         }
       ]
     },
@@ -87,7 +87,7 @@
         {
           "id": "amx_svsi_n2625_wp",
           "confidence": "untested",
-          "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on all four models. Physical qualification pending."
+          "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route independently."
         }
       ]
     },
@@ -99,7 +99,7 @@
         {
           "id": "amx_svsi_n2625_wp",
           "confidence": "untested",
-          "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on all four models. Physical qualification pending."
+          "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route independently."
         }
       ]
     },
@@ -111,7 +111,7 @@
         {
           "id": "amx_svsi_n2622s",
           "confidence": "untested",
-          "notes": "Standalone 4K60 H.26x/Dante AV-H decoder. AMX N33x2D Direct Control. Hardware verification pending."
+          "notes": "Standalone 4K60 H.26x and Dante AV-H decoder using AMX N33x2D Direct Control."
         }
       ]
     },
@@ -123,7 +123,7 @@
         {
           "id": "amx_svsi_n2612s",
           "confidence": "untested",
-          "notes": "Standalone AMX-N26E001 and rack card AMX-N26E001C. Both have two HDMI inputs, USB extension and a secondary H.26x stream. Simulator tested. Physical qualification pending."
+          "notes": "The standalone AMX-N26E001 and rack card AMX-N26E001C have two HDMI inputs, USB extension and a secondary H.26x stream."
         }
       ]
     },
@@ -135,7 +135,7 @@
         {
           "id": "amx_svsi_n2612s",
           "confidence": "untested",
-          "notes": "Standalone AMX-N26E001 and rack card AMX-N26E001C. Both have two HDMI inputs, USB extension and a secondary H.26x stream. Simulator tested. Physical qualification pending."
+          "notes": "The standalone AMX-N26E001 and rack card AMX-N26E001C have two HDMI inputs, USB extension and a secondary H.26x stream."
         }
       ]
     },
@@ -147,7 +147,7 @@
         {
           "id": "amx_svsi_n2615_wp",
           "confidence": "untested",
-          "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D hardware share firmware; Dante licensing and routing mode are commissioned separately. Simulator-tested, awaiting physical qualification."
+          "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante licensing and routing mode separately."
         }
       ]
     },
@@ -159,7 +159,7 @@
         {
           "id": "amx_svsi_n2615_wp",
           "confidence": "untested",
-          "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D hardware share firmware; Dante licensing and routing mode are commissioned separately. Simulator-tested, awaiting physical qualification."
+          "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante licensing and routing mode separately."
         }
       ]
     },
@@ -171,7 +171,7 @@
         {
           "id": "amx_svsi_n2615_wp",
           "confidence": "untested",
-          "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D hardware share firmware; Dante licensing and routing mode are commissioned separately. Simulator-tested, awaiting physical qualification."
+          "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante licensing and routing mode separately."
         }
       ]
     },
@@ -183,7 +183,7 @@
         {
           "id": "amx_svsi_n2615_wp",
           "confidence": "untested",
-          "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D hardware share firmware; Dante licensing and routing mode are commissioned separately. Simulator-tested, awaiting physical qualification."
+          "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante licensing and routing mode separately."
         }
       ]
     },
@@ -195,7 +195,7 @@
         {
           "id": "amx_svsi_n2612s",
           "confidence": "untested",
-          "notes": "AMX-N33E001 and AMX-N33E001C. AMX specifies the same Direct Control API and recording functions for both. Simulator tested; physical qualification pending."
+          "notes": "The AMX-N33E001 and AMX-N33E001C share the Direct Control API and support USB recording."
         }
       ]
     },
@@ -207,7 +207,7 @@
         {
           "id": "amx_svsi_n2612s",
           "confidence": "untested",
-          "notes": "AMX-N33E001 and AMX-N33E001C. AMX specifies the same Direct Control API and recording functions for both. Simulator tested; physical qualification pending."
+          "notes": "The AMX-N33E001 and AMX-N33E001C share the Direct Control API and support USB recording."
         }
       ]
     },
@@ -219,7 +219,7 @@
         {
           "id": "atlona_ome_ms42",
           "confidence": "untested",
-          "notes": "Exact-model manufacturer API and user manual. Protocol-derived; physical hardware has not been tested. Use firmware 1.1.4 or newer for the serial bridges and current control features."
+          "notes": "Use firmware 1.1.4 or newer for the serial bridges and current control features."
         }
       ]
     },
@@ -231,7 +231,7 @@
         {
           "id": "atlona_ome_ms42_hdbt",
           "confidence": "untested",
-          "notes": "Exact-model manufacturer API and user manual. Protocol-derived; physical hardware has not been tested."
+          "notes": "Serial bridges use TCP ports 9001 for the HDBaseT transmitter, 9002 for the receiver and 9003 for the local RS-232 port."
         }
       ]
     },
@@ -417,13 +417,25 @@
     },
     {
       "manufacturer": "AVPro Edge",
-      "model": "AC-MX-88 / AC-MX-88-B",
+      "model": "AC-MX-88",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "avproedge_acmx",
+          "confidence": "untested",
+          "notes": "Uses the AC-MX-88 command set. Hardware tests covered the AC-MX-88-B.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "AVPro Edge",
+      "model": "AC-MX-88-B",
       "category": "switcher",
       "drivers": [
         {
           "id": "avproedge_acmx",
           "confidence": "full",
-          "notes": "Hardware-verified on an AC-MX-88-B (F/W 1.10) on 2026-08-09: every command driven against the unit and every state variable read back from it, including the status dump, the balanced-audio chain, EDID, port power and the network block. HDMI-only, so it uses the plain Stream commands rather than the HDMI/HDBaseT port split.\n"
+          "notes": "Verified on firmware 1.10 for routing, balanced audio, EDID, port power, network settings and status feedback. This HDMI-only model uses the Stream commands.\n"
         }
       ]
     },
@@ -435,7 +447,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -447,7 +459,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -459,7 +471,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -471,7 +483,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -483,7 +495,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -519,7 +531,7 @@
         {
           "id": "avproedge_mxnet_1g",
           "confidence": "full",
-          "notes": "Run against a CBOX-B on firmware 4.32 with a 1G encoder and decoder. The signal fields (resolution, audio format, HDCP, display connected) have not yet been seen with a source and display attached."
+          "notes": "Tested with a 1G encoder and decoder on controller firmware 4.32. Resolution, audio format, HDCP and display connection feedback remain unverified."
         }
       ]
     },
@@ -589,7 +601,7 @@
         {
           "id": "avproedge_acmx",
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ]
     },
@@ -948,8 +960,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -960,8 +972,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -972,8 +984,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -984,8 +996,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -996,8 +1008,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -1009,7 +1021,7 @@
         {
           "id": "crestron_nvx",
           "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
         }
       ]
     },
@@ -1021,7 +1033,7 @@
         {
           "id": "crestron_nvx",
           "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
         }
       ]
     },
@@ -1033,7 +1045,7 @@
         {
           "id": "crestron_nvx",
           "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
         }
       ]
     },
@@ -1044,8 +1056,8 @@
       "drivers": [
         {
           "id": "crestron_nvx",
-          "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
         }
       ]
     },
@@ -1057,7 +1069,7 @@
         {
           "id": "crestron_nvx",
           "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
         }
       ]
     },
@@ -1141,7 +1153,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1153,7 +1165,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1165,7 +1177,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1177,7 +1189,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1189,7 +1201,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1201,7 +1213,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1213,7 +1225,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1225,7 +1237,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1237,7 +1249,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1249,7 +1261,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1261,7 +1273,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1273,7 +1285,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "partial",
-          "notes": "Tested on firmware 2.04: sign-in, status readings, input formats, the front panel Volume and Mic Volume knobs, routing, and recovery from a power cycle and a cable pull. Mutes, volume and audio source commands, presets, HDCP settings and the front panel lock are not yet tested on a switcher. A new unit's password is its serial number: enter it in Password. Its built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "Tested on firmware 2.04 for sign-in, routing, input formats, volume feedback and reconnection. Mute, volume and audio source commands, presets, HDCP settings and front panel lock remain unverified. New units use the serial number as the password. The built-in control processor has a separate IP address and is outside this driver\u2019s scope.\n"
         }
       ]
     },
@@ -1285,7 +1297,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1297,7 +1309,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1309,7 +1321,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1321,7 +1333,7 @@
         {
           "id": "extron_dtp_crosspoint",
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         }
       ]
     },
@@ -1333,7 +1345,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1345,7 +1357,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1357,7 +1369,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1369,7 +1381,7 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
         }
       ]
     },
@@ -1381,7 +1393,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1393,7 +1405,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1405,7 +1417,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1417,7 +1429,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1429,7 +1441,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1441,7 +1453,7 @@
         {
           "id": "extron_in1808",
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ]
     },
@@ -1453,7 +1465,7 @@
         {
           "id": "extron_nav",
           "confidence": "untested",
-          "notes": "Needs the free LinkLicense for Third-Party Control activated on the NAVigator: until it is, the SSH/SIS interface does not exist and this driver cannot connect. Built from the NAVigator System Manager User Guide 68-2740-01 Rev. F. Not exercised against hardware: every behaviour here is doc-derived and simulator-verified. Endpoint RS-232 and IR ports are NOT reachable this way \u2014 Extron requires a Pro Series control processor for the Secure Platform Device ports on NAV endpoints."
+          "notes": "Needs the free LinkLicense for Third-Party Control activated on the NAVigator: until it is, the SSH/SIS interface does not exist and this driver cannot connect. Built from the NAVigator System Manager User Guide 68-2740-01 Rev. F. Endpoint RS-232 and IR ports are NOT reachable this way \u2014 Extron requires a Pro Series control processor for the Secure Platform Device ports on NAV endpoints."
         }
       ]
     },
@@ -1465,7 +1477,19 @@
         {
           "id": "extron_sis",
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Extron",
+      "model": "SW4 HD 4K PLUS",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "extron_sis",
+          "confidence": "partial",
+          "notes": "Tested over TCP on firmware 1.02 for sign-in, input selection, video mute, auto-input switching and status feedback. Turn off auto-input switching before selecting an input manually. RS-232 remains unverified. Matrix routing and volume control do not apply to this model.\n"
         }
       ]
     },
@@ -1513,7 +1537,7 @@
         {
           "id": "justaddpower_decoder",
           "confidence": "untested",
-          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names. Not yet tested on this hardware."
+          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names."
         }
       ]
     },
@@ -1525,7 +1549,7 @@
         {
           "id": "justaddpower_encoder",
           "confidence": "untested",
-          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names. Not yet tested on this hardware."
+          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names."
         }
       ]
     },
@@ -1537,7 +1561,7 @@
         {
           "id": "justaddpower_decoder",
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported."
         }
       ]
     },
@@ -1549,7 +1573,7 @@
         {
           "id": "justaddpower_encoder",
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only."
         }
       ]
     },
@@ -1561,7 +1585,7 @@
         {
           "id": "justaddpower_decoder",
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported."
         }
       ]
     },
@@ -1573,7 +1597,7 @@
         {
           "id": "justaddpower_encoder",
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only."
         }
       ]
     },
@@ -1597,7 +1621,7 @@
         {
           "id": "kramer_swt3_41_h",
           "confidence": "untested",
-          "notes": "Two HDMI inputs. Model detection, switching and serial gateway checks are based on the shared Kramer manual and simulator."
+          "notes": "Two HDMI inputs."
         }
       ]
     },
@@ -1621,7 +1645,7 @@
         {
           "id": "kramer_p3000",
           "confidence": "untested",
-          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control follows Kramer's protocol documentation and has not been tested on a unit.\n"
+          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control is based on the published protocol and remains unverified.\n"
         }
       ]
     },
@@ -1633,7 +1657,7 @@
         {
           "id": "kramer_p3000",
           "confidence": "untested",
-          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control follows Kramer's protocol documentation and has not been tested on a unit.\n"
+          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control is based on the published protocol and remains unverified.\n"
         }
       ]
     },
@@ -1645,7 +1669,19 @@
         {
           "id": "kramer_p3000",
           "confidence": "untested",
-          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control follows Kramer's protocol documentation and has not been tested on a unit.\n"
+          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control is based on the published protocol and remains unverified.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Kramer",
+      "model": "VS-88H2A",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "kramer_p3000",
+          "confidence": "partial",
+          "notes": "Firmware 04.01.0003 supports AV routing, video mute and status feedback. A full matrix poll can return incomplete feedback. The revised polling interval and RS-232 control remain unverified on this model.\n"
         }
       ]
     },
@@ -1669,7 +1705,7 @@
         {
           "id": "lightware_mmx2_4x1_h20",
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ]
     },
@@ -1681,7 +1717,7 @@
         {
           "id": "lightware_mmx2_4x3_h20",
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ]
     },
@@ -1789,7 +1825,7 @@
         {
           "id": "lightware_ucx_4x3_hc40",
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ]
     },
@@ -1801,7 +1837,7 @@
         {
           "id": "muxlab_500532",
           "confidence": "untested",
-          "notes": "Exact transmitter and included HDBaseT receiver kit, manual 94-001072-A. Simulator tested."
+          "notes": "For the transmitter and the HDBaseT receiver supplied with the kit."
         }
       ]
     },
@@ -1813,7 +1849,7 @@
         {
           "id": "turtle_videowall_4x4",
           "confidence": "untested",
-          "notes": "Exact-model control guide and simulator. Physical hardware qualification is open."
+          "notes": "Select Matrix, Video Wall or Multiview before routing. In Multiview, all four outputs show the same layout."
         }
       ]
     },
@@ -1825,7 +1861,7 @@
         {
           "id": "chazy_control",
           "confidence": "untested",
-          "notes": "Adapted from the hardware-validated Control Pro driver; the standard Control API is a documented strict subset (Chazy Control API reference, FW 1.00.17). Not yet validated against a standalone Control unit."
+          "notes": "For the standard Chazy Control API on firmware 1.00.17. Use the Chazy Control Pro driver for Pro features."
         }
       ]
     },
@@ -1849,7 +1885,7 @@
         {
           "id": "darwin_control",
           "confidence": "full",
-          "notes": "Verified end-to-end against live hardware (FW 1.50.02) with a live HDMI source on the TX and a display on the RX: connect, discovery, child enumeration, status parsing, enrolment/idempotency, and the operational SET surface (routing, output/mute/pause/OSD/auto, resolution, rotate, no-signal standby, HDCP/Osp SNK/SRC/OFF/H14/H22, TX encoding, LED/FPLED, audio input, IR, GPIO). OSD, mute, pause, resolution, rotation, output on/off, and a single-RX video wall tile were confirmed rendering on the attached display; the source-binding commands (video-wall class/matrix source, KVM hotkey) were accepted with a live source. Decoder video-wall mode (MODE VW) requires the RX assigned to a wall with an applied class region first. Only reboot/reset/network commands were held back on the live unit; their wire formats match the manufacturer reference. Multi-endpoint routing and multi-screen walls need additional TX/RX units to exercise."
+          "notes": "Tested on firmware 1.50.02 with one transmitter and one receiver. Verified functions include routing, mute, pause, resolution, rotation, on-screen display, encoding, audio selection, IR and GPIO. Assign the receiver to a wall and apply a region before enabling video wall mode. Multi-screen layouts, multi-endpoint routing, restart, reset and network changes remain unverified."
         }
       ]
     },
@@ -1885,7 +1921,7 @@
         {
           "id": "visionary_5_series_decoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the decoder reports."
         }
       ]
     },
@@ -1897,7 +1933,7 @@
         {
           "id": "visionary_5_series_decoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the decoder reports."
         }
       ]
     },
@@ -1909,7 +1945,7 @@
         {
           "id": "visionary_5_series_decoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the decoder reports."
         }
       ]
     },
@@ -1921,7 +1957,7 @@
         {
           "id": "visionary_5_series_encoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the encoder reports."
         }
       ]
     },
@@ -1933,7 +1969,7 @@
         {
           "id": "visionary_5_series_encoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the encoder reports."
         }
       ]
     },
@@ -1945,7 +1981,7 @@
         {
           "id": "visionary_5_series_encoder",
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the encoder reports."
         }
       ]
     },

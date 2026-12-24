@@ -919,7 +919,7 @@ class BiampTesiraTTPDriver(BaseDriver):
         "name": "Biamp Tesira TTP",
         "manufacturer": "Biamp",
         "category": "audio",
-        "version": "3.2.8",
+        "version": "3.2.9",
         # Set by hand (the contract check cannot see a method call): the
         # Test Connection socket binds to BaseDriver.local_address(), which
         # landed in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -1002,18 +1002,15 @@ class BiampTesiraTTPDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Every Tesira / TesiraFORTÉ DSP that runs Tesira "
-                    "software shares the same TTP protocol. Driver covers "
-                    "the block types AV integrators commonly use for room "
-                    "control. Setup: in Tesira's Device Maintenance → Network "
-                    "Settings, enable Discovery and Telnet or SSH (all "
-                    "default OFF). Telnet takes no credentials, so leave "
-                    "System Security disabled for it; SSH signs in with a "
-                    "Tesira user and works with System Security on or off. "
-                    "SSH has not yet been run on a Tesira. A Tesira EX "
-                    "expander takes no control connection of its own: add "
-                    "the Tesira server it belongs to and control its blocks "
-                    "there."
+                    "Every Tesira / TesiraFORTÉ DSP that runs Tesira software shares the same "
+                    "TTP protocol. Driver covers the block types AV integrators commonly use "
+                    "for room control. Setup: in Tesira's Device Maintenance → Network "
+                    "Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet "
+                    "takes no credentials, so leave System Security disabled for it; SSH signs "
+                    "in with a Tesira user and works with System Security on or off. SSH "
+                    "remains unverified on hardware. A Tesira EX expander takes no control "
+                    "connection of its own: add the Tesira server it belongs to and control "
+                    "its blocks there."
                 ),
             },
         ],

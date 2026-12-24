@@ -152,7 +152,7 @@ class YamahaDMEDriver(BaseDriver):
      'name': 'Yamaha DME7/DME5/DME3',
      'manufacturer': 'Yamaha',
      'category': 'audio',
-     'version': '1.0.2',
+     'version': '1.0.3',
      'author': 'OpenAVC',
      'description': 'Controls Yamaha DME installation processors, importing their Remote Control Setup '
                     'List with live feedback, snapshots, optional metering, audio playback, and public '
@@ -169,9 +169,8 @@ class YamahaDMEDriver(BaseDriver):
      'compatible_models': [{'manufacturer': 'Yamaha',
                             'models': ['DME7', 'DME5', 'DME3'],
                             'confidence': 'untested',
-                            'notes': 'Protocol V3.1.0, device firmware V3.10 or later. Configure the '
-                                     'Remote Control Setup List in ProVisionaire Design. No hardware '
-                                     'validation yet.'}],
+                            'notes': "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control "
+                                     "Setup List in ProVisionaire Design."}],
      'help': {'overview': 'Imports the parameters assigned in the processor Remote Control Setup List. '
                           'Controls use the ranges and units reported by the processor. Changes from '
                           'other controllers update OpenAVC automatically.',

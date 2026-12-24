@@ -64,7 +64,7 @@ id: sonance_powerzone_connect
 name: Sonance PowerZone Connect Amplifier
 manufacturer: Sonance
 category: audio
-version: "1.0.1"
+version: "1.0.2"
 author: OpenAVC
 transport: tcp
 delimiter: "\n"
@@ -104,10 +104,9 @@ compatible_models:
       - PowerZone Connect PRO 4000.4D
     confidence: untested
     notes: >
-      70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO
-      firmware is built on the PowerZone Connect platform and Sonance offers
-      the same Open API for it. Built from the document; not yet run on a
-      unit. Models ending in D have Dante: tick Dante Model.
+      70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is
+      built on the PowerZone Connect platform and Sonance offers the same Open API for
+      it. Built from the document. Models ending in D have Dante: tick Dante Model.
   - manufacturer: Sonance
     models:
       - PowerZone Connect 122
@@ -124,10 +123,9 @@ compatible_models:
       - PowerZone Connect 3004D
     confidence: untested
     notes: >
-      Blaze by Sonance models (formerly Blaze Audio) with two or four outputs,
-      zones A to D: the range the Open API document's tables define. Built
-      from the document; not yet run on a unit. Models ending in D have
-      Dante: tick Dante Model.
+      Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A
+      to D: the range the Open API document's tables define. Built from the document.
+      Models ending in D have Dante: tick Dante Model.
   - manufacturer: Sonance
     models:
       - PowerZone Connect 508

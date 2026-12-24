@@ -80,7 +80,7 @@
       "name": "AMX SVSI N2422A / N2622S / N3322D Decoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes named video and independent audio to an N2422A, N2622S or N3322D. Controls local playback, scaling, line levels and HDMI output. The N3322D supports named H.26x sources and Dante AV-H ownership feedback.",
@@ -88,7 +88,7 @@
       "file": "switchers/amx_svsi_n2622s.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2622s.py": "e1c704141fb9c53b3bdd70517d0b289ca70f1e33acb947908c776c0b3afab0c5",
+        "switchers/amx_svsi_n2622s.py": "b247c304547bc5ce010530edbaf6c86255b5405c23ccb74e5b06e9c7d16532c6",
         "switchers/amx_svsi_n2622s_sim.py": "07adf8a4f96e21c6a92625995412c6fcdd2f7e5d117539357471414b9fa527c9"
       },
       "ports": [
@@ -121,7 +121,7 @@
             "NMX-DEC-N2422A"
           ],
           "confidence": "untested",
-          "notes": "Standalone N2400 JPEG 2000 decoder with independent audio and keyboard/mouse routing. Hardware verification pending."
+          "notes": "Standalone N2400 JPEG 2000 decoder with separate routes for audio and keyboard/mouse signals."
         },
         {
           "manufacturer": "AMX",
@@ -129,7 +129,7 @@
             "NMX-DEC-N2622S"
           ],
           "confidence": "untested",
-          "notes": "Standalone decoder. Derived from AMX Direct Control API v1.3 and the N2600S HControl guide. Hardware verification pending."
+          "notes": "Standalone N2600S decoder using the AMX Direct Control API 1.3 and HControl."
         },
         {
           "manufacturer": "AMX",
@@ -137,7 +137,7 @@
             "NMX-DEC-N3322D"
           ],
           "confidence": "untested",
-          "notes": "Standalone 4K60 H.26x/Dante AV-H decoder. AMX N33x2D Direct Control. Hardware verification pending."
+          "notes": "Standalone 4K60 H.26x and Dante AV-H decoder using AMX N33x2D Direct Control."
         }
       ],
       "discovery": {
@@ -162,7 +162,7 @@
       "name": "AMX SVSI N2612S and N3312D Encoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Select either HDMI input or Auto on the standalone encoder or rack card, monitor both inputs, and control the SVSI and H.26x streams. N3312D standalone and card encoders also offer USB recording.",
@@ -170,7 +170,7 @@
       "file": "switchers/amx_svsi_n2612s.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2612s.py": "b4aa05ef162374bf33d62c8c8a249a6e5aa3f81f2c0a314575658b9bcd6b466e",
+        "switchers/amx_svsi_n2612s.py": "59145db9088a33fd6c9b75662ccd4ec906b1f018335acc705a662b4db8326fd6",
         "switchers/amx_svsi_n2612s_sim.py": "e0e7a97ed07e321d34fcacc466bedfc7cd75caec7c1b69142a239df5319c92b3"
       },
       "ports": [
@@ -206,7 +206,7 @@
             "NMX-ENC-N2612S-C"
           ],
           "confidence": "untested",
-          "notes": "Standalone AMX-N26E001 and rack card AMX-N26E001C. Both have two HDMI inputs, USB extension and a secondary H.26x stream. Simulator tested. Physical qualification pending."
+          "notes": "The standalone AMX-N26E001 and rack card AMX-N26E001C have two HDMI inputs, USB extension and a secondary H.26x stream."
         },
         {
           "manufacturer": "AMX",
@@ -215,7 +215,7 @@
             "NMX-ENC-N3312D-C"
           ],
           "confidence": "untested",
-          "notes": "AMX-N33E001 and AMX-N33E001C. AMX specifies the same Direct Control API and recording functions for both. Simulator tested; physical qualification pending."
+          "notes": "The AMX-N33E001 and AMX-N33E001C share the Direct Control API and support USB recording."
         }
       ],
       "discovery": {
@@ -240,7 +240,7 @@
       "name": "AMX SVSI N2615 HDMI / USB-C Wallplate Encoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Switch HDMI and USB-C or let the last-connected source win. Reports active input, cable presence and incoming resolution, and controls SVSI streaming, audio, USB and KVM.",
@@ -248,7 +248,7 @@
       "file": "switchers/amx_svsi_n2615_wp.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2615_wp.py": "a03726e3aebcf7721c0fc23c20f668608a8e6ba8d7457a9be403d407e3c12371",
+        "switchers/amx_svsi_n2615_wp.py": "e25787005d406e05585146f8a078ca68c2318ab2a576a1415f5ab39992e24bce",
         "switchers/amx_svsi_n2615_wp_sim.py": "0c2d4f090d430ee17cc20300869bb4bef7e69785374310f2bcc831c379ae45aa"
       },
       "ports": [
@@ -284,7 +284,7 @@
             "NMX-ENC-N2615-WP-EK"
           ],
           "confidence": "untested",
-          "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D hardware share firmware; Dante licensing and routing mode are commissioned separately. Simulator-tested, awaiting physical qualification."
+          "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante licensing and routing mode separately."
         }
       ],
       "discovery": {
@@ -309,7 +309,7 @@
       "name": "AMX SVSI N2625 Wallplate Decoders",
       "manufacturer": "AMX",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Route MWC video, audio and USB/KVM to a wallplate. Read the selected streams, HDMI connection, incoming signal and display timing.",
@@ -317,7 +317,7 @@
       "file": "switchers/amx_svsi_n2625_wp.py",
       "format": "python",
       "files": {
-        "switchers/amx_svsi_n2625_wp.py": "a6b84678c4f078fec1c6464f307290adc95ce05209db0acc4a32b96d38528e49",
+        "switchers/amx_svsi_n2625_wp.py": "3c5e61eb04309b9c6006c8d4b5c7b0dc1e7971fb9dd4552fd4f581341bedb58b",
         "switchers/amx_svsi_n2625_wp_sim.py": "3bf69bf987d8f7da3a52859bf39d56963025e4b211b193e8375bf80739858898"
       },
       "ports": [
@@ -352,7 +352,7 @@
             "NMX-DEC-N2625-WP-EK"
           ],
           "confidence": "untested",
-          "notes": "D and non-D wallplates share hardware and firmware. Simulation checked on all four models. Physical qualification pending."
+          "notes": "D and non-D wallplates share hardware and firmware. Video, audio and USB can route independently."
         }
       ],
       "discovery": {
@@ -377,7 +377,7 @@
       "name": "Atlona AT-OME-MS42 Matrix Switcher",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the AT-OME-MS42 4x2 presentation switcher, with video routing, output audio mute, input signal status, USB host selection and 2 bidirectional serial bridges. Uses the native TCP control port.",
@@ -385,7 +385,7 @@
       "file": "switchers/atlona_ome_ms42.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/atlona_ome_ms42.avcdriver": "ac39b037012764acb4b0dbbb2c2c6ffa87de240f962e38e103274580b55b8332"
+        "switchers/atlona_ome_ms42.avcdriver": "ee261973aa8f223ed4de7ed10681fc2741961cf6fb0eb32914c6ae796dc9e24a"
       },
       "ports": [
         9000
@@ -415,7 +415,7 @@
             "AT-OME-MS42"
           ],
           "confidence": "untested",
-          "notes": "Exact-model manufacturer API and user manual. Protocol-derived; physical hardware has not been tested. Use firmware 1.1.4 or newer for the serial bridges and current control features."
+          "notes": "Use firmware 1.1.4 or newer for the serial bridges and current control features."
         }
       ],
       "discovery": {
@@ -439,7 +439,7 @@
       "name": "Atlona AT-OME-MS42-HDBT Matrix Switcher",
       "manufacturer": "Atlona",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the AT-OME-MS42-HDBT 4x2 presentation switcher, with video routing, output audio mute, input signal status, USB host selection and 3 bidirectional serial bridges. Uses the native TCP control port.",
@@ -447,7 +447,7 @@
       "file": "switchers/atlona_ome_ms42_hdbt.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/atlona_ome_ms42_hdbt.avcdriver": "3b4234fb77dcc5e54efcb315c79d6c68dfa87393f55b7d92c243fab26c257053"
+        "switchers/atlona_ome_ms42_hdbt.avcdriver": "e68b196a8b1c20a14dbc977f0ca846df64e455fdece043e6a0fab72757b42afc"
       },
       "ports": [
         9000
@@ -477,7 +477,7 @@
             "AT-OME-MS42-HDBT"
           ],
           "confidence": "untested",
-          "notes": "Exact-model manufacturer API and user manual. Protocol-derived; physical hardware has not been tested."
+          "notes": "Serial bridges use TCP ports 9001 for the HDBaseT transmitter, 9002 for the receiver and 9003 for the local RS-232 port."
         }
       ],
       "discovery": {
@@ -737,7 +737,7 @@
       "name": "AVPro Edge AC-MX Matrix",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls AVPro Edge AC-MX series HDMI/HDBaseT matrix switchers (4x2 up to 16x16, AUHD/UHD generations) via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed video and extracted-audio source, sync and HPD status, scaling mode, stream enable and the full balanced-audio chain; every input a child tracking signal presence, assigned EDID, port power and detected video format. Also covers the extracted-audio matrix mode, front-panel lock, LCD timeout, fan speed, IR code setup and the unit's network configuration.\n",
@@ -745,7 +745,7 @@
       "file": "switchers/avproedge_acmx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/avproedge_acmx.avcdriver": "da9a95b38a912d5f2b3393c139b5b9f30610c0f5059d0fd9dd18aed4e6e1f854"
+        "switchers/avproedge_acmx.avcdriver": "5708643d2866326771048122a0ab135c3889eb34be39b90bc416c3c07562a536"
       },
       "ports": [
         23
@@ -772,10 +772,18 @@
         {
           "manufacturer": "AVPro Edge",
           "models": [
-            "AC-MX-88 / AC-MX-88-B"
+            "AC-MX-88"
+          ],
+          "confidence": "untested",
+          "notes": "Uses the AC-MX-88 command set. Hardware tests covered the AC-MX-88-B.\n"
+        },
+        {
+          "manufacturer": "AVPro Edge",
+          "models": [
+            "AC-MX-88-B"
           ],
           "confidence": "full",
-          "notes": "Hardware-verified on an AC-MX-88-B (F/W 1.10) on 2026-08-09: every command driven against the unit and every state variable read back from it, including the status dump, the balanced-audio chain, EDID, port power and the network block. HDMI-only, so it uses the plain Stream commands rather than the HDMI/HDBaseT port split.\n"
+          "notes": "Verified on firmware 1.10 for routing, balanced audio, EDID, port power, network settings and status feedback. This HDMI-only model uses the Stream commands.\n"
         },
         {
           "manufacturer": "AVPro Edge",
@@ -788,7 +796,7 @@
             "ConferX AC-CXMF62-AUHD"
           ],
           "confidence": "untested",
-          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family, but not yet driven against one of these units. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands.\n"
+          "notes": "Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX matrix family. Each model documents its own subset, and an unsupported command answers an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape (defaults describe an 8x8). HDBaseT models split per-output stream control into the HDMI-port and HDBaseT-port commands."
         }
       ],
       "discovery": {
@@ -880,7 +888,7 @@
       "name": "AVPro Edge MXNet 1G",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "1.4.7",
+      "version": "1.4.8",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls an AVPro Edge MXNet 1G AV-over-IP system through its MXNet Control Box (CBOX). Encoders and decoders appear as child entities with per-stream routing, EDID, scaling, CEC/IR/RS-232 passthrough, and video wall, scene, KVM and matrix preset recall.",
@@ -888,7 +896,7 @@
       "file": "switchers/avproedge_mxnet_1g.py",
       "format": "python",
       "files": {
-        "switchers/avproedge_mxnet_1g.py": "d6dc514e2d670730fc8e191042b14b2759a683559b5953832ec6a5ba61db63a6",
+        "switchers/avproedge_mxnet_1g.py": "fcdfa7658196327785e5f5c757b3b9ccd67d2e24858e686bd79023c1af95b8e6",
         "switchers/avproedge_mxnet_1g_sim.py": "6c7c161fb05b60f512bf6bfa4ccd6f5fd0582e3bde2fce6964a8abd02ffed6a0"
       },
       "ports": [
@@ -920,7 +928,7 @@
             "AC-MXNET-CBOX-B"
           ],
           "confidence": "full",
-          "notes": "Run against a CBOX-B on firmware 4.32 with a 1G encoder and decoder. The signal fields (resolution, audio format, HDCP, display connected) have not yet been seen with a source and display attached."
+          "notes": "Tested with a 1G encoder and decoder on controller firmware 4.32. Resolution, audio format, HDCP and display connection feedback remain unverified."
         },
         {
           "manufacturer": "AVPro Edge",
@@ -1324,7 +1332,7 @@
       "name": "Crestron DM NVX",
       "manufacturer": "Crestron",
       "category": "switcher",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Crestron DM NVX AV-over-IP encoders and decoders over the CresNext REST API. One driver adapts to the endpoint's role: transmit stream + bitrate + HDMI-in monitoring on encoders, stream routing + scaler output + video wall on decoders. Covers the E20/D20/D200, E30/D30, and combo 35x/36x lines.",
@@ -1332,7 +1340,7 @@
       "file": "switchers/crestron_nvx.py",
       "format": "python",
       "files": {
-        "switchers/crestron_nvx.py": "2f3988d803f9aa31ac4cc1d0ae95f062859d85fee3d3fc3475e115203ee6ee83",
+        "switchers/crestron_nvx.py": "d4db650891dc7ac6282641b07b8bcad0f07151b1cb9549f332d67d6ec386bc2b",
         "switchers/crestron_nvx_sim.py": "5bdc8c80d3f6d0a861c8e0d6ec005988a3e0d70fac76579c0eefbf0c18eb10b2"
       },
       "ports": [
@@ -1355,19 +1363,26 @@
         {
           "manufacturer": "Crestron",
           "models": [
-            "DM-NVX-E20",
             "DM-NVX-E20-2G",
             "DM-NVX-D20",
-            "DM-NVX-D200",
-            "DM-NVX-E30",
-            "DM-NVX-D30",
             "DM-NVX-350",
             "DM-NVX-360",
             "DM-NVX-384",
             "DM NVX series (encoders and decoders)"
           ],
+          "confidence": "untested",
+          "notes": "Hardware tests covered the E20, E30, D200 and D30 only. The controls depend on whether the endpoint is transmitting or receiving. On dual-role models, check DeviceMode."
+        },
+        {
+          "manufacturer": "Crestron",
+          "models": [
+            "DM-NVX-E20",
+            "DM-NVX-D200",
+            "DM-NVX-E30",
+            "DM-NVX-D30"
+          ],
           "confidence": "full",
-          "notes": "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), firmware 7.1.5259, 2026-07-15. Re-verified on the newer DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 (decoder) pair 2026-07-22: each connects, reports its DeviceMode, and presents the matching role surface. The E20/E30 are transmit-only and the D200/D30 receive-only; combo 35x/36x units flip via DeviceMode and expose whichever surface is active. Changes on the endpoint arrive on its long poll, verified on the D30 (firmware 7.0.5057.00023) 2026-10-11. Current firmware requires an admin account (use the Set Up NVX wizard on a factory-fresh unit)."
+          "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
         }
       ],
       "discovery": {
@@ -1476,7 +1491,7 @@
       "name": "Extron DTP CrossPoint 4K",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Extron DTP CrossPoint 4K scaling presentation matrix switchers (108, 86, 84, 82, and the IPCP SA and MA models). Every output, output connector and input is a child entity: ties, video mutes, each output's audio, each input's signal, HDCP status and video and audio format, plus the Program and Mic Volume group masters in dB, presets and the front panel lock. Works over Telnet (port 23) or RS-232 (9600 8N1), with the switcher's password.\n",
@@ -1484,7 +1499,7 @@
       "file": "switchers/extron_dtp_crosspoint.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/extron_dtp_crosspoint.avcdriver": "de0275bcb2abb1c0918a9064315d42a5204b6933013087dc90f83736f31eadbc"
+        "switchers/extron_dtp_crosspoint.avcdriver": "5f9b3da1d10a0d92b6ab0acd8d145d8f5aababc41b0e4d0085564ea4dd1074a2"
       },
       "ports": [
         23
@@ -1522,7 +1537,7 @@
             "DTP CrossPoint 82 4K IPCP MA"
           ],
           "confidence": "untested",
-          "notes": "Built from Extron's user guide and not yet tested on these models. A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "A new unit's password is its serial number: enter it in Password. The switcher reports its size when it connects and the output and input settings fill in. The IPCP models' built-in control processor is a separate device at its own address and is not controlled by this driver."
         },
         {
           "manufacturer": "Extron",
@@ -1530,7 +1545,7 @@
             "DTP CrossPoint 84 4K IPCP MA"
           ],
           "confidence": "partial",
-          "notes": "Tested on firmware 2.04: sign-in, status readings, input formats, the front panel Volume and Mic Volume knobs, routing, and recovery from a power cycle and a cable pull. Mutes, volume and audio source commands, presets, HDCP settings and the front panel lock are not yet tested on a switcher. A new unit's password is its serial number: enter it in Password. Its built-in control processor is a separate device at its own address and is not controlled by this driver.\n"
+          "notes": "Tested on firmware 2.04 for sign-in, routing, input formats, volume feedback and reconnection. Mute, volume and audio source commands, presets, HDCP settings and front panel lock remain unverified. New units use the serial number as the password. The built-in control processor has a separate IP address and is outside this driver\u2019s scope.\n"
         }
       ],
       "discovery": {
@@ -1557,7 +1572,7 @@
       "name": "Extron IN1806 / IN1808 Series",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Control IN1806 and IN1808 classroom presentation switchers using source names from the scaler. Includes signal and HDCP feedback, independent loop routing, room volume and model-specific amplifier channels.",
@@ -1565,7 +1580,7 @@
       "file": "switchers/extron_in1808.py",
       "format": "python",
       "files": {
-        "switchers/extron_in1808.py": "c9b685f96d9369980456812686f71446b26fd44842d1d94d87c758e37e877b9d",
+        "switchers/extron_in1808.py": "5a2d883b8f8ae857b125cf09c66460f82b50deda68424ae1e9a5f5172d912999",
         "switchers/extron_in1808_sim.py": "61ee33fcea13689a27c2d08f1eb37e139e0573f115f2fa145bfd622509da1867"
       },
       "ports": [
@@ -1600,7 +1615,7 @@
             "IN1806"
           ],
           "confidence": "untested",
-          "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; physical verification pending."
+          "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop output can show a different source. Amplifier controls depend on the model."
         }
       ],
       "discovery": {
@@ -1627,7 +1642,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -1635,7 +1650,7 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "eaca023a9c4431f035b2a84e498942637662140c8ca53972d16d0c16a0f414ad",
+        "switchers/extron_nav.py": "9713477f044afcee485e415b52034d084f146c1c5a252a1a5146f485b9c78948",
         "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
       },
       "ports": [
@@ -1667,7 +1682,7 @@
             "NAVigator"
           ],
           "confidence": "untested",
-          "notes": "Needs the free LinkLicense for Third-Party Control activated on the NAVigator: until it is, the SSH/SIS interface does not exist and this driver cannot connect. Built from the NAVigator System Manager User Guide 68-2740-01 Rev. F. Not exercised against hardware: every behaviour here is doc-derived and simulator-verified. Endpoint RS-232 and IR ports are NOT reachable this way \u2014 Extron requires a Pro Series control processor for the Secure Platform Device ports on NAV endpoints."
+          "notes": "Needs the free LinkLicense for Third-Party Control activated on the NAVigator: until it is, the SSH/SIS interface does not exist and this driver cannot connect. Built from the NAVigator System Manager User Guide 68-2740-01 Rev. F. Endpoint RS-232 and IR ports are NOT reachable this way \u2014 Extron requires a Pro Series control processor for the Secure Platform Device ports on NAV endpoints."
         }
       ],
       "discovery": {
@@ -1693,7 +1708,7 @@
       "name": "Extron SIS Protocol",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.15.0",
+      "version": "1.15.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Extron products via the SIS (Simple Instruction Set) protocol. Covers crosspoint matrix switchers (DXP, CrossPoint), presentation switchers (IN Series), scalers (DSC, DVS), distribution amplifiers, and DSP products. On matrix models each configured output and input is a child entity with per-output routing and mute state. Works over TCP (port 23) or RS-232 (9600 8N1).\n",
@@ -1701,7 +1716,7 @@
       "file": "switchers/extron_sis.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/extron_sis.avcdriver": "79cd387389ff612fae546dd97101e86847dbf85916f4fc9e223a2d2084f45b2d"
+        "switchers/extron_sis.avcdriver": "9df366f5a31614c7a86b5bfd0298c85ea1537320548bb8b95a39d32512ec8056"
       },
       "ports": [
         23
@@ -1710,6 +1725,7 @@
         "extron_sis"
       ],
       "simulated": true,
+      "verified": true,
       "min_platform_version": "0.38.0",
       "tags": [
         "matrix-switcher",
@@ -1737,7 +1753,15 @@
             "DMP Series DSPs"
           ],
           "confidence": "untested",
-          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. Verified on an SW4 HD 4K PLUS (firmware 1.02): password login, input select, video mute, auto-input switching. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+          "notes": "Any Extron product implementing the SIS protocol (~200 products). For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. Newer Extron units ship with their serial number as the password: enter it in Password. A DTP CrossPoint 4K switcher has its own driver, Extron DTP CrossPoint 4K, which reads its paired outputs, video mutes and audio correctly: use that one for it.\n"
+        },
+        {
+          "manufacturer": "Extron",
+          "models": [
+            "SW4 HD 4K PLUS"
+          ],
+          "confidence": "partial",
+          "notes": "Tested over TCP on firmware 1.02 for sign-in, input selection, video mute, auto-input switching and status feedback. Turn off auto-input switching before selecting an input manually. RS-232 remains unverified. Matrix routing and volume control do not apply to this model.\n"
         }
       ],
       "discovery": {
@@ -1878,7 +1902,7 @@
       "name": "Just Add Power Decoder (justOS)",
       "manufacturer": "Just Add Power",
       "category": "switcher",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Just Add Power Omega, Ultra or MaxColor decoder over justAPI: source switching by channel in Unified or Flexible Mode, video mute and freeze, the display through CEC or PlugPlayPresent, the on-screen display, video wall layout, rotation, bezel and zoom, stereo volume and delay, RS-232 and IR pass-through, and JPSW switching. Reads back the channel, status, resolution, HDCP, audio format and firmware.",
@@ -1886,7 +1910,7 @@
       "file": "switchers/justaddpower_decoder.py",
       "format": "python",
       "files": {
-        "switchers/justaddpower_decoder.py": "768b0a432243405db4f2627df4a7bcc13fb266e5d734b62a8dd1248d820d5fa8",
+        "switchers/justaddpower_decoder.py": "34133dc68a08809c118f9cfa95aff557ae9bda8a5c8e39f2b0bf46a9e15cfaa2",
         "switchers/justaddpower_decoder_sim.py": "a1c5c9334fe6dbf705260cc307a374c61ae3a2cb7f540e7b6aa6bf1f65f07b21"
       },
       "ports": [
@@ -1925,7 +1949,7 @@
             "Omega Series decoders (2G/3G RX, 2G/3G+ RX)"
           ],
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported."
         },
         {
           "manufacturer": "Just Add Power",
@@ -1933,7 +1957,7 @@
             "MaxColor Series decoders"
           ],
           "confidence": "untested",
-          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names. Not yet tested on this hardware."
+          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names."
         }
       ],
       "discovery": {
@@ -1960,7 +1984,7 @@
       "name": "Just Add Power Encoder (justOS)",
       "manufacturer": "Just Add Power",
       "category": "switcher",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Just Add Power Omega, Ultra or MaxColor encoder over justAPI: its channel in Unified or Flexible Mode, the HDMI input and stream, the EDID it offers the source, audio DSP mutes, stereo volume and delay, RS-232 and IR pass-through, and JPSW switching. Reads back the channel, status, input resolution, HDCP, HDMI audio format and firmware.",
@@ -1968,7 +1992,7 @@
       "file": "switchers/justaddpower_encoder.py",
       "format": "python",
       "files": {
-        "switchers/justaddpower_encoder.py": "a6f166cd3199ef95d8fd76ffbb33bda851518cbd473b5afd30b5f336d758cef4",
+        "switchers/justaddpower_encoder.py": "a1061753df5368c4c6fb0c05d8e2e55fd7d2875e2d7e6295e2805154216b93bd",
         "switchers/justaddpower_encoder_sim.py": "e4fe450b68d8b9ad05d0a5cf4c20c2e6644890bbc9121a249b130fef7c9bff48"
       },
       "ports": [
@@ -2007,7 +2031,7 @@
             "Omega Series encoders (2G/3G TX, 2G/3G+ TX, 2G/3G VGA TX)"
           ],
           "confidence": "untested",
-          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only. Not yet tested on this hardware."
+          "notes": "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and 3G+WP4 TX only."
         },
         {
           "manufacturer": "Just Add Power",
@@ -2015,7 +2039,7 @@
             "MaxColor Series encoders"
           ],
           "confidence": "untested",
-          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names. Not yet tested on this hardware."
+          "notes": "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's model names."
         }
       ],
       "discovery": {
@@ -2042,7 +2066,7 @@
       "name": "Kramer Protocol 3000",
       "manufacturer": "Kramer",
       "category": "switcher",
-      "version": "1.8.3",
+      "version": "1.8.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Kramer products via Protocol 3000 over TCP (port 5000) or RS-232. Covers matrix switchers (VS series), scalers and presentation switchers (VP series), and distribution amplifiers. On matrix models each configured output and input is a child entity with per-output routing, mute, volume, and sink state. Routing commands speak both Protocol 3000 routing dialects (legacy VID/AUD/AV and layer-based ROUTE), so one driver covers the whole family.\n",
@@ -2050,7 +2074,7 @@
       "file": "switchers/kramer_p3000.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/kramer_p3000.avcdriver": "a08a06642f418436dcae91d5855e0350d19d00ee4728f1ed35e0784673a44b8c"
+        "switchers/kramer_p3000.avcdriver": "676398c9c718e5a4c56c8c6f91b842ffe18b9db951796220d4710e6fd18b3a86"
       },
       "ports": [
         5000,
@@ -2080,7 +2104,15 @@
             "VP Series scalers and presentation switchers"
           ],
           "confidence": "untested",
-          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control follows Kramer's protocol documentation and has not been tested on a unit.\n"
+          "notes": "Any Kramer product implementing Protocol 3000. For matrix switchers, set Input Count / Output Count to the frame size to get per-output routing and mute state; leave both 0 for single-output devices. VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The driver's routing commands send both forms, and the unsupported one answers a benign error. Device security (#SECUR), where present, must be left disabled. RS-232 control is based on the published protocol and remains unverified.\n"
+        },
+        {
+          "manufacturer": "Kramer",
+          "models": [
+            "VS-88H2A"
+          ],
+          "confidence": "partial",
+          "notes": "Firmware 04.01.0003 supports AV routing, video mute and status feedback. A full matrix poll can return incomplete feedback. The revised polling interval and RS-232 control remain unverified on this model.\n"
         }
       ],
       "discovery": {
@@ -2105,7 +2137,7 @@
       "name": "Kramer SWT3-21-H / SWT3-41-H",
       "manufacturer": "Kramer",
       "category": "switcher",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Auto-detected two- or four-input HDMI switcher with analog audio output and a bidirectional RS-232 gateway for a display or projector. Checks the gateway port, reply setting and serial format.",
@@ -2113,7 +2145,7 @@
       "file": "switchers/kramer_swt3_41_h.py",
       "format": "python",
       "files": {
-        "switchers/kramer_swt3_41_h.py": "16ad86ea5fd85e66cd3b311fac602579dde57aad3bd732c3abed67d429353b20",
+        "switchers/kramer_swt3_41_h.py": "da0404c74ead299be1e126b7721191d9ca959b41c57ceb7d40b980243cba68ec",
         "switchers/kramer_swt3_41_h_sim.py": "12d7c30a5ce25f6dcd1de82b3c9dd2c3b22b442b79140b28a4d2898ec028a973"
       },
       "ports": [
@@ -2152,7 +2184,7 @@
             "SWT3-21-H"
           ],
           "confidence": "untested",
-          "notes": "Two HDMI inputs. Model detection, switching and serial gateway checks are based on the shared Kramer manual and simulator."
+          "notes": "Two HDMI inputs."
         }
       ],
       "discovery": {
@@ -2250,7 +2282,7 @@
       "name": "Lightware MMX2-4x1-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x1-H20 HDMI switcher and its analog audio output. Provides 1 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2258,7 +2290,7 @@
       "file": "switchers/lightware_mmx2_4x1_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x1_h20.py": "1497a3ac3fa771d0e07140f13d3b99173e8618b41e89951780cd7988e97f084d",
+        "switchers/lightware_mmx2_4x1_h20.py": "8ecf33b74db4062b4e24f5895d833479e0074ead567ff1f3a5a5b37ec4076eaa",
         "switchers/lightware_mmx2_4x1_h20_sim.py": "36b3da3a535180bc8562f015c540036136497c00862dd78d78216ce333b96756"
       },
       "ports": [
@@ -2289,7 +2321,7 @@
             "MMX2-4x1-H20"
           ],
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ],
       "discovery": {
@@ -2310,7 +2342,7 @@
       "name": "Lightware MMX2-4x3-H20",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the MMX2-4x3-H20 HDMI switcher and its analog audio output. Provides 2 two-way RS-232 bridge port(s) for connected equipment, with automatic serial line setup, live feedback and connection monitoring.",
@@ -2318,7 +2350,7 @@
       "file": "switchers/lightware_mmx2_4x3_h20.py",
       "format": "python",
       "files": {
-        "switchers/lightware_mmx2_4x3_h20.py": "bfb0ee68eeba3ad1c8dcf39ae546a578ccd334f769c54f36a1ce7b43f814a2ec",
+        "switchers/lightware_mmx2_4x3_h20.py": "35b129e834a19f7404af3fe08e08f346156631c819a6d4ae1afce3bd5b2f0e9e",
         "switchers/lightware_mmx2_4x3_h20_sim.py": "488362c61eab029fdc89579b0dc0cfb3f029924e1d3be6b53c1acb79a1c3513a"
       },
       "ports": [
@@ -2349,7 +2381,7 @@
             "MMX2-4x3-H20"
           ],
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ],
       "discovery": {
@@ -2370,7 +2402,7 @@
       "name": "Lightware Taurus UCX-4x3-HC40",
       "manufacturer": "Lightware",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Routes USB-C and HDMI sources to three displays, selects the computer using the room USB peripherals, and controls analog audio. Two RS-232 connectors provide two-way serial control with automatic line setup.",
@@ -2378,7 +2410,7 @@
       "file": "switchers/lightware_ucx_4x3_hc40.py",
       "format": "python",
       "files": {
-        "switchers/lightware_ucx_4x3_hc40.py": "dafb244657151b544e2b5c995a845aacf39cdfaaf631e722b4217459df15c460",
+        "switchers/lightware_ucx_4x3_hc40.py": "286c11ba34ea05f4626046ebada80e0be8e492acb6ffbf456f55f70e29590135",
         "switchers/lightware_ucx_4x3_hc40_sim.py": "5d84ca13839c994d461e8c5489babf5ae08fb8db71f727d6a9ad30d0584aa9dc"
       },
       "ports": [
@@ -2411,7 +2443,7 @@
             "UCX-4x3-HC40"
           ],
           "confidence": "untested",
-          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits; hardware testing is outstanding."
+          "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in Lightware Device Controller. The downstream driver supplies baud rate, parity and stop bits."
         }
       ],
       "discovery": {
@@ -2432,7 +2464,7 @@
       "name": "MuxLab 500532 USB-C/HDMI Presentation Switcher with Dante",
       "manufacturer": "MuxLab",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Route the two presentation outputs and shared USB peripherals, select multiview layouts, recall the eight device-named scenes, and monitor connectors and audio including Dante.",
@@ -2440,7 +2472,7 @@
       "file": "switchers/muxlab_500532.py",
       "format": "python",
       "files": {
-        "switchers/muxlab_500532.py": "b92125799203ee0c39f99a50f2269dd5100b4c7afaa0473bce6db0917498e2be",
+        "switchers/muxlab_500532.py": "16ec4280e7dbc2d3c590f70d796bfe19c4304590fd0ef40be33bd27ceba6a6f6",
         "switchers/muxlab_500532_sim.py": "c8454539130aa61b69336e629806238e9446fa2d2a441ca512c8336ff16668e5"
       },
       "ports": [
@@ -2471,7 +2503,7 @@
             "500532"
           ],
           "confidence": "untested",
-          "notes": "Exact transmitter and included HDBaseT receiver kit, manual 94-001072-A. Simulator tested."
+          "notes": "For the transmitter and the HDBaseT receiver supplied with the kit."
         }
       ],
       "discovery": {
@@ -2497,7 +2529,7 @@
       "name": "Turtle AV 4\u00d74 Videowall",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the 4\u00d74 HDMI processor in matrix, video wall and multiview modes. Reports HDMI routes, wall-group and window assignments, output scaling, extracted audio and preset recalls.",
@@ -2505,7 +2537,7 @@
       "file": "switchers/turtle_videowall_4x4.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/turtle_videowall_4x4.avcdriver": "e73b8d70d729eef8ea9dc21cd99949181fad3b25a2c5306adb7aaf82800808c6"
+        "switchers/turtle_videowall_4x4.avcdriver": "55c1c7b8a31bed912ee2ef11f282b467546f4bd6607fd9876c5813fd237fab41"
       },
       "ports": [
         8000
@@ -2531,7 +2563,7 @@
             "4x4 Videowall"
           ],
           "confidence": "untested",
-          "notes": "Exact-model control guide and simulator. Physical hardware qualification is open."
+          "notes": "Select Matrix, Video Wall or Multiview before routing. In Multiview, all four outputs show the same layout."
         }
       ],
       "discovery": {
@@ -2550,7 +2582,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.10",
+      "version": "1.4.11",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -2558,7 +2590,7 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "ac1dccbe6afd110ac8c9a37f9a184eb0cf7619e012acc017fa9e169124962b82",
+        "switchers/chazy_control.py": "1177835ac59e5fa31ce64a3a3d132c92bbba02324d8e99b8e3c78f3afcfbc7c6",
         "switchers/chazy_control_sim.py": "283bba4df49388a4d797368ba49d6fadf0d625f9ea8905185b3250d546fb04d5"
       },
       "ports": [
@@ -2588,7 +2620,7 @@
             "Chazy Control"
           ],
           "confidence": "untested",
-          "notes": "Adapted from the hardware-validated Control Pro driver; the standard Control API is a documented strict subset (Chazy Control API reference, FW 1.00.17). Not yet validated against a standalone Control unit."
+          "notes": "For the standard Chazy Control API on firmware 1.00.17. Use the Chazy Control Pro driver for Pro features."
         }
       ],
       "discovery": {
@@ -2709,7 +2741,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -2717,7 +2749,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "ee431b2e57add81cc62079b55c27587842bfab25bab24c63241ae180dd92910f",
+        "switchers/darwin_control.py": "2921e5f6646aab0da8c05d5adeeba74a6fd4bf52211e4b17805a65504ae8f690",
         "switchers/darwin_control_sim.py": "debe476e081dcd000de96921a5fccefafbe1184d89adf58e646a744588cc680d"
       },
       "ports": [
@@ -2748,7 +2780,7 @@
             "Darwin Control (CTL100AL)"
           ],
           "confidence": "full",
-          "notes": "Verified end-to-end against live hardware (FW 1.50.02) with a live HDMI source on the TX and a display on the RX: connect, discovery, child enumeration, status parsing, enrolment/idempotency, and the operational SET surface (routing, output/mute/pause/OSD/auto, resolution, rotate, no-signal standby, HDCP/Osp SNK/SRC/OFF/H14/H22, TX encoding, LED/FPLED, audio input, IR, GPIO). OSD, mute, pause, resolution, rotation, output on/off, and a single-RX video wall tile were confirmed rendering on the attached display; the source-binding commands (video-wall class/matrix source, KVM hotkey) were accepted with a live source. Decoder video-wall mode (MODE VW) requires the RX assigned to a wall with an applied class region first. Only reboot/reset/network commands were held back on the live unit; their wire formats match the manufacturer reference. Multi-endpoint routing and multi-screen walls need additional TX/RX units to exercise."
+          "notes": "Tested on firmware 1.50.02 with one transmitter and one receiver. Verified functions include routing, mute, pause, resolution, rotation, on-screen display, encoding, audio selection, IR and GPIO. Assign the receiver to a wall and apply a region before enabling video wall mode. Multi-screen layouts, multi-endpoint routing, restart, reset and network changes remain unverified."
         }
       ],
       "discovery": {
@@ -2845,7 +2877,7 @@
       "name": "Visionary 5 Series Decoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series decoder: named sources, independent video/audio/USB routing, scaling, audio, CEC and video walls.",
@@ -2853,7 +2885,7 @@
       "file": "switchers/visionary_5_series_decoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_decoder.py": "0fec0730b2613f157dbf8758e8c7acd7826c4f7d63f1018944aef9dfe372d979",
+        "switchers/visionary_5_series_decoder.py": "9fb4386abf72117a36079444f86d3d5504f51c114bd0174502026f21d39b446f",
         "switchers/visionary_5_series_decoder_sim.py": "8636806fdfc36a1313f9ec5b8a193212919ea4e7ad33328bb623872096a54e07"
       },
       "ports": [
@@ -2886,7 +2918,7 @@
             "DuetD-5"
           ],
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the decoder reports."
         }
       ],
       "discovery": {
@@ -2906,7 +2938,7 @@
       "name": "Visionary 5 Series Encoder",
       "manufacturer": "Visionary Solutions",
       "category": "switcher",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls one Visionary 5 Series encoder: input and loop output, audio, bandwidth, USB and device configuration.",
@@ -2914,7 +2946,7 @@
       "file": "switchers/visionary_5_series_encoder.py",
       "format": "python",
       "files": {
-        "switchers/visionary_5_series_encoder.py": "5ad0c64f216936ecf51c5d4fda5480cd573a1d6ca9ca319a68d2929eee1e12c6",
+        "switchers/visionary_5_series_encoder.py": "87da02683eea6c8355a6ed069aa12060c4f438b642c0ec1eff8b73e114c529b9",
         "switchers/visionary_5_series_encoder_sim.py": "bf4b49228149723f00c287bd3b3d2195afb3a907f3a7374fe9be78cbf05e5afa"
       },
       "ports": [
@@ -2947,7 +2979,7 @@
             "DuetE-5"
           ],
           "confidence": "untested",
-          "notes": "API 3.x. Model-specific controls follow the reported model. Hardware qualification is pending."
+          "notes": "Uses API 3.x. The available controls depend on the model the encoder reports."
         }
       ],
       "discovery": {

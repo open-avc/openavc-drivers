@@ -12,7 +12,7 @@
       "name": "Apple TV",
       "manufacturer": "Apple",
       "category": "streaming",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Pair directly with tvOS for room control, text entry, app and profile selection. Optional media pairing adds live Now Playing feedback and playback controls.",
@@ -20,7 +20,7 @@
       "file": "streaming/apple_tv.py",
       "format": "python",
       "files": {
-        "streaming/apple_tv.py": "03f3d6dbde941111335eb62e985956e593b944a427a7804cd9e5d7720ee3199d",
+        "streaming/apple_tv.py": "ccde3ae828954578b24be2dffb729f254fb13c1be1b05c4373a5ee60b81ce08d",
         "streaming/apple_tv_sim.py": "f966104f9b272fb5d4fe46996fdd64089785d40a2256458fdbd52438dcbd4a07"
       },
       "protocols": [
@@ -29,6 +29,7 @@
         "media_remote"
       ],
       "simulated": true,
+      "verified": true,
       "min_platform_version": "0.40.0",
       "tags": [
         "apple",
@@ -47,7 +48,7 @@
             "Apple TV (A3593)"
           ],
           "confidence": "partial",
-          "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, artwork, seek, repeat and shuffle with their feedback (Music offers them for a playlist), absolute volume and mute, adding and removing an AirPlay output, text entry, and URL and local-file playback. An overnight sleep not yet tried."
+          "notes": "Tested on tvOS 27.0 with remote control, app launching, sleep and wake, text entry, audio output selection and media playback. Now Playing details and playback controls vary by app. In Music, repeat and shuffle require a playlist."
         },
         {
           "manufacturer": "Apple",
@@ -56,7 +57,7 @@
             "Apple TV 4K"
           ],
           "confidence": "untested",
-          "notes": "Requires tvOS with the Companion Link remote service. Simulator and protocol interoperability tested."
+          "notes": "Requires tvOS with the Companion Link remote service."
         }
       ],
       "discovery": {
@@ -383,7 +384,7 @@
       "name": "Crestron AirMedia Series 3",
       "manufacturer": "Crestron",
       "category": "streaming",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Crestron AirMedia Series 3 wireless presentation receivers over the receiver's API: who is connected and presenting, the login code, the source on the display, the HDMI output, the USB conferencing peripherals and their volume, the paired AirMedia Connect adaptors, and the presentation settings. Changes arrive as the receiver reports them.",
@@ -391,7 +392,7 @@
       "file": "streaming/crestron_airmedia3.py",
       "format": "python",
       "files": {
-        "streaming/crestron_airmedia3.py": "a10b63f2ed2936a3efed2f2f72bf7a63a49829ad76df7053269e2d6ef66eec24",
+        "streaming/crestron_airmedia3.py": "6751db9eac84cbeacf1896996f58d75e8f00c1d8a94905c1c47439ff43971494",
         "streaming/crestron_airmedia3_sim.py": "9bad5c032806ff694be0fbcb86813784123c3d5029d6d6da1723bfad6e66adfc"
       },
       "ports": [
@@ -429,7 +430,7 @@
             "AM-3200-GV"
           ],
           "confidence": "untested",
-          "notes": "Built from the API for AirMedia Series 3 Receivers (firmware 3.0800.0157) and tested against the simulator. The commands and readings a model lacks are left off: no wireless conferencing on the AM-3000-WF, no HDMI input on the AM-3000-WF and AM-3100-WF, no AirMedia Connect adaptors on the AM-3200 and AM-3200-GV."
+          "notes": "For AirMedia Series 3 receivers running firmware 3.0800.0157. The commands and readings a model lacks are left off: no wireless conferencing on the AM-3000-WF, no HDMI input on the AM-3000-WF and AM-3100-WF, no AirMedia Connect adaptors on the AM-3200 and AM-3200-GV."
         }
       ],
       "discovery": {
@@ -448,7 +449,7 @@
       "name": "Echo360 EchoVideo Capture",
       "manufacturer": "Echo360",
       "category": "streaming",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Control the classroom recorder directly. Start the scheduled class or an unscheduled lecture, pause, resume, finish and add time. Read the schedule, input signals and uploads.",
@@ -456,7 +457,7 @@
       "file": "streaming/echo360_echovideo.py",
       "format": "python",
       "files": {
-        "streaming/echo360_echovideo.py": "70e97c6f84d438c5fe56f9c9e232df36e34095e5b08189c8c04111b3eae0f3fa",
+        "streaming/echo360_echovideo.py": "f9179154d03b46fc3b1c3fd4fd0ef9ff7d6c1cd7834b9d1f8815fac9ed43bf3d",
         "streaming/echo360_echovideo_sim.py": "dec2577ef6644758a71c802f045f523af5e8447ac011d099509e5301c444d50e"
       },
       "ports": [
@@ -490,7 +491,7 @@
             "EchoVideo Pod"
           ],
           "confidence": "untested",
-          "notes": "Managed recorders using the public Capture API 3.0.2. Documented and simulated. Field verification pending."
+          "notes": "For managed recorders using Capture API 3.0.2."
         }
       ]
     },
@@ -569,7 +570,7 @@
       "name": "Extron ShareLink Pro 2500",
       "manufacturer": "Extron",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Manage wireless presenters, switch to wired HDMI and control two displays. Monitor signal, content protection and audio.",
@@ -577,7 +578,7 @@
       "file": "streaming/extron_sharelink_pro_2500.py",
       "format": "python",
       "files": {
-        "streaming/extron_sharelink_pro_2500.py": "64fcf2d0ae2c595d3325bf9a8dd02b25095684e7967999daf9f7ff37b7c8dd8e",
+        "streaming/extron_sharelink_pro_2500.py": "9db40b983982c5bb5d472edf477d0ece2703c06ea99af461fd53a1d0c2935283",
         "streaming/extron_sharelink_pro_2500_sim.py": "1fc7e9ec308acb2622ee95f346a56d82d7be61132117d4d947088b7cec06b016"
       },
       "ports": [
@@ -606,7 +607,7 @@
             "ShareLink Pro 2500"
           ],
           "confidence": "untested",
-          "notes": "SIS over SSH. Tested in simulation only."
+          "notes": "SIS over SSH."
         }
       ],
       "discovery": {
@@ -629,7 +630,7 @@
       "name": "Extron SMP 352",
       "manufacturer": "Extron",
       "category": "streaming",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Control lecture recording and streaming. Detects the recorder model, reads saved input and layout names, and reports signal, storage and recording status.",
@@ -637,7 +638,7 @@
       "file": "streaming/extron_smp_352.py",
       "format": "python",
       "files": {
-        "streaming/extron_smp_352.py": "eeac34c6aebe167635770d7efe8f5b2ad77804e1901120204a226a4c9d9a8c66",
+        "streaming/extron_smp_352.py": "bd0f58f60d9df481f1b9ddcba0f9bec16f5ca487d4a084bc403e4a54bdbc97d6",
         "streaming/extron_smp_352_sim.py": "e1208ae2db19fed37d1b5a6698406fb29b165382d89b5334c0e541eaad2a586e"
       },
       "ports": [
@@ -667,7 +668,7 @@
             "SMP 352 3G-SDI"
           ],
           "confidence": "untested",
-          "notes": "Standard and 3G-SDI 400 GB models. Both exercised in simulation using the SMP 300 Series User Guide, revision R."
+          "notes": "Standard and 3G-SDI 400 GB models."
         }
       ],
       "discovery": {
@@ -697,7 +698,7 @@
       "name": "Haivision Makito X4 Decoder",
       "manufacturer": "Haivision",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Routes named streams to Makito X4 decoder channels, with SDI assignment, signal, fallback image, audio and SRT feedback.",
@@ -705,7 +706,7 @@
       "file": "streaming/haivision_makito_x4_decoder.py",
       "format": "python",
       "files": {
-        "streaming/haivision_makito_x4_decoder.py": "f9ee6d1f75956a3a28279e8e59aff96d7c272efba4f642385440ad86fa7f1aa2",
+        "streaming/haivision_makito_x4_decoder.py": "a5e17271043f701093afbfe4b84a3a7695d6e7b49fff4599c8266b968f197296",
         "streaming/haivision_makito_x4_decoder_sim.py": "ae366c5864ea9cd771e1c3ebc64f579ac39bb07e74668ecf67292afdc7175edb"
       },
       "ports": [
@@ -735,7 +736,7 @@
             "Makito X4 Decoder"
           ],
           "confidence": "untested",
-          "notes": "Appliance and blade packaging; REST API firmware 1.7+. SDI output assignment; ST 2110 output provisioning remains in the device web interface. Hardware verification pending."
+          "notes": "For appliances and blades running firmware 1.7 or later. Assign SDI outputs in OpenAVC. Configure ST 2110 outputs in the decoder\u2019s web interface."
         }
       ]
     },
@@ -744,7 +745,7 @@
       "name": "Haivision Makito X4 Encoder",
       "manufacturer": "Haivision",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Makito X4 streams, video and audio encoders, named presets and configured recordings, with input signal and SRT link feedback.",
@@ -752,7 +753,7 @@
       "file": "streaming/haivision_makito_x4_encoder.py",
       "format": "python",
       "files": {
-        "streaming/haivision_makito_x4_encoder.py": "46ea84fd6643ca3c39d44e4bf4235e7e7ebce2f124b12df98fc64a1b952c692f",
+        "streaming/haivision_makito_x4_encoder.py": "3c24271b63c574a97f19b0951c25b0347d58d5fec95fe4331fe24be4ba3f59d9",
         "streaming/haivision_makito_x4_encoder_sim.py": "3517cf0ff88653bc1d37ab79fdb3186168d106cc5bd2b232f0ccecf23e01ad86"
       },
       "ports": [
@@ -783,7 +784,7 @@
             "Makito X4 Encoder Quad"
           ],
           "confidence": "untested",
-          "notes": "REST API on firmware 1.7 or later. Recording requires storage-equipped hardware and firmware 1.10. Hardware testing is pending."
+          "notes": "The REST API requires firmware 1.7 or later. Recording requires onboard storage and firmware 1.10 or later."
         }
       ]
     },
@@ -792,7 +793,7 @@
       "name": "Magewell Pro Convert Encoder",
       "manufacturer": "Magewell",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Pro Convert HDMI and SDI NDI encoders, with signal diagnostics, discovered backup sources, video settings, EDID and camera-link setup.",
@@ -800,7 +801,7 @@
       "file": "streaming/magewell_pro_convert_encoder.py",
       "format": "python",
       "files": {
-        "streaming/magewell_pro_convert_encoder.py": "e776d1140d0be7a83fb17eddf8f9336d3d350795bf30e8b7e469bc840ba50241",
+        "streaming/magewell_pro_convert_encoder.py": "2d1ee955bf64aafa6ee03d8698820411c78de04b4109193898af6f502c0a3ac6",
         "streaming/magewell_pro_convert_encoder_sim.py": "1be4695358f8ad5937e59944def9559e035ea9676b6da12397bf51216d3acc5d"
       },
       "ports": [
@@ -841,7 +842,7 @@
             "Pro Convert SDI Plus Module"
           ],
           "confidence": "untested",
-          "notes": "Document-derived; not tested on hardware. Encoder API only. Pro Convert decoders and Ultra Encode use separate drivers."
+          "notes": "Encoder API only. Pro Convert decoders and Ultra Encode use separate drivers."
         }
       ],
       "discovery": {
@@ -912,7 +913,7 @@
       "name": "Magewell Pro Convert NDI Decoder",
       "manufacturer": "Magewell",
       "category": "streaming",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Pro Convert for NDI decoders with named source routing, display-supported output modes, audio mapping, presets and signal diagnostics.",
@@ -920,7 +921,7 @@
       "file": "streaming/magewell_pro_convert_ndi_decoder.py",
       "format": "python",
       "files": {
-        "streaming/magewell_pro_convert_ndi_decoder.py": "cdbd3aac84d4e69d2f98bdb7acfe6af530d84ec872dc979b7c11bb63f7aad72f",
+        "streaming/magewell_pro_convert_ndi_decoder.py": "d3dc21eedbca66f1bc53199a8228f2b55872a4875204c1e43f2aee24710e9240",
         "streaming/magewell_pro_convert_ndi_decoder_sim.py": "9cd200a5713045904f3b35cd70572bfe151160882bf19fb58f41549134d0bb3b"
       },
       "ports": [
@@ -957,7 +958,7 @@
             "Pro Convert for NDI to AIO Module"
           ],
           "confidence": "untested",
-          "notes": "Document-derived from decoder APIs v1.1 and v1.3; not hardware qualified. Newer Pro Convert IP decoders use a separate driver."
+          "notes": "Uses decoder APIs 1.1 and 1.3. Newer Pro Convert IP decoders use a separate driver."
         }
       ],
       "discovery": {
@@ -1105,7 +1106,7 @@
       "name": "Panopto Remote Recorder",
       "manufacturer": "Panopto",
       "category": "streaming",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Choose a registered Windows lectern by name. Start and stop lectures and read the recorder's actual state through the campus Panopto site.",
@@ -1113,7 +1114,7 @@
       "file": "streaming/panopto_remote_recorder.py",
       "format": "python",
       "files": {
-        "streaming/panopto_remote_recorder.py": "2dccc5b18e9a9056f53b8d06131260a397f60924a01be72864f2f8fe9b9cd2e7",
+        "streaming/panopto_remote_recorder.py": "4a433cd3d2fd5a2fd1c86b022b05c04d0147987f24505f3cc5ecff96c4c959fc",
         "streaming/panopto_remote_recorder_sim.py": "f68679301793b72cedc1d490322be4762be3910c2fc4dabe4c6bbb6a8ae6381c"
       },
       "ports": [
@@ -1143,7 +1144,7 @@
             "Windows Remote Recorder"
           ],
           "confidence": "untested",
-          "notes": "Requires a registered recorder on a Panopto site with public SOAP API 4.6. Simulator qualified."
+          "notes": "Requires a registered recorder on a Panopto site with public SOAP API 4.6."
         }
       ]
     },

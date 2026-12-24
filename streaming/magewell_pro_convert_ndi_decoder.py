@@ -106,7 +106,7 @@ class MagewellProConvertNDIDecoderDriver(BaseDriver):
      'name': 'Magewell Pro Convert NDI Decoder',
      'manufacturer': 'Magewell',
      'category': 'streaming',
-     'version': '1.0.1',
+     'version': '1.0.2',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 443],
@@ -127,9 +127,8 @@ class MagewellProConvertNDIDecoderDriver(BaseDriver):
                                        'Pro Convert for NDI to HDMI 4K Module',
                                        'Pro Convert for NDI to AIO Module'],
                             'confidence': 'untested',
-                            'notes': 'Document-derived from decoder APIs v1.1 and v1.3; not hardware '
-                                     'qualified. Newer Pro Convert IP decoders use a separate '
-                                     'driver.'}],
+                            'notes': "Uses decoder APIs 1.1 and 1.3. Newer Pro Convert IP decoders use a separate "
+                                     "driver."}],
      'help': {'overview': 'Select named NDI sources and saved stream presets, choose a '
                           'display-supported resolution, map audio channels and monitor decoded '
                           'signal. Settings and commands read back what the decoder actually reports.',

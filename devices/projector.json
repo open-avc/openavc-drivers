@@ -27,7 +27,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -99,7 +99,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -111,7 +111,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -123,7 +123,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -135,7 +135,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -159,7 +159,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -183,7 +183,7 @@
         {
           "id": "barco_pulse",
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ]
     },
@@ -854,8 +854,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -878,8 +878,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -892,6 +892,11 @@
           "id": "epson_escvp",
           "confidence": "full",
           "notes": "Tested on the projector with Command Communication set to Compatible. It takes the Auto, Full, Zoom, Native and V-Zoom aspect ratios; the sRGB, Presentation, Dynamic, DICOM SIM, Cinema and Multi-Projection color modes; and the Computer1, HDMI1, HDMI2, HDBaseT, USB-A, LAN and Screen Mirroring inputs. Freeze needs a picture on the input. Lamp Hours reads 0 and Error Status stays empty on this laser model."
+        },
+        {
+          "id": "pjlink_class1",
+          "confidence": "partial",
+          "notes": "The EB-L530U returned its PJLink password prompt over TCP and its discovery response over UDP. Class 2 controls were tested in simulation only. For Epson-specific controls, use the Epson ESC/VP driver."
         }
       ]
     },
@@ -902,8 +907,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -926,8 +931,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -938,8 +943,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -950,8 +955,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         }
       ]
     },
@@ -1034,8 +1039,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Fujifilm folded-light-path ultra-short-throw commercial projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Fujifilm folded-light-path ultra-short-throw commercial projectors."
         }
       ]
     },
@@ -1059,7 +1064,7 @@
         {
           "id": "pjlink_class1",
           "confidence": "untested",
-          "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector."
+          "notes": "Available inputs, freeze, volume and service readings depend on the projector."
         }
       ]
     },
@@ -1130,8 +1135,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         }
       ]
     },
@@ -1154,8 +1159,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         }
       ]
     },
@@ -1166,8 +1171,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         }
       ]
     },
@@ -1178,8 +1183,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         }
       ]
     },
@@ -1190,8 +1195,8 @@
       "drivers": [
         {
           "id": "pjlink_class1",
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         }
       ]
     },

@@ -43,7 +43,7 @@ id: shure_ulxd
 name: Shure ULX-D Receiver
 manufacturer: Shure
 category: audio
-version: 1.1.0
+version: 1.1.1
 author: OpenAVC
 # scale / offset / unknown on state variables and command parameters, and
 # map on device settings.
@@ -70,11 +70,10 @@ compatible_models:
       - ULXD4Q
     confidence: untested
     notes: >
-      Built from Shure's ULX-D command strings document; not yet run against
-      a receiver. The Dante names exist on the ULXD4D and ULXD4Q only. The
-      transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported
-      through the receiver channel they are received on; the mute switch and
-      power source readings come from ULXD6 and ULXD8 transmitters only.
+      Built from Shure's ULX-D command strings document. The Dante names exist on the
+      ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1,
+      QLXD2) are reported through the receiver channel they are received on; the mute
+      switch and power source readings come from ULXD6 and ULXD8 transmitters only.
 
 transport: tcp
 delimiter: ">"

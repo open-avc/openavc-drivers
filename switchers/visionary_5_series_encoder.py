@@ -134,7 +134,7 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
      'name': 'Visionary 5 Series Encoder',
      'manufacturer': 'Visionary Solutions',
      'category': 'switcher',
-     'version': '1.0.4',
+     'version': '1.0.5',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 8000],
@@ -149,8 +149,7 @@ class Visionary5SeriesEncoderDriver(BaseDriver):
      'compatible_models': [{'manufacturer': 'Visionary Solutions',
                             'models': ['E5100', 'E5200', 'DuetE-5'],
                             'confidence': 'untested',
-                            'notes': 'API 3.x. Model-specific controls follow the reported model. Hardware '
-                                     'qualification is pending.'}],
+                            'notes': "Uses API 3.x. The available controls depend on the model the encoder reports."}],
      'help': {'overview': 'Add each encoder and decoder as its own device. Values shown are read from the '
                           'equipment. Changes are temporary until Save Settings stores all current parameters, '
                           'including routes.',

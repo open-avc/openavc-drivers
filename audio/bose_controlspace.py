@@ -1770,7 +1770,7 @@ class BoseControlSpaceDriver(BaseDriver):
         "name": "Bose Professional ControlSpace (ESP / EX / CSP)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.10",
+        "version": "1.0.11",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
@@ -1830,11 +1830,9 @@ class BoseControlSpaceDriver(BaseDriver):
                 "models": ["EX-1280C", "EX-12AEC", "EX-440C", "EX-1280"],
                 "confidence": "untested",
                 "notes": (
-                    "Serial-over-Ethernet on TCP 10055 (the port can be changed or "
-                    "disabled in Designer's device properties), or RS-232 at 115,200 "
-                    "baud. AEC, VoIP, PSTN, USB, logic, conference room router and room "
-                    "combine are EX-only. Built from the v5.13 protocol document and the "
-                    "simulator; not yet run against a processor."
+                    "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's "
+                    "device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, "
+                    "conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
                 ),
             },
             {
@@ -1863,13 +1861,13 @@ class BoseControlSpaceDriver(BaseDriver):
             {
                 "manufacturer": "Bose Professional",
                 "models": ["CSP-428", "CSP-1248"],
-                "confidence": "partial",
+                "confidence": "untested",
                 "notes": (
-                    "Software 2.2 or later, static IP, TCP 10055. The CSP guide documents "
-                    "the module commands for listening areas only: declare '<Area> Gain' "
-                    "as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as "
-                    "CSP Listening Area AutoVolume. Groups, parameter sets and the "
-                    "slot commands are not documented for the CSP."
+                    "Documented for CSP listening areas. Software 2.2 or later, static IP, TCP 10055. The "
+                    "CSP guide documents the module commands for listening areas only: declare '<Area> "
+                    "Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP "
+                    "Listening Area AutoVolume. Groups, parameter sets and the slot commands are not "
+                    "documented for the CSP."
                 ),
             },
         ],

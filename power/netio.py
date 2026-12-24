@@ -1134,7 +1134,7 @@ class NetioDriver(BaseDriver):
         "name": "NETIO PowerPDU, PowerBOX, PowerCable and PowerDIN",
         "manufacturer": "NETIO",
         "category": "power",
-        "version": "1.4.2",
+        "version": "1.4.3",
         "author": "OpenAVC",
         # confirm on the commands that reset, switch everything, restart or
         # update the firmware needs 0.36.0; restarts_device_for on the updates
@@ -1231,20 +1231,12 @@ class NetioDriver(BaseDriver):
                 "models": ["PowerPDU 4KB"],
                 "confidence": "full",
                 "notes": (
-                    "Tested on a unit on firmware 5.2.4 and 5.3.2, over both the web login and the "
-                    "JSON API, HTTP and HTTPS: every command, metering with a load plugged in, a "
-                    "NETIO temperature and humidity sensor, outputs switched from elsewhere showing "
-                    "at once over the web login, and the full firmware update from 5.2.4 to 5.3.2. "
-                    "Over HTTPS the JSON API answers each request in about 4 seconds; the web login "
-                    "is quick. Resetting an output's energy counter over the JSON API needs firmware "
-                    "5.3; on 5.2.4 use the web login. Turning an output's schedule on or off needs a "
-                    "schedule assigned to it in the NETIO's web interface. The first firmware check "
-                    "after the NETIO starts sometimes gets no answer from NETIO's server; the driver "
-                    "asks once more. On 5.3.2: Restart Device over HTTP and HTTPS (the outputs stay "
-                    "on), an HTTPS certificate installed over HTTPS and then served, the "
-                    "configuration backed up and restored, and firmware installed from NETIO's 1.6 MB "
-                    "package in about 5 minutes (every output off for a moment during the install). "
-                    "A configuration file goes in more slowly, about 1.6 seconds for each 2 KB."
+                    "Tested on firmware 5.2.4 and 5.3.2 with the web login and JSON API over "
+                    "HTTP and HTTPS. For faster feedback, use the web login. JSON API requests "
+                    "over HTTPS can take about four seconds. Resetting an energy counter via "
+                    "JSON requires firmware 5.3 or newer. Assign schedules in the NETIO web "
+                    "interface first. Restarting the unit on 5.3.2 keeps outputs powered. A "
+                    "firmware update can briefly interrupt power to all outputs."
                 ),
             },
             {
@@ -1255,15 +1247,12 @@ class NetioDriver(BaseDriver):
                 ],
                 "confidence": "partial",
                 "notes": (
-                    "Run against NETIO's public demo units on firmware 5.3.1 and 5.3.2. JSON API: "
-                    "identity, outputs, inputs, metering, watchdogs, rules and power analysis blocks "
-                    "read; outputs switched, toggled, rebooted, switched on for a time and renamed. "
-                    "Web login: the same reads, each output's schedule, and the outputs' switching "
-                    "pushed as it happened; outputs switched, toggled, rebooted and switched on for "
-                    "a time (the demo login may not rename outputs, change their schedules or reset "
-                    "energy counters, so those were not run over the web login). The firmware, "
-                    "certificate, configuration and restart commands were not run on these units: "
-                    "the demo login may not change settings."
+                    "Tested on firmware 5.3.1 and 5.3.2 for outlet switching, metering, status "
+                    "and timed operation. The web login also provides live output changes and "
+                    "schedule status. Renaming was verified through the JSON API. Schedule "
+                    "changes, energy resets, device restart, certificate installation, "
+                    "configuration transfers and firmware updates remain unverified on these "
+                    "models."
                 ),
             },
             {
@@ -1279,12 +1268,12 @@ class NetioDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Same universal firmware, JSON API and web login as the units above; the outlet "
-                    "type in the model name (S, B, F, E, G, Z) does not change the API. Metering "
-                    "follows the model: K models meter every output, Q models the whole unit and "
-                    "output 1, P models switch without metering. Firmware 5.4 reads its outputs' "
-                    "states from a topic of its own over the web login; that path follows NETIO's "
-                    "library and has not been run on a 5.4 unit."
+                    "Same universal firmware, JSON API and web login as the units above; the "
+                    "outlet type in the model name (S, B, F, E, G, Z) does not change the API. "
+                    "Metering follows the model: K models meter every output, Q models the "
+                    "whole unit and output 1, P models switch without metering. Firmware 5.4 "
+                    "reads its outputs' states from a topic of its own over the web login; "
+                    "that connection method remains unverified on firmware 5.4."
                 ),
             },
         ],

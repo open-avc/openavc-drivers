@@ -53,7 +53,7 @@ class PharosDesignerDriver(BaseDriver):
      'name': 'Pharos Designer LPC',
      'manufacturer': 'Pharos',
      'category': 'lighting',
-     'version': '1.0.0',
+     'version': '1.0.1',
      'author': 'OpenAVC',
      'transport': 'http',
      'description': 'Control Pharos Designer 2 lighting projects on LPC and LPC X controllers. Start '
@@ -69,9 +69,8 @@ class PharosDesignerDriver(BaseDriver):
      'compatible_models': [{'manufacturer': 'Pharos',
                             'models': ['LPC', 'LPC X', 'LPC X Series 3'],
                             'confidence': 'untested',
-                            'notes': 'Designer 2 with project API version 8 or later. Built from '
-                                     'Designer API v12 documentation; not tested on hardware. Express '
-                                     'and ETC Mosaic are not included.'}],
+                            'notes': "Designer 2 with project API version 8 or later. Express and ETC Mosaic are "
+                                     "not included."}],
      'help': {'overview': 'Use the scenes, timelines, fixture groups and triggers programmed in '
                           'Designer. Commands propagate across the Pharos project. Playback state and '
                           'Affecting Output are separate: a running timeline may be hidden by '

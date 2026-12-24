@@ -146,7 +146,7 @@ class AudacLunaUDriver(BaseDriver):
         "name": "AUDAC LUNA-U",
         "manufacturer": "AUDAC",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "min_platform_version": "0.37.1",
         "description": "Control the LUNA-U zone matrix, individual mixer inputs, saved mixing scenes, master volume "
@@ -161,7 +161,7 @@ class AudacLunaUDriver(BaseDriver):
                 "manufacturer": "AUDAC",
                 "models": ["LUNA-U"],
                 "confidence": "untested",
-                "notes": "Exact-model ASCII v1.6.3 documentation and simulator. Physical verification pending.",
+                "notes": "Uses the LUNA-U ASCII protocol, version 1.6.3. Muting a zone keeps its source selection.",
             }
         ],
         "transport": "tcp",

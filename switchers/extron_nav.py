@@ -194,7 +194,7 @@ class ExtronNavDriver(BaseDriver):
         "name": "Extron NAV Pro AV-over-IP (NAVigator)",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.1.7",
+        "version": "1.1.8",
         "author": "OpenAVC",
         # Computed by `python -m openavc.drivers.check` from restarts_device_for
         # (0.34.0). BaseDriver.child_fault() -- which this driver calls on every
@@ -275,15 +275,12 @@ class ExtronNavDriver(BaseDriver):
                 "models": ["NAVigator"],
                 "confidence": "untested",
                 "notes": (
-                    "Needs the free LinkLicense for Third-Party Control "
-                    "activated on the NAVigator: until it is, the SSH/SIS "
-                    "interface does not exist and this driver cannot connect. "
-                    "Built from the NAVigator System Manager User Guide "
-                    "68-2740-01 Rev. F. Not exercised against hardware: every "
-                    "behaviour here is doc-derived and simulator-verified. "
-                    "Endpoint RS-232 and IR ports are NOT reachable this way — "
-                    "Extron requires a Pro Series control processor for the "
-                    "Secure Platform Device ports on NAV endpoints."
+                    "Needs the free LinkLicense for Third-Party Control activated on the "
+                    "NAVigator: until it is, the SSH/SIS interface does not exist and this "
+                    "driver cannot connect. Built from the NAVigator System Manager User Guide "
+                    "68-2740-01 Rev. F. Endpoint RS-232 and IR ports are NOT reachable this "
+                    "way — Extron requires a Pro Series control processor for the Secure "
+                    "Platform Device ports on NAV endpoints."
                 ),
             },
         ],

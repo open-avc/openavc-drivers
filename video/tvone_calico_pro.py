@@ -39,7 +39,7 @@ class TvoneCalicoProDriver(BaseDriver):
         "name": "tvONE CALICO PRO",
         "manufacturer": "tvONE",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "transport": "tcp",
         "delimiter": "\r\n",
@@ -57,8 +57,7 @@ class TvoneCalicoProDriver(BaseDriver):
                 "manufacturer": "tvONE",
                 "models": ["C7-PRO-1200", "C7-PRO-2200"],
                 "confidence": "untested",
-                "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later. No hardware "
-                "qualification.",
+                "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later.",
             }
         ],
         "help": {

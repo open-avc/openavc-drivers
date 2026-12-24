@@ -1926,7 +1926,7 @@ class AppleTVDriver(BaseDriver):
         "name": "Apple TV",
         "manufacturer": "Apple",
         "category": "streaming",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "min_platform_version": "0.40.0",
         "author": "OpenAVC",
         "description": "Pair directly with tvOS for room control, text entry, app and profile selection. "
@@ -1935,7 +1935,7 @@ class AppleTVDriver(BaseDriver):
         "tags": ["apple", "streaming", "media-player", "tvos"],
         "transport": "tcp",
         "protocols": ["companion_link", "airplay", "media_remote"],
-        "verified": False,
+        "verified": True,
         "simulated": True,
         "web_ui": False,
         "compatible_models": [
@@ -1943,18 +1943,16 @@ class AppleTVDriver(BaseDriver):
                 "manufacturer": "Apple",
                 "models": ["Apple TV (A3593)"],
                 "confidence": "partial",
-                "notes": "Reports AppleTV18,1. Tested on tvOS 27.0: discovery, both pairings and a media "
-                "re-pair, the remote, apps, sleep and wake, Now Playing in Music, YouTube and Disney+, "
-                "artwork, seek, repeat and shuffle with their feedback (Music offers them for a "
-                "playlist), absolute volume and mute, adding and removing an AirPlay output, text "
-                "entry, and URL and local-file playback. An overnight sleep not yet tried.",
+                "notes": "Tested on tvOS 27.0 with remote control, app launching, sleep and "
+                    "wake, text entry, audio output selection and media playback. Now "
+                    "Playing details and playback controls vary by app. In Music, repeat "
+                    "and shuffle require a playlist.",
             },
             {
                 "manufacturer": "Apple",
                 "models": ["Apple TV HD", "Apple TV 4K"],
                 "confidence": "untested",
-                "notes": "Requires tvOS with the Companion Link remote service. Simulator and "
-                "protocol interoperability tested.",
+                "notes": "Requires tvOS with the Companion Link remote service.",
             },
         ],
         "help": {

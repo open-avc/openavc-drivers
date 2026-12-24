@@ -103,7 +103,7 @@ class PJLinkDriver(BaseDriver):
         "name": "PJLink Class 1 and Class 2 Projector",
         "manufacturer": "Generic",
         "category": "projector",
-        "version": "2.8.0",
+        "version": "2.8.1",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
@@ -160,7 +160,7 @@ class PJLinkDriver(BaseDriver):
                 "manufacturer": "Generic",
                 "models": ["Any PJLink Class 2 compatible projector"],
                 "confidence": "untested",
-                "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector.",
+                "notes": "Available inputs, freeze, volume and service readings depend on the projector.",
             },
             {
                 "manufacturer": "Panasonic",
@@ -219,6 +219,17 @@ class PJLinkDriver(BaseDriver):
             },
             {
                 "manufacturer": "Epson",
+                "models": ["EB-L530U"],
+                "confidence": "partial",
+                "notes": (
+                    "The EB-L530U returned its PJLink password prompt over TCP "
+                    "and its discovery response over UDP. Class 2 controls were "
+                    "tested in simulation only. For Epson-specific controls, "
+                    "use the Epson ESC/VP driver."
+                ),
+            },
+            {
+                "manufacturer": "Epson",
                 "models": [
                     "EH-QS100 Series",
                     "EH-QL3000 / EH-QL7000",
@@ -227,11 +238,11 @@ class PJLinkDriver(BaseDriver):
                     "EB-L Series (L730G)",
                     "CB-PQ Series",
                 ],
-                "confidence": "full",
+                "confidence": "untested",
                 "notes": (
-                    "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp "
-                    "models. The dedicated `epson_escvp` driver covers more (ESC/VP "
-                    "command set, faster, brand-specific picture modes)."
+                    "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The "
+                    "dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, "
+                    "brand-specific picture modes)."
                 ),
             },
             {
@@ -258,10 +269,9 @@ class PJLinkDriver(BaseDriver):
                     "Professional J-Series (JEV, JSV, JNV, JWV, JTV, JCV, JPV)",
                     "Wave 335RK",
                 ],
-                "confidence": "full",
+                "confidence": "untested",
                 "notes": (
-                    "JBMIA-registered as Class 2. Optoma commercial / professional "
-                    "install projectors."
+                    "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
                 ),
             },
             {
@@ -328,10 +338,10 @@ class PJLinkDriver(BaseDriver):
                 "models": [
                     "FP-Z series (FP-Z5000, FP-Z6000, FP-ZUH6000)",
                 ],
-                "confidence": "full",
+                "confidence": "untested",
                 "notes": (
-                    "JBMIA-registered as Class 2. Fujifilm folded-light-path "
-                    "ultra-short-throw commercial projectors."
+                    "Registered for PJLink Class 2. Fujifilm folded-light-path ultra-short-throw "
+                    "commercial projectors."
                 ),
             },
             {

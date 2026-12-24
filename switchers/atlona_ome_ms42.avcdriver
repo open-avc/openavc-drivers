@@ -11,7 +11,7 @@ id: atlona_ome_ms42
 name: Atlona AT-OME-MS42 Matrix Switcher
 manufacturer: Atlona
 category: switcher
-version: 1.0.0
+version: 1.0.1
 author: OpenAVC
 min_platform_version: 0.36.0
 description: Controls the AT-OME-MS42 4x2 presentation switcher, with video routing, output audio
@@ -36,8 +36,8 @@ compatible_models:
   models:
   - AT-OME-MS42
   confidence: untested
-  notes: Exact-model manufacturer API and user manual. Protocol-derived; physical hardware has not
-    been tested. Use firmware 1.1.4 or newer for the serial bridges and current control features.
+  notes: >-
+    Use firmware 1.1.4 or newer for the serial bridges and current control features.
 transport: tcp
 delimiter: "\r\n"
 bridge:

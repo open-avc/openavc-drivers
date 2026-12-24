@@ -849,7 +849,7 @@ class AllenHeathQu567Driver(BaseDriver):
         "name": "Allen & Heath Qu-5/6/7 Digital Mixer",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.2.4",
+        "version": "1.2.5",
         "author": "OpenAVC",
         "description": (
             "Controls the current Allen & Heath Qu generation (Qu-5, Qu-6, "
@@ -916,13 +916,8 @@ class AllenHeathQu567Driver(BaseDriver):
                 "models": ["Qu-5", "Qu-5D"],
                 "confidence": "full",
                 "notes": (
-                    "Verified end-to-end against a real Qu-5: the whole "
-                    "parameter map swept address by address, channel roster "
-                    "discovery, mute / level round-trips confirmed by reading "
-                    "the console back, and surface moves on the desk arriving "
-                    "as live state. A Qu-5D answered the same parameter map "
-                    "and passed the same mute, fader, dB, pan and channel "
-                    "detection checks, and a network scan identified it."
+                    "Channel discovery, mute, fader position, level in dB and pan were tested "
+                    "on both consoles. The Qu-5 also reports changes made at the console."
                 ),
             },
             {

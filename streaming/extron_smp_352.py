@@ -47,7 +47,7 @@ class ExtronSmp352(BaseDriver):
         "name": "Extron SMP 352",
         "manufacturer": "Extron",
         "category": "streaming",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.25.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/smp_300_series_68-2238-01_R.pdf",
@@ -63,8 +63,7 @@ class ExtronSmp352(BaseDriver):
                 "manufacturer": "Extron",
                 "models": ["SMP 352", "SMP 352 3G-SDI"],
                 "confidence": "untested",
-                "notes": "Standard and 3G-SDI 400 GB models. Both exercised in simulation "
-                "using the SMP 300 Series User Guide, revision R.",
+                "notes": "Standard and 3G-SDI 400 GB models.",
             }
         ],
         "transport": "ssh",

@@ -106,7 +106,7 @@
       "name": "AVPro Edge MXnet Network Switch",
       "manufacturer": "AVPro Edge",
       "category": "utility",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Monitor and control an AVPro Edge MXnet network switch over its CLI: per-port PoE power-cycling and draw, link state and error counters, IGMP/multicast group membership per port, the endpoint attached to each port, and system health (temperature, CPU, memory, PoE budget). Each physical port is a child entity. This is the switch that carries an MXnet system; video routing lives in the MXnet Control Box driver.",
@@ -114,7 +114,7 @@
       "file": "utility/avproedge_mxnet_switch.py",
       "format": "python",
       "files": {
-        "utility/avproedge_mxnet_switch.py": "d848dff8ed7cb552fede1ad80e9d6d77e82f01e600318826df9246a6b26e3c17",
+        "utility/avproedge_mxnet_switch.py": "5e5e37603710dcd5932fc45f34df2ec429ca771f2a5be99a566ab1de49404822",
         "utility/avproedge_mxnet_switch_sim.py": "7adf7bb08490846416a1ea1e9151129f551036ed317d9aed620007d785dca3fd"
       },
       "ports": [
@@ -149,7 +149,7 @@
             "AC-MXNET-SW12"
           ],
           "confidence": "full",
-          "notes": "Validated against an AC-MXNET-SW8P (software V705R002C013): identity, all 12 ports, PoE draw and enable/disable/power-cycle against a live encoder, IGMP membership, MAC table, counters, and system health exercised on hardware. SW12 is the same switch under its former SKU."
+          "notes": "Verified on an AC-MXNET-SW8P running V705R002C013, including port status, PoE control, power monitoring, IGMP membership, MAC addresses, counters and system health. SW12 is the former model number for the same switch."
         },
         {
           "manufacturer": "AVPro Edge",
@@ -160,7 +160,7 @@
             "AC-MXNET-SW48P"
           ],
           "confidence": "untested",
-          "notes": "Same CLI and the same published command guide; the port roster is read from the switch, so port count is not assumed. Not yet validated on this hardware."
+          "notes": "The driver reads the port count and port list from the switch."
         }
       ],
       "discovery": {
@@ -649,7 +649,7 @@
       "name": "Luminex GigaCore Gen 2",
       "manufacturer": "Luminex",
       "category": "utility",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Monitor GigaCore Gen 2 AV switches, manage named ports and group membership, and control PoE endpoints with live status, power readings and fault feedback.",
@@ -657,7 +657,7 @@
       "file": "utility/luminex_gigacore_gen2.py",
       "format": "python",
       "files": {
-        "utility/luminex_gigacore_gen2.py": "9e804afcf67523a0189fd6b61b3c0fd5cc1bcc1f61f5b2c8233815cbd62e5887",
+        "utility/luminex_gigacore_gen2.py": "d897337a1dec47ad6e916fddb4d9120b1dba68531cca831770c88ee12e57bb59",
         "utility/luminex_gigacore_gen2_sim.py": "db6d6316cb4a9bdbffa0a09f3b290f97fda31fe5da22916c4dc37303d329c208"
       },
       "ports": [
@@ -698,7 +698,7 @@
             "GigaCore S30-I"
           ],
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ],
       "discovery": {
@@ -713,7 +713,7 @@
       "name": "NETGEAR M4250 / M4350 AV Line Switch",
       "manufacturer": "NETGEAR",
       "category": "utility",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Monitor and control NETGEAR M4250 and M4350 AV Line managed switches over their CLI: per-port PoE power-cycling and draw, link state, multicast/IGMP health, system health (temperature, fans, PSU, CPU), reboot, and config save. Each port is a child entity.",
@@ -721,7 +721,7 @@
       "file": "utility/netgear_m4250_m4350.py",
       "format": "python",
       "files": {
-        "utility/netgear_m4250_m4350.py": "5a6c8bbaaca6461f4228253419933b0c75c4f8448b9e6e681b3eab940b91c958",
+        "utility/netgear_m4250_m4350.py": "cdffcda2fd53053fe1b600ec9be215aee2352e911de5b52a47c01d86dff544a6",
         "utility/netgear_m4250_m4350_sim.py": "6a17ee762e5c9a62db786b7a8380fc455f5b9d2565f763389075fd10ae0ac785"
       },
       "ports": [
@@ -762,7 +762,7 @@
             "M4350 series"
           ],
           "confidence": "untested",
-          "notes": "Shares the CLI per the M4250/M4350 CLI Reference Manual; not yet validated on M4350 hardware."
+          "notes": "Uses the M4350 command line interface shared with the M4250 series."
         }
       ],
       "discovery": {

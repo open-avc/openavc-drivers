@@ -293,7 +293,7 @@ class AMXN2612SDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],
@@ -331,15 +331,14 @@ class AMXN2612SDriver(BaseDriver):
                 "manufacturer": "AMX",
                 "models": ["NMX-ENC-N2612S", "NMX-ENC-N2612S-C"],
                 "confidence": "untested",
-                "notes": "Standalone AMX-N26E001 and rack card AMX-N26E001C. Both have two HDMI inputs, USB extension and a secondary H.26x stream. Simulator tested. "
-                "Physical qualification pending.",
+                "notes": "The standalone AMX-N26E001 and rack card AMX-N26E001C have two HDMI inputs, USB extension "
+                         "and a secondary H.26x stream.",
             },
             {
                 "manufacturer": "AMX",
                 "models": ["NMX-ENC-N3312D", "NMX-ENC-N3312D-C"],
                 "confidence": "untested",
-                "notes": "AMX-N33E001 and AMX-N33E001C. AMX specifies the same Direct Control API "
-                "and recording functions for both. Simulator tested; physical qualification pending.",
+                "notes": "The AMX-N33E001 and AMX-N33E001C share the Direct Control API and support USB recording.",
             },
         ],
         "default_config": {

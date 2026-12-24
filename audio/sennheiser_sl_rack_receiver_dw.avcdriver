@@ -60,7 +60,7 @@ id: sennheiser_sl_rack_receiver_dw
 name: Sennheiser SpeechLine SL Rack Receiver DW
 manufacturer: Sennheiser
 category: audio
-version: "1.0.1"
+version: "1.0.2"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -86,11 +86,10 @@ compatible_models:
     models: [SL Rack Receiver DW]
     confidence: untested
     notes: >
-      Built from Sennheiser's SSC developer guide for firmware 4.1.1; not yet
-      run against a receiver. The SL MCR 2 / 4 DW multi-channel receivers and
-      the CHG 2N / 4N chargers use different SSC commands and have their own
-      drivers. Network address configuration and firmware updates belong to
-      Sennheiser Control Cockpit.
+      Built from Sennheiser's SSC developer guide for firmware 4.1.1. The SL MCR 2 / 4
+      DW multi-channel receivers and the CHG 2N / 4N chargers use different SSC
+      commands and have their own drivers. Network address configuration and firmware
+      updates belong to Sennheiser Control Cockpit.
 
 transport: udp
 

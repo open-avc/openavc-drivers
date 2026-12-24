@@ -201,7 +201,7 @@ class ExtronIN1808(BaseDriver):
         "name": "Extron IN1806 / IN1808 Series",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "min_platform_version": "0.27.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/68-3131-01_B_IN1806-1808_UG.pdf",
@@ -231,8 +231,8 @@ class ExtronIN1808(BaseDriver):
                     "IN1806",
                 ],
                 "confidence": "untested",
-                "notes": "SIS controls from user guide 68-3131-01 Rev. B. Tested in simulation; "
-                "physical verification pending.",
+                "notes": "The main HDMI and twisted-pair outputs share the presentation source. The HDMI loop "
+                         "output can show a different source. Amplifier controls depend on the model.",
             }
         ],
         "transport": "ssh",

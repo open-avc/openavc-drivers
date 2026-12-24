@@ -15,7 +15,7 @@
         {
           "id": "onvif_camera",
           "confidence": "untested",
-          "notes": "Built from the ONVIF Core, Media, Media2, PTZ, Imaging and Device IO specifications and verified against the simulator. Cameras differ in which services they offer; the driver reads the device's own service list and shows only what it has."
+          "notes": "Cameras differ in which services they offer; the driver reads the device's own service list and shows only what it has."
         }
       ]
     },
@@ -315,12 +315,12 @@
         {
           "id": "axis_vapix",
           "confidence": "partial",
-          "notes": "Bench-tested on AXIS OS 10.12: identity, remote zoom and focus, IR cut filter and day/night, image settings, overlays, the I/O ports and their events, view areas with stream and snapshot addresses. It is a fixed dome, so the PTZ, guard tour and IR illuminator control were verified in the simulator only."
+          "notes": "Tested on AXIS OS 10.12: identity, remote zoom and focus, IR cut filter and day/night, image settings, overlays, the I/O ports and their events, view areas with stream and snapshot addresses. It is a fixed dome, so the PTZ, guard tour and IR illuminator control were verified in the simulator only."
         },
         {
           "id": "onvif_camera",
           "confidence": "partial",
-          "notes": "Bench-tested on AXIS OS 10.12: identity, three media profiles with stream and snapshot addresses, imaging levels and wide dynamic range, the relay output and the digital input, and the relay and input events. The camera exposes no PTZ over ONVIF and reports no focus move options, so its remote zoom and focus are not reachable through this driver. Create an ONVIF account on the camera first; Axis keeps them separate from web accounts."
+          "notes": "Tested on AXIS OS 10.12: identity, three media profiles with stream and snapshot addresses, imaging levels and wide dynamic range, the relay output and the digital input, and the relay and input events. The camera exposes no PTZ over ONVIF and reports no focus move options, so its remote zoom and focus are not reachable through this driver. Create an ONVIF account on the camera first; Axis keeps them separate from web accounts."
         }
       ]
     },
@@ -641,7 +641,7 @@
         {
           "id": "epiphan_ec20",
           "confidence": "untested",
-          "notes": "EC20 REST API v1 (firmware 3.6.44 was current when this driver was written). Not yet tested on this hardware."
+          "notes": "Uses version 1 of the EC20 REST API."
         }
       ]
     },
@@ -709,7 +709,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -721,7 +721,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -733,7 +733,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -745,7 +745,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -757,7 +757,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -769,7 +769,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -781,7 +781,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -793,7 +793,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ]
     },
@@ -805,7 +805,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API."
         }
       ]
     },
@@ -817,7 +817,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API."
         }
       ]
     },
@@ -829,7 +829,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API."
         }
       ]
     },
@@ -841,7 +841,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API."
         }
       ]
     },
@@ -853,7 +853,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -865,7 +865,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -877,7 +877,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -889,7 +889,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -901,7 +901,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -913,7 +913,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -925,7 +925,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -937,7 +937,7 @@
         {
           "id": "jvc_ptz",
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         }
       ]
     },
@@ -949,7 +949,7 @@
         {
           "id": "lumens_pc193",
           "confidence": "untested",
-          "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range. Tested in simulation."
+          "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range."
         }
       ]
     },
@@ -961,7 +961,7 @@
         {
           "id": "lumens_pc193",
           "confidence": "untested",
-          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version. Tested in simulation."
+          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version."
         }
       ]
     },
@@ -997,7 +997,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it. Not yet tested on this hardware."
+          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it."
         }
       ]
     },
@@ -1009,7 +1009,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ]
     },
@@ -1021,7 +1021,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ]
     },
@@ -1033,7 +1033,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it. Not yet tested on this hardware."
+          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it."
         }
       ]
     },
@@ -1045,7 +1045,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ]
     },
@@ -1057,7 +1057,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ]
     },
@@ -1069,7 +1069,7 @@
         {
           "id": "marshall_zoom_box",
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ]
     },
@@ -1081,7 +1081,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1093,7 +1093,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document. Not yet tested on this hardware."
+          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document."
         }
       ]
     },
@@ -1104,8 +1104,8 @@
       "drivers": [
         {
           "id": "marshall_ptz",
-          "confidence": "full",
-          "notes": "Verified on a CV620-WI2 (firmware VUG115_VUH109): every command and setting read back from the camera. Image mode is reported but fixed at standard on this model; Smart AF is not available."
+          "confidence": "untested",
+          "notes": "Black version of the CV620-WI2. Only the WI2 was tested on hardware."
         }
       ]
     },
@@ -1129,7 +1129,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document. Not yet tested on this hardware."
+          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document."
         }
       ]
     },
@@ -1141,7 +1141,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document. Not yet tested on this hardware."
+          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document."
         }
       ]
     },
@@ -1153,7 +1153,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document. Not yet tested on this hardware."
+          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document."
         }
       ]
     },
@@ -1177,7 +1177,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Marshall publishes the same CGI command document for these cameras. Not yet tested on this hardware."
+          "notes": "Marshall publishes the same CGI command document for these cameras."
         }
       ]
     },
@@ -1189,7 +1189,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Marshall publishes the same CGI command document for these cameras. Not yet tested on this hardware."
+          "notes": "Marshall publishes the same CGI command document for these cameras."
         }
       ]
     },
@@ -1201,7 +1201,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Marshall publishes the same CGI command document for these cameras. Not yet tested on this hardware."
+          "notes": "Marshall publishes the same CGI command document for these cameras."
         }
       ]
     },
@@ -1213,7 +1213,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Marshall publishes the same CGI command document for these cameras. Not yet tested on this hardware."
+          "notes": "Marshall publishes the same CGI command document for these cameras."
         }
       ]
     },
@@ -1225,7 +1225,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1237,7 +1237,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1249,7 +1249,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1273,7 +1273,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1285,7 +1285,7 @@
         {
           "id": "marshall_ptz",
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ]
     },
@@ -1849,7 +1849,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1873,7 +1873,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1885,7 +1885,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1897,7 +1897,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1909,7 +1909,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1921,7 +1921,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1933,7 +1933,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1945,7 +1945,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1957,7 +1957,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1969,7 +1969,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1981,7 +1981,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -1993,7 +1993,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -2005,7 +2005,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -2017,7 +2017,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -2029,7 +2029,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },
@@ -2041,7 +2041,7 @@
         {
           "id": "vaddio_roboshot",
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ]
     },

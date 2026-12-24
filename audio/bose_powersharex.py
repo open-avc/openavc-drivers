@@ -604,7 +604,7 @@ class BosePowerShareXDriver(BaseDriver):
         "name": "Bose Professional PowerShareX (PSX1204D / PSX2404D / PSX4804D)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.3",
+        "version": "1.0.4",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -633,12 +633,10 @@ class BosePowerShareXDriver(BaseDriver):
                 "models": ["PSX1204D", "PSX2404D", "PSX4804D"],
                 "confidence": "untested",
                 "notes": (
-                    "PowerShareX adaptable power amplifiers: four input channels fed from "
-                    "four analog and four Dante inputs, four outputs. Reached through the "
-                    "PSXProxy on the system's EX or ESP processor (or the PC running "
-                    "ControlSpace Designer), one port per amplifier. Built from the "
-                    "ControlSpace Serial Control Protocol v5.15 and the simulator; not yet "
-                    "run against an amplifier."
+                    "PowerShareX adaptable power amplifiers: four input channels fed from four analog and "
+                    "four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or "
+                    "ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Uses "
+                    "ControlSpace Serial Control Protocol 5.15."
                 ),
             },
         ],

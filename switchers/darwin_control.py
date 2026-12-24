@@ -254,7 +254,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.11",
+        "version": "1.2.12",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -332,22 +332,12 @@ class DarwinControlDriver(BaseDriver):
                 "models": ["Darwin Control (CTL100AL)"],
                 "confidence": "full",
                 "notes": (
-                    "Verified end-to-end against live hardware (FW 1.50.02) with a "
-                    "live HDMI source on the TX and a display on the RX: connect, "
-                    "discovery, child enumeration, status parsing, "
-                    "enrolment/idempotency, and the operational SET surface "
-                    "(routing, output/mute/pause/OSD/auto, resolution, rotate, "
-                    "no-signal standby, HDCP/Osp SNK/SRC/OFF/H14/H22, TX encoding, "
-                    "LED/FPLED, audio input, IR, GPIO). OSD, mute, pause, "
-                    "resolution, rotation, output on/off, and a single-RX video "
-                    "wall tile were confirmed rendering on the attached display; "
-                    "the source-binding commands (video-wall class/matrix source, "
-                    "KVM hotkey) were accepted with a live source. Decoder "
-                    "video-wall mode (MODE VW) requires the RX assigned to a wall "
-                    "with an applied class region first. Only reboot/reset/network "
-                    "commands were held back on the live unit; their wire formats "
-                    "match the manufacturer reference. Multi-endpoint routing and "
-                    "multi-screen walls need additional TX/RX units to exercise."
+                    "Tested on firmware 1.50.02 with one transmitter and one receiver. "
+                    "Verified functions include routing, mute, pause, resolution, rotation, "
+                    "on-screen display, encoding, audio selection, IR and GPIO. Assign the "
+                    "receiver to a wall and apply a region before enabling video wall mode. "
+                    "Multi-screen layouts, multi-endpoint routing, restart, reset and network "
+                    "changes remain unverified."
                 ),
             },
         ],

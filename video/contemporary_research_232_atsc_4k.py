@@ -176,7 +176,7 @@ class ContemporaryResearchTuner(BaseDriver):
         "name": "Contemporary Research 232-ATSC 4K",
         "manufacturer": "Contemporary Research",
         "category": "video",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "min_platform_version": "0.37.1",
         "description": "Control a broadcast or cable TV tuner from its own channel memory. Select named stations, "
@@ -189,8 +189,7 @@ class ContemporaryResearchTuner(BaseDriver):
                 "manufacturer": "Contemporary Research",
                 "models": ["232-ATSC 4K"],
                 "confidence": "untested",
-                "notes": "Part 5114-001. Based on the May 2026 product manual, pages 18–24. "
-                "Simulator tested.",
+                "notes": "For part number 5114-001.",
             }
         ],
         "tags": ["hdtv-tuner", "atsc", "qam", "cable-tv", "rs232"],

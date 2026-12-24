@@ -333,7 +333,7 @@ class PanoptoRemoteRecorder(BaseDriver):
         "manufacturer": "Panopto",
         "category": "streaming",
         "author": "OpenAVC",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.34.0",
         "description": "Choose a registered Windows lectern by name. Start and stop lectures and read the recorder's actual state through the campus Panopto site.",
         "source_url": "https://demo.hosted.panopto.com/Panopto/PublicAPI/4.6/RemoteRecorderManagement.svc?singleWsdl",
@@ -349,7 +349,7 @@ class PanoptoRemoteRecorder(BaseDriver):
                 "manufacturer": "Panopto",
                 "models": ["Windows Remote Recorder"],
                 "confidence": "untested",
-                "notes": "Requires a registered recorder on a Panopto site with public SOAP API 4.6. Simulator qualified.",
+                "notes": "Requires a registered recorder on a Panopto site with public SOAP API 4.6.",
             }
         ],
         "help": {

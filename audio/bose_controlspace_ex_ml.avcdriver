@@ -61,7 +61,7 @@ id: bose_controlspace_ex_ml
 name: Bose ControlSpace EX-4ML / EX-8ML Endpoint
 manufacturer: Bose Professional
 category: audio
-version: "1.0.1"
+version: "1.0.2"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -83,11 +83,11 @@ compatible_models:
     models: [EX-4ML, EX-8ML]
     confidence: untested
     notes: >
-      Built from the ControlSpace Serial Control Protocol v5.15; not yet run
-      against an endpoint. When the endpoint is part of a ControlSpace design,
-      the EX processor's settings can replace gain, phantom power and logic
-      output changes sent here; make those changes in ControlSpace Designer.
-      The EX processors themselves use the Bose ControlSpace driver.
+      Built from the ControlSpace Serial Control Protocol v5.15. When the endpoint is
+      part of a ControlSpace design, the EX processor's settings can replace gain,
+      phantom power and logic output changes sent here; make those changes in
+      ControlSpace Designer. The EX processors themselves use the Bose ControlSpace
+      driver.
 
 transport: udp
 

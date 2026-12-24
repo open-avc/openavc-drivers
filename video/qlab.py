@@ -170,7 +170,7 @@ class QLabDriver(BaseDriver):
         "name": "QLab Show Control",
         "manufacturer": "Figure 53",
         "category": "video",
-        "version": "2.0.4",
+        "version": "2.0.5",
         "author": "OpenAVC",
         "description": "Controls Figure 53's QLab show-control / playback "
                        "software (macOS) over OSC. GO, STOP, PANIC, "
@@ -206,9 +206,7 @@ class QLabDriver(BaseDriver):
                 "manufacturer": "Figure 53",
                 "models": ["QLab 4"],
                 "confidence": "untested",
-                "notes": "Shares the same OSC address grammar as QLab 5; "
-                         "video-specific addresses differ. Not tested against "
-                         "real QLab 4.",
+                "notes": "Shares the same OSC address grammar as QLab 5; video-specific addresses differ.",
             },
         ],
 

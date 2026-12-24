@@ -308,7 +308,7 @@ class AVProEdgeMXNet1GDriver(BaseDriver):
         "name": "AVPro Edge MXNet 1G",
         "manufacturer": "AVPro Edge",
         "category": "switcher",
-        "version": "1.4.7",
+        "version": "1.4.8",
         # Gated on the platform surface this driver actually calls, which is
         # the newest thing it needs -- currently BaseDriver.local_address(),
         # which the Test Connection socket binds to (0.37.0), after
@@ -396,9 +396,9 @@ class AVProEdgeMXNet1GDriver(BaseDriver):
                 "models": ["AC-MXNET-CBOX-B"],
                 "confidence": "full",
                 "notes": (
-                    "Run against a CBOX-B on firmware 4.32 with a 1G encoder and decoder. "
-                    "The signal fields (resolution, audio format, HDCP, display connected) "
-                    "have not yet been seen with a source and display attached."
+                    "Tested with a 1G encoder and decoder on controller firmware 4.32. "
+                    "Resolution, audio format, HDCP and display connection feedback remain "
+                    "unverified."
                 ),
             },
             {

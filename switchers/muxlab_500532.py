@@ -189,7 +189,7 @@ class MuxLab500532Driver(BaseDriver):
         "name": "MuxLab 500532 USB-C/HDMI Presentation Switcher with Dante",
         "manufacturer": "MuxLab",
         "category": "switcher",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "min_platform_version": "0.37.1",
         "description": "Route the two presentation outputs and shared USB peripherals, select multiview "
@@ -215,8 +215,7 @@ class MuxLab500532Driver(BaseDriver):
                 "manufacturer": "MuxLab",
                 "models": ["500532"],
                 "confidence": "untested",
-                "notes": "Exact transmitter and included HDBaseT receiver kit, manual "
-                "94-001072-A. Simulator tested.",
+                "notes": "For the transmitter and the HDBaseT receiver supplied with the kit.",
             }
         ],
         "web_ui": "http://{host}",

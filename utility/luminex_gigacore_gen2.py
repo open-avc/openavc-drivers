@@ -43,7 +43,7 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
      'name': 'Luminex GigaCore Gen 2',
      'manufacturer': 'Luminex',
      'category': 'utility',
-     'version': '1.1.0',
+     'version': '1.1.1',
      'author': 'OpenAVC',
      'transport': 'http',
      'min_platform_version': '0.37.1',
@@ -68,9 +68,8 @@ class LuminexGigaCoreGen2Driver(BaseDriver):
                                        'GigaCore O26-I',
                                        'GigaCore S30-I'],
                             'confidence': 'untested',
-                            'notes': 'Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from '
-                                     'the switch. Not hardware verified. Generation 1 models are not '
-                                     'supported.'}],
+                            'notes': "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the "
+                                     "switch. Generation 1 models are not supported."}],
      'help': {'overview': 'Add one device for the switch. Its named ports, PoE ports and groups appear under '
                           'Child Entities and are available in command pickers and panel bindings. Ports '
                           'shows physical link and group membership. PoE Ports lists only ports currently '

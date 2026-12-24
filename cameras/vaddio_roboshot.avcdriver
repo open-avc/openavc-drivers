@@ -54,7 +54,7 @@ id: vaddio_roboshot
 name: Vaddio RoboSHOT / ConferenceShot
 manufacturer: Vaddio
 category: camera
-version: 1.4.2
+version: 1.4.3
 author: OpenAVC
 min_platform_version: "0.15.0"   # the discovery probe's tls is read from 0.15.0
 description: >
@@ -93,21 +93,10 @@ compatible_models:
       - ConferenceShot FX
     confidence: untested
     notes: >
-      The RoboSHOT family shares one Telnet API. Vaddio is now part of
-      Legrand AV — older boxes still ship as "Vaddio". Speed ranges
-      (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges
-      are consistent across the RoboSHOT line.
-
-      The ConferenceShot AV is NOT covered here and has its own driver,
-      `vaddio_conferenceshot_av`. Checking it against hardware showed
-      the two protocols have diverged: the ConferenceShot AV has a
-      seven-channel audio mixer, readable absolute pan/tilt/zoom,
-      video mute, LED and IR-cut control and a CCU gamma value that
-      this driver does not carry, and it does NOT have the CCU scenes
-      or Tri-Synchronous Motion presets that this driver sends. Take
-      the ConferenceShot 10 and FX as unverified for the same reason:
-      the ConferenceShot line should not be assumed to match RoboSHOT
-      until each is read against its own manual or a unit.
+      RoboSHOT cameras share a Telnet API. Speed ranges are 1–24 for pan, 1–20 for
+      tilt, 1–7 for zoom and 1–8 for focus. For the ConferenceSHOT AV, use its
+      dedicated driver for the audio mixer, absolute camera position, video mute, LED
+      and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.
 
 transport: tcp
 delimiter: "\r\n"

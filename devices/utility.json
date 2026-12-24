@@ -51,7 +51,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "full",
-          "notes": "Validated against an AC-MXNET-SW8P (software V705R002C013): identity, all 12 ports, PoE draw and enable/disable/power-cycle against a live encoder, IGMP membership, MAC table, counters, and system health exercised on hardware. SW12 is the same switch under its former SKU."
+          "notes": "Verified on an AC-MXNET-SW8P running V705R002C013, including port status, PoE control, power monitoring, IGMP membership, MAC addresses, counters and system health. SW12 is the former model number for the same switch."
         }
       ]
     },
@@ -63,7 +63,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "untested",
-          "notes": "Same CLI and the same published command guide; the port roster is read from the switch, so port count is not assumed. Not yet validated on this hardware."
+          "notes": "The driver reads the port count and port list from the switch."
         }
       ]
     },
@@ -75,7 +75,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "untested",
-          "notes": "Same CLI and the same published command guide; the port roster is read from the switch, so port count is not assumed. Not yet validated on this hardware."
+          "notes": "The driver reads the port count and port list from the switch."
         }
       ]
     },
@@ -87,7 +87,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "untested",
-          "notes": "Same CLI and the same published command guide; the port roster is read from the switch, so port count is not assumed. Not yet validated on this hardware."
+          "notes": "The driver reads the port count and port list from the switch."
         }
       ]
     },
@@ -99,7 +99,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "untested",
-          "notes": "Same CLI and the same published command guide; the port roster is read from the switch, so port count is not assumed. Not yet validated on this hardware."
+          "notes": "The driver reads the port count and port list from the switch."
         }
       ]
     },
@@ -111,7 +111,7 @@
         {
           "id": "avproedge_mxnet_switch",
           "confidence": "full",
-          "notes": "Validated against an AC-MXNET-SW8P (software V705R002C013): identity, all 12 ports, PoE draw and enable/disable/power-cycle against a live encoder, IGMP membership, MAC table, counters, and system health exercised on hardware. SW12 is the same switch under its former SKU."
+          "notes": "Verified on an AC-MXNET-SW8P running V705R002C013, including port status, PoE control, power monitoring, IGMP membership, MAC addresses, counters and system health. SW12 is the former model number for the same switch."
         }
       ]
     },
@@ -123,7 +123,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -135,7 +135,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -147,7 +147,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -159,7 +159,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -171,7 +171,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -183,7 +183,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -195,7 +195,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -207,7 +207,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -219,7 +219,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -231,7 +231,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -243,7 +243,7 @@
         {
           "id": "luminex_gigacore_gen2",
           "confidence": "untested",
-          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Not hardware verified. Generation 1 models are not supported."
+          "notes": "Generation 2 REST/WebSocket API 1.5.x. PoE ports are discovered from the switch. Generation 1 models are not supported."
         }
       ]
     },
@@ -267,7 +267,7 @@
         {
           "id": "netgear_m4250_m4350",
           "confidence": "untested",
-          "notes": "Shares the CLI per the M4250/M4350 CLI Reference Manual; not yet validated on M4350 hardware."
+          "notes": "Uses the M4350 command line interface shared with the M4250 series."
         }
       ]
     },

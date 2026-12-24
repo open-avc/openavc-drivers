@@ -356,7 +356,7 @@ class JVCPTZDriver(BaseDriver):
         "name": "JVC PTZ Camera",
         "manufacturer": "JVC",
         "category": "camera",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -390,9 +390,8 @@ class JVCPTZDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Every command in JVC's Web API 1.21 for the KY-PZ510, auto "
-                    "tracking included (firmware 3.0.12 or later). Power and standby "
-                    "are not available through this API. Not yet tested on this hardware."
+                    "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included "
+                    "(firmware 3.0.12 or later). Power and standby are not available through this API."
                 ),
             },
             {
@@ -400,8 +399,8 @@ class JVCPTZDriver(BaseDriver):
                 "models": ["KY-PZ400NWU", "KY-PZ400NBU", "KY-PZ400NWE", "KY-PZ400NBE"],
                 "confidence": "untested",
                 "notes": (
-                    "As the KY-PZ510 without auto tracking. Power and standby are not "
-                    "available through this API. Not yet tested on this hardware."
+                    "As the KY-PZ510 without auto tracking. Power and standby are not available through "
+                    "this API."
                 ),
             },
             {
@@ -412,9 +411,8 @@ class JVCPTZDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "As the KY-PZ400N without a tally lamp: tally is reported but not "
-                    "controlled. Power and standby are not available through this API. "
-                    "Not yet tested on this hardware."
+                    "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power "
+                    "and standby are not available through this API."
                 ),
             },
         ],

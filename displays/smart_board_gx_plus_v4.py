@@ -64,7 +64,7 @@ class SmartBoardGXPlusV4Driver(BaseDriver):
         "name": "SMART Board GX Plus V4",
         "manufacturer": "SMART Technologies",
         "category": "display",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "description": "Control SMART Board GX (V4) Plus displays over RS-232. Select a source, adjust sound and "
         "brightness, freeze or shade the picture, and follow changes made at the display. Wake-on-LAN is "
@@ -90,9 +90,8 @@ class SmartBoardGXPlusV4Driver(BaseDriver):
                 "manufacturer": "SMART Technologies",
                 "models": ["SBID-GX065N-V4", "SBID-GX075N-V4", "SBID-GX086N-V4"],
                 "confidence": "untested",
-                "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or "
-                "converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in "
-                "simulation.",
+                "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter "
+                         "at 19200 8N1. The front inputs are HDMI 3 and USB-C 1.",
             }
         ],
         "protocols": ["smart_board_rs232"],

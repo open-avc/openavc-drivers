@@ -644,7 +644,7 @@ class AllenHeathQuDriver(BaseDriver):
         "name": "Allen & Heath Qu Digital Mixer",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.3.4",
+        "version": "1.3.5",
         # learned_from on the Model setting landed in 0.37.0.
         "min_platform_version": "0.37.0",
         "author": "OpenAVC",
@@ -712,10 +712,8 @@ class AllenHeathQuDriver(BaseDriver):
                 "models": ["Qu-16"],
                 "confidence": "full",
                 "notes": (
-                    "Verified end-to-end against a real Qu-16 (firmware V1.97): "
-                    "All-Call identify + full-state sync, child-entity "
-                    "registration with live channel names, and mute / fader / "
-                    "pan write round-trips confirmed by re-reading board state."
+                    "Verified on Qu-16 firmware V1.97. OpenAVC identifies the console, reads "
+                    "channel names and follows mute, fader and pan changes."
                 ),
             },
             {
@@ -723,13 +721,11 @@ class AllenHeathQuDriver(BaseDriver):
                 "models": ["Qu-24", "Qu-32", "Qu-Pac", "Qu-SB"],
                 "confidence": "untested",
                 "notes": (
-                    "Same MIDI protocol and command surface as the Qu-16; the "
-                    "console reports its model over the All-Call SysEx, so the "
-                    "driver registers the right channel set automatically. Not "
-                    "yet tested on this hardware. Qu allows only one TCP MIDI "
-                    "connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak "
-                    "a different protocol and are covered by the separate "
-                    "Allen & Heath Qu-5/6/7 driver, not this one."
+                    "Same MIDI protocol and command surface as the Qu-16; the console reports its model "
+                    "over the All-Call SysEx, so the driver registers the right channel set automatically. "
+                    "Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak "
+                    "a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, "
+                    "not this one."
                 ),
             },
         ],

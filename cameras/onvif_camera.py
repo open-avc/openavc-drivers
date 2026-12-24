@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.15",
+        "version": "2.0.16",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -530,13 +530,13 @@ class OnvifCameraDriver(BaseDriver):
                 "models": ["P3265-V"],
                 "confidence": "partial",
                 "notes": (
-                    "Bench-tested on AXIS OS 10.12: identity, three media profiles "
-                    "with stream and snapshot addresses, imaging levels and wide "
-                    "dynamic range, the relay output and the digital input, and the "
-                    "relay and input events. The camera exposes no PTZ over ONVIF and "
-                    "reports no focus move options, so its remote zoom and focus are "
-                    "not reachable through this driver. Create an ONVIF account on "
-                    "the camera first; Axis keeps them separate from web accounts."
+                    "Tested on AXIS OS 10.12: identity, three media profiles with stream and "
+                    "snapshot addresses, imaging levels and wide dynamic range, the relay "
+                    "output and the digital input, and the relay and input events. The camera "
+                    "exposes no PTZ over ONVIF and reports no focus move options, so its "
+                    "remote zoom and focus are not reachable through this driver. Create an "
+                    "ONVIF account on the camera first; Axis keeps them separate from web "
+                    "accounts."
                 ),
             },
             {
@@ -546,11 +546,8 @@ class OnvifCameraDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Built from the ONVIF Core, Media, Media2, PTZ, Imaging and "
-                    "Device IO specifications and verified against the "
-                    "simulator. Cameras differ in which services they offer; the "
-                    "driver reads the device's own service list and shows only "
-                    "what it has."
+                    "Cameras differ in which services they offer; the driver reads the device's own "
+                    "service list and shows only what it has."
                 ),
             },
         ],

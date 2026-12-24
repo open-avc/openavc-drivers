@@ -85,7 +85,7 @@ id: sennheiser_tcbar
 name: Sennheiser TeamConnect Bar
 manufacturer: Sennheiser
 category: video
-version: 1.0.2
+version: 1.0.3
 # Computed by the contract check: a device setting's `map` (the JSON
 # true / false the bar expects for a boolean) arrived in 0.37.0.
 min_platform_version: "0.37.0"
@@ -115,11 +115,11 @@ compatible_models:
       - TC Bar M
     confidence: untested
     notes: >
-      Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI
-      1.16 schema, which covers both bars. Not yet run against a bar. The
-      camera's zoom position goes to 500 on the Bar M (150 in the Microsoft
-      Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200
-      in Microsoft Teams). The Split network mode exists only on the Bar M.
+      Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema,
+      which covers both bars. The camera's zoom position goes to 500 on the Bar M (150
+      in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom
+      profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar
+      M.
 
 help:
   overview: >

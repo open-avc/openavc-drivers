@@ -132,7 +132,7 @@ class MagewellProConvertEncoderDriver(BaseDriver):
      'name': 'Magewell Pro Convert Encoder',
      'manufacturer': 'Magewell',
      'category': 'streaming',
-     'version': '1.0.0',
+     'version': '1.0.1',
      'author': 'OpenAVC',
      'transport': 'http',
      'ports': [80, 443],
@@ -157,8 +157,7 @@ class MagewellProConvertEncoderDriver(BaseDriver):
                                        'Pro Convert 12G SDI 4K Plus Module',
                                        'Pro Convert SDI Plus Module'],
                             'confidence': 'untested',
-                            'notes': 'Document-derived; not tested on hardware. Encoder API only. Pro '
-                                     'Convert decoders and Ultra Encode use separate drivers.'}],
+                            'notes': "Encoder API only. Pro Convert decoders and Ultra Encode use separate drivers."}],
      'help': {'overview': 'Enable the NDI output, choose a backup source by name, and monitor input signal, '
                           'receiver count, tally and dropped frames. Video and NDI settings are read back '
                           'from the encoder. Controls follow the capabilities it reports.',

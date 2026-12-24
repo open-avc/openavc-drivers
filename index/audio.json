@@ -12,7 +12,7 @@
       "name": "Algo IP Endpoint",
       "manufacturer": "Algo",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Algo IP speakers, paging adapters, visual alerters, display speakers, intercoms, the 8063 door controller and the 8450 console over their RESTful API. Plays tones and test tones, starts and stops emergency alerts, calls and pages extensions, runs strobe patterns, shows images, slides, clocks and text on the 8410 and 8420, locks and unlocks doors, skips a day's scheduled bells on the 8301, and sets page, ring and speaker volume. Reports call, multicast, SIP and relay input status, ambient noise and the console's active events. Each device is offered only the commands its model has.",
@@ -20,7 +20,7 @@
       "file": "audio/algo_ip_endpoint.py",
       "format": "python",
       "files": {
-        "audio/algo_ip_endpoint.py": "b9d5f73d9747a5ae6fe622f79682600d7a7b5a783ce37508a8ede154989a445a",
+        "audio/algo_ip_endpoint.py": "23492d1ba8440dffc225f10abf5f597dece40adae8f38d8ccf0c30579eb4a5ff",
         "audio/algo_ip_endpoint_sim.py": "74a511a63f69f33f5a0432c3bf72067aa55f9f1c34f57b410a7b1d46cd87f0b7"
       },
       "ports": [
@@ -63,7 +63,7 @@
             "8507"
           ],
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         },
         {
           "manufacturer": "Algo",
@@ -131,7 +131,7 @@
       "name": "Allen & Heath AHM",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control an AHM-16, AHM-32 or AHM-64 audio matrix by zone, channel and source name. Includes room combining, presets and selectable audio sends.",
@@ -139,7 +139,7 @@
       "file": "audio/allenheath_ahm.py",
       "format": "python",
       "files": {
-        "audio/allenheath_ahm.py": "9b15a5008d5ef96f19f4c8ee54544293eb29936e9b8283aef825480e716e8788",
+        "audio/allenheath_ahm.py": "fdb9c5675b4cc837aa8228155f7e3a1144bf24beac0ab32c809674997c22c101",
         "audio/allenheath_ahm_sim.py": "d8b65692bee195c18d049da8184c887bef0ec254243150c2ae3d1a9166228720"
       },
       "ports": [
@@ -171,7 +171,7 @@
             "AHM-64"
           ],
           "confidence": "untested",
-          "notes": "Based on TCP/IP Protocol V1.5 and checked in simulation. Physical verification pending."
+          "notes": "Uses the AHM TCP/IP protocol, version 1.5."
         }
       ],
       "discovery": {
@@ -262,7 +262,7 @@
       "name": "Allen & Heath CQ Digital Mixer",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Allen & Heath CQ-12T, CQ-18T and CQ-20B compact mixers via MIDI over TCP/IP on port 51325. Every input, stereo input (stereo line, USB, Bluetooth), FX engine, output, DCA and mute group is a child entity with live mute, level, dB and pan state, kept current by the mixer's own reports. Mute, fader (position or dB), 1 dB nudges, pan and balance, sends to the outputs and FX units, scene recall (1-100) and SoftKey triggers.",
@@ -270,7 +270,7 @@
       "file": "audio/allenheath_cq.py",
       "format": "python",
       "files": {
-        "audio/allenheath_cq.py": "464a67e61802ea84248465ed14cd5e87f0de567f5cf1d4efabd19bbd10cb9dd4",
+        "audio/allenheath_cq.py": "7a5d4f3674b619d7225f0b4f80489d14c291184009e8eeca874d7ddaa53035e9",
         "audio/allenheath_cq_sim.py": "8df95ab131a005a2deb982fd36cad94a8b22fcad8915d4d9f228ef86ea763f6b"
       },
       "ports": [
@@ -302,7 +302,7 @@
             "CQ-20B"
           ],
           "confidence": "untested",
-          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5); not yet run on a CQ. Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
+          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5). Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
         }
       ],
       "discovery": {
@@ -412,7 +412,7 @@
       "name": "Allen & Heath Qu Digital Mixer",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Allen & Heath Qu family (Qu-16, Qu-24, Qu-32, Qu-Pac, Qu-SB) via MIDI over TCP/IP on port 51325. Auto-identifies the model on connect and registers every input, stereo input, mix, group, matrix, DCA, mute group and FX send/return as a child entity with live mute / fader / pan state and its real channel name. Mute / fader / pan / send / assign / pre-post control, DCA and mute-group masters, PAFL, local preamp gain and 48V, scene recall (1-100), MMC transport, channel naming and remote shutdown, with bidirectional state from console-side moves.",
@@ -420,7 +420,7 @@
       "file": "audio/allenheath_qu.py",
       "format": "python",
       "files": {
-        "audio/allenheath_qu.py": "fbfc9240788284671950c4513af892a3ef7e25ef66cd446520ad955efb88c427",
+        "audio/allenheath_qu.py": "08f5f5d94ba86d5809e4878f1b3fa78d8b469808e012484cc3c9b4ea1ff30099",
         "audio/allenheath_qu_sim.py": "ab6fe0c7909daa58764b868024226b15a71df8318c1013559211fc1489dfc131"
       },
       "ports": [
@@ -451,7 +451,7 @@
             "Qu-16"
           ],
           "confidence": "full",
-          "notes": "Verified end-to-end against a real Qu-16 (firmware V1.97): All-Call identify + full-state sync, child-entity registration with live channel names, and mute / fader / pan write round-trips confirmed by re-reading board state."
+          "notes": "Verified on Qu-16 firmware V1.97. OpenAVC identifies the console, reads channel names and follows mute, fader and pan changes."
         },
         {
           "manufacturer": "Allen & Heath",
@@ -462,7 +462,7 @@
             "Qu-SB"
           ],
           "confidence": "untested",
-          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Not yet tested on this hardware. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
+          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
         }
       ],
       "discovery": {
@@ -492,7 +492,7 @@
       "name": "Allen & Heath Qu-5/6/7 Digital Mixer",
       "manufacturer": "Allen & Heath",
       "category": "audio",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the current Allen & Heath Qu generation (Qu-5, Qu-6, Qu-7 and the Dante -5D/-6D/-7D variants) via MIDI over TCP/IP on port 51325. On connect the driver probes the console and registers exactly the channels it really has, so any model and any mix-bus configuration comes up correct with nothing to declare. Every input, stereo input, mix, matrix, FX send/return, DCA and mute group is a child entity with live mute / level / dB state, and pan on the inputs. Mute, fader (position or dB), 1 dB nudges, pan, aux and FX sends, mix assignments, scene recall (1-300) and Soft Key triggers -- with every write confirmed by reading the console back, and a Get-probe watchdog that flips the device offline if the console vanishes.",
@@ -500,7 +500,7 @@
       "file": "audio/allenheath_qu567.py",
       "format": "python",
       "files": {
-        "audio/allenheath_qu567.py": "02568c107892232972511ad7f7ecfc02e775e0dca7439fdff4f789e4dfd15488",
+        "audio/allenheath_qu567.py": "bdf5268793b6f93424fb226207ab585a46c82e43303e592d9a7627ea7bac1488",
         "audio/allenheath_qu567_sim.py": "683977fb608f74d10edb27b51b5f3f0bcc43a011aa1d8015cd169a0de7501fcc"
       },
       "ports": [
@@ -532,7 +532,7 @@
             "Qu-5D"
           ],
           "confidence": "full",
-          "notes": "Verified end-to-end against a real Qu-5: the whole parameter map swept address by address, channel roster discovery, mute / level round-trips confirmed by reading the console back, and surface moves on the desk arriving as live state. A Qu-5D answered the same parameter map and passed the same mute, fader, dB, pan and channel detection checks, and a network scan identified it."
+          "notes": "Channel discovery, mute, fader position, level in dB and pan were tested on both consoles. The Qu-5 also reports changes made at the console."
         },
         {
           "manufacturer": "Allen & Heath",
@@ -718,7 +718,7 @@
       "name": "AUDAC LUNA-U",
       "manufacturer": "AUDAC",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control the LUNA-U zone matrix, individual mixer inputs, saved mixing scenes, master volume and mute. Each configured zone reports its route and actual mix levels.",
@@ -726,7 +726,7 @@
       "file": "audio/audac_luna_u.py",
       "format": "python",
       "files": {
-        "audio/audac_luna_u.py": "1118d8e46c01d035709692164f1ec81899e0dc27efefea0bd8b83e431c948684",
+        "audio/audac_luna_u.py": "988c652d5c9a75080abf5b784bebcb1373337d6d9a8631135b981af8034db16e",
         "audio/audac_luna_u_sim.py": "dcfded73fc57eb9456532cfa387c16831e84eeb80a088f2ceff226758a352f4f"
       },
       "ports": [
@@ -753,7 +753,7 @@
             "LUNA-U"
           ],
           "confidence": "untested",
-          "notes": "Exact-model ASCII v1.6.3 documentation and simulator. Physical verification pending."
+          "notes": "Uses the LUNA-U ASCII protocol, version 1.6.3. Muting a zone keeps its source selection."
         }
       ],
       "discovery": {
@@ -888,7 +888,7 @@
       "name": "Audio-Technica ATDM-0604a",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.4.3",
+      "version": "2.4.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-0604a Digital SmartMixer via TCP with real-time multicast push updates. Inputs and outputs are child entities with fader, mute, preamp gain, source select, phantom power, and live meters, labelled by the mixer's own channel names. Preset recall, SmartMix and AEC configuration, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -896,7 +896,7 @@
       "file": "audio/at_atdm_0604a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_0604a.avcdriver": "e6a39b89ebacba6aa7dd4303ca155e894c24340fb83633b74c6b6b53561799ee"
+        "audio/at_atdm_0604a.avcdriver": "7250ae593c4a6979c64c36ffdb309179da2d13dfc3b99c5e56418dfdbeef1a23"
       },
       "ports": [
         17300
@@ -920,7 +920,8 @@
           "models": [
             "ATDM-0604a"
           ],
-          "confidence": "full"
+          "confidence": "full",
+          "notes": "Verified on firmware 01.03.01, including input mute feedback, live meters, SmartMix mode and front panel LED brightness.\n"
         }
       ],
       "discovery": {
@@ -1022,7 +1023,7 @@
       "name": "Audio-Technica ATND1061",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "1.4.8",
+      "version": "1.4.9",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATND1061DAN and ATND1061LK beamforming array microphones via TCP with real-time multicast push updates. The six beam channels and the analog input are child entities carrying fader, mute, gain, gain-share weight and live meters, labelled by the names set on the microphone. Device mute, presets, AEC, AGC, beam sensitivity, auto attenuation, Voice Lift, room type, the ring indicator colours and the camera interlock are all controllable, and the microphone's talker-position reporting can be surfaced as state for camera automation or read on demand. Live meters and talker position can each be switched on and off at runtime from a macro or panel button. Several microphones in one room can be linked so a mute, preset recall or power-save follows across all of them.\n",
@@ -1030,7 +1031,7 @@
       "file": "audio/at_atnd1061.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atnd1061.avcdriver": "2e1ec9c5eaed69b0077327c73dd31e5f40bbb309b99dfb6065502ed695c620c9"
+        "audio/at_atnd1061.avcdriver": "fde6a19d1e0eae6c0789cd3f085d02eacd82389a38d26db18e58b075c561faf2"
       },
       "ports": [
         17300
@@ -1058,16 +1059,16 @@
           "models": [
             "ATND1061DAN"
           ],
-          "confidence": "full",
-          "notes": "Built and tested against an ATND1061DAN on firmware 01.04.01. The commands added by document versions 6.0 to 9.0 (room type, Voice Lift output select, talker-position read, device sync, external control) were added from the specification afterwards and have not been run against hardware.\n"
+          "confidence": "partial",
+          "notes": "Tested on firmware 01.04.01. Room type, Voice Lift output selection, talker position, device sync and external control are based on the protocol documentation and remain unverified on hardware.\n"
         },
         {
           "manufacturer": "Audio-Technica",
           "models": [
             "ATND1061LK"
           ],
-          "confidence": "partial",
-          "notes": "Same command set, and the same connection. Audio-Technica LINK carries audio and the microphone's power only, so an LK is controlled over its own NETWORK port on TCP 17300 exactly like a DAN \u2014 not through the ATDM mixer it feeds, which exposes nothing about it. Add it as its own device. Not bench-tested: everything here was verified on a DAN. What differs is Dante. The LK has none, so Dante Tx5, Dante Tx6 and the Dante IP readout do not apply; expect those three to stay blank, and a Dante Tx setting written from OpenAVC may be refused. That is a real difference rather than a gap \u2014 on the LINK bus the LK carries the six beams, Auto Mix and Voice Lift Out on dedicated channels, so there is nothing for a Tx sharing setting to do. Nothing else should be affected: the Dante Tx6 field is matched as an optional group so an empty one cannot take the rest of the audio-system settings down with it. Discovery is an exact match on the modelName string \"ATND1061LK\", which is inferred from the DAN's naming scheme rather than captured, so it may simply not fire; adding the microphone by IP always works.\n"
+          "confidence": "untested",
+          "notes": "Connect to the microphone\u2019s NETWORK port on TCP 17300. Audio-Technica LINK supplies power and audio through the mixer. Add the microphone as a separate device, using its IP address if needed. This model has no Dante interface. Dante Tx5, Tx6 and IP address feedback do not apply.\n"
         }
       ],
       "discovery": {
@@ -1239,7 +1240,7 @@
       "name": "Biamp Tesira TTP",
       "manufacturer": "Biamp",
       "category": "audio",
-      "version": "3.2.8",
+      "version": "3.2.9",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Biamp Tesira and TesiraFORT\u00c9 DSPs over the Tesira Text Protocol, by Telnet (port 23) or SSH (port 22). Supports Mute, Level, Source Selector, Matrix Mixer (crosspoints), Auto Mixer, Router, Logic, AEC, Room Combiner, Audio Meter, Signal Present Meter, Tone Generator, Preset recall, and basic VoIP / Dialer surfaces. Subscribes to push updates instead of polling. Declare your Tesira blocks once in the device config \u2014 each block becomes a child entity whose per-channel controls panel UIs bind to directly.",
@@ -1247,7 +1248,7 @@
       "file": "audio/biamp_tesira_ttp.py",
       "format": "python",
       "files": {
-        "audio/biamp_tesira_ttp.py": "12aabbba2c5e9466b6dfe211e39d2bdbc73cbe0431bb4b544038b3a06a05e378",
+        "audio/biamp_tesira_ttp.py": "fefc7f81a1e443d5e7f844cf00888a4093d41c2e78e0be45895acba398a0d4cc",
         "audio/biamp_tesira_ttp_sim.py": "caad7c4755acf2b570108a487aabd44dfc14cfe64d1346f55e7e7184e5c132ef"
       },
       "ports": [
@@ -1290,7 +1291,7 @@
             "TesiraLUX"
           ],
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ],
       "discovery": {
@@ -1328,7 +1329,7 @@
       "name": "Bose ControlSpace EX-4ML / EX-8ML Endpoint",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Bose Professional ControlSpace EX-4ML and EX-8ML mic/line Dante endpoints over UDP (port 49494). For every channel: input gain (0, +15, +30 or +45 dB), phantom power, the logic input and the signal level. Every logic output can be read and switched. Identify, Find Unit and factory defaults. The endpoint's model sets the channel and logic output counts.\n",
@@ -1336,7 +1337,7 @@
       "file": "audio/bose_controlspace_ex_ml.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/bose_controlspace_ex_ml.avcdriver": "e921d70cf2e50778288d8a07b3f13302433eccaaa297e8b709798e899469acf1"
+        "audio/bose_controlspace_ex_ml.avcdriver": "233f7dd454fd267155a8b76721c1b728f3dc16bb214eb348ae03ad97d168623f"
       },
       "ports": [
         49494
@@ -1367,7 +1368,7 @@
             "EX-8ML"
           ],
           "confidence": "untested",
-          "notes": "Built from the ControlSpace Serial Control Protocol v5.15; not yet run against an endpoint. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
+          "notes": "Built from the ControlSpace Serial Control Protocol v5.15. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
         }
       ],
       "discovery": {
@@ -1389,7 +1390,7 @@
       "name": "Bose MSA12X Steerable Array",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls a Bose Professional MSA12X powered steerable array loudspeaker (one, two or three modules) over UDP (port 49494): standby and wake, the auto-standby wait, the input source and the analog and Dante input gains, and preset recall. Shows the backup strategy, whether a signal is present, clipping or limiting, and each module's warnings, faults and firmware.\n",
@@ -1397,7 +1398,7 @@
       "file": "audio/bose_msa12x.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/bose_msa12x.avcdriver": "7bffde4e00615ba6c5a1aa900d52f381ec5f3e262d599ed96d4a13e88aa2c904"
+        "audio/bose_msa12x.avcdriver": "0836f63c31b48a912e60a2ea29b488ea95a0f3a95cfec30bb24a352a964c506c"
       },
       "ports": [
         49494
@@ -1426,7 +1427,7 @@
             "MSA12X"
           ],
           "confidence": "untested",
-          "notes": "Built from the ControlSpace Serial Control Protocol v5.15; not yet run against an array. One device covers an array of one, two or three modules. When the array is connected to an EX processor, the processor's settings can replace changes sent here.\n"
+          "notes": "Built from the ControlSpace Serial Control Protocol v5.15. One device covers an array of one, two or three modules. When the array is connected to an EX processor, the processor's settings can replace changes sent here.\n"
         }
       ],
       "discovery": {
@@ -1448,7 +1449,7 @@
       "name": "Bose Professional ControlSpace (ESP / EX / CSP)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional ControlSpace EX, ESP and CSP processors through the ControlSpace Serial Control Protocol on TCP port 10055 or the RS-232 port. Declare the modules from your ControlSpace Designer design (gains, inputs, outputs, selectors, routers, mixers, automatic mic mixers, EQs, dynamics, delays, logic, telephone and VoIP lines, signal-level meters, or any parameter by index) and each becomes a child entity whose controls panels bind to. Groups carry master level, mute and source; parameter sets recall by number or name; room combine groups join and split. Every control is subscribed on a processor that supports subscriptions, so changes made from a CC-16 or CC-64 wall controller or from Designer appear at once.",
@@ -1456,7 +1457,7 @@
       "file": "audio/bose_controlspace.py",
       "format": "python",
       "files": {
-        "audio/bose_controlspace.py": "24290a4df6dcadbf68d4f1e8f7ebebc10c9b312d41bdc3eb9e3b642d9629c64d",
+        "audio/bose_controlspace.py": "c49600bc77a6e180be8b62932d4fa4a413c2384531eadbc2dec9f8a92f8cdfa1",
         "audio/bose_controlspace_sim.py": "e2dc36825c325cd0ac6ed2eed2795fa51c3f36c2b4efe22ea24f7264fafb8d40"
       },
       "ports": [
@@ -1494,7 +1495,7 @@
             "EX-1280"
           ],
           "confidence": "untested",
-          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Built from the v5.13 protocol document and the simulator; not yet run against a processor."
+          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
         },
         {
           "manufacturer": "Bose Professional",
@@ -1527,8 +1528,8 @@
             "CSP-428",
             "CSP-1248"
           ],
-          "confidence": "partial",
-          "notes": "Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
+          "confidence": "untested",
+          "notes": "Documented for CSP listening areas. Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
         }
       ],
       "discovery": {
@@ -1576,7 +1577,7 @@
       "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerMatch PM8500N, PM8250N, PM4500N and PM4250N amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level, mute and polarity, each input's mute and source, the matrix with its signal generator, limiters, delays, EQs, parameter sets, volume groups, signal levels, each channel's output configuration, and the amplifier's fault and alarm reports and alarm log. Values are subscribed, so changes made elsewhere appear at once.",
@@ -1584,7 +1585,7 @@
       "file": "audio/bose_powermatch.py",
       "format": "python",
       "files": {
-        "audio/bose_powermatch.py": "5bdb12c56a5b0f42d37734934dce3c5bf060c1d8faa537616a3309b9044885cc",
+        "audio/bose_powermatch.py": "3c4e88d53f8c687dccba9a42dc23b8dcc8af3720190b4e15821ec1ec11ac1287",
         "audio/bose_powermatch_sim.py": "74aea24158ea5a92c59bc63d8a5803241730716da45f97a95a596caa55012808"
       },
       "ports": [
@@ -1616,7 +1617,7 @@
             "PM8250N"
           ],
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Uses ControlSpace Serial Control Protocol 5.15."
         },
         {
           "manufacturer": "Bose Professional",
@@ -1625,7 +1626,7 @@
             "PM4250N"
           ],
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ],
       "discovery": {
@@ -1667,7 +1668,7 @@
       "name": "Bose Professional PowerShare (PS404D / PS604D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShare PS404D and PS604D amplifiers through the ControlSpace Serial Control Protocol on TCP port 10055: standby, each output's level and mute, each input's mute and analog / Dante source, the 4 x 4 matrix, output limiters and delays, the input and speaker EQs, parameter sets, volume groups, signal levels and the alarm log. Values are subscribed, so changes made from a ControlCenter zone controller or ControlSpace Designer appear at once.",
@@ -1675,7 +1676,7 @@
       "file": "audio/bose_powershare.py",
       "format": "python",
       "files": {
-        "audio/bose_powershare.py": "eb6e5031820d9111f071d5671c52ef95068f381a5f0fe6b427ddf404c547c5c0",
+        "audio/bose_powershare.py": "51d55ede89175d433a2938bb460b374daeac511692ba63d5b83645ee59e0f525",
         "audio/bose_powershare_sim.py": "b14f2b7579e090dac8f995f2c8e5655d51c9e8665dd88376edcff041ca228e22"
       },
       "ports": [
@@ -1707,7 +1708,7 @@
             "PS604D"
           ],
           "confidence": "untested",
-          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ],
       "discovery": {
@@ -1755,7 +1756,7 @@
       "name": "Bose Professional PowerShareX (PSX1204D / PSX2404D / PSX4804D)",
       "manufacturer": "Bose Professional",
       "category": "audio",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Bose Professional PowerShareX PSX1204D, PSX2404D and PSX4804D amplifiers through the ControlSpace Serial Control Protocol, on the port ControlSpace Designer gives each amplifier on its EX or ESP processor: standby, each output's level, mute and polarity, the 4 x 4 matrix, each input's backup strategy and source, limiters, delays, EQs, the signal generator, the alarm panel, parameter sets, volume groups, signal levels, and the amplifier's fault and alarm reports. Values are subscribed, so changes made elsewhere appear at once.",
@@ -1763,7 +1764,7 @@
       "file": "audio/bose_powersharex.py",
       "format": "python",
       "files": {
-        "audio/bose_powersharex.py": "07127c48ec68573bdea92efdad0ba3d82ffcb4e512479e2b37d136c44e3a3cd8",
+        "audio/bose_powersharex.py": "a8e0e5b8e189dc54367d53608bccae2d3403f3f1ba9fbb109bf29f1d059c8afa",
         "audio/bose_powersharex_sim.py": "aa6d3d1efcb9d43111c0c8e589235d2bb93e097f0cbee3a63e78a13b9f8420fe"
       },
       "protocols": [
@@ -1794,7 +1795,7 @@
             "PSX4804D"
           ],
           "confidence": "untested",
-          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1803,7 +1804,7 @@
       "name": "BSS Soundweb London (BLU)",
       "manufacturer": "BSS Audio",
       "category": "audio",
-      "version": "1.1.11",
+      "version": "1.1.12",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls BSS Soundweb London BLU-series processors and I/O expanders through the London Direct Inject protocol on TCP port 1023. Declare the processing objects from your Audio Architect design (gains, mixers, automixers, matrices, routers, source selectors, meters, input and output cards, or any single state variable) and each becomes a child entity whose controls panels bind to. Every control is subscribed, so changes made from Architect or a wall controller appear instantly; venue and parameter presets recall by number.",
@@ -1811,7 +1812,7 @@
       "file": "audio/bss_soundweb_london.py",
       "format": "python",
       "files": {
-        "audio/bss_soundweb_london.py": "116163bf23d2a9bd8d35eed4f5a02c1109c0a9e7dd79dd44f01f9a3c3ca3e125",
+        "audio/bss_soundweb_london.py": "4ccbe99000d80104b37d2e1349d239e203f8c15c61926fdff17a262375e999fb",
         "audio/bss_soundweb_london_sim.py": "76912124e7f25f1fad11490a581200fd812950dc6285456ba354d0e905afcaf7"
       },
       "ports": [
@@ -1843,7 +1844,7 @@
             "BLU-100"
           ],
           "confidence": "full",
-          "notes": "Run against a BLU-100 on firmware 86.4.2 with an Audio Architect design: gain, N-input gain, source selector, mixer, meter and input card controls set and read back, a parameter preset recalled, and changes made in Architect arriving live. Not run on a unit: venue presets (London Architect designs only), string state variables (a BLU-100 has none), and the matrix object types."
+          "notes": "Tested on firmware 86.4.2 with Audio Architect. Verified functions include gain, source selection, mixing, metering, input card controls, parameter preset recall and live feedback. Matrix objects remain unverified. Venue presets require London Architect. The BLU-100 has no string state variables."
         },
         {
           "manufacturer": "BSS Audio",
@@ -1908,7 +1909,7 @@
       "name": "BSS Soundweb OMNI",
       "manufacturer": "BSS Audio",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls BSS Soundweb OMNI processors (512p, 256p) over HARMAN's HControl protocol on TCP port 4197. List the controls you need from the AVX Architect design, by their HControl paths; each object becomes a child with its controls, updated the moment they change on the processor.",
@@ -1916,7 +1917,7 @@
       "file": "audio/bss_soundweb_omni.py",
       "format": "python",
       "files": {
-        "audio/bss_soundweb_omni.py": "1e69bb4e12098288fdbb3749e96a774fffd397707d599a647f3eec6d1165c1e8",
+        "audio/bss_soundweb_omni.py": "163fec0c6cb514c7254ad0ad45360d85c2c3de62c7fdc6890dd25454827b9f62",
         "audio/bss_soundweb_omni_sim.py": "ff492cc815fc0c1294e84b686bb575d6f467048ee708f7c87dbc82a74476c707"
       },
       "ports": [
@@ -1949,7 +1950,7 @@
             "Soundweb OMNI 256p"
           ],
           "confidence": "untested",
-          "notes": "Built from HARMAN's HControl Protocol Integration Guide; not yet run on a processor. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
+          "notes": "Built from HARMAN's HControl Protocol Integration Guide. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
         }
       ],
       "discovery": {
@@ -2044,7 +2045,7 @@
       "name": "Extron DMP 128 Plus",
       "manufacturer": "Extron",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Room audio control for the DMP 128 Plus family. Learns gain and mute groups, reads fader limits, recalls named presets and shows signal levels.",
@@ -2052,7 +2053,7 @@
       "file": "audio/extron_dmp_128_plus.py",
       "format": "python",
       "files": {
-        "audio/extron_dmp_128_plus.py": "330bbf722482c66c41d7107c791b4b510699a1766c00561bac8635c58062bc55",
+        "audio/extron_dmp_128_plus.py": "f2f93c99f5e76c1b0736b25dfc5ac44e2eed06204c9c6aaa2dc51936a0054c8a",
         "audio/extron_dmp_128_plus_sim.py": "39222d7e1c5aea65fe5b689510ebc2f357d2e2f9b253203c56b802e76201b38f"
       },
       "ports": [
@@ -2086,7 +2087,7 @@
             "DMP 128 Plus C V AT"
           ],
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ],
       "discovery": {
@@ -2268,7 +2269,7 @@
       "name": "Nureva HDL310 / HDL410",
       "manufacturer": "Nureva",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Nureva HDL310 or HDL410 audio conferencing system over the local API in its connect module (HTTPS, port 443). Microphone mute, audience mute, volume up and down, treble and bass, echo and noise reduction, Adaptive Voice Amplification, dynamic boost, microphone ducking, the auxiliary output, calibration and identify, HDL410 room profiles, the camera switcher's defaults, and its status lights. Reports where the loudest sound in the space is and which camera zone it falls in, so a trigger can recall a camera preset when a zone becomes active. Status and configuration changes arrive as they happen; audio settings are polled. Does not control the HDL200, HDL300 or Dual HDL300.",
@@ -2276,7 +2277,7 @@
       "file": "audio/nureva_hdl310_hdl410.py",
       "format": "python",
       "files": {
-        "audio/nureva_hdl310_hdl410.py": "1746503a1f4ea5cf416449329cc59a0ebae42a83252c4825d46f2f3d8fcffed0",
+        "audio/nureva_hdl310_hdl410.py": "cd64c5889fd055179d3839d0048909491e13c5a6a96dba8a2693c4aacd2f08c6",
         "audio/nureva_hdl310_hdl410_sim.py": "6f58f158ce5240ea4177e9b8da6b5b96a56cda1016a552ae174e4f30fb806e92"
       },
       "ports": [
@@ -2308,7 +2309,7 @@
             "HDL410"
           ],
           "confidence": "untested",
-          "notes": "Built from Nureva's local API documentation; not yet run against a connect module. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
+          "notes": "Built from Nureva's local API documentation. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
         }
       ],
       "discovery": {
@@ -2541,7 +2542,7 @@
       "name": "QSC Q-SYS QRC",
       "manufacturer": "QSC",
       "category": "audio",
-      "version": "4.3.11",
+      "version": "4.3.12",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls QSC Q-SYS Cores via QRC (Q-SYS Remote Control) \u2014 JSON-RPC 2.0 over TCP port 1710. Auto-discovers the running design's Components and their controls on connect (no manual block list), models each Component as a typed child entity, and streams real-time state via Change Group auto-poll. Covers Component control, Named Controls, Mixer, Audio Router, Snapshot recall/save, Loop Player, and PA Router paging.",
@@ -2549,7 +2550,7 @@
       "file": "audio/qsc_qrc.py",
       "format": "python",
       "files": {
-        "audio/qsc_qrc.py": "6bb192aacb97dc5603cb9c9e9451882ea772e45f613a37e4795fff938efc8dd7",
+        "audio/qsc_qrc.py": "c3982ed14b3181ddc0324f6044ccf1d3b191019f0a2d7529c0f44afee76d4cb8",
         "audio/qsc_qrc_sim.py": "72a5e54bc7f6462d11d727e42bc4402d700e9622713b770741028ee6ed6edbe1"
       },
       "ports": [
@@ -2579,7 +2580,7 @@
             "Core 24f"
           ],
           "confidence": "full",
-          "notes": "Verified end-to-end against a live Core 24f: auto-discovery (Component.GetComponents / GetControls), change-group push, and round-trips for gain/mute, mixer crosspoint, router, snapshot, and Named Controls."
+          "notes": "Verified on a Core 24f for component discovery, live feedback, gain, mute, mixer crosspoints, routing, snapshots and Named Controls."
         },
         {
           "manufacturer": "QSC",
@@ -2594,7 +2595,7 @@
             "Q-SYS Core series"
           ],
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ],
       "discovery": {
@@ -2622,7 +2623,7 @@
       "name": "Sennheiser EW-DX Receiver",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Evolution Wireless Digital rack receivers (EW-DX EM 2, EM 2 Dante, EM 4 Dante) over SSCv2, the HTTPS REST API with Server-Sent Events. Per-channel mute, gain and output level, RF frequency and presets, warnings (no link, low signal, RF and AF peak, encryption), the linked transmitter's mute, battery and warnings, sync settings, opt-in RF and audio meters. Every change streams in as it happens.\n",
@@ -2630,7 +2631,7 @@
       "file": "audio/sennheiser_ewdx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_ewdx.avcdriver": "be013c7dfdd6a0fe7503f4ff2fe7d0ae3f20a998e9e6ceec65c54154c4a1a8f8"
+        "audio/sennheiser_ewdx.avcdriver": "c813faefa7b9fd34c6f33bf832e3b3015b54c7ddfdc1645fe9951b1a5a8a4c10"
       },
       "ports": [
         443
@@ -2663,7 +2664,7 @@
             "EW-DX EM 4 Dante"
           ],
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). Not yet run against a receiver. The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
         }
       ],
       "discovery": {
@@ -2759,7 +2760,7 @@
       "name": "Sennheiser SpeechLine CHG 2N / CHG 4N Charger",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Monitors the Sennheiser SpeechLine CHG 2N and CHG 4N network chargers over Sennheiser Sound Control (JSON over UDP, port 45). For every bay: whether a transmitter is docked, its type, serial number and firmware, whether it is charging, its charge, time to full, battery bars, health and cycles, and the bay's error state (communication, update, overcurrent, charging voltage). Identify a bay, names, restart and factory reset. State is push-driven: the driver subscribes and the charger reports every change as it happens.\n",
@@ -2767,7 +2768,7 @@
       "file": "audio/sennheiser_sl_chg.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_sl_chg.avcdriver": "54f674e2c5e8b9ec138a3f9e02f99e1ae878b31d1a55f138284f647a3baa3cd3"
+        "audio/sennheiser_sl_chg.avcdriver": "2c10e74f5e2633d8a482a05a5a5e6eea72ea87a00eff515b4dd57dbc5eb746e2"
       },
       "ports": [
         45
@@ -2798,7 +2799,7 @@
             "CHG 4N"
           ],
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0; not yet run against a charger. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
         }
       ],
       "discovery": {
@@ -2895,7 +2896,7 @@
       "name": "Sennheiser SpeechLine SL Rack Receiver DW",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Sennheiser SpeechLine SL Rack Receiver DW, the single-channel SpeechLine Digital Wireless receiver, over Sennheiser Sound Control (JSON over UDP, port 45). Mute and mute mode, output level, EQ preset and low cut, pairing, walk test and identify, the linked transmitter's type, capsule, battery, charging, sensitivity, locks and LED, RF quality and warnings, names, display brightness and restart. State is push-driven: the driver subscribes and the receiver reports every change as it happens, including changes made on the receiver, in Control Cockpit or on a transmitter.\n",
@@ -2903,7 +2904,7 @@
       "file": "audio/sennheiser_sl_rack_receiver_dw.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_sl_rack_receiver_dw.avcdriver": "94d2bfa35261b504061604f39fcce1e78e0251ec2b202e5e279448bd1bed03f5"
+        "audio/sennheiser_sl_rack_receiver_dw.avcdriver": "17ec3d3cf34c1f45148f025ced648a9b492753baa9d9244ec39f4e9ec313ebd8"
       },
       "ports": [
         45
@@ -2932,7 +2933,7 @@
             "SL Rack Receiver DW"
           ],
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for firmware 4.1.1; not yet run against a receiver. The SL MCR 2 / 4 DW multi-channel receivers and the CHG 2N / 4N chargers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for firmware 4.1.1. The SL MCR 2 / 4 DW multi-channel receivers and the CHG 2N / 4N chargers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
         }
       ],
       "discovery": {
@@ -2962,7 +2963,7 @@
       "name": "Sennheiser TeamConnect Ceiling 2",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "udp",
       "description": "Controls the Sennheiser TeamConnect Ceiling 2 beamforming ceiling microphone over Sennheiser Sound Control (JSON over UDP, port 45). Mute, room activity, analog and Dante output levels, AEC reference gain, the 7-band equalizer, noise gate, Voice Lift, priority and exclusion zones, installation type, the LED ring colours and brightness, device naming, identify, restart and restore. The microphone reports where the active talker is (beam azimuth and elevation) and live input and reference meters; both feeds are opt-in and can be switched from a macro or panel. State is push-driven: the driver subscribes and the microphone reports every change as it happens, including changes made from Sennheiser Control Cockpit.\n",
@@ -2970,7 +2971,7 @@
       "file": "audio/sennheiser_tcc2.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sennheiser_tcc2.avcdriver": "4f127d7110cf1e57b10554bcb330e6aad45cc1859b8d9d4b4a3ec48d7d21ac54"
+        "audio/sennheiser_tcc2.avcdriver": "b083b9857f0b703417827ad1388ae29263a8eefd7ee5cac26722662466862d72"
       },
       "ports": [
         45
@@ -3002,7 +3003,7 @@
             "TeamConnect Ceiling 2"
           ],
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for firmware 1.8.0; not yet run against a microphone. Every method in that guide is covered except the network address configuration and firmware update, which belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for firmware 1.8.0. Every method in that guide is covered except the network address configuration and firmware update, which belong to Sennheiser Control Cockpit.\n"
         }
       ],
       "discovery": {
@@ -3032,7 +3033,7 @@
       "name": "Sennheiser TeamConnect Ceiling Medium",
       "manufacturer": "Sennheiser",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls the Sennheiser TeamConnect Ceiling Medium beamforming ceiling microphone over its SSCv2 REST API (HTTPS, port 443). Mute, identify, output gains and delays, the reference input, the shared equalizer and noise gate, Voice Lift, the denoiser, exclusion and priority zones, installation type, the LED ring, room-in-use, PoE pass-through and firmware status. The microphone reports where the active talker is (beam azimuth and elevation) and live level meters; both feeds are opt-in and can be switched from a macro or panel. State is push-driven: the driver subscribes and the microphone reports every change as it happens, including changes made from Sennheiser Control Cockpit.",
@@ -3040,7 +3041,7 @@
       "file": "audio/sennheiser_tccm.py",
       "format": "python",
       "files": {
-        "audio/sennheiser_tccm.py": "e71a20509ec07cd4749d26ec5aa50970b7de920c072e1f1c4fe236b0e2d19a4b",
+        "audio/sennheiser_tccm.py": "ce8c5ad910d4e37bda3477a9192920e3e274cf2618228713a143eaac1ccd3b2c",
         "audio/sennheiser_tccm_sim.py": "720bd5820b4804170a9f16a9e2c3994c96758555b220c67ca7bab80c24815391"
       },
       "ports": [
@@ -3075,7 +3076,7 @@
             "TCC M"
           ],
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Not yet run against a microphone. Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
+          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
         }
       ],
       "discovery": {
@@ -3179,7 +3180,7 @@
       "name": "Shure MXW neXt Access Point",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Microflex Wireless neXt access points (MXWAPX4, MXWAPX8, MXWAPXD2) over Shure command strings. Per-channel gain, mute and name, each microphone's model, status, name, battery, button and LEDs, opt-in RF and audio meters, gain and mute on every Dante, analog and USB input and output, the automixer mute and the operation mode. Every change on the access point shows up as it happens.\n",
@@ -3187,7 +3188,7 @@
       "file": "audio/shure_mxw_next.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/shure_mxw_next.avcdriver": "67be549093460b8ae87dbcbab1fad884a2db24b516d52fde09827a7a78a0008b"
+        "audio/shure_mxw_next.avcdriver": "b889f11ed03db434c6df2c06a6d5a1eb6417b4b95c904f3da12fc1482bc655d5"
       },
       "ports": [
         2202
@@ -3219,7 +3220,7 @@
             "MXWAPXD2"
           ],
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt and MXW command strings pages; not yet run against an access point. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
+          "notes": "Built from Shure's MXW neXt and MXW command strings pages. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
         }
       ],
       "discovery": {
@@ -3252,7 +3253,7 @@
       "name": "Shure MXW neXt Networked Docking Station",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Microflex Wireless neXt networked docking stations (MXWNDX2, MXWNDX4, MXWNDX8, MXWNDX4G, MXWNDX8G) over Shure command strings. Shows which bays hold a microphone, each docked microphone's name, battery charge, battery health and time to a full charge, and links a docked microphone to an access point channel.\n",
@@ -3260,7 +3261,7 @@
       "file": "audio/shure_mxwndx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/shure_mxwndx.avcdriver": "7b46ab9f9d64c8baf21e129f78bf436412b824896e3ee65f0ed507af79d7370e"
+        "audio/shure_mxwndx.avcdriver": "248b9036ebb74a761e453268e11d0bf710b67c77d6c1df61366dd2c6a6dd4bd2"
       },
       "ports": [
         2202
@@ -3294,7 +3295,7 @@
             "MXWNDX8G"
           ],
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ],
       "discovery": {
@@ -3414,7 +3415,7 @@
       "name": "Shure QLX-D Receiver",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "QLX-D digital wireless receivers (QLXD4) over Shure command strings. Gain, channel name, frequency and group/channel presets, the transmitter's model, battery, gain offset, locks and mute switch, the encryption mismatch warning, and opt-in RF and audio meters. Receiver settings for the device ID, channel name and encryption. Every change on the receiver shows up as it happens.\n",
@@ -3422,7 +3423,7 @@
       "file": "audio/shure_qlxd.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/shure_qlxd.avcdriver": "b70e55a392c5c4828cced7d9f3b5c918244d8783e1d8199ebb7046c8e106f195"
+        "audio/shure_qlxd.avcdriver": "7d04c29aadf078a4c78decae6bb0aeca49afbb63eedf9a680cc4a39004c5eb7d"
       },
       "ports": [
         2202
@@ -3451,7 +3452,7 @@
             "QLXD4"
           ],
           "confidence": "untested",
-          "notes": "Built from Shure's QLX-D command strings bulletin; not yet run against a receiver. Covers the QLXD4 receiver in every band and the systems built on it (QLXD14, QLXD24, QLXD124 and the rest). The transmitters (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through the receiver; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's QLX-D command strings bulletin. Covers the QLXD4 receiver in every band and the systems built on it (QLXD14, QLXD24, QLXD124 and the rest). The transmitters (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through the receiver; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ],
       "discovery": {
@@ -3479,7 +3480,7 @@
       "name": "Shure SLX-D Receiver",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "SLX-D and SLX-D+ digital wireless receivers over Shure command strings. Per-channel gain, name, frequency and group/channel presets, the transmitter's model, battery bars and runtime, opt-in audio and RF meters, and on SLX-D+ the link status, interference and encryption warnings and remote pairing. Every change on the receiver shows up as it happens.\n",
@@ -3487,7 +3488,7 @@
       "file": "audio/shure_slxd.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/shure_slxd.avcdriver": "133c643891239518f20466f0ffa76b00780a999ee90bfd197f3045c0b10a15e1"
+        "audio/shure_slxd.avcdriver": "8c0016d2f689df0c1c6e742bce064fdf9264205ff9e34fcc011c81273624eb2e"
       },
       "ports": [
         2202
@@ -3522,7 +3523,7 @@
             "SLXD4QDAN+"
           ],
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ],
       "discovery": {
@@ -3555,7 +3556,7 @@
       "name": "Shure ULX-D Receiver",
       "manufacturer": "Shure",
       "category": "audio",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "ULX-D digital wireless receivers over Shure command strings. Per-channel mute, gain, name, frequency and group/channel presets, the transmitter's model, battery, locks and mute switch, interference and encryption warnings, and opt-in RF and audio meters. Receiver settings for encryption, audio summing, frequency diversity, high density and the scan and sync locks. Every change on the receiver shows up as it happens.\n",
@@ -3563,7 +3564,7 @@
       "file": "audio/shure_ulxd.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/shure_ulxd.avcdriver": "3fe0d9ef23fbdfa5a10ee1ca3bb84f835ff405e7983632f6535bdff0e00e7401"
+        "audio/shure_ulxd.avcdriver": "c5d4d5a6f6ac8be98f5364797bce77041f888a0b3df73f3d71d3704822e58bbb"
       },
       "ports": [
         2202
@@ -3595,7 +3596,7 @@
             "ULXD4Q"
           ],
           "confidence": "untested",
-          "notes": "Built from Shure's ULX-D command strings document; not yet run against a receiver. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's ULX-D command strings document. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ],
       "discovery": {
@@ -3628,7 +3629,7 @@
       "name": "Sonance PowerZone Connect Amplifier",
       "manufacturer": "Sonance",
       "category": "audio",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Sonance PowerZone Connect (Blaze by Sonance) and PowerZone Connect PRO network DSP amplifiers over the Open API on TCP 7621. Each zone is a child entity with level, mute, source, stereo link, level limits, ducking and priority sources; each output has its name, level, mute, zone, delay and direct route; inputs and mixes carry their levels. Amplifier power, status, Dante status, wall volume controls and the test generator are covered too. State is pushed by the amplifier as it changes, including changes from its own web app and wall controllers.\n",
@@ -3636,7 +3637,7 @@
       "file": "audio/sonance_powerzone_connect.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/sonance_powerzone_connect.avcdriver": "2ec25d42568cc371f1bf76d1d30b583360ec1f871624dc10b79b7004f382182b"
+        "audio/sonance_powerzone_connect.avcdriver": "4dced988600abf0e67d9d53e527aa5bee7a9313e42018f0afb348b76163ee004"
       },
       "ports": [
         7621
@@ -3680,7 +3681,7 @@
             "PowerZone Connect PRO 4000.4D"
           ],
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         },
         {
           "manufacturer": "Sonance",
@@ -3699,7 +3700,7 @@
             "PowerZone Connect 3004D"
           ],
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         },
         {
           "manufacturer": "Sonance",
@@ -3754,7 +3755,7 @@
       "name": "Sonos Speaker",
       "manufacturer": "Sonos",
       "category": "audio",
-      "version": "2.1.2",
+      "version": "2.1.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Sonos speakers, amps and home theater products via the local UPnP API: playback and the queue, Sonos favorites and playlists, line-in and TV, groups and group volume, volume and fades, tone, home theater sound, alarms, now playing with album art, and the speaker's own settings. The speaker pushes state changes as they happen (UPnP eventing).",
@@ -3762,7 +3763,7 @@
       "file": "audio/sonos.py",
       "format": "python",
       "files": {
-        "audio/sonos.py": "39243995d2ee82ca0156f3bfebcf2f7894d6ca8e8d23338af02a4d9fbf5ec246",
+        "audio/sonos.py": "0225e188a5308472cc8a2b33c0844fcd4eb1c0f1eb5fd67ac2fd47dc58410085",
         "audio/sonos_sim.py": "b364f7dbc787f1b9233c0ad87384523e8443af1266ea1a8469963d79ea6c4829"
       },
       "ports": [
@@ -3788,8 +3789,17 @@
             "Sonos S1 platform speakers",
             "Sonos S2 platform speakers"
           ],
+          "confidence": "untested",
+          "notes": "The UPnP controls available depend on the speaker. Hardware tests covered an Amp and a One running S2. Home theater settings appear only on a speaker that reports them."
+        },
+        {
+          "manufacturer": "Sonos",
+          "models": [
+            "Sonos Amp (S16)",
+            "Sonos One (S18)"
+          ],
           "confidence": "full",
-          "notes": "UPnP API stable across all Sonos models. Control, grouping and eventing verified on a Sonos Amp (S16) and a Sonos One (S18), S2. Home theater settings appear only on a speaker that reports them."
+          "notes": "Tested on S2 firmware 95.1-78010, including control, grouping and live status updates. The One has no line input."
         }
       ],
       "discovery": {
@@ -4009,7 +4019,7 @@
       "name": "Turtle AV Dante Bluetooth Wallplate",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV Dante Bluetooth Wallplate (WPD20BUS) over Telnet. Bridges a stereo Bluetooth source into Dante. Input gain/mute/stereo, Bluetooth pairing window, volume, mute, audio bridging mode, transport (play/pause/skip) with now-playing metadata, connection status, and per-channel parametric EQ.\n",
@@ -4017,7 +4027,7 @@
       "file": "audio/turtle_bt_wallplate.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_bt_wallplate.avcdriver": "2e1f108ae7afdc688e6ba699163df464c7024b8cc402707644b0e9d3d9d3569e"
+        "audio/turtle_bt_wallplate.avcdriver": "d835a8e89b67435594a32c0c4ee0cd8c7286a55c504a34f35bad94c5ae96193a"
       },
       "ports": [
         23
@@ -4043,7 +4053,7 @@
             "TAV-BTWPEU-BLACK"
           ],
           "confidence": "full",
-          "notes": "EU / black variant. Verified on a live bench unit (FW WEB V1.00.12, MCU V2.0.0, DEP V1.3.3.5_20260415, Bluetooth V0.4.2). \"get type\" answers TAV-BTWPEU-BLACK. Reports a single \"Connected device:\" line for one connected source (the family supports two devices / multipoint; the driver also parses the manual's numbered device1/device2 form).\n"
+          "notes": "EU model in black. Tested with web firmware V1.00.12, MCU V2.0.0, DEP V1.3.3.5_20260415 and Bluetooth V0.4.2. Connection feedback identifies the paired source. The wallplate supports up to two connected devices.\n"
         },
         {
           "manufacturer": "TurtleAV",
@@ -4051,7 +4061,7 @@
             "WPD20BUS"
           ],
           "confidence": "untested",
-          "notes": "US variant. Same control protocol per the manufacturer manual; \"get type\" is documented to answer WPD20BUS. Not yet tested on US hardware.\n"
+          "notes": "The US wallplate identifies itself as WPD20BUS in response to \u201cget type\u201d."
         }
       ],
       "discovery": {
@@ -4086,7 +4096,7 @@
       "name": "Turtle AV JEF Dante Mic Preamp",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Turtle AV JEF Dante Enabled Mic Preamp over its TCP control port. Input gain, mute, 48V phantom power and sensitivity; the 8-band parametric EQ, expander and compressor; presets 1-8 with names; and reboot.\n",
@@ -4094,7 +4104,7 @@
       "file": "audio/turtle_jef.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/turtle_jef.avcdriver": "e26a0158f8804fd2e6f16db221c43c7b6c3f578fea6d694a7438d4a78bea1b54"
+        "audio/turtle_jef.avcdriver": "85167c845b3794e5bb7d42c53cda62e8259116378cca4ca2a12335bc144c1835"
       },
       "ports": [
         8000
@@ -4120,7 +4130,7 @@
             "JEF"
           ],
           "confidence": "untested",
-          "notes": "Built from the command list a JEF prints (firmware Web V1.10.04) and the reply form of the Mineola Dante Bridge, which TurtleAV says the JEF shares. Not yet run against a JEF.\n"
+          "notes": "Built from the command list a JEF prints (firmware Web V1.10.04) and the reply form of the Mineola Dante Bridge, which TurtleAV says the JEF shares.\n"
         }
       ],
       "discovery": {
@@ -4156,7 +4166,7 @@
       "name": "Turtle AV Mineola Dante Audio Bridges",
       "manufacturer": "TurtleAV",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Analog input and output control for the four Mineola XLR bridges. Discovers channel names and counts, controls master and channel levels, and recalls scenes and eight-band EQ settings.",
@@ -4164,7 +4174,7 @@
       "file": "audio/turtle_mineola.py",
       "format": "python",
       "files": {
-        "audio/turtle_mineola.py": "f0c1eedc7ac3cca2d75dce22b77eb474f2fef1ce73db58298e67fc9c0b4c5ee5",
+        "audio/turtle_mineola.py": "a711e442a9e476b8ae749d1d2192dae8a36df7480dcba31592dc1f27d3b063d6",
         "audio/turtle_mineola_sim.py": "3932ece5cf89850ddeb6fe62c8fae1befec4c299fda8f227d6519590241491b3"
       },
       "ports": [
@@ -4194,7 +4204,7 @@
             "Mineola 16x16"
           ],
           "confidence": "untested",
-          "notes": "Each XLR model has a public TCP command chapter. All four guides show the same two-channel status example. Larger layouts are exercised in simulation. Hardware qualification pending."
+          "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions in Dante Controller."
         }
       ],
       "discovery": {
@@ -4215,7 +4225,7 @@
       "name": "Yamaha DME7/DME5/DME3",
       "manufacturer": "Yamaha",
       "category": "audio",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Yamaha DME installation processors, importing their Remote Control Setup List with live feedback, snapshots, optional metering, audio playback, and public scheduler events.",
@@ -4223,7 +4233,7 @@
       "file": "audio/yamaha_dme.py",
       "format": "python",
       "files": {
-        "audio/yamaha_dme.py": "9814af4280da9b283cd4f5de80b93e4cb6ea52ce1c48ddb7de9f19b6b2e932bc",
+        "audio/yamaha_dme.py": "2dc34fbd615fd99292f84cf68ed08e6c8546da0c8321f03f238ec8027f8d76a6",
         "audio/yamaha_dme_sim.py": "d25dc097125689512b1335de47991762881e9ffaa7dda03526188fdea45fd679"
       },
       "ports": [
@@ -4253,7 +4263,7 @@
             "DME3"
           ],
           "confidence": "untested",
-          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design. No hardware validation yet."
+          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design."
         }
       ],
       "discovery": {

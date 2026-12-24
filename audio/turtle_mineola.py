@@ -279,7 +279,7 @@ class TurtleMineolaDriver(BaseDriver):
         "name": "Turtle AV Mineola Dante Audio Bridges",
         "manufacturer": "TurtleAV",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "min_platform_version": "0.36.0",
         "description": "Analog input and output control for the four Mineola XLR bridges. Discovers channel names "
@@ -300,9 +300,8 @@ class TurtleMineolaDriver(BaseDriver):
                     "Mineola 16x16",
                 ],
                 "confidence": "untested",
-                "notes": "Each XLR model has a public TCP command chapter. All four guides show "
-                "the same two-channel status example. Larger layouts are exercised in "
-                "simulation. Hardware qualification pending.",
+                "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions "
+                         "in Dante Controller.",
             }
         ],
         "transport": "tcp",

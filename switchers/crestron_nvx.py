@@ -124,7 +124,7 @@ class CrestronNVXDriver(BaseDriver):
         "name": "Crestron DM NVX",
         "manufacturer": "Crestron",
         "category": "switcher",
-        "version": "2.2.1",
+        "version": "2.2.2",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -197,24 +197,26 @@ class CrestronNVXDriver(BaseDriver):
             {
                 "manufacturer": "Crestron",
                 "models": [
-                    "DM-NVX-E20", "DM-NVX-E20-2G", "DM-NVX-D20", "DM-NVX-D200",
-                    "DM-NVX-E30", "DM-NVX-D30", "DM-NVX-350", "DM-NVX-360",
+                    "DM-NVX-E20-2G", "DM-NVX-D20", "DM-NVX-350", "DM-NVX-360",
                     "DM-NVX-384", "DM NVX series (encoders and decoders)",
                 ],
+                "confidence": "untested",
+                "notes": (
+                    "Hardware tests covered the E20, E30, D200 and D30 only. "
+                    "The controls depend on whether the endpoint is transmitting "
+                    "or receiving. On dual-role models, check DeviceMode."
+                ),
+            },
+            {
+                "manufacturer": "Crestron",
+                "models": ["DM-NVX-E20", "DM-NVX-D200", "DM-NVX-E30", "DM-NVX-D30"],
                 "confidence": "full",
                 "notes": (
-                    "Verified on DM-NVX-E20 (encoder) + DM-NVX-D200 (decoder), "
-                    "firmware 7.1.5259, 2026-07-15. Re-verified on the newer "
-                    "DM-NVX-E30 (encoder, firmware 7.1.5259.00059) + DM-NVX-D30 "
-                    "(decoder) pair 2026-07-22: each connects, reports its "
-                    "DeviceMode, and presents the matching role surface. The "
-                    "E20/E30 are transmit-only and the D200/D30 receive-only; "
-                    "combo 35x/36x units flip via DeviceMode and expose "
-                    "whichever surface is active. Changes on the endpoint arrive "
-                    "on its long poll, verified on the D30 (firmware "
-                    "7.0.5057.00023) 2026-10-11. Current firmware requires an "
-                    "admin account (use the Set Up NVX wizard on a factory-fresh "
-                    "unit)."
+                    "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the "
+                    "endpoint’s operating mode. Hardware tests covered E20 and D200 on "
+                    "firmware 7.1.5259 and role detection on E30 and D30. Live updates were "
+                    "verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an "
+                    "administrator account on a new unit."
                 ),
             },
         ],

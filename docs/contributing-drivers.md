@@ -101,6 +101,8 @@ compatible_models:
     notes: AVB models lack analog I/O         # optional
 ```
 
+**Model notes are public.** The equipment catalog, manufacturer pages and Programmer display `compatible_models[].notes`. Write for the installer. Name the exact model and firmware where relevant, the functions confirmed on it, setup requirements and any limitations. For example, “Tested on firmware 2.04 for routing and input status. RS-232 remains unverified.” Keep test logs, personal or customer details, capture paths and future checks out of the driver and repository. Check the wording when reviewing a change. The catalog build rejects common work notes but cannot judge every sentence.
+
 Confidence values say how much of the driver has been confirmed on each model:
 
 - `full`: every command and status value the driver has works on these models, confirmed on the hardware. A command that asks before it is sent (one that erases or resets, restarts the device, or takes or hands back a file) can be left untried.

@@ -26,7 +26,7 @@ class HaivisionMakitoX4DecoderDriver(BaseDriver):
  'name': 'Haivision Makito X4 Decoder',
  'manufacturer': 'Haivision',
  'category': 'streaming',
- 'version': '1.0.0',
+ 'version': '1.0.1',
  'author': 'OpenAVC',
  'transport': 'http',
  'ports': [443],
@@ -41,9 +41,8 @@ class HaivisionMakitoX4DecoderDriver(BaseDriver):
  'compatible_models': [{'manufacturer': 'Haivision',
                         'models': ['Makito X4 Decoder'],
                         'confidence': 'untested',
-                        'notes': 'Appliance and blade packaging; REST API firmware 1.7+. SDI output '
-                                 'assignment; ST 2110 output provisioning remains in the device web '
-                                 'interface. Hardware verification pending.'}],
+                        'notes': "For appliances and blades running firmware 1.7 or later. Assign SDI outputs in "
+                                 "OpenAVC. Configure ST 2110 outputs in the decoder’s web interface."}],
  'help': {'overview': 'Select device-configured streams by name and route them to decoder channels. Video '
                       'and audio travel together. Selected source, received source, decoding, and fallback '
                       'image are separate readings. Channels can feed multiple SDI outputs. Configure stream '

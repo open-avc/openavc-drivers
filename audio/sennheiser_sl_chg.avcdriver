@@ -59,7 +59,7 @@ id: sennheiser_sl_chg
 name: Sennheiser SpeechLine CHG 2N / CHG 4N Charger
 manufacturer: Sennheiser
 category: audio
-version: "1.0.2"
+version: "1.0.3"
 author: OpenAVC
 min_platform_version: "0.37.0"
 description: >
@@ -83,11 +83,10 @@ compatible_models:
     models: [CHG 2N, CHG 4N]
     confidence: untested
     notes: >
-      Built from Sennheiser's SSC developer guide for charger firmware 3.0.0;
-      not yet run against a charger. The SL MCR 2 / 4 DW and SL Rack Receiver
-      DW receivers use different SSC commands and have their own drivers.
-      Network address configuration and firmware updates belong to Sennheiser
-      Control Cockpit.
+      Built from Sennheiser's SSC developer guide for charger firmware 3.0.0. The SL
+      MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and
+      have their own drivers. Network address configuration and firmware updates
+      belong to Sennheiser Control Cockpit.
 
 transport: udp
 

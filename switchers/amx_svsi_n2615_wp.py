@@ -150,7 +150,7 @@ class AMXN2615WPDriver(BaseDriver):
         "manufacturer": "AMX",
         "author": "OpenAVC",
         "category": "switcher",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "transport": "tcp",
         "ports": [50002, 50102],
         "web_ui": "{web_scheme}://{host}",
@@ -174,10 +174,8 @@ class AMXN2615WPDriver(BaseDriver):
                     "NMX-ENC-N2615-WP-EK",
                 ],
                 "confidence": "untested",
-                "notes": "US and EU/UK N2615 wallplate encoder versions. D and non-D "
-                "hardware share firmware; Dante licensing and routing mode are "
-                "commissioned separately. Simulator-tested, awaiting physical "
-                "qualification.",
+                "notes": "US and EU/UK wallplates share firmware across D and non-D versions. Configure Dante "
+                         "licensing and routing mode separately.",
             }
         ],
         "help": {

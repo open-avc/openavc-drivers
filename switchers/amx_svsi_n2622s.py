@@ -452,7 +452,7 @@ class AMXN2622SDriver(BaseDriver):
         "manufacturer": "AMX",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "transport": "tcp",
         "delimiter": "\r",
         "ports": [50002, 50102],
@@ -469,20 +469,19 @@ class AMXN2622SDriver(BaseDriver):
                 "manufacturer": "AMX",
                 "models": ["NMX-DEC-N2422A"],
                 "confidence": "untested",
-                "notes": "Standalone N2400 JPEG 2000 decoder with independent audio and keyboard/mouse routing. Hardware verification pending.",
+                "notes": "Standalone N2400 JPEG 2000 decoder with separate routes for audio and keyboard/mouse signals.",
             },
             {
                 "manufacturer": "AMX",
                 "models": ["NMX-DEC-N2622S"],
                 "confidence": "untested",
-                "notes": "Standalone decoder. Derived from AMX Direct Control API v1.3 and the "
-                "N2600S HControl guide. Hardware verification pending.",
+                "notes": "Standalone N2600S decoder using the AMX Direct Control API 1.3 and HControl.",
             },
             {
                 "manufacturer": "AMX",
                 "models": ["NMX-DEC-N3322D"],
                 "confidence": "untested",
-                "notes": "Standalone 4K60 H.26x/Dante AV-H decoder. AMX N33x2D Direct Control. Hardware verification pending.",
+                "notes": "Standalone 4K60 H.26x and Dante AV-H decoder using AMX N33x2D Direct Control.",
             },
         ],
         "help": {

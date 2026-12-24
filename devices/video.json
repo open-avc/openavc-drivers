@@ -15,7 +15,7 @@
         {
           "id": "analogway_aquilon",
           "confidence": "untested",
-          "notes": "Documented AWJ 6.2 API. Physical hardware qualification remains outstanding. Configure screens and outputs in WebRCS first."
+          "notes": "Documented AWJ 6.2 API. Configure screens and outputs in WebRCS first."
         }
       ]
     },
@@ -27,7 +27,7 @@
         {
           "id": "analogway_aquilon",
           "confidence": "untested",
-          "notes": "Documented AWJ 6.2 API. Physical hardware qualification remains outstanding. Configure screens and outputs in WebRCS first."
+          "notes": "Documented AWJ 6.2 API. Configure screens and outputs in WebRCS first."
         }
       ]
     },
@@ -39,7 +39,7 @@
         {
           "id": "analogway_aquilon",
           "confidence": "untested",
-          "notes": "Documented AWJ 6.2 API. Physical hardware qualification remains outstanding. Configure screens and outputs in WebRCS first."
+          "notes": "Documented AWJ 6.2 API. Configure screens and outputs in WebRCS first."
         }
       ]
     },
@@ -51,7 +51,7 @@
         {
           "id": "analogway_aquilon",
           "confidence": "untested",
-          "notes": "Documented AWJ 6.2 API. Physical hardware qualification remains outstanding. Configure screens and outputs in WebRCS first."
+          "notes": "Documented AWJ 6.2 API. Configure screens and outputs in WebRCS first."
         }
       ]
     },
@@ -63,7 +63,7 @@
         {
           "id": "biamp_parle_vbc2800",
           "confidence": "untested",
-          "notes": "Firmware 1.6.0 or later (the Network API arrived in 1.6.0). Built from Biamp's Network API Control article; not yet run against a bar. The VBC 2500, VBC 2500a and ABC 2500 have no network control."
+          "notes": "Firmware 1.6.0 or later (the Network API arrived in 1.6.0). Built from Biamp's Network API Control article. The VBC 2500, VBC 2500a and ABC 2500 have no network control."
         }
       ]
     },
@@ -283,7 +283,7 @@
         {
           "id": "brompton_tessera",
           "confidence": "untested",
-          "notes": "Published Tessera 3.5.2 API; not verified on hardware. SQ200 and legacy models are not included."
+          "notes": "Uses the Tessera 3.5.2 API. SQ200 and legacy models are not included."
         }
       ]
     },
@@ -295,7 +295,7 @@
         {
           "id": "brompton_tessera",
           "confidence": "untested",
-          "notes": "Published Tessera 3.5.2 API; not verified on hardware. SQ200 and legacy models are not included."
+          "notes": "Uses the Tessera 3.5.2 API. SQ200 and legacy models are not included."
         }
       ]
     },
@@ -307,7 +307,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -319,7 +319,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -331,7 +331,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -343,7 +343,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -355,7 +355,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -367,7 +367,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -379,7 +379,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -391,7 +391,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -403,7 +403,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -415,7 +415,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -427,7 +427,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -439,7 +439,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -451,7 +451,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -463,7 +463,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -475,7 +475,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -487,7 +487,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -499,7 +499,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -511,7 +511,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -523,7 +523,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -535,7 +535,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -547,7 +547,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -559,7 +559,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -571,7 +571,7 @@
         {
           "id": "cisco_roomos_xapi",
           "confidence": "untested",
-          "notes": "All models share the same RoomOS xAPI surface; one driver covers the whole family. Verified against the xAPI documentation; no live-hardware verification yet. The xAPI has been stable across CE9 / RoomOS 10 / 11 / 12 \u2014 minor command additions but the core surface used here predates CE9.\n"
+          "notes": "Uses the RoomOS xAPI across CE9 and RoomOS 10, 11 and 12. Available controls depend on the device and software version."
         }
       ]
     },
@@ -583,7 +583,7 @@
         {
           "id": "contemporary_research_232_atsc_4k",
           "confidence": "untested",
-          "notes": "Part 5114-001. Based on the May 2026 product manual, pages 18\u201324. Simulator tested."
+          "notes": "For part number 5114-001."
         }
       ]
     },
@@ -595,7 +595,7 @@
         {
           "id": "crestron_automate_vx",
           "confidence": "untested",
-          "notes": "The first-generation Automate VX systems the API reference names, on the same API. Firmware before 6.4.2, on any Automate VX, serves the API over HTTP: turn Use HTTPS off and enter the port its web page opens on (3579 in the product manual). Not yet tested on this hardware."
+          "notes": "For first-generation systems, check the firmware version. On any Automate VX running firmware before 6.4.2, turn off Use HTTPS and enter the HTTP port shown in the web interface (normally 3579)."
         }
       ]
     },
@@ -607,7 +607,7 @@
         {
           "id": "crestron_automate_vx",
           "confidence": "untested",
-          "notes": "Automate VX Series 2 (Standard and Pro), firmware 6.4.2 or newer: the API on HTTPS port 4443, as Crestron's API reference (current as of 6.4.1.8) and the product manual (current as of 6.7) give it. Not yet tested on this hardware."
+          "notes": "For Automate VX Series 2 Standard and Pro on firmware 6.4.2 or later, use HTTPS on port 4443."
         }
       ]
     },
@@ -619,7 +619,7 @@
         {
           "id": "crestron_automate_vx",
           "confidence": "untested",
-          "notes": "Automate VX Series 2 (Standard and Pro), firmware 6.4.2 or newer: the API on HTTPS port 4443, as Crestron's API reference (current as of 6.4.1.8) and the product manual (current as of 6.7) give it. Not yet tested on this hardware."
+          "notes": "For Automate VX Series 2 Standard and Pro on firmware 6.4.2 or later, use HTTPS on port 4443."
         }
       ]
     },
@@ -631,7 +631,7 @@
         {
           "id": "crestron_automate_vx",
           "confidence": "untested",
-          "notes": "The first-generation Automate VX systems the API reference names, on the same API. Firmware before 6.4.2, on any Automate VX, serves the API over HTTP: turn Use HTTPS off and enter the port its web page opens on (3579 in the product manual). Not yet tested on this hardware."
+          "notes": "For first-generation systems, check the firmware version. On any Automate VX running firmware before 6.4.2, turn off Use HTTPS and enter the HTTP port shown in the web interface (normally 3579)."
         }
       ]
     },
@@ -643,7 +643,7 @@
         {
           "id": "datapath_fx4",
           "confidence": "untested",
-          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them. Not tested on hardware."
+          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them."
         }
       ]
     },
@@ -655,7 +655,7 @@
         {
           "id": "datapath_fx4",
           "confidence": "untested",
-          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them. Not tested on hardware."
+          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them."
         }
       ]
     },
@@ -667,7 +667,7 @@
         {
           "id": "datapath_fx4",
           "confidence": "untested",
-          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them. Not tested on hardware."
+          "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them."
         }
       ]
     },
@@ -679,7 +679,7 @@
         {
           "id": "qlab",
           "confidence": "untested",
-          "notes": "Shares the same OSC address grammar as QLab 5; video-specific addresses differ. Not tested against real QLab 4."
+          "notes": "Shares the same OSC address grammar as QLab 5; video-specific addresses differ."
         }
       ]
     },
@@ -890,7 +890,7 @@
         {
           "id": "sennheiser_tcbar",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. Not yet run against a bar. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
         }
       ]
     },
@@ -902,7 +902,7 @@
         {
           "id": "sennheiser_tcbar",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. Not yet run against a bar. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
         }
       ]
     },
@@ -914,7 +914,7 @@
         {
           "id": "sennheiser_tcbar",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. Not yet run against a bar. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
         }
       ]
     },
@@ -926,7 +926,7 @@
         {
           "id": "sennheiser_tcbar",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. Not yet run against a bar. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the TC Bar OpenAPI 1.16 schema, which covers both bars. The camera's zoom position goes to 500 on the Bar M (150 in the Microsoft Teams profile) and to 300 on the Bar S (400 in the Zoom profile, 200 in Microsoft Teams). The Split network mode exists only on the Bar M.\n"
         }
       ]
     },
@@ -950,7 +950,7 @@
         {
           "id": "tvone_calico_pro",
           "confidence": "untested",
-          "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later. No hardware qualification."
+          "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later."
         }
       ]
     },
@@ -962,7 +962,7 @@
         {
           "id": "tvone_calico_pro",
           "confidence": "untested",
-          "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later. No hardware qualification."
+          "notes": "Documented for System API 1.6.0 and firmware 1.6.0.5 or later."
         }
       ]
     },

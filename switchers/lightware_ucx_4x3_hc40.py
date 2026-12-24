@@ -158,7 +158,7 @@ class LightwareTaurusDriver(BaseDriver):
         "protocols": ["lightware_lw3"],
         "id": "lightware_ucx_4x3_hc40",
         "name": "Lightware Taurus UCX-4x3-HC40",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "min_platform_version": "0.36.0",
         "source_url": "https://assets.prod.pim.lightware.com/assets/File-Downloads/Guides-and-Manuals/User-Manual/UCX_series_UserManual.pdf",
         "verified": False,
@@ -183,9 +183,9 @@ class LightwareTaurusDriver(BaseDriver):
                 "manufacturer": "Lightware",
                 "models": ["UCX-4x3-HC40"],
                 "confidence": "untested",
-                "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled in "
-                "Lightware Device Controller. The downstream driver supplies baud rate, "
-                "parity and stop bits; hardware testing is outstanding.",
+                "notes": "Built from the manufacturer manual. Serial-over-IP must be enabled "
+                    "in Lightware Device Controller. The downstream driver supplies baud "
+                    "rate, parity and stop bits.",
             }
         ],
         "bridge": {

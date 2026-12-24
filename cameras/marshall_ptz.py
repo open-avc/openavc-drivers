@@ -404,7 +404,7 @@ class MarshallPTZDriver(BaseDriver):
         "name": "Marshall PTZ Camera",
         "manufacturer": "Marshall",
         "category": "camera",
-        "version": "1.1.1",
+        "version": "1.1.2",
         # confirm on preset_clear / factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -450,7 +450,13 @@ class MarshallPTZDriver(BaseDriver):
         "compatible_models": [
             {
                 "manufacturer": "Marshall",
-                "models": ["CV620-BI2", "CV620-WI2"],
+                "models": ["CV620-BI2"],
+                "confidence": "untested",
+                "notes": "Black version of the CV620-WI2. Only the WI2 was tested on hardware.",
+            },
+            {
+                "manufacturer": "Marshall",
+                "models": ["CV620-WI2"],
                 "confidence": "full",
                 "notes": (
                     "Verified on a CV620-WI2 (firmware VUG115_VUH109): every command "
@@ -463,8 +469,7 @@ class MarshallPTZDriver(BaseDriver):
                 "models": ["CV625-TB", "CV625-TW", "CV625-TBN", "CV625-TWN"],
                 "confidence": "untested",
                 "notes": (
-                    "Marshall publishes the same CGI command document for these "
-                    "cameras. Not yet tested on this hardware."
+                    "Marshall publishes the same CGI command document for these cameras."
                 ),
             },
             {
@@ -472,8 +477,7 @@ class MarshallPTZDriver(BaseDriver):
                 "models": ["CV620-BI", "CV620-WI", "CV620-TBI", "CV620-TWI"],
                 "confidence": "untested",
                 "notes": (
-                    "Earlier CV620 models for which Marshall publishes the same CGI "
-                    "command document. Not yet tested on this hardware."
+                    "Earlier CV620 models for which Marshall publishes the same CGI command document."
                 ),
             },
             {
@@ -481,12 +485,10 @@ class MarshallPTZDriver(BaseDriver):
                 "models": ["CV420e", "CV630-IP", "CV630-NDI", "CV730", "CV730-NDI", "CV730-HN"],
                 "confidence": "untested",
                 "notes": (
-                    "Named in Marshall's CGI command document, which marks the "
-                    "commands each model lacks (the CV420e takes no focus or iris "
-                    "control). A command the camera does not support is reported as "
-                    "refused. Not yet tested on this hardware. Marshall's zoom box "
-                    "cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box "
-                    "Camera driver."
+                    "Named in Marshall's CGI command document, which marks the commands each model lacks "
+                    "(the CV420e takes no focus or iris control). A command the camera does not support is "
+                    "reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use "
+                    "the Marshall Zoom Box Camera driver."
                 ),
             },
         ],

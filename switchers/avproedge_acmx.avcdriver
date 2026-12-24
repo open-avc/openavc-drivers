@@ -67,7 +67,7 @@ id: avproedge_acmx
 name: AVPro Edge AC-MX Matrix
 manufacturer: AVPro Edge
 category: switcher
-version: 2.2.1
+version: 2.2.2
 author: OpenAVC
 min_platform_version: "0.36.0"
 description: >
@@ -89,14 +89,17 @@ ports: [23]
 compatible_models:
   - manufacturer: AVPro Edge
     models:
-      - AC-MX-88 / AC-MX-88-B
+      - AC-MX-88
+    confidence: untested
+    notes: >
+      Uses the AC-MX-88 command set. Hardware tests covered the AC-MX-88-B.
+  - manufacturer: AVPro Edge
+    models:
+      - AC-MX-88-B
     confidence: full
     notes: >
-      Hardware-verified on an AC-MX-88-B (F/W 1.10) on 2026-08-09: every
-      command driven against the unit and every state variable read back
-      from it, including the status dump, the balanced-audio chain, EDID,
-      port power and the network block. HDMI-only, so it uses the plain
-      Stream commands rather than the HDMI/HDBaseT port split.
+      Verified on firmware 1.10 for routing, balanced audio, EDID, port power, network
+      settings and status feedback. This HDMI-only model uses the Stream commands.
   - manufacturer: AVPro Edge
     models:
       - AC-MX88-AUHD / AC-MX88-AUHD-HDBT / AC-MX88-AUHD-GEN2
@@ -106,14 +109,12 @@ compatible_models:
       - AC-MX62-AUHD / AC-MX-42 / AC-MX-82
       - ConferX AC-CXMF62-AUHD
     confidence: untested
-    notes: >
-      Covered by AVPro Edge's unified ASCII command list, which is shared
-      across the AC-MX matrix family, but not yet driven against one of
-      these units. Each model documents its own subset, and an
-      unsupported command answers an error the driver ignores. Set the
-      Input IDs / Output IDs lists to the model's shape (defaults
-      describe an 8x8). HDBaseT models split per-output stream control
-      into the HDMI-port and HDBaseT-port commands.
+    notes: >-
+      Covered by AVPro Edge's unified ASCII command list, which is shared across the AC-MX
+      matrix family. Each model documents its own subset, and an unsupported command answers
+      an error the driver ignores. Set the Input IDs / Output IDs lists to the model's shape
+      (defaults describe an 8x8). HDBaseT models split per-output stream control into the
+      HDMI-port and HDBaseT-port commands.
 
 transport: tcp
 delimiter: "\r\n"

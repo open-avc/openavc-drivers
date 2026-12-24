@@ -29,7 +29,7 @@ class BromptonTesseraDriver(BaseDriver):
         "name": "Brompton Tessera SX40 / S8",
         "manufacturer": "Brompton Technology",
         "category": "video",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "transport": "http",
         "description": "Control Tessera LED walls with named presets and inputs, brightness and group "
@@ -48,8 +48,7 @@ class BromptonTesseraDriver(BaseDriver):
                 "manufacturer": "Brompton Technology",
                 "models": ["Tessera SX40", "Tessera S8"],
                 "confidence": "untested",
-                "notes": "Published Tessera 3.5.2 API; not verified on hardware. SQ200 and "
-                "legacy models are not included.",
+                "notes": "Uses the Tessera 3.5.2 API. SQ200 and legacy models are not included.",
             }
         ],
         "help": {

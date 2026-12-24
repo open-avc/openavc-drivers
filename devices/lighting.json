@@ -927,7 +927,7 @@
         {
           "id": "pharos_designer",
           "confidence": "untested",
-          "notes": "Designer 2 with project API version 8 or later. Built from Designer API v12 documentation; not tested on hardware. Express and ETC Mosaic are not included."
+          "notes": "Designer 2 with project API version 8 or later. Express and ETC Mosaic are not included."
         }
       ]
     },
@@ -939,7 +939,7 @@
         {
           "id": "pharos_designer",
           "confidence": "untested",
-          "notes": "Designer 2 with project API version 8 or later. Built from Designer API v12 documentation; not tested on hardware. Express and ETC Mosaic are not included."
+          "notes": "Designer 2 with project API version 8 or later. Express and ETC Mosaic are not included."
         }
       ]
     },
@@ -951,7 +951,7 @@
         {
           "id": "pharos_designer",
           "confidence": "untested",
-          "notes": "Designer 2 with project API version 8 or later. Built from Designer API v12 documentation; not tested on hardware. Express and ETC Mosaic are not included."
+          "notes": "Designer 2 with project API version 8 or later. Express and ETC Mosaic are not included."
         }
       ]
     },
@@ -963,7 +963,7 @@
         {
           "id": "philips_hue",
           "confidence": "full",
-          "notes": "Verified against a BSB002 bridge (firmware 1.78.1978074000): HTTPS + application-key connect, enumeration of a 19-light install with rooms/zones/scenes, live event-stream updates, and a light write confirmed back over the stream. The CLIP v2 API requires firmware 1948086000 or newer (any bridge updated since late 2019). The link-button pairing flow is unchanged from the previous driver generation, which was verified on the same bridge."
+          "notes": "The CLIP v2 API requires bridge firmware 1948086000 or newer. Pair using the bridge link button. Verified on firmware 1.78.1978074000 for HTTPS control, lights, rooms, zones, scenes and live feedback."
         }
       ]
     },

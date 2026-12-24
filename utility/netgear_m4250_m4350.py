@@ -586,7 +586,7 @@ class NetgearM4250M4350Driver(BaseDriver):
         "name": "NETGEAR M4250 / M4350 AV Line Switch",
         "manufacturer": "NETGEAR",
         "category": "utility",
-        "version": "1.6.0",
+        "version": "1.6.1",
         "author": "OpenAVC",
         # confirm on the commands that erase, delete or reset needs 0.36.0;
         # local_address(), which binds the Enable SSH wizard's own telnet
@@ -649,8 +649,7 @@ class NetgearM4250M4350Driver(BaseDriver):
                 "manufacturer": "NETGEAR",
                 "models": ["M4350 series"],
                 "confidence": "untested",
-                "notes": "Shares the CLI per the M4250/M4350 CLI Reference "
-                         "Manual; not yet validated on M4350 hardware.",
+                "notes": "Uses the M4350 command line interface shared with the M4250 series.",
             },
         ],
         "help": {

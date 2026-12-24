@@ -149,7 +149,7 @@ class WattBoxIPDriver(BaseDriver):
         "name": "WattBox IP-Controlled PDU",
         "manufacturer": "WattBox",
         "category": "power",
-        "version": "1.4.3",
+        "version": "1.4.4",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
@@ -231,10 +231,8 @@ class WattBoxIPDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Not tested on these models. The protocol document "
-                    "covers them; outlets are read from the unit's own "
-                    "outlet count, and power metering and UPS readings "
-                    "appear only where the unit reports them."
+                    "The driver reads the outlet count from the unit. Power metering and UPS readings "
+                    "appear only when the unit reports them."
                 ),
             },
         ],

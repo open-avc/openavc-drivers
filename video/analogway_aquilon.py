@@ -64,7 +64,7 @@ class AnalogwayAquilonDriver(BaseDriver):
         "name": "Analog Way Aquilon",
         "manufacturer": "Analog Way",
         "category": "video",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "min_platform_version": "0.27.0",
         "author": "OpenAVC",
         "description": "Controls Aquilon Cmini, C, C+ and Cmax presentation systems on firmware 6.2. "
@@ -83,9 +83,8 @@ class AnalogwayAquilonDriver(BaseDriver):
                 "manufacturer": "Analog Way",
                 "models": ["Aquilon Cmini", "Aquilon C", "Aquilon C+", "Aquilon Cmax"],
                 "confidence": "untested",
-                "notes": "Documented AWJ 6.2 API. Physical hardware qualification "
-                "remains outstanding. Configure screens and outputs in WebRCS "
-                "first.",
+                "notes": "Documented AWJ 6.2 API. Configure screens and outputs in WebRCS "
+                    "first.",
             }
         ],
         "help": {

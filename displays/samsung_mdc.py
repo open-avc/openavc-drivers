@@ -434,7 +434,7 @@ class SamsungMDCDriver(BaseDriver):
         "name": "Samsung MDC Display",
         "manufacturer": "Samsung",
         "category": "display",
-        "version": "1.8.0",
+        "version": "1.8.1",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # `restarts_device_for` on power_on and all_on needs 0.34.0.
@@ -456,7 +456,7 @@ class SamsungMDCDriver(BaseDriver):
             {
                 "manufacturer": "Samsung",
                 "models": ["DM75E"],
-                "confidence": "full",
+                "confidence": "partial",
                 "notes": (
                     "Verified on hardware (firmware T-GFSLE2AKUC-1037.2): "
                     "power, volume, mute, input, contrast, brightness, "
@@ -475,12 +475,10 @@ class SamsungMDCDriver(BaseDriver):
                     "LED Commercial series",
                     "SMART Signage Platform",
                 ],
-                "confidence": "partial",
+                "confidence": "untested",
                 "notes": (
-                    "Same MDC command set as the verified DM75E, but which "
-                    "commands and which picture modes a model implements "
-                    "varies; unsupported ones are reported rather than "
-                    "silently ignored."
+                    "Hardware tests covered the DM75E. Available MDC commands and "
+                    "picture modes vary by model. Unsupported commands are reported."
                 ),
             },
         ],

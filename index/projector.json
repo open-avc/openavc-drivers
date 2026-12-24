@@ -12,7 +12,7 @@
       "name": "Barco Pulse Projector",
       "manufacturer": "Barco",
       "category": "projector",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Barco Pulse-platform laser projectors (F70 / F80 / F90, UDX, UDM, HDX 4K, I600, G62 / G100, XDL and other Pulse models) over the Pulse JSON-RPC API on TCP 9090. Live push updates for power, source, shutter, laser power and picture settings; source picker built from the projector's own input list; lens shift / zoom / focus; test patterns; environment temperatures; and a raw property/method escape hatch for the full Pulse API.",
@@ -20,7 +20,7 @@
       "file": "projectors/barco_pulse.py",
       "format": "python",
       "files": {
-        "projectors/barco_pulse.py": "1d19d8b730f08be9d91d2fb18c1bccd4dab38521c71a553cf1b60d4875ef0e86",
+        "projectors/barco_pulse.py": "149fc2a73cf4163361b2b04fefb7fc032e607983589cb6c8088c996d31552ad9",
         "projectors/barco_pulse_sim.py": "388618555625423486b04bfd5a6076e020bf40d265d470105c43d05bcc5cf344"
       },
       "ports": [
@@ -66,7 +66,7 @@
             "XDL series"
           ],
           "confidence": "untested",
-          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). Expected to work identically; not verified against hardware. The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
+          "notes": "Barco lists these as Pulse-platform projectors (same JSON-RPC API, per-family catalog editions). The Pulse API self-describes \u2014 use the Get Property / Invoke Method commands with the projector's own catalog for model-specific extras."
         }
       ],
       "discovery": {
@@ -388,7 +388,7 @@
       "name": "PJLink Class 1 and Class 2 Projector",
       "manufacturer": "Generic",
       "category": "projector",
-      "version": "2.8.0",
+      "version": "2.8.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control power, inputs and AV mute. On Class 2 projectors, read input names, resolution and service information, freeze video and adjust volume where supported.",
@@ -396,7 +396,7 @@
       "file": "projectors/pjlink_class1.py",
       "format": "python",
       "files": {
-        "projectors/pjlink_class1.py": "515dfcd7707affb0e11d4948694d1e24f4b267069a8725ba9a49192ccd8ee2f4",
+        "projectors/pjlink_class1.py": "6d096b6b42ef34f9211fa11ba8bfb69ac1f6951722508858d8960e2df50edc80",
         "projectors/pjlink_class1_discovery.py": "7b15f6239b8c7cec2b313076237e2eff66f951d24998473b1fee397a13732a35",
         "projectors/pjlink_class1_sim.py": "4c0cb25299f09e82cd57ce1ef89b0e9ec6e39f76d8e5ba4617a7ef69f21cac22"
       },
@@ -434,7 +434,7 @@
             "Any PJLink Class 2 compatible projector"
           ],
           "confidence": "untested",
-          "notes": "Class 2 additions tested in simulation. Available inputs, freeze, volume and service readings depend on the projector."
+          "notes": "Available inputs, freeze, volume and service readings depend on the projector."
         },
         {
           "manufacturer": "Panasonic",
@@ -477,6 +477,14 @@
         {
           "manufacturer": "Epson",
           "models": [
+            "EB-L530U"
+          ],
+          "confidence": "partial",
+          "notes": "The EB-L530U returned its PJLink password prompt over TCP and its discovery response over UDP. Class 2 controls were tested in simulation only. For Epson-specific controls, use the Epson ESC/VP driver."
+        },
+        {
+          "manufacturer": "Epson",
+          "models": [
             "EH-QS100 Series",
             "EH-QL3000 / EH-QL7000",
             "EH-QB1000",
@@ -484,8 +492,8 @@
             "EB-L Series (L730G)",
             "CB-PQ Series"
           ],
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Modern Epson commercial laser/lamp models. The dedicated `epson_escvp` driver covers more (ESC/VP command set, faster, brand-specific picture modes)."
         },
         {
           "manufacturer": "BenQ",
@@ -508,8 +516,8 @@
             "Professional J-Series (JEV, JSV, JNV, JWV, JTV, JCV, JPV)",
             "Wave 335RK"
           ],
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Optoma commercial / professional install projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Optoma commercial / professional install projectors."
         },
         {
           "manufacturer": "Christie",
@@ -561,8 +569,8 @@
           "models": [
             "FP-Z series (FP-Z5000, FP-Z6000, FP-ZUH6000)"
           ],
-          "confidence": "full",
-          "notes": "JBMIA-registered as Class 2. Fujifilm folded-light-path ultra-short-throw commercial projectors."
+          "confidence": "untested",
+          "notes": "Registered for PJLink Class 2. Fujifilm folded-light-path ultra-short-throw commercial projectors."
         },
         {
           "manufacturer": "Vivitek",

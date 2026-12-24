@@ -195,7 +195,7 @@
       "name": "Axis Camera (VAPIX)",
       "manufacturer": "Axis",
       "category": "camera",
-      "version": "1.1.9",
+      "version": "1.1.10",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Axis network cameras through VAPIX, Axis's own API: remote zoom and focus on fixed cameras, the IR cut filter and day/night switching, image settings, rotation, text and image overlays, the I/O ports, IR illuminators, audio, and the stream and snapshot addresses for the Video Panel. PTZ models add pan, tilt, zoom, presets and guard tours. Port changes, day/night mode, motion, tampering and hardware faults arrive as events.",
@@ -203,7 +203,7 @@
       "file": "cameras/axis_vapix.py",
       "format": "python",
       "files": {
-        "cameras/axis_vapix.py": "918813a7ee1e6b3e21544b8de23482536c5242d64d7baad930e06993d04e20bb",
+        "cameras/axis_vapix.py": "3e6763dd1d8d54dfebaf77c609e81a9b22a597fbeb15167e3814bb897a19ea65",
         "cameras/axis_vapix_sim.py": "f42ab97d40d6c76ceab31f9ae97d6d366087440acd97e32f782d8ffeef68113f"
       },
       "ports": [
@@ -238,7 +238,7 @@
             "P3265-V"
           ],
           "confidence": "partial",
-          "notes": "Bench-tested on AXIS OS 10.12: identity, remote zoom and focus, IR cut filter and day/night, image settings, overlays, the I/O ports and their events, view areas with stream and snapshot addresses. It is a fixed dome, so the PTZ, guard tour and IR illuminator control were verified in the simulator only."
+          "notes": "Tested on AXIS OS 10.12: identity, remote zoom and focus, IR cut filter and day/night, image settings, overlays, the I/O ports and their events, view areas with stream and snapshot addresses. It is a fixed dome, so the PTZ, guard tour and IR illuminator control were verified in the simulator only."
         },
         {
           "manufacturer": "Axis",
@@ -507,7 +507,7 @@
       "name": "Epiphan EC20 PTZ Camera",
       "manufacturer": "Epiphan",
       "category": "camera",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls the Epiphan EC20 4K PTZ camera over its REST API: power and standby, pan, tilt, zoom and focus with position read-back, presets and home, AI auto-tracking and presenter selection, the tally light, recording, exposure, white balance and picture settings, and RTMP, SRT, multicast and ONVIF streaming. Offers the camera's RTSP stream as a panel preview.",
@@ -515,7 +515,7 @@
       "file": "cameras/epiphan_ec20.py",
       "format": "python",
       "files": {
-        "cameras/epiphan_ec20.py": "91abfd01a791948469411e55c1f7af38ca51c7b14701bc11045c1611338e30fa",
+        "cameras/epiphan_ec20.py": "ae54977205be3f13887367decc9ca0117893415b48835615b405f624982abd0c",
         "cameras/epiphan_ec20_sim.py": "68ca0c75624859ae3b394358b8627d5cfcfc7b73673f504c3fc7bc1b90f28736"
       },
       "ports": [
@@ -549,7 +549,7 @@
             "EC20"
           ],
           "confidence": "untested",
-          "notes": "EC20 REST API v1 (firmware 3.6.44 was current when this driver was written). Not yet tested on this hardware."
+          "notes": "Uses version 1 of the EC20 REST API."
         }
       ],
       "discovery": {
@@ -723,7 +723,7 @@
       "name": "JVC PTZ Camera",
       "manufacturer": "JVC",
       "category": "camera",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls JVC KY-PZ510, KY-PZ400N and KY-PZ200 PTZ cameras over the JVC Web API: pan, tilt and zoom with live position read-back, presets and home, focus, exposure, white balance and picture adjustments, tally, live stream start and stop, the on-screen menu, the KY-PZ510's auto tracking, and the camera's RTSP stream as a panel preview.",
@@ -731,7 +731,7 @@
       "file": "cameras/jvc_ptz.py",
       "format": "python",
       "files": {
-        "cameras/jvc_ptz.py": "b5b9865412f5c74f9079939d14556d9c2977f58fe440595375a2fe3a73b48ba6",
+        "cameras/jvc_ptz.py": "c46c78230ed90a420d50b2df391778970ffdea2e27bdfe6d8e7b27afef5209d1",
         "cameras/jvc_ptz_sim.py": "ca10d2136204e51337a66dc38a95436cf1abcfec396a00b35f298c3610ac7cec"
       },
       "ports": [
@@ -769,7 +769,7 @@
             "KY-PZ510BE"
           ],
           "confidence": "untested",
-          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "Every command in JVC's Web API 1.21 for the KY-PZ510, auto tracking included (firmware 3.0.12 or later). Power and standby are not available through this API."
         },
         {
           "manufacturer": "JVC",
@@ -780,7 +780,7 @@
             "KY-PZ400NBE"
           ],
           "confidence": "untested",
-          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ510 without auto tracking. Power and standby are not available through this API."
         },
         {
           "manufacturer": "JVC",
@@ -795,7 +795,7 @@
             "KY-PZ200BE"
           ],
           "confidence": "untested",
-          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API. Not yet tested on this hardware."
+          "notes": "As the KY-PZ400N without a tally lamp: tally is reported but not controlled. Power and standby are not available through this API."
         }
       ],
       "discovery": {
@@ -814,7 +814,7 @@
       "name": "Lumens PC193 / DC193 Document Camera",
       "manufacturer": "Lumens",
       "category": "camera",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "OpenAVC",
       "transport": "serial",
       "description": "Control Lumens PC193 V01 and DC193 document cameras over RS-232. Frame and focus a page, freeze the image, select the lights or switch to a computer. Read back lens position, brightness, sound levels and power.",
@@ -822,7 +822,7 @@
       "file": "cameras/lumens_pc193.py",
       "format": "python",
       "files": {
-        "cameras/lumens_pc193.py": "ce3832031eebb4d29173d6b9e69abc3f59f06ab9019b406d26e01edd5c9355e3",
+        "cameras/lumens_pc193.py": "cbb5c47329e3b5ab7581683468e3699f1ed102ad8ad31a591661b0ad38e9964a",
         "cameras/lumens_pc193_sim.py": "5ef127a6ae4ca54c10ccd05d0bd6482ab6c0fdccc2118b0a3f4d3cf9796abb85"
       },
       "protocols": [
@@ -853,7 +853,7 @@
             "PC193"
           ],
           "confidence": "untested",
-          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version. Tested in simulation."
+          "notes": "For PC193 V01 with DGH firmware. Check Menu > Setting > Advanced > Firmware Version."
         },
         {
           "manufacturer": "Lumens",
@@ -861,7 +861,7 @@
             "DC193"
           ],
           "confidence": "untested",
-          "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range. Tested in simulation."
+          "notes": "Supports DC193 (DGC firmware) and DC193 V01 (DGH firmware). Select the camera revision and video output to match the lens range."
         }
       ]
     },
@@ -917,7 +917,7 @@
       "name": "Marshall PTZ Camera",
       "manufacturer": "Marshall",
       "category": "camera",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Marshall IP PTZ cameras over the camera's HTTP CGI: pan, tilt, zoom and focus with live position read-back, presets and home, power and standby, tally, exposure, white balance and picture settings, focus behaviour, pan/tilt limits, SRT and RTMP streaming, and the camera's RTSP stream as a panel preview.",
@@ -925,7 +925,7 @@
       "file": "cameras/marshall_ptz.py",
       "format": "python",
       "files": {
-        "cameras/marshall_ptz.py": "c756b5a7c78ede4d0e4262bf8a3b3d1f6288a73ee1dce529f9bcd52f97be76d0",
+        "cameras/marshall_ptz.py": "1bd200cf5ecf4d2fa39caef62354819f7702fab2e1a972d921d8f7069e6d2457",
         "cameras/marshall_ptz_sim.py": "c5f192715e2e452fe5faabe81c466527bb3d5980ee3275ab5920718fe6fa6da2"
       },
       "ports": [
@@ -954,7 +954,14 @@
         {
           "manufacturer": "Marshall",
           "models": [
-            "CV620-BI2",
+            "CV620-BI2"
+          ],
+          "confidence": "untested",
+          "notes": "Black version of the CV620-WI2. Only the WI2 was tested on hardware."
+        },
+        {
+          "manufacturer": "Marshall",
+          "models": [
             "CV620-WI2"
           ],
           "confidence": "full",
@@ -969,7 +976,7 @@
             "CV625-TWN"
           ],
           "confidence": "untested",
-          "notes": "Marshall publishes the same CGI command document for these cameras. Not yet tested on this hardware."
+          "notes": "Marshall publishes the same CGI command document for these cameras."
         },
         {
           "manufacturer": "Marshall",
@@ -980,7 +987,7 @@
             "CV620-TWI"
           ],
           "confidence": "untested",
-          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document. Not yet tested on this hardware."
+          "notes": "Earlier CV620 models for which Marshall publishes the same CGI command document."
         },
         {
           "manufacturer": "Marshall",
@@ -993,7 +1000,7 @@
             "CV730-HN"
           ],
           "confidence": "untested",
-          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Not yet tested on this hardware. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
+          "notes": "Named in Marshall's CGI command document, which marks the commands each model lacks (the CV420e takes no focus or iris control). A command the camera does not support is reported as refused. Marshall's zoom box cameras (CV355, CV420-27X, CV420-30X) use the Marshall Zoom Box Camera driver."
         }
       ],
       "discovery": {
@@ -1020,7 +1027,7 @@
       "name": "Marshall Zoom Box Camera",
       "manufacturer": "Marshall",
       "category": "camera",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Marshall IP zoom box cameras (no pan or tilt) over the camera's HTTP CGI: zoom and focus with live position read-back, presets, power and standby, tally, exposure, white balance and picture settings, the camera's three streams, SRT and RTMP, and its RTSP stream as a panel preview.",
@@ -1028,7 +1035,7 @@
       "file": "cameras/marshall_zoom_box.py",
       "format": "python",
       "files": {
-        "cameras/marshall_zoom_box.py": "df24aa9c977cc296b5beec6146c5c5a4473717eced5ef477465379956c091c3a",
+        "cameras/marshall_zoom_box.py": "4c24e308253cd9b064e43ab40ff4400e4e2ebdb6600ffdcaee5f7631bb61dfee",
         "cameras/marshall_zoom_box_sim.py": "af00e6c36a54cff160359d12f779f528ff22e02167780642f3485da774a8eecd"
       },
       "ports": [
@@ -1070,7 +1077,7 @@
             "CV420-27X"
           ],
           "confidence": "untested",
-          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it. Not yet tested on this hardware."
+          "notes": "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page software names the CV355-27X-ND3 beside it."
         },
         {
           "manufacturer": "Marshall",
@@ -1082,7 +1089,7 @@
             "CV420-30X-NDI"
           ],
           "confidence": "untested",
-          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document. Not yet tested on this hardware."
+          "notes": "Discontinued zoom box cameras named in Marshall's CGI command document."
         }
       ],
       "discovery": {
@@ -1109,7 +1116,7 @@
       "name": "ONVIF Camera",
       "manufacturer": "ONVIF",
       "category": "camera",
-      "version": "2.0.15",
+      "version": "2.0.16",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls any ONVIF Profile S or Profile T camera or video encoder: pan, tilt, zoom and focus, presets and home, image settings, relay outputs and digital inputs, plus the camera's RTSP stream and snapshot addresses for the Video Panel. Motion, tamper, signal-loss and input changes arrive as events. Use a brand's own driver when the catalog has one; this one covers everything else.",
@@ -1117,7 +1124,7 @@
       "file": "cameras/onvif_camera.py",
       "format": "python",
       "files": {
-        "cameras/onvif_camera.py": "a4533084a1bd23472efa37c3bfc2a26375bdac37b7ac1ffacb368bb4ba20de4f",
+        "cameras/onvif_camera.py": "2a1d6aadf80f6e05397404c0bb0fbbce3e6cf5c0e87db1c5a85c92e8a5e937a6",
         "cameras/onvif_camera_sim.py": "39b2055e43a5d825942a0c40e3f6bd659060cd216cc9e004b2e35373610fc2b3"
       },
       "ports": [
@@ -1149,7 +1156,7 @@
             "P3265-V"
           ],
           "confidence": "partial",
-          "notes": "Bench-tested on AXIS OS 10.12: identity, three media profiles with stream and snapshot addresses, imaging levels and wide dynamic range, the relay output and the digital input, and the relay and input events. The camera exposes no PTZ over ONVIF and reports no focus move options, so its remote zoom and focus are not reachable through this driver. Create an ONVIF account on the camera first; Axis keeps them separate from web accounts."
+          "notes": "Tested on AXIS OS 10.12: identity, three media profiles with stream and snapshot addresses, imaging levels and wide dynamic range, the relay output and the digital input, and the relay and input events. The camera exposes no PTZ over ONVIF and reports no focus move options, so its remote zoom and focus are not reachable through this driver. Create an ONVIF account on the camera first; Axis keeps them separate from web accounts."
         },
         {
           "manufacturer": "Any",
@@ -1157,7 +1164,7 @@
             "Any ONVIF Profile S or Profile T conformant camera or encoder"
           ],
           "confidence": "untested",
-          "notes": "Built from the ONVIF Core, Media, Media2, PTZ, Imaging and Device IO specifications and verified against the simulator. Cameras differ in which services they offer; the driver reads the device's own service list and shows only what it has."
+          "notes": "Cameras differ in which services they offer; the driver reads the device's own service list and shows only what it has."
         }
       ],
       "discovery": {
@@ -1543,7 +1550,7 @@
       "name": "Vaddio RoboSHOT / ConferenceShot",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet Serial Command API on port 23. Covers pan/tilt/zoom, focus, 16 presets with Tri-Synchronous Motion, CCU (color / iris / gain / detail / white-balance) controls, factory & custom CCU scenes, and standby. One driver covers the RoboSHOT family \u2014 HDBT, HD-SDI, NDI, IW, USB. The ConferenceShot AV has its own driver.\n",
@@ -1551,7 +1558,7 @@
       "file": "cameras/vaddio_roboshot.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/vaddio_roboshot.avcdriver": "c8b5340235139c388452c922862a0a13c943dcbfcef7b3e85acad95d426993fe"
+        "cameras/vaddio_roboshot.avcdriver": "56e925bb8a9d8dc9e652be0cc483dcb859b8bf2f2b4b6cec7676e08ad3216ffb"
       },
       "ports": [
         23
@@ -1597,7 +1604,7 @@
             "ConferenceShot FX"
           ],
           "confidence": "untested",
-          "notes": "The RoboSHOT family shares one Telnet API. Vaddio is now part of Legrand AV \u2014 older boxes still ship as \"Vaddio\". Speed ranges (pan 1-24, tilt 1-20, zoom 1-7, focus 1-8) and CCU value ranges are consistent across the RoboSHOT line.\nThe ConferenceShot AV is NOT covered here and has its own driver, `vaddio_conferenceshot_av`. Checking it against hardware showed the two protocols have diverged: the ConferenceShot AV has a seven-channel audio mixer, readable absolute pan/tilt/zoom, video mute, LED and IR-cut control and a CCU gamma value that this driver does not carry, and it does NOT have the CCU scenes or Tri-Synchronous Motion presets that this driver sends. Take the ConferenceShot 10 and FX as unverified for the same reason: the ConferenceShot line should not be assumed to match RoboSHOT until each is read against its own manual or a unit.\n"
+          "notes": "RoboSHOT cameras share a Telnet API. Speed ranges are 1\u201324 for pan, 1\u201320 for tilt, 1\u20137 for zoom and 1\u20138 for focus. For the ConferenceSHOT AV, use its dedicated driver for the audio mixer, absolute camera position, video mute, LED and IR cut controls. ConferenceSHOT 10 and FX compatibility remains unverified.\n"
         }
       ],
       "discovery": {

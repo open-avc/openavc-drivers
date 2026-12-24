@@ -58,6 +58,7 @@ from catalog_files import (  # noqa: E402  (driver_files and DRIVER_DIRS are rea
     is_driver_file,
     simulator_files,
 )
+from catalog_models import CompatibleModelsEntry  # noqa: E402
 from catalog_simulators import is_simulated, simulator_errors  # noqa: E402
 from catalog_discovery import (  # noqa: E402
     declared_companion,
@@ -123,31 +124,6 @@ class HelpBlock(BaseModel):
     setup: str = Field(min_length=1)
     # Optional troubleshooting hint shown on the device's offline banner.
     connection: str | None = Field(default=None, min_length=1)
-
-
-class CompatibleModelsEntry(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    manufacturer: str
-    models: list[str]
-    confidence: str
-    notes: str | None = None
-
-    @field_validator("confidence")
-    @classmethod
-    def _confidence(cls, v: str) -> str:
-        if v not in CONFIDENCE_VALUES:
-            raise ValueError(f"must be one of {CONFIDENCE_VALUES}")
-        return v
-
-    @field_validator("models")
-    @classmethod
-    def _models(cls, v: list[str]) -> list[str]:
-        if not v:
-            raise ValueError("models list cannot be empty")
-        for m in v:
-            if not isinstance(m, str) or not m.strip():
-                raise ValueError(f"each model must be a non-empty string, got {m!r}")
-        return v
 
 
 def _is_port(p: Any) -> bool:

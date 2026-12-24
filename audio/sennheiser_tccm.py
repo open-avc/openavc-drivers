@@ -413,7 +413,7 @@ class SennheiserTccmDriver(BaseDriver):
         "name": "Sennheiser TeamConnect Ceiling Medium",
         "manufacturer": "Sennheiser",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "author": "OpenAVC",
         "description": (
             "Controls the Sennheiser TeamConnect Ceiling Medium beamforming "
@@ -447,14 +447,12 @@ class SennheiserTccmDriver(BaseDriver):
                 "models": ["TeamConnect Ceiling Medium", "TCC M"],
                 "confidence": "untested",
                 "notes": (
-                    "Built from Sennheiser's SSCv2 specification and the TCC M "
-                    "OpenAPI 1.9 schema (firmware 1.2 or newer; the input "
-                    "low-cut, single-capsule and beam-freeze auto-hold "
-                    "resources arrived in later API versions and are skipped "
-                    "on a microphone that lacks them). Not yet run against a "
-                    "microphone. Covers every product variant (TCC M-F flush, "
-                    "TCC M-S surface, TCC M CT grid-ceiling); the mounting "
-                    "kit does not change the API."
+                    "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 "
+                    "schema (firmware 1.2 or newer; the input low-cut, single-capsule and "
+                    "beam-freeze auto-hold resources arrived in later API versions and are "
+                    "skipped on a microphone that lacks them). Covers every product variant "
+                    "(TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit "
+                    "does not change the API."
                 ),
             },
         ],

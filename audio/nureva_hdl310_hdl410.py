@@ -175,7 +175,7 @@ class NurevaHdl310Hdl410Driver(BaseDriver):
         "name": "Nureva HDL310 / HDL410",
         "manufacturer": "Nureva",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "description": (
             "Controls a Nureva HDL310 or HDL410 audio conferencing system "
@@ -207,13 +207,11 @@ class NurevaHdl310Hdl410Driver(BaseDriver):
                 "models": ["HDL310", "HDL410"],
                 "confidence": "untested",
                 "notes": (
-                    "Built from Nureva's local API documentation; not yet run "
-                    "against a connect module. Room profiles are HDL410 only. "
-                    "Some settings need newer firmware (dynamic boost and "
-                    "microphone ducking 1.9, the voice amplification gate and "
-                    "USB gain 2.0, microphone gain 1.3 to 1.x); the device "
-                    "refuses them on older firmware and the device page shows "
-                    "why."
+                    "Built from Nureva's local API documentation. Room profiles are HDL410 "
+                    "only. Some settings need newer firmware (dynamic boost and microphone "
+                    "ducking 1.9, the voice amplification gate and USB gain 2.0, microphone "
+                    "gain 1.3 to 1.x); the device refuses them on older firmware and the "
+                    "device page shows why."
                 ),
             },
         ],

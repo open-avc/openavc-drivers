@@ -358,7 +358,7 @@ class JustAddPowerEncoderDriver(BaseDriver):
         "name": "Just Add Power Encoder (justOS)",
         "manufacturer": "Just Add Power",
         "category": "switcher",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -405,10 +405,9 @@ class JustAddPowerEncoderDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for "
-                    "Multicast Switching. Not in a 2G Series system (firmware A6.5.9), "
-                    "where justAPI is unsupported. The DSP mutes are on the 3G+AVP TX and "
-                    "3G+WP4 TX only. Not yet tested on this hardware."
+                    "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. "
+                    "Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported. The DSP "
+                    "mutes are on the 3G+AVP TX and 3G+WP4 TX only."
                 ),
             },
             {
@@ -416,8 +415,8 @@ class JustAddPowerEncoderDriver(BaseDriver):
                 "models": ["MaxColor Series encoders"],
                 "confidence": "untested",
                 "notes": (
-                    "MaxColor firmware MAX v3.5.2 or later. The API document does not "
-                    "list MaxColor's model names. Not yet tested on this hardware."
+                    "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's "
+                    "model names."
                 ),
             },
         ],

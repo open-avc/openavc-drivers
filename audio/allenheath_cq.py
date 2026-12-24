@@ -759,7 +759,7 @@ class AllenHeathCQDriver(BaseDriver):
         "name": "Allen & Heath CQ Digital Mixer",
         "manufacturer": "Allen & Heath",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "author": "OpenAVC",
         "description": (
             "Controls the Allen & Heath CQ-12T, CQ-18T and CQ-20B compact "
@@ -821,10 +821,9 @@ class AllenHeathCQDriver(BaseDriver):
                 "models": ["CQ-12T", "CQ-18T", "CQ-20B"],
                 "confidence": "untested",
                 "notes": (
-                    "Built from Allen & Heath's CQ MIDI Protocol (firmware "
-                    "V1.2, Issue 5); not yet run on a CQ. Requires CQ firmware "
-                    "V1.2.0 or later, which added MIDI control. Set the Model "
-                    "setting to the mixer's model."
+                    "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5). "
+                    "Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the "
+                    "Model setting to the mixer's model."
                 ),
             },
         ],

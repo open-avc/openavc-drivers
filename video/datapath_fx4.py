@@ -28,7 +28,7 @@ class DatapathFx4Driver(BaseDriver):
         "name": "Datapath Fx4",
         "manufacturer": "Datapath",
         "category": "video",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "transport": "http",
         "description": "Control Fx4 video walls with named source selection, per-output video, audio, "
@@ -46,9 +46,8 @@ class DatapathFx4Driver(BaseDriver):
                 "manufacturer": "Datapath",
                 "models": ["Fx4-HDR", "Fx4", "Fx4-SDI"],
                 "confidence": "untested",
-                "notes": "Based on Datapath’s published Fx4 REST API. Model-specific "
-                "feedback fields appear when the controller reports them. Not tested on "
-                "hardware.",
+                "notes": "Based on Datapath’s published Fx4 REST API. Model-specific feedback fields appear when "
+                         "the controller reports them.",
             }
         ],
         "help": {

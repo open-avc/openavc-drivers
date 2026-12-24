@@ -172,7 +172,7 @@ class ExtronShareLinkPro2500(BaseDriver):
         "name": "Extron ShareLink Pro 2500",
         "manufacturer": "Extron",
         "category": "streaming",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "source_url": "https://media.extron.com/public/download/files/userman/slp_2500_68-3824-01_B.pdf",
@@ -187,7 +187,7 @@ class ExtronShareLinkPro2500(BaseDriver):
                 "manufacturer": "Extron",
                 "models": ["ShareLink Pro 2500"],
                 "confidence": "untested",
-                "notes": "SIS over SSH. Tested in simulation only.",
+                "notes": "SIS over SSH.",
             }
         ],
         "transport": "ssh",

@@ -91,7 +91,7 @@ id: kramer_p3000
 name: Kramer Protocol 3000
 manufacturer: Kramer
 category: switcher
-version: 1.8.3
+version: 1.8.4
 author: OpenAVC
 # learned_from on the input and output counts.
 min_platform_version: "0.37.0"
@@ -118,15 +118,20 @@ compatible_models:
       - VP Series scalers and presentation switchers
     confidence: untested
     notes: >
-      Any Kramer product implementing Protocol 3000. For matrix switchers,
-      set Input Count / Output Count to the frame size to get per-output
-      routing and mute state; leave both 0 for single-output devices.
-      VS-series HDMI matrices use the legacy VID/AUD/AV routing dialect,
-      VP-series scalers the layer-based ROUTE dialect. The driver's
-      routing commands send both forms, and the unsupported one answers
-      a benign error. Device security (#SECUR), where present, must be
-      left disabled. RS-232 control follows Kramer's protocol documentation
-      and has not been tested on a unit.
+      Any Kramer product implementing Protocol 3000. For matrix switchers, set Input
+      Count / Output Count to the frame size to get per-output routing and mute state;
+      leave both 0 for single-output devices. VS-series HDMI matrices use the legacy
+      VID/AUD/AV routing dialect, VP-series scalers the layer-based ROUTE dialect. The
+      driver's routing commands send both forms, and the unsupported one answers a
+      benign error. Device security (#SECUR), where present, must be left disabled.
+      RS-232 control is based on the published protocol and remains unverified.
+  - manufacturer: Kramer
+    models: [VS-88H2A]
+    confidence: partial
+    notes: >
+      Firmware 04.01.0003 supports AV routing, video mute and status feedback. A full
+      matrix poll can return incomplete feedback. The revised polling interval and
+      RS-232 control remain unverified on this model.
 
 transport: tcp
 transports: [tcp, serial]

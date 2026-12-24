@@ -425,7 +425,7 @@ class SharpNECDisplayDriver(BaseDriver):
         "name": "Sharp/NEC Display (External Control)",
         "manufacturer": "Sharp NEC",
         "category": "display",
-        "version": "1.1.0",
+        "version": "1.1.1",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         "min_platform_version": "0.29.0",
         "author": "OpenAVC",
@@ -492,11 +492,9 @@ class SharpNECDisplayDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Newer NEC and Sharp-era large-format series publish "
-                    "the same External Control protocol per model (framing, "
-                    "check code, power procedure and core opcodes verified "
-                    "identical in the Exx8-series manual). Expected to work "
-                    "unchanged; not tested on hardware."
+                    "Newer NEC and Sharp-era large-format series publish the same External Control "
+                    "protocol per model (framing, check code, power procedure and core opcodes verified "
+                    "identical in the Exx8-series manual)."
                 ),
             },
         ],

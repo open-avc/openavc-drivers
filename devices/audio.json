@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 329,
+    "total_devices": 331,
     "shards": null,
     "category": "audio"
   },
@@ -75,7 +75,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -87,7 +87,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -99,7 +99,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -111,7 +111,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -123,7 +123,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -135,7 +135,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -147,7 +147,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -159,7 +159,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -171,7 +171,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -183,7 +183,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -303,7 +303,7 @@
         {
           "id": "algo_ip_endpoint",
           "confidence": "untested",
-          "notes": "IP speakers. Built from Algo's RESTful API Guide; not yet run against a device. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
+          "notes": "IP speakers. Built from Algo's RESTful API Guide. Firmware 5.4 or newer is needed for the status page and model detection, 5.7 for emergency alerts and play durations."
         }
       ]
     },
@@ -315,7 +315,7 @@
         {
           "id": "allenheath_ahm",
           "confidence": "untested",
-          "notes": "Based on TCP/IP Protocol V1.5 and checked in simulation. Physical verification pending."
+          "notes": "Uses the AHM TCP/IP protocol, version 1.5."
         }
       ]
     },
@@ -327,7 +327,7 @@
         {
           "id": "allenheath_ahm",
           "confidence": "untested",
-          "notes": "Based on TCP/IP Protocol V1.5 and checked in simulation. Physical verification pending."
+          "notes": "Uses the AHM TCP/IP protocol, version 1.5."
         }
       ]
     },
@@ -339,7 +339,7 @@
         {
           "id": "allenheath_ahm",
           "confidence": "untested",
-          "notes": "Based on TCP/IP Protocol V1.5 and checked in simulation. Physical verification pending."
+          "notes": "Uses the AHM TCP/IP protocol, version 1.5."
         }
       ]
     },
@@ -375,7 +375,7 @@
         {
           "id": "allenheath_cq",
           "confidence": "untested",
-          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5); not yet run on a CQ. Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
+          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5). Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
         }
       ]
     },
@@ -387,7 +387,7 @@
         {
           "id": "allenheath_cq",
           "confidence": "untested",
-          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5); not yet run on a CQ. Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
+          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5). Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
         }
       ]
     },
@@ -399,7 +399,7 @@
         {
           "id": "allenheath_cq",
           "confidence": "untested",
-          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5); not yet run on a CQ. Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
+          "notes": "Built from Allen & Heath's CQ MIDI Protocol (firmware V1.2, Issue 5). Requires CQ firmware V1.2.0 or later, which added MIDI control. Set the Model setting to the mixer's model."
         }
       ]
     },
@@ -531,7 +531,7 @@
         {
           "id": "allenheath_qu",
           "confidence": "full",
-          "notes": "Verified end-to-end against a real Qu-16 (firmware V1.97): All-Call identify + full-state sync, child-entity registration with live channel names, and mute / fader / pan write round-trips confirmed by re-reading board state."
+          "notes": "Verified on Qu-16 firmware V1.97. OpenAVC identifies the console, reads channel names and follows mute, fader and pan changes."
         }
       ]
     },
@@ -543,7 +543,7 @@
         {
           "id": "allenheath_qu",
           "confidence": "untested",
-          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Not yet tested on this hardware. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
+          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
         }
       ]
     },
@@ -555,7 +555,7 @@
         {
           "id": "allenheath_qu",
           "confidence": "untested",
-          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Not yet tested on this hardware. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
+          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
         }
       ]
     },
@@ -567,7 +567,7 @@
         {
           "id": "allenheath_qu567",
           "confidence": "full",
-          "notes": "Verified end-to-end against a real Qu-5: the whole parameter map swept address by address, channel roster discovery, mute / level round-trips confirmed by reading the console back, and surface moves on the desk arriving as live state. A Qu-5D answered the same parameter map and passed the same mute, fader, dB, pan and channel detection checks, and a network scan identified it."
+          "notes": "Channel discovery, mute, fader position, level in dB and pan were tested on both consoles. The Qu-5 also reports changes made at the console."
         }
       ]
     },
@@ -579,7 +579,7 @@
         {
           "id": "allenheath_qu567",
           "confidence": "full",
-          "notes": "Verified end-to-end against a real Qu-5: the whole parameter map swept address by address, channel roster discovery, mute / level round-trips confirmed by reading the console back, and surface moves on the desk arriving as live state. A Qu-5D answered the same parameter map and passed the same mute, fader, dB, pan and channel detection checks, and a network scan identified it."
+          "notes": "Channel discovery, mute, fader position, level in dB and pan were tested on both consoles. The Qu-5 also reports changes made at the console."
         }
       ]
     },
@@ -639,7 +639,7 @@
         {
           "id": "allenheath_qu",
           "confidence": "untested",
-          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Not yet tested on this hardware. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
+          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
         }
       ]
     },
@@ -651,7 +651,7 @@
         {
           "id": "allenheath_qu",
           "confidence": "untested",
-          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Not yet tested on this hardware. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
+          "notes": "Same MIDI protocol and command surface as the Qu-16; the console reports its model over the All-Call SysEx, so the driver registers the right channel set automatically. Qu allows only one TCP MIDI connection at a time. The newer Qu-5, Qu-6 and Qu-7 speak a different protocol and are covered by the separate Allen & Heath Qu-5/6/7 driver, not this one."
         }
       ]
     },
@@ -783,7 +783,7 @@
         {
           "id": "audac_luna_u",
           "confidence": "untested",
-          "notes": "Exact-model ASCII v1.6.3 documentation and simulator. Physical verification pending."
+          "notes": "Uses the LUNA-U ASCII protocol, version 1.6.3. Muting a zone keeps its source selection."
         }
       ]
     },
@@ -827,7 +827,8 @@
       "drivers": [
         {
           "id": "at_atdm_0604a",
-          "confidence": "full"
+          "confidence": "full",
+          "notes": "Verified on firmware 01.03.01, including input mute feedback, live meters, SmartMix mode and front panel LED brightness.\n"
         }
       ]
     },
@@ -860,8 +861,8 @@
       "drivers": [
         {
           "id": "at_atnd1061",
-          "confidence": "full",
-          "notes": "Built and tested against an ATND1061DAN on firmware 01.04.01. The commands added by document versions 6.0 to 9.0 (room type, Voice Lift output select, talker-position read, device sync, external control) were added from the specification afterwards and have not been run against hardware.\n"
+          "confidence": "partial",
+          "notes": "Tested on firmware 01.04.01. Room type, Voice Lift output selection, talker position, device sync and external control are based on the protocol documentation and remain unverified on hardware.\n"
         }
       ]
     },
@@ -872,8 +873,8 @@
       "drivers": [
         {
           "id": "at_atnd1061",
-          "confidence": "partial",
-          "notes": "Same command set, and the same connection. Audio-Technica LINK carries audio and the microphone's power only, so an LK is controlled over its own NETWORK port on TCP 17300 exactly like a DAN \u2014 not through the ATDM mixer it feeds, which exposes nothing about it. Add it as its own device. Not bench-tested: everything here was verified on a DAN. What differs is Dante. The LK has none, so Dante Tx5, Dante Tx6 and the Dante IP readout do not apply; expect those three to stay blank, and a Dante Tx setting written from OpenAVC may be refused. That is a real difference rather than a gap \u2014 on the LINK bus the LK carries the six beams, Auto Mix and Voice Lift Out on dedicated channels, so there is nothing for a Tx sharing setting to do. Nothing else should be affected: the Dante Tx6 field is matched as an optional group so an empty one cannot take the rest of the audio-system settings down with it. Discovery is an exact match on the modelName string \"ATND1061LK\", which is inferred from the DAN's naming scheme rather than captured, so it may simply not fire; adding the microphone by IP always works.\n"
+          "confidence": "untested",
+          "notes": "Connect to the microphone\u2019s NETWORK port on TCP 17300. Audio-Technica LINK supplies power and audio through the mixer. Add the microphone as a separate device, using its IP address if needed. This model has no Dante interface. Dante Tx5, Tx6 and IP address feedback do not apply.\n"
         }
       ]
     },
@@ -988,7 +989,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1000,7 +1001,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1012,7 +1013,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1024,7 +1025,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1036,7 +1037,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1048,7 +1049,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1060,7 +1061,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1072,7 +1073,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1084,7 +1085,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1096,7 +1097,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1108,7 +1109,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1120,7 +1121,7 @@
         {
           "id": "biamp_tesira_ttp",
           "confidence": "untested",
-          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH has not yet been run on a Tesira. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
+          "notes": "Every Tesira / TesiraFORT\u00c9 DSP that runs Tesira software shares the same TTP protocol. Driver covers the block types AV integrators commonly use for room control. Setup: in Tesira's Device Maintenance \u2192 Network Settings, enable Discovery and Telnet or SSH (all default OFF). Telnet takes no credentials, so leave System Security disabled for it; SSH signs in with a Tesira user and works with System Security on or off. SSH remains unverified on hardware. A Tesira EX expander takes no control connection of its own: add the Tesira server it belongs to and control its blocks there."
         }
       ]
     },
@@ -1131,8 +1132,8 @@
       "drivers": [
         {
           "id": "bose_controlspace",
-          "confidence": "partial",
-          "notes": "Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
+          "confidence": "untested",
+          "notes": "Documented for CSP listening areas. Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
         }
       ]
     },
@@ -1143,8 +1144,8 @@
       "drivers": [
         {
           "id": "bose_controlspace",
-          "confidence": "partial",
-          "notes": "Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
+          "confidence": "untested",
+          "notes": "Documented for CSP listening areas. Software 2.2 or later, static IP, TCP 10055. The CSP guide documents the module commands for listening areas only: declare '<Area> Gain' as a Gain, '<Area> Selector' as a Source Selector and '<Area> AV' as CSP Listening Area AutoVolume. Groups, parameter sets and the slot commands are not documented for the CSP."
         }
       ]
     },
@@ -1288,7 +1289,7 @@
         {
           "id": "bose_controlspace",
           "confidence": "untested",
-          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Built from the v5.13 protocol document and the simulator; not yet run against a processor."
+          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
         }
       ]
     },
@@ -1300,7 +1301,7 @@
         {
           "id": "bose_controlspace",
           "confidence": "untested",
-          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Built from the v5.13 protocol document and the simulator; not yet run against a processor."
+          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
         }
       ]
     },
@@ -1312,7 +1313,7 @@
         {
           "id": "bose_controlspace",
           "confidence": "untested",
-          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Built from the v5.13 protocol document and the simulator; not yet run against a processor."
+          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
         }
       ]
     },
@@ -1324,7 +1325,7 @@
         {
           "id": "bose_controlspace",
           "confidence": "untested",
-          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Built from the v5.13 protocol document and the simulator; not yet run against a processor."
+          "notes": "Serial-over-Ethernet on TCP 10055 (the port can be changed or disabled in Designer's device properties), or RS-232 at 115,200 baud. AEC, VoIP, PSTN, USB, logic, conference room router and room combine are EX-only. Uses ControlSpace protocol 5.13."
         }
       ]
     },
@@ -1336,7 +1337,7 @@
         {
           "id": "bose_controlspace_ex_ml",
           "confidence": "untested",
-          "notes": "Built from the ControlSpace Serial Control Protocol v5.15; not yet run against an endpoint. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
+          "notes": "Built from the ControlSpace Serial Control Protocol v5.15. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
         }
       ]
     },
@@ -1348,7 +1349,7 @@
         {
           "id": "bose_controlspace_ex_ml",
           "confidence": "untested",
-          "notes": "Built from the ControlSpace Serial Control Protocol v5.15; not yet run against an endpoint. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
+          "notes": "Built from the ControlSpace Serial Control Protocol v5.15. When the endpoint is part of a ControlSpace design, the EX processor's settings can replace gain, phantom power and logic output changes sent here; make those changes in ControlSpace Designer. The EX processors themselves use the Bose ControlSpace driver.\n"
         }
       ]
     },
@@ -1360,7 +1361,7 @@
         {
           "id": "bose_msa12x",
           "confidence": "untested",
-          "notes": "Built from the ControlSpace Serial Control Protocol v5.15; not yet run against an array. One device covers an array of one, two or three modules. When the array is connected to an EX processor, the processor's settings can replace changes sent here.\n"
+          "notes": "Built from the ControlSpace Serial Control Protocol v5.15. One device covers an array of one, two or three modules. When the array is connected to an EX processor, the processor's settings can replace changes sent here.\n"
         }
       ]
     },
@@ -1372,7 +1373,7 @@
         {
           "id": "bose_powermatch",
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1384,7 +1385,7 @@
         {
           "id": "bose_powermatch",
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with four inputs and four output channels (discontinued). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1396,7 +1397,7 @@
         {
           "id": "bose_powermatch",
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1408,7 +1409,7 @@
         {
           "id": "bose_powermatch",
           "confidence": "untested",
-          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "Networked PowerMatch amplifiers with eight inputs and eight output channels, TCP 10055 (fixed, up to 32 connections). The PM8500N is sold while stock lasts; the PM8250N is discontinued. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1420,7 +1421,7 @@
         {
           "id": "bose_powershare",
           "confidence": "untested",
-          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1432,7 +1433,7 @@
         {
           "id": "bose_powershare",
           "confidence": "untested",
-          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShare adaptable power amplifiers: four inputs (analog or Dante), four outputs, TCP 10055 (fixed, up to eight connections). Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1444,7 +1445,7 @@
         {
           "id": "bose_powersharex",
           "confidence": "untested",
-          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1456,7 +1457,7 @@
         {
           "id": "bose_powersharex",
           "confidence": "untested",
-          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1468,7 +1469,7 @@
         {
           "id": "bose_powersharex",
           "confidence": "untested",
-          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Built from the ControlSpace Serial Control Protocol v5.15 and the simulator; not yet run against an amplifier."
+          "notes": "PowerShareX adaptable power amplifiers: four input channels fed from four analog and four Dante inputs, four outputs. Reached through the PSXProxy on the system's EX or ESP processor (or the PC running ControlSpace Designer), one port per amplifier. Uses ControlSpace Serial Control Protocol 5.15."
         }
       ]
     },
@@ -1480,7 +1481,7 @@
         {
           "id": "bss_soundweb_london",
           "confidence": "full",
-          "notes": "Run against a BLU-100 on firmware 86.4.2 with an Audio Architect design: gain, N-input gain, source selector, mixer, meter and input card controls set and read back, a parameter preset recalled, and changes made in Architect arriving live. Not run on a unit: venue presets (London Architect designs only), string state variables (a BLU-100 has none), and the matrix object types."
+          "notes": "Tested on firmware 86.4.2 with Audio Architect. Verified functions include gain, source selection, mixing, metering, input card controls, parameter preset recall and live feedback. Matrix objects remain unverified. Venue presets require London Architect. The BLU-100 has no string state variables."
         }
       ]
     },
@@ -1708,7 +1709,7 @@
         {
           "id": "bss_soundweb_omni",
           "confidence": "untested",
-          "notes": "Built from HARMAN's HControl Protocol Integration Guide; not yet run on a processor. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
+          "notes": "Built from HARMAN's HControl Protocol Integration Guide. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
         }
       ]
     },
@@ -1720,7 +1721,7 @@
         {
           "id": "bss_soundweb_omni",
           "confidence": "untested",
-          "notes": "Built from HARMAN's HControl Protocol Integration Guide; not yet run on a processor. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
+          "notes": "Built from HARMAN's HControl Protocol Integration Guide. Not the OMNI 32e / 16e I/O expanders: no document gives their HControl paths."
         }
       ]
     },
@@ -1756,7 +1757,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -1768,7 +1769,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -1780,7 +1781,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -1792,7 +1793,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -1804,7 +1805,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -1816,7 +1817,7 @@
         {
           "id": "extron_dmp_128_plus",
           "confidence": "untested",
-          "notes": "Shared room DSP controls from the 128 Plus User Guide, revision N. Includes the C AT. Physical qualification pending."
+          "notes": "Use SSH or RS-232. Configure gain and mute groups in DSP Configurator before assigning room controls."
         }
       ]
     },
@@ -2174,7 +2175,7 @@
         {
           "id": "nureva_hdl310_hdl410",
           "confidence": "untested",
-          "notes": "Built from Nureva's local API documentation; not yet run against a connect module. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
+          "notes": "Built from Nureva's local API documentation. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
         }
       ]
     },
@@ -2186,7 +2187,7 @@
         {
           "id": "nureva_hdl310_hdl410",
           "confidence": "untested",
-          "notes": "Built from Nureva's local API documentation; not yet run against a connect module. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
+          "notes": "Built from Nureva's local API documentation. Room profiles are HDL410 only. Some settings need newer firmware (dynamic boost and microphone ducking 1.9, the voice amplification gate and USB gain 2.0, microphone gain 1.3 to 1.x); the device refuses them on older firmware and the device page shows why."
         }
       ]
     },
@@ -2297,7 +2298,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2309,7 +2310,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "full",
-          "notes": "Verified end-to-end against a live Core 24f: auto-discovery (Component.GetComponents / GetControls), change-group push, and round-trips for gain/mute, mixer crosspoint, router, snapshot, and Named Controls."
+          "notes": "Verified on a Core 24f for component discovery, live feedback, gain, mute, mixer crosspoints, routing, snapshots and Named Controls."
         }
       ]
     },
@@ -2321,7 +2322,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2333,7 +2334,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2345,7 +2346,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2357,7 +2358,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2369,7 +2370,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2381,7 +2382,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2393,7 +2394,7 @@
         {
           "id": "qsc_qrc",
           "confidence": "untested",
-          "notes": "Every Q-SYS Core that runs Q-SYS Designer speaks QRC (TCP 1710) \u2014 the same protocol verified on the Core 24f \u2014 so these are expected to work but haven't been tested on real hardware. This driver uses QRC, not the legacy ECP (TCP 1702). In Designer, set each block's Script Access to External (or All) so it appears in auto-discovery; add Named Controls to the Named Controls list to monitor them."
+          "notes": "Use QRC on TCP 1710. This driver does not use legacy ECP on TCP 1702. For automatic discovery in Designer, set each block\u2019s Script Access to External or All. Add Named Controls to the Named Controls list for monitoring. Hardware tests covered the Core 24f."
         }
       ]
     },
@@ -2405,7 +2406,7 @@
         {
           "id": "sennheiser_sl_chg",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0; not yet run against a charger. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
         }
       ]
     },
@@ -2417,7 +2418,7 @@
         {
           "id": "sennheiser_sl_chg",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0; not yet run against a charger. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for charger firmware 3.0.0. The SL MCR 2 / 4 DW and SL Rack Receiver DW receivers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
         }
       ]
     },
@@ -2429,7 +2430,7 @@
         {
           "id": "sennheiser_ewdx",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). Not yet run against a receiver. The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
         }
       ]
     },
@@ -2441,7 +2442,7 @@
         {
           "id": "sennheiser_ewdx",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). Not yet run against a receiver. The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
         }
       ]
     },
@@ -2453,7 +2454,7 @@
         {
           "id": "sennheiser_ewdx",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). Not yet run against a receiver. The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
+          "notes": "Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). The transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver channel they are linked to.\n"
         }
       ]
     },
@@ -2489,7 +2490,7 @@
         {
           "id": "sennheiser_sl_rack_receiver_dw",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for firmware 4.1.1; not yet run against a receiver. The SL MCR 2 / 4 DW multi-channel receivers and the CHG 2N / 4N chargers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for firmware 4.1.1. The SL MCR 2 / 4 DW multi-channel receivers and the CHG 2N / 4N chargers use different SSC commands and have their own drivers. Network address configuration and firmware updates belong to Sennheiser Control Cockpit.\n"
         }
       ]
     },
@@ -2525,7 +2526,7 @@
         {
           "id": "sennheiser_tccm",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Not yet run against a microphone. Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
+          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
         }
       ]
     },
@@ -2537,7 +2538,7 @@
         {
           "id": "sennheiser_tcc2",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSC developer guide for firmware 1.8.0; not yet run against a microphone. Every method in that guide is covered except the network address configuration and firmware update, which belong to Sennheiser Control Cockpit.\n"
+          "notes": "Built from Sennheiser's SSC developer guide for firmware 1.8.0. Every method in that guide is covered except the network address configuration and firmware update, which belong to Sennheiser Control Cockpit.\n"
         }
       ]
     },
@@ -2549,7 +2550,7 @@
         {
           "id": "sennheiser_tccm",
           "confidence": "untested",
-          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Not yet run against a microphone. Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
+          "notes": "Built from Sennheiser's SSCv2 specification and the TCC M OpenAPI 1.9 schema (firmware 1.2 or newer; the input low-cut, single-capsule and beam-freeze auto-hold resources arrived in later API versions and are skipped on a microphone that lacks them). Covers every product variant (TCC M-F flush, TCC M-S surface, TCC M CT grid-ceiling); the mounting kit does not change the API."
         }
       ]
     },
@@ -2693,7 +2694,7 @@
         {
           "id": "shure_mxw_next",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt and MXW command strings pages; not yet run against an access point. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
+          "notes": "Built from Shure's MXW neXt and MXW command strings pages. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
         }
       ]
     },
@@ -2705,7 +2706,7 @@
         {
           "id": "shure_mxw_next",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt and MXW command strings pages; not yet run against an access point. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
+          "notes": "Built from Shure's MXW neXt and MXW command strings pages. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
         }
       ]
     },
@@ -2717,7 +2718,7 @@
         {
           "id": "shure_mxw_next",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt and MXW command strings pages; not yet run against an access point. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
+          "notes": "Built from Shure's MXW neXt and MXW command strings pages. The microphones (MXW1X, MXW2X in every head, MXW6X, MXW8X) are reported through the access point channel they are linked to. The MXWNDX charging stations are separate devices and are not controlled by this driver.\n"
         }
       ]
     },
@@ -2729,7 +2730,7 @@
         {
           "id": "shure_mxwndx",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ]
     },
@@ -2741,7 +2742,7 @@
         {
           "id": "shure_mxwndx",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ]
     },
@@ -2753,7 +2754,7 @@
         {
           "id": "shure_mxwndx",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ]
     },
@@ -2765,7 +2766,7 @@
         {
           "id": "shure_mxwndx",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ]
     },
@@ -2777,7 +2778,7 @@
         {
           "id": "shure_mxwndx",
           "confidence": "untested",
-          "notes": "Built from Shure's MXW neXt command strings page and user guide; not yet run against a docking station. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
+          "notes": "Built from Shure's MXW neXt command strings page and user guide. The NDX2, NDX4 and NDX8 charge bodypack, handheld and boundary microphones; the NDX4G and NDX8G charge gooseneck and boundary microphones. The access point is a separate device (Shure MXW neXt Access Point driver).\n"
         }
       ]
     },
@@ -2801,7 +2802,7 @@
         {
           "id": "shure_qlxd",
           "confidence": "untested",
-          "notes": "Built from Shure's QLX-D command strings bulletin; not yet run against a receiver. Covers the QLXD4 receiver in every band and the systems built on it (QLXD14, QLXD24, QLXD124 and the rest). The transmitters (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through the receiver; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's QLX-D command strings bulletin. Covers the QLXD4 receiver in every band and the systems built on it (QLXD14, QLXD24, QLXD124 and the rest). The transmitters (QLXD1, QLXD2, ULXD1, ULXD2, ULXD6, ULXD8) are reported through the receiver; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ]
     },
@@ -2825,7 +2826,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2837,7 +2838,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2849,7 +2850,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2861,7 +2862,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2873,7 +2874,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2885,7 +2886,7 @@
         {
           "id": "shure_slxd",
           "confidence": "untested",
-          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents; not yet run against a receiver. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
+          "notes": "Built from Shure's SLX-D and SLX-D+ command strings documents. The link status, interference, encryption, Dante name, app connection and remote pairing readings exist on SLX-D+ receivers only. The transmitters (SLXD1, SLXD2, SLXD1+, SLXD2+, SLXD3+) are reported through the receiver channel they are received on.\n"
         }
       ]
     },
@@ -2897,7 +2898,7 @@
         {
           "id": "shure_ulxd",
           "confidence": "untested",
-          "notes": "Built from Shure's ULX-D command strings document; not yet run against a receiver. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's ULX-D command strings document. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ]
     },
@@ -2909,7 +2910,7 @@
         {
           "id": "shure_ulxd",
           "confidence": "untested",
-          "notes": "Built from Shure's ULX-D command strings document; not yet run against a receiver. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's ULX-D command strings document. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ]
     },
@@ -2921,7 +2922,7 @@
         {
           "id": "shure_ulxd",
           "confidence": "untested",
-          "notes": "Built from Shure's ULX-D command strings document; not yet run against a receiver. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
+          "notes": "Built from Shure's ULX-D command strings document. The Dante names exist on the ULXD4D and ULXD4Q only. The transmitters (ULXD1, ULXD2, ULXD6, ULXD8, QLXD1, QLXD2) are reported through the receiver channel they are received on; the mute switch and power source readings come from ULXD6 and ULXD8 transmitters only.\n"
         }
       ]
     },
@@ -2933,7 +2934,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -2969,7 +2970,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -2981,7 +2982,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -2993,7 +2994,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3005,7 +3006,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3017,7 +3018,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3029,7 +3030,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3041,7 +3042,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3053,7 +3054,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3065,7 +3066,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3089,7 +3090,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3101,7 +3102,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "Blaze by Sonance models (formerly Blaze Audio) with two or four outputs, zones A to D: the range the Open API document's tables define. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3149,7 +3150,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3161,7 +3162,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3173,7 +3174,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3185,7 +3186,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3197,7 +3198,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3209,7 +3210,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3221,7 +3222,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3233,7 +3234,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3245,7 +3246,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3257,7 +3258,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3269,7 +3270,7 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
         }
       ]
     },
@@ -3281,7 +3282,31 @@
         {
           "id": "sonance_powerzone_connect",
           "confidence": "untested",
-          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document; not yet run on a unit. Models ending in D have Dante: tick Dante Model.\n"
+          "notes": "70 V / 100 V models (Lo-Z selectable), two or four channels. The PRO firmware is built on the PowerZone Connect platform and Sonance offers the same Open API for it. Built from the document. Models ending in D have Dante: tick Dante Model.\n"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Sonos",
+      "model": "Sonos Amp (S16)",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "sonos",
+          "confidence": "full",
+          "notes": "Tested on S2 firmware 95.1-78010, including control, grouping and live status updates. The One has no line input."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Sonos",
+      "model": "Sonos One (S18)",
+      "category": "audio",
+      "drivers": [
+        {
+          "id": "sonos",
+          "confidence": "full",
+          "notes": "Tested on S2 firmware 95.1-78010, including control, grouping and live status updates. The One has no line input."
         }
       ]
     },
@@ -3292,8 +3317,8 @@
       "drivers": [
         {
           "id": "sonos",
-          "confidence": "full",
-          "notes": "UPnP API stable across all Sonos models. Control, grouping and eventing verified on a Sonos Amp (S16) and a Sonos One (S18), S2. Home theater settings appear only on a speaker that reports them."
+          "confidence": "untested",
+          "notes": "The UPnP controls available depend on the speaker. Hardware tests covered an Amp and a One running S2. Home theater settings appear only on a speaker that reports them."
         }
       ]
     },
@@ -3304,8 +3329,8 @@
       "drivers": [
         {
           "id": "sonos",
-          "confidence": "full",
-          "notes": "UPnP API stable across all Sonos models. Control, grouping and eventing verified on a Sonos Amp (S16) and a Sonos One (S18), S2. Home theater settings appear only on a speaker that reports them."
+          "confidence": "untested",
+          "notes": "The UPnP controls available depend on the speaker. Hardware tests covered an Amp and a One running S2. Home theater settings appear only on a speaker that reports them."
         }
       ]
     },
@@ -3605,7 +3630,7 @@
         {
           "id": "turtle_jef",
           "confidence": "untested",
-          "notes": "Built from the command list a JEF prints (firmware Web V1.10.04) and the reply form of the Mineola Dante Bridge, which TurtleAV says the JEF shares. Not yet run against a JEF.\n"
+          "notes": "Built from the command list a JEF prints (firmware Web V1.10.04) and the reply form of the Mineola Dante Bridge, which TurtleAV says the JEF shares.\n"
         }
       ]
     },
@@ -3617,7 +3642,7 @@
         {
           "id": "turtle_mineola",
           "confidence": "untested",
-          "notes": "Each XLR model has a public TCP command chapter. All four guides show the same two-channel status example. Larger layouts are exercised in simulation. Hardware qualification pending."
+          "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions in Dante Controller."
         }
       ]
     },
@@ -3629,7 +3654,7 @@
         {
           "id": "turtle_mineola",
           "confidence": "untested",
-          "notes": "Each XLR model has a public TCP command chapter. All four guides show the same two-channel status example. Larger layouts are exercised in simulation. Hardware qualification pending."
+          "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions in Dante Controller."
         }
       ]
     },
@@ -3641,7 +3666,7 @@
         {
           "id": "turtle_mineola",
           "confidence": "untested",
-          "notes": "Each XLR model has a public TCP command chapter. All four guides show the same two-channel status example. Larger layouts are exercised in simulation. Hardware qualification pending."
+          "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions in Dante Controller."
         }
       ]
     },
@@ -3653,7 +3678,7 @@
         {
           "id": "turtle_mineola",
           "confidence": "untested",
-          "notes": "Each XLR model has a public TCP command chapter. All four guides show the same two-channel status example. Larger layouts are exercised in simulation. Hardware qualification pending."
+          "notes": "The driver reads channel names and counts from the bridge. Configure Dante subscriptions in Dante Controller."
         }
       ]
     },
@@ -3665,7 +3690,7 @@
         {
           "id": "turtle_bt_wallplate",
           "confidence": "full",
-          "notes": "EU / black variant. Verified on a live bench unit (FW WEB V1.00.12, MCU V2.0.0, DEP V1.3.3.5_20260415, Bluetooth V0.4.2). \"get type\" answers TAV-BTWPEU-BLACK. Reports a single \"Connected device:\" line for one connected source (the family supports two devices / multipoint; the driver also parses the manual's numbered device1/device2 form).\n"
+          "notes": "EU model in black. Tested with web firmware V1.00.12, MCU V2.0.0, DEP V1.3.3.5_20260415 and Bluetooth V0.4.2. Connection feedback identifies the paired source. The wallplate supports up to two connected devices.\n"
         }
       ]
     },
@@ -3677,7 +3702,7 @@
         {
           "id": "turtle_bt_wallplate",
           "confidence": "untested",
-          "notes": "US variant. Same control protocol per the manufacturer manual; \"get type\" is documented to answer WPD20BUS. Not yet tested on US hardware.\n"
+          "notes": "The US wallplate identifies itself as WPD20BUS in response to \u201cget type\u201d."
         }
       ]
     },
@@ -3689,7 +3714,7 @@
         {
           "id": "yamaha_dme",
           "confidence": "untested",
-          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design. No hardware validation yet."
+          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design."
         }
       ]
     },
@@ -3701,7 +3726,7 @@
         {
           "id": "yamaha_dme",
           "confidence": "untested",
-          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design. No hardware validation yet."
+          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design."
         }
       ]
     },
@@ -3713,7 +3738,7 @@
         {
           "id": "yamaha_dme",
           "confidence": "untested",
-          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design. No hardware validation yet."
+          "notes": "Protocol V3.1.0, device firmware V3.10 or later. Configure the Remote Control Setup List in ProVisionaire Design."
         }
       ]
     },

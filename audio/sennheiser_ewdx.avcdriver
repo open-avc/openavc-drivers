@@ -77,7 +77,7 @@ id: sennheiser_ewdx
 name: Sennheiser EW-DX Receiver
 manufacturer: Sennheiser
 category: audio
-version: 1.1.1
+version: 1.1.2
 # The push block's session handshake, its register list and the json
 # `contains` mapping all arrived in 0.34.0.
 min_platform_version: "0.37.0"
@@ -105,12 +105,11 @@ compatible_models:
       - EW-DX EM 4 Dante
     confidence: untested
     notes: >
-      Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7
-      schema (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is
-      not covered). Not yet run against a receiver. The transmitters (EW-DX
-      SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table stands, and
-      the EW-D SK, SKP and SKM-S) are reported through the receiver channel
-      they are linked to.
+      Built from Sennheiser's SSCv2 specification and the EW-DX OpenAPI 1.7 schema
+      (firmware 4.0 or newer; earlier firmware speaks SSC v1 and is not covered). The
+      transmitters (EW-DX SK, SK 3-pin, SKM, SKM-S, the TS 3-pin and 5-pin table
+      stands, and the EW-D SK, SKP and SKM-S) are reported through the receiver
+      channel they are linked to.
 
 help:
   overview: >

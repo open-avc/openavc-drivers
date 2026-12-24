@@ -778,7 +778,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort. Manufacturer documentation and simulation."
+          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort."
         }
       ]
     },
@@ -790,7 +790,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort. Manufacturer documentation and simulation."
+          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort."
         }
       ]
     },
@@ -802,7 +802,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort. Manufacturer documentation and simulation."
+          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort."
         }
       ]
     },
@@ -814,7 +814,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort. Manufacturer documentation and simulation."
+          "notes": "UltraRes L LED displays. Four HDMI sources and DisplayPort."
         }
       ]
     },
@@ -826,7 +826,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -838,7 +838,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -850,7 +850,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -862,7 +862,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -874,7 +874,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -886,7 +886,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -898,7 +898,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -910,7 +910,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -922,7 +922,7 @@
         {
           "id": "planar_ultrares",
           "confidence": "untested",
-          "notes": "UltraRes X LCD displays. Adds the OPS source. Manufacturer documentation and simulation."
+          "notes": "UltraRes X LCD displays. Adds the OPS source."
         }
       ]
     },
@@ -1053,7 +1053,7 @@
       "drivers": [
         {
           "id": "samsung_mdc",
-          "confidence": "full",
+          "confidence": "partial",
           "notes": "Verified on hardware (firmware T-GFSLE2AKUC-1037.2): power, volume, mute, input, contrast, brightness, backlight, sharpness and picture mode all round-trip. Colour tone (0x3E) is not implemented on this model and is dropped from the poll on its first NAK; colour temperature (0x3F) answers instead. Picture mode accepts calibration and the signage modes 0x20-0x27 only."
         }
       ]
@@ -1065,8 +1065,8 @@
       "drivers": [
         {
           "id": "samsung_mdc",
-          "confidence": "partial",
-          "notes": "Same MDC command set as the verified DM75E, but which commands and which picture modes a model implements varies; unsupported ones are reported rather than silently ignored."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the DM75E. Available MDC commands and picture modes vary by model. Unsupported commands are reported."
         }
       ]
     },
@@ -1077,8 +1077,8 @@
       "drivers": [
         {
           "id": "samsung_mdc",
-          "confidence": "partial",
-          "notes": "Same MDC command set as the verified DM75E, but which commands and which picture modes a model implements varies; unsupported ones are reported rather than silently ignored."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the DM75E. Available MDC commands and picture modes vary by model. Unsupported commands are reported."
         }
       ]
     },
@@ -1089,8 +1089,8 @@
       "drivers": [
         {
           "id": "samsung_mdc",
-          "confidence": "partial",
-          "notes": "Same MDC command set as the verified DM75E, but which commands and which picture modes a model implements varies; unsupported ones are reported rather than silently ignored."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the DM75E. Available MDC commands and picture modes vary by model. Unsupported commands are reported."
         }
       ]
     },
@@ -1101,8 +1101,8 @@
       "drivers": [
         {
           "id": "samsung_mdc",
-          "confidence": "partial",
-          "notes": "Same MDC command set as the verified DM75E, but which commands and which picture modes a model implements varies; unsupported ones are reported rather than silently ignored."
+          "confidence": "untested",
+          "notes": "Hardware tests covered the DM75E. Available MDC commands and picture modes vary by model. Unsupported commands are reported."
         }
       ]
     },
@@ -1198,7 +1198,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1210,7 +1210,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1222,7 +1222,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1234,7 +1234,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1246,7 +1246,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1270,7 +1270,7 @@
         {
           "id": "sharp_nec_display",
           "confidence": "untested",
-          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual). Expected to work unchanged; not tested on hardware."
+          "notes": "Newer NEC and Sharp-era large-format series publish the same External Control protocol per model (framing, check code, power procedure and core opcodes verified identical in the Exx8-series manual)."
         }
       ]
     },
@@ -1378,7 +1378,7 @@
         {
           "id": "smart_board_gx_plus_v4",
           "confidence": "untested",
-          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1."
         }
       ]
     },
@@ -1414,7 +1414,7 @@
         {
           "id": "smart_board_gx_plus_v4",
           "confidence": "untested",
-          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1."
         }
       ]
     },
@@ -1450,7 +1450,7 @@
         {
           "id": "smart_board_gx_plus_v4",
           "confidence": "untested",
-          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1. Tested in simulation."
+          "notes": "U.S. SMART Board GX (V4) Plus, 65, 75 and 86 inches. Use a null-modem cable or converter at 19200 8N1. The front inputs are HDMI 3 and USB-C 1."
         }
       ]
     },
@@ -2052,8 +2052,8 @@
       "drivers": [
         {
           "id": "viewsonic_cde",
-          "confidence": "full",
-          "notes": "Verified on CDE8631-1C displays over TCP 5000, on firmware 20250609234259 and 20260526125505. For network control in standby and Power On, set Power Save in the Advanced menu to Sleep, or, where it lists numbered modes, to the one described as TCP on; in Hibernate the display leaves the network, and it does not wake over Wake-on-LAN. Turn off Online System Updates (Settings, System, About). Inputs: HDMI 1-3, USB-C, the embedded Android player, and the slot-in PC when one is installed. PIP, surround sound and the customized hot keys are not available on this model. Brightness, contrast and sharpness are refused while the embedded Android source is showing; use Backlight there."
+          "confidence": "untested",
+          "notes": "Control follows the CDE31 protocol. Hardware tests covered the CDE8631-1C variant. Check the power save setting before using network control in standby."
         }
       ]
     },
@@ -2064,8 +2064,8 @@
       "drivers": [
         {
           "id": "viewsonic_cde",
-          "confidence": "full",
-          "notes": "Verified on CDE8631-1C displays over TCP 5000, on firmware 20250609234259 and 20260526125505. For network control in standby and Power On, set Power Save in the Advanced menu to Sleep, or, where it lists numbered modes, to the one described as TCP on; in Hibernate the display leaves the network, and it does not wake over Wake-on-LAN. Turn off Online System Updates (Settings, System, About). Inputs: HDMI 1-3, USB-C, the embedded Android player, and the slot-in PC when one is installed. PIP, surround sound and the customized hot keys are not available on this model. Brightness, contrast and sharpness are refused while the embedded Android source is showing; use Backlight there."
+          "confidence": "untested",
+          "notes": "Control follows the CDE31 protocol. Hardware tests covered the CDE8631-1C variant. Check the power save setting before using network control in standby."
         }
       ]
     },
@@ -2149,7 +2149,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software."
         }
       ]
     },
@@ -2161,7 +2161,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software."
         }
       ]
     },
@@ -2173,7 +2173,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; the status reads this driver polls come from ViewSonic's brand-wide protocol and are not yet checked on an IFP62."
+          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; status feedback uses ViewSonic's standard protocol and remains unverified on the IFP62."
         }
       ]
     },
@@ -2185,7 +2185,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software."
         }
       ]
     },
@@ -2197,7 +2197,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; the status reads this driver polls come from ViewSonic's brand-wide protocol and are not yet checked on an IFP62."
+          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; status feedback uses ViewSonic's standard protocol and remains unverified on the IFP62."
         }
       ]
     },
@@ -2209,7 +2209,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software."
         }
       ]
     },
@@ -2221,7 +2221,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; the status reads this driver polls come from ViewSonic's brand-wide protocol and are not yet checked on an IFP62."
+          "notes": "ViewBoard IFP62 series. Network control on TCP port 5000, or RS-232 at 9600 8N1 with a null-modem cable. Inputs: HDMI 1-3, VGA, the slot-in PC (OPS), DisplayPort, USB-C and the embedded Android player. Its own protocol page lists the set commands only; status feedback uses ViewSonic's standard protocol and remains unverified on the IFP62."
         }
       ]
     },
@@ -2233,7 +2233,7 @@
         {
           "id": "viewsonic_cde",
           "confidence": "untested",
-          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software. Tested in simulation."
+          "notes": "ViewBoard IFP51 series. Use TCP 5000 on the same subnet or RS-232 at 9600 8N1 with the supplied adapter and a null-modem connection. Select HDMI 1\u20134, DisplayPort 1, VGA 1, USB-C 1 or 2, Embedded Android (ViewBoard) or Slot-in PC with an OPS module installed. Check Input Signal reads both the selected source and Signal Present. App shortcuts depend on the installed software."
         }
       ]
     }

@@ -362,7 +362,7 @@ class JustAddPowerDecoderDriver(BaseDriver):
         "name": "Just Add Power Decoder (justOS)",
         "manufacturer": "Just Add Power",
         "category": "switcher",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -410,9 +410,8 @@ class JustAddPowerDecoderDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for "
-                    "Multicast Switching. Not in a 2G Series system (firmware A6.5.9), "
-                    "where justAPI is unsupported. Not yet tested on this hardware."
+                    "justOS firmware B1.1.0 or later for justAPI; B2.1.0 or later for Multicast Switching. "
+                    "Not in a 2G Series system (firmware A6.5.9), where justAPI is unsupported."
                 ),
             },
             {
@@ -420,8 +419,8 @@ class JustAddPowerDecoderDriver(BaseDriver):
                 "models": ["MaxColor Series decoders"],
                 "confidence": "untested",
                 "notes": (
-                    "MaxColor firmware MAX v3.5.2 or later. The API document does not "
-                    "list MaxColor's model names. Not yet tested on this hardware."
+                    "MaxColor firmware MAX v3.5.2 or later. The API document does not list MaxColor's "
+                    "model names."
                 ),
             },
         ],

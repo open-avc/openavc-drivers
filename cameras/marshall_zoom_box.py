@@ -421,7 +421,7 @@ class MarshallZoomBoxDriver(BaseDriver):
         "name": "Marshall Zoom Box Camera",
         "manufacturer": "Marshall",
         "category": "camera",
-        "version": "1.0.1",
+        "version": "1.0.2",
         # confirm on preset_clear / factory_reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -476,9 +476,8 @@ class MarshallZoomBoxDriver(BaseDriver):
                 "models": ["CV355-27X-ND3", "CV420-27X"],
                 "confidence": "untested",
                 "notes": (
-                    "Marshall lists the same HTTP CGI for these cameras, and the "
-                    "CV355-27X-IP's web page software names the CV355-27X-ND3 beside "
-                    "it. Not yet tested on this hardware."
+                    "Marshall lists the same HTTP CGI for these cameras, and the CV355-27X-IP's web page "
+                    "software names the CV355-27X-ND3 beside it."
                 ),
             },
             {
@@ -488,8 +487,7 @@ class MarshallZoomBoxDriver(BaseDriver):
                 ],
                 "confidence": "untested",
                 "notes": (
-                    "Discontinued zoom box cameras named in Marshall's CGI command "
-                    "document. Not yet tested on this hardware."
+                    "Discontinued zoom box cameras named in Marshall's CGI command document."
                 ),
             },
         ],

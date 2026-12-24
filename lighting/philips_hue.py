@@ -177,7 +177,7 @@ class PhilipsHueDriver(BaseDriver):
         "name": "Philips Hue Bridge",
         "manufacturer": "Signify",
         "category": "lighting",
-        "version": "3.0.5",
+        "version": "3.0.6",
         # The connection lifecycle hooks this driver overrides landed in
         # 0.24.0 (which also covers the 0.23.0 needs: the HTTPS simulation
         # redirect and the SSE push generation).
@@ -204,15 +204,9 @@ class PhilipsHueDriver(BaseDriver):
                 ],
                 "confidence": "full",
                 "notes": (
-                    "Verified against a BSB002 bridge (firmware "
-                    "1.78.1978074000): HTTPS + application-key connect, "
-                    "enumeration of a 19-light install with rooms/zones/"
-                    "scenes, live event-stream updates, and a light write "
-                    "confirmed back over the stream. The CLIP v2 API "
-                    "requires firmware 1948086000 or newer (any bridge "
-                    "updated since late 2019). The link-button pairing "
-                    "flow is unchanged from the previous driver "
-                    "generation, which was verified on the same bridge."
+                    "The CLIP v2 API requires bridge firmware 1948086000 or newer. Pair using "
+                    "the bridge link button. Verified on firmware 1.78.1978074000 for HTTPS "
+                    "control, lights, rooms, zones, scenes and live feedback."
                 ),
             },
         ],

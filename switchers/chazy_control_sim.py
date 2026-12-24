@@ -93,6 +93,8 @@ _LINE_ERR_CMD = "[ERROR]Command not found."
 _LINE_RESET_QUESTION = (
     'Sure to RESET system to default settings? Type "Yes" after next prompt to confirm...'
 )
+# How a reply the controller restarts after begins (as the Control Pro words it).
+_RESTART_REPLIES = ("[SUCCESS]System will ", "[SUCCESS]Set domain name to ")
 _LINE_RESET_CANCELLED = "[SUCCESS]RESET process ignored."
 
 # Pro-only command prefixes the standard Control does not implement. A command
@@ -291,7 +293,9 @@ class ChazyControlSimulator(TCPSimulator):
     def handle_command(self, data: bytes) -> bytes | None:
         text = data.decode("latin-1", errors="replace").strip()
         body = self._respond(text)
-        return self._frame(data, body)
+        reply = self._frame(data, body)
+        # No prompt follows the reply the controller restarts after.
+        return reply.removesuffix(PROMPT) if body.startswith(_RESTART_REPLIES) else reply
 
     def _frame(self, echo: bytes, body: str) -> bytes:
         """Echo the command line, emit the response, re-print the prompt."""
@@ -305,7 +309,7 @@ class ChazyControlSimulator(TCPSimulator):
         if self._awaiting_reset:
             self._awaiting_reset = False
             if up == "YES":
-                return "[SUCCESS]System reset to default settings."
+                return "[SUCCESS]System will reset, please wait..."
             return _LINE_RESET_CANCELLED
 
         # Pro-only modules are absent on the standard Control.
@@ -333,6 +337,10 @@ class ChazyControlSimulator(TCPSimulator):
         if upt[:2] == ["GET", "WALL"] and upt[-1:] == ["STATUS"]:
             return self._render_wall(self._handle_arg(toks, upt, 2))
 
+        if up == "SET REBOOT":
+            return "[SUCCESS]System will restart, please wait..."
+        if upt[:3] == ["SET", "NETWORK", "DNS"] and len(upt) == 4:
+            return f"[SUCCESS]Set domain name to {toks[3]}.local."
         if up in ("SET RESET", "SET RESET NETWORK", "SET RESET ALL"):
             self._awaiting_reset = True
             return self._reset_question(up)

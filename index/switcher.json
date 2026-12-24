@@ -2670,7 +2670,7 @@
       "name": "TurtleAV Chazy Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.4.11",
+      "version": "1.4.12",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control AV-over-IP matrix controller and the sub-units it manages: video encoders (TX), decoders (RX), and video walls. The standard Control's command set; for the Media Player, Groups, Events, Scheduler, Dante Presets, Configuration Presets and Date/Time modules, use the Chazy Control Pro driver.",
@@ -2678,8 +2678,8 @@
       "file": "switchers/chazy_control.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control.py": "1177835ac59e5fa31ce64a3a3d132c92bbba02324d8e99b8e3c78f3afcfbc7c6",
-        "switchers/chazy_control_sim.py": "283bba4df49388a4d797368ba49d6fadf0d625f9ea8905185b3250d546fb04d5"
+        "switchers/chazy_control.py": "c2e83438e02feae271866ec42c7306e787e72ecf8c0375e01fa5edb4a9a17a8a",
+        "switchers/chazy_control_sim.py": "0c591616c49f24d51b1d31b9c72d9daba2adbc37b9e63a44e4b869f696005a0d"
       },
       "ports": [
         23
@@ -2829,7 +2829,7 @@
       "name": "TurtleAV Darwin Control",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.2.12",
+      "version": "1.2.13",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Darwin Control (CTL100AL) H.265 AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX), decoders (RX), and video walls.",
@@ -2837,7 +2837,7 @@
       "file": "switchers/darwin_control.py",
       "format": "python",
       "files": {
-        "switchers/darwin_control.py": "2921e5f6646aab0da8c05d5adeeba74a6fd4bf52211e4b17805a65504ae8f690",
+        "switchers/darwin_control.py": "050fb99710752923f13611b5b447e65506f523c10ca639bf270440a34066da7e",
         "switchers/darwin_control_sim.py": "debe476e081dcd000de96921a5fccefafbe1184d89adf58e646a744588cc680d"
       },
       "ports": [

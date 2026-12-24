@@ -125,6 +125,11 @@ _ABANDONED_MAX = 32
 # notification can arrive glued in front of the echo.
 _BODY_STARTS = ("====", "[SUCCESS]", "[ERROR]")
 
+# The commands the whole controller restarts for. The Control Pro (FW 1.10.11)
+# confirms each with a [SUCCESS] line and no prompt after it, so that line ends
+# the reply.
+_RESTART_COMMANDS = frozenset({"reboot_controller", "net_hostname"})
+
 # After a change is seen (another client's, or this driver's own), what it
 # touched is read again this long after the last change in a burst.
 REFRESH_SETTLE_S = 0.3
@@ -268,7 +273,7 @@ class ChazyControlDriver(BaseDriver):
         "name": "TurtleAV Chazy Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.4.11",
+        "version": "1.4.12",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -497,6 +502,8 @@ class ChazyControlDriver(BaseDriver):
         # The one request waiting for its reply: (the command as sent, or None
         # for the connect banner; the future its reply resolves).
         self._pending: tuple[str | None, asyncio.Future[str]] | None = None
+        # The command waiting that restarts the controller, else None.
+        self._restart_wire: str | None = None
         self._abandoned: list[str] = []
         self._echo_seen = False
         self._others_seen = False
@@ -651,6 +658,22 @@ class ChazyControlDriver(BaseDriver):
             unit = self._rx_buffer[:idx]
             self._rx_buffer = self._rx_buffer[idx + len(PROMPT):]
             self._route_unit(unit.decode("latin-1", errors="replace"))
+        self._take_restart_reply()
+
+    def _take_restart_reply(self) -> None:
+        """End the reply to a command the controller restarts for at its
+        [SUCCESS] line: no prompt follows it (Control Pro FW 1.10.11), so
+        waiting for one reported a restart that worked as a controller that did
+        not answer. A refusal has its prompt, and is read like any other
+        reply."""
+        if self._restart_wire is None or self._pending is None:
+            return
+        confirmed = self._rx_buffer.partition(b"[SUCCESS]")[2]
+        if self._pending[0] != self._restart_wire or b"\r\n" not in confirmed:
+            return
+        lines = _unit_lines(self._rx_buffer.decode("latin-1", errors="replace"))
+        if self._answer_pending(lines, by_echo=True):
+            self._rx_buffer = b""
 
     # ── Matching a reply to its command ──
 
@@ -819,33 +842,49 @@ class ChazyControlDriver(BaseDriver):
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
         """
-        payload = self._line_to_send(wire)
         async with self._cmd_lock:
-            echo = payload.decode("ascii")
-            fut = self._new_future()
-            self._pending = (echo, fut)
-            try:
-                await self.transport.send(payload + b"\r\n")
-                return await asyncio.wait_for(fut, timeout=timeout)
-            except asyncio.TimeoutError as e:
-                self._abandon(echo)
-                raise TimeoutError(
-                    f"[{self.device_id}] No response to {wire!r}"
-                ) from e
-            finally:
-                if self._pending is not None and self._pending[1] is fut:
-                    self._pending = None
+            return await self._exchange(wire, timeout)
+
+    async def _exchange(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
+        """One command and its reply. The caller holds ``_cmd_lock``."""
+        payload = self._line_to_send(wire)
+        echo = payload.decode("ascii")
+        fut = self._new_future()
+        self._pending = (echo, fut)
+        try:
+            await self.transport.send(payload + b"\r\n")
+            return await asyncio.wait_for(fut, timeout=timeout)
+        except asyncio.TimeoutError as e:
+            self._abandon(echo)
+            raise TimeoutError(
+                f"[{self.device_id}] No response to {wire!r}"
+            ) from e
+        finally:
+            if self._pending is not None and self._pending[1] is fut:
+                self._pending = None
 
     async def _send_set(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
         """Send a command expected to ack with [SUCCESS]/[ERROR]. Raises on
         [ERROR] (a deterministic protocol rejection — not retried).
         """
-        resp = await self._send_request(wire, timeout=timeout)
+        return self._accepted(await self._send_request(wire, timeout=timeout))
+
+    def _accepted(self, resp: str) -> str:
+        """The reply back, or its [ERROR] line raised as a refusal."""
         for line in resp.splitlines():
             ls = line.strip()
             if ls.startswith("[ERROR]"):
                 raise CommandRefusedError(ls[len("[ERROR]"):].strip().rstrip("."))
         return resp
+
+    async def _exchange_restart(self, wire: str) -> str:
+        """``_exchange`` for a command the controller restarts for; its
+        confirmation is the whole reply (``_take_restart_reply``)."""
+        self._restart_wire = self._line_to_send(wire).decode("ascii")
+        try:
+            return self._accepted(await self._exchange(wire))
+        finally:
+            self._restart_wire = None
 
     # ── Polling ──
 
@@ -889,6 +928,9 @@ class ChazyControlDriver(BaseDriver):
             log.warning(f"[{self.device_id}] Unknown command: {command}")
             raise ValueError(f"Unknown command: {command}")
         wire = template.format(**params)
+        if command in _RESTART_COMMANDS:
+            async with self._cmd_lock:
+                return await self._exchange_restart(wire)
         resp = await self._send_set(wire)
         # Reflect device settings the controller has no GET read-back for into
         # child state, so the UI shows the commanded value instead of a blank.
@@ -985,17 +1027,19 @@ class ChazyControlDriver(BaseDriver):
         """Two-step confirmable command (factory resets). The controller
         replies to ``base`` with a 'Sure to RESET ...? Type "Yes" ...' question
         (terminated by the normal prompt), then we send ``Yes`` to proceed.
+        Both go out under one hold of the lock: the controller takes whatever
+        comes next as the answer (Control Pro FW 1.10.11), so a poll in between
+        called the reset off.
         """
-        question = await self._send_request(base)
-        if "confirm" not in question.lower() and '"Yes"' not in question:
-            return question  # no confirmation requested; nothing more to send
-        try:
-            return await self._send_set("Yes")
-        except (TimeoutError, ConnectionError):
-            # A confirmed reset answers "[SUCCESS]System will reset ..." with
-            # no prompt after it and closes every session as the controller
-            # restarts (Control Pro FW 1.10.11), so that reply never completes.
-            return "The controller is resetting and will restart."
+        async with self._cmd_lock:
+            question = await self._exchange(base)
+            if "confirm" not in question.lower() and '"Yes"' not in question:
+                return question  # no confirmation requested; nothing more to send
+            try:
+                return await self._exchange_restart("Yes")
+            except (TimeoutError, ConnectionError):
+                # The controller restarts, so it can close the session first.
+                return "The controller is resetting and will restart."
 
     # ── refresh_children (IDE "Refresh from Device") ──
 
@@ -2117,6 +2161,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
     cmds: dict[str, dict[str, Any]] = {
         # ── System ──
         "reboot_controller": {"label": "Reboot Controller", "params": {},
+                              # A Control Pro (FW 1.10.11) was back in 21 s.
+                              "restarts_device_for": 60,
                               "help": "Reboot the controller."},
         "set_rs232_baud": {
             "label": "Set RS-232 Baud", "params": {
@@ -2396,7 +2442,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
         "net_telnet_port": {"label": "Network: Telnet Port", "params": {
             "port": {"type": "integer", "required": True, "min": 22, "max": 65535}}, **_TELNET_PORT_WORDS},
         "net_https": {"label": "Network: HTTPS", "params": {"state": onoff}},
-        "net_hostname": {"label": "Network: Hostname", "params": {
+        # A Control Pro (FW 1.10.11) was back in 25 s.
+        "net_hostname": {"label": "Network: Hostname", "restarts_device_for": 60, "params": {
             "hostname": {"type": "string", "required": True,
                          "help": "Sets <name>.local and restarts the controller."}}},
     }

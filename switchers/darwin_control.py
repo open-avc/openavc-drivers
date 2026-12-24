@@ -254,7 +254,7 @@ class DarwinControlDriver(BaseDriver):
         "name": "TurtleAV Darwin Control",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.2.12",
+        "version": "1.2.13",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0;
         # the routing: block below needs 0.27.0.
@@ -782,28 +782,35 @@ class DarwinControlDriver(BaseDriver):
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
         """
-        payload = self._line_to_send(wire)
         async with self._cmd_lock:
-            echo = payload.decode("ascii")
-            fut = self._new_future()
-            self._pending = (echo, fut)
-            try:
-                await self.transport.send(payload + b"\r\n")
-                return await asyncio.wait_for(fut, timeout=timeout)
-            except asyncio.TimeoutError as e:
-                self._abandon(echo)
-                raise TimeoutError(
-                    f"[{self.device_id}] No response to {wire!r}"
-                ) from e
-            finally:
-                if self._pending is not None and self._pending[1] is fut:
-                    self._pending = None
+            return await self._exchange(wire, timeout)
+
+    async def _exchange(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
+        """One command and its reply. The caller holds ``_cmd_lock``."""
+        payload = self._line_to_send(wire)
+        echo = payload.decode("ascii")
+        fut = self._new_future()
+        self._pending = (echo, fut)
+        try:
+            await self.transport.send(payload + b"\r\n")
+            return await asyncio.wait_for(fut, timeout=timeout)
+        except asyncio.TimeoutError as e:
+            self._abandon(echo)
+            raise TimeoutError(
+                f"[{self.device_id}] No response to {wire!r}"
+            ) from e
+        finally:
+            if self._pending is not None and self._pending[1] is fut:
+                self._pending = None
 
     async def _send_set(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
         """Send a command expected to ack with [SUCCESS]/[ERROR]. Raises on
         [ERROR] (a deterministic protocol rejection — not retried).
         """
-        resp = await self._send_request(wire, timeout=timeout)
+        return self._accepted(await self._send_request(wire, timeout=timeout))
+
+    def _accepted(self, resp: str) -> str:
+        """The reply back, or its [ERROR] line raised as a refusal."""
         for line in resp.splitlines():
             ls = line.strip()
             if ls.startswith("[ERROR]"):
@@ -947,17 +954,21 @@ class DarwinControlDriver(BaseDriver):
         """Two-step confirmable command (factory resets). The controller
         replies to ``base`` with a 'Sure to RESET ...? Type "Yes" ...' question
         (terminated by the normal prompt), then we send ``Yes`` to proceed.
+        Both go out under one hold of the lock: the controller takes whatever
+        comes next as the answer (Control Pro FW 1.10.11), so a poll in between
+        called the reset off.
         """
-        question = await self._send_request(base)
-        if "confirm" not in question.lower() and '"Yes"' not in question:
-            return question  # no confirmation requested; nothing more to send
-        try:
-            return await self._send_set("Yes")
-        except (TimeoutError, ConnectionError):
-            # A confirmed reset answers "[SUCCESS]System will reset ..." with
-            # no prompt after it and closes every session as the controller
-            # restarts (Control Pro FW 1.10.11), so that reply never completes.
-            return "The controller is resetting and will restart."
+        async with self._cmd_lock:
+            question = await self._exchange(base)
+            if "confirm" not in question.lower() and '"Yes"' not in question:
+                return question  # no confirmation requested; nothing more to send
+            try:
+                return self._accepted(await self._exchange("Yes"))
+            except (TimeoutError, ConnectionError):
+                # A confirmed reset answers "[SUCCESS]System will reset ..." with
+                # no prompt after it and closes every session as the controller
+                # restarts (Control Pro FW 1.10.11), so that reply never completes.
+                return "The controller is resetting and will restart."
 
     # ── refresh_children (IDE "Refresh from Device") ──
 

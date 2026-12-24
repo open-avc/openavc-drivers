@@ -318,6 +318,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.declared_names import",
                 "from .declared_names import",
             ),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
             ("from openavc.drivers.spec import", "from .spec import"),
         ),
     ),
@@ -531,7 +532,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "openavc/drivers/capture_ref_checks.py",
         "scripts/_vendor/capture_ref_checks.py",
-        (("from openavc.drivers.capture_ref import", "from .capture_ref import"),),
+        (
+            ("from openavc.drivers.capture_ref import", "from .capture_ref import"),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
+        ),
     ),
     (
         "openavc/drivers/python_source.py",
@@ -637,6 +641,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.query_entry import",
                 "from .query_entry import",
             ),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
             ("from openavc.drivers.spec import", "from .spec import"),
             ("from openavc.drivers.usable_number import", "from .usable_number import"),
         ),
@@ -785,6 +790,8 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.json_value_spec import",
                 "from .json_value_spec import",
             ),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
+            ("from openavc.drivers.tagged_errors import", "from .tagged_errors import"),
             (
                 "from openavc.utils.regex_safety import",
                 "from .regex_safety import",
@@ -820,6 +827,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.declared_names import",
                 "from .declared_names import",
             ),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
             ("from openavc.drivers.spec import", "from .spec import"),
         ),
     ),

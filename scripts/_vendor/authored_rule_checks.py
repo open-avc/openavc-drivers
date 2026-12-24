@@ -17,6 +17,9 @@ so a driver that loaded before still does and the door can say what is wrong.
 * A ``set:`` the rule's reader never reads: any on an OSC rule, and one beside
   a ``mappings:`` list on a json rule (``reply_rule``). Nothing it names is
   ever written.
+* A ``mappings:`` entry, of any form, that names no state variable: the rule
+  matches and the entry writes nothing. One whose ``state`` is not text is the
+  shape walk's to name.
 * A json rule's value spec as ``json_value_spec`` reads it without complaint:
   a flat ``set:`` spec's key or path that is not text (read as its text, so
   ``key: 0`` reads the field ``"0"``), and a ``map`` that is not an object in
@@ -35,17 +38,17 @@ from typing import Any
 from .capture_ref import names_a_capture
 from .declared_names import declared_id_kind
 from .json_value_spec import FLAT, UNNAMED, written_key
-from .reply_rule import JSON, OSC, listed_mappings, rule_form
+from .reply_rule import JSON, OSC, listed_mappings, rule_form, rule_name
 from .response_rule_checks import literal_id_errors
 
 
 def authored_rule_errors(index: int, rule: Any, child_types: dict[str, Any]) -> list[str]:
     """What only the author's doors refuse in one response rule (the module
     docstring), each message opening with the rule's place."""
-    where = f"Response {index}"
+    where = rule_name(index)
     if not isinstance(rule, dict):
         return []
-    unread = _unread_set_errors(where, rule)
+    unread = _unread_set_errors(where, rule) + _unnamed_state_errors(where, rule)
     if rule_form(rule) != JSON:
         return unread + _literal_child_id_errors(where, rule.get("child_set"), child_types)
     return unread + _flat_spec_errors(where, rule) + _child_map_errors(where, rule.get("child_set"))
@@ -69,6 +72,16 @@ def _unread_set_errors(where: str, rule: dict[str, Any]) -> list[str]:
             f"{{ key: <JSON field>, state: {name} }}"
         ]
     return []
+
+
+def _unnamed_state_errors(where: str, rule: dict[str, Any]) -> list[str]:
+    """Each ``mappings:`` entry with ``state`` left out or blank."""
+    return [
+        f"{where}: mappings[{j}] names no state variable, so what it reads is never "
+        f"stored; add state: with the variable it sets"
+        for j, entry in enumerate(listed_mappings(rule))
+        if isinstance(entry, dict) and entry.get("state", "") == ""
+    ]
 
 
 def _child_set_entries(child_set: Any) -> list[tuple[int, dict[str, Any]]]:

@@ -106,10 +106,10 @@ class TransportTraits(NamedTuple):
     #: not a send string: the command and reply model has nothing to fill and
     #: no reply text to match.
     yaml: bool
-    #: A driver may list it in its `transports:` set (a text protocol whose
-    #: wire strings are byte-identical over the network or a serial line).
-    #: "bridge" is a routing sentinel, not a medium the same strings could
-    #: ride.
+    #: A driver may list it in its `transports:` set, the ones its device
+    #: picks between: a YAML driver when its strings are byte-identical over
+    #: each (so only one `yaml` allows), a Python driver any it opens.
+    #: "bridge" is a routing sentinel, not a medium either could ride.
     interchangeable: bool
     #: Dials a network address of its own (the device's `host`): the Add
     #: Device dialog's Network (IP) choice, Reach devices through, the address
@@ -235,21 +235,21 @@ TRANSPORT_TRAITS: dict[str, TransportTraits] = {
         control_link_push=False,
     ),
     "ssh": TransportTraits(
-        yaml=False, interchangeable=False, addressed=True, simulator="tcp",
+        yaml=False, interchangeable=True, addressed=True, simulator="tcp",
         byte_stream=True, line_form="raw", request_reply=False, datagram=False,
         holds_session=True, sign_in=False, liveness=False, silence_check=False,
         line_gap=False, delay_only=False, port_open=False, probe_first=True,
         control_link_push=False,
     ),
     "mqtt": TransportTraits(
-        yaml=False, interchangeable=False, addressed=True, simulator="mqtt",
+        yaml=False, interchangeable=True, addressed=True, simulator="mqtt",
         byte_stream=False, line_form=None, request_reply=False, datagram=False,
         holds_session=False, sign_in=False, liveness=False, silence_check=False,
         line_gap=False, delay_only=False, port_open=False, probe_first=True,
         control_link_push=False,
     ),
     "snmp": TransportTraits(
-        yaml=False, interchangeable=False, addressed=True, simulator="snmp",
+        yaml=False, interchangeable=True, addressed=True, simulator="snmp",
         byte_stream=False, line_form=None, request_reply=True, datagram=True,
         holds_session=False, sign_in=False, liveness=False, silence_check=False,
         line_gap=False, delay_only=False, port_open=False, probe_first=False,
@@ -258,7 +258,7 @@ TRANSPORT_TRAITS: dict[str, TransportTraits] = {
     # The computer's own digital inputs and outputs (transport/gpio.py): no
     # address, Linux only, simulated by the simulator's GPIO server.
     "gpio": TransportTraits(
-        yaml=False, interchangeable=False, addressed=False, simulator="gpio",
+        yaml=False, interchangeable=True, addressed=False, simulator="gpio",
         byte_stream=False, line_form=None, request_reply=False, datagram=False,
         holds_session=False, sign_in=False, liveness=False, silence_check=False,
         line_gap=False, delay_only=False, port_open=False, probe_first=False,
@@ -301,11 +301,16 @@ YAML_TRANSPORTS: tuple[str, ...] = transports_where("yaml")
 PYTHON_ONLY_TRANSPORTS: tuple[str, ...] = tuple(
     name for name, row in TRANSPORT_TRAITS.items() if not row.yaml
 )
-INTERCHANGEABLE_TRANSPORTS: tuple[str, ...] = transports_where("interchangeable")
+# What a `transports:` list may name: in a Python driver, and in a YAML one.
+PYTHON_INTERCHANGEABLE_TRANSPORTS: tuple[str, ...] = transports_where("interchangeable")
+INTERCHANGEABLE_TRANSPORTS: tuple[str, ...] = tuple(
+    name for name in PYTHON_INTERCHANGEABLE_TRANSPORTS if name in YAML_TRANSPORTS
+)
 
 # Port kinds a bridge driver may advertise (bridge.ports[].kind). A serial
-# port vends a transparent TCP pass-through; ir/relay ports route commands
-# through the bridge at send time.
+# port vends a transparent TCP pass-through; an ir port sends each code through
+# the bridge at send time. A relay port can be declared, and no device connects
+# through one yet.
 BRIDGE_PORT_KINDS: tuple[str, ...] = ("serial", "ir", "relay")
 
 # Driver ids with these prefixes are authoring templates (the built-in
@@ -1007,13 +1012,17 @@ YAML_ACTION_KINDS: tuple[str, ...] = tuple(
 # How an action's visibility tracks the device's connection state.
 AVAILABILITIES: tuple[str, ...] = ("online", "offline", "always")
 
-# Operators accepted in a visible_when condition. Mirrors the shared condition
-# evaluator (openavc/core/condition_eval.py) and the panel / Stream Deck
-# JS evaluator so an action condition behaves identically everywhere.
-# Ordered: canonical names first, then the accepted aliases.
+# Operators accepted in a visible_when or only_when condition: the shared
+# condition evaluator's (core/condition_eval.py OPERATORS, then its
+# OPERATOR_ALIASES), written out because this module imports nothing of the
+# platform. tests/test_visible_when_operators.py holds the two together.
+_SPELLED_OUT_OPERATORS = (
+    "equal", "not_equal", "greater_than", "less_than", "greater_or_equal", "less_or_equal",
+)
 VISIBLE_WHEN_OPERATORS: tuple[str, ...] = (
     "eq", "ne", "gt", "lt", "gte", "lte", "truthy", "falsy",
     "equals", "not_equals", "==", "!=", ">", "<", ">=", "<=",
+    *_SPELLED_OUT_OPERATORS,
 )
 
 # --- discovery ---------------------------------------------------------------
@@ -1213,6 +1222,14 @@ def _control_names(what: str) -> dict:
     return {'type': 'array', 'items': {'type': 'string'}, 'doc': f'The name of each {what}, in order.'}
 
 
+def _toggle_value(word: str, examples: str, default: str) -> dict:
+    return {
+        'type': ('string', 'number', 'boolean'),
+        'doc': f'What the state key holds when it is {word}, as the device keeps it ({examples}); {default} when left out.',
+        'enhancement_since': '0.43.0',
+    }
+
+
 SIMULATOR_CONTROLS: dict[str, dict] = {
     'power': {
         'doc': 'A power button with a light, for an on/off state key.',
@@ -1251,7 +1268,12 @@ SIMULATOR_CONTROLS: dict[str, dict] = {
     },
     'toggle': {
         'doc': 'An on/off button that shows its label with ON or OFF.',
-        'fields': {'key': _CONTROL_KEY, 'label': _CONTROL_LABEL},
+        'fields': {
+            'key': _CONTROL_KEY,
+            'on_value': _toggle_value('on', '1, "ON"', 'true'),
+            'off_value': _toggle_value('off', '0, "OFF"', 'false'),
+            'label': _CONTROL_LABEL,
+        },
         'required': ('key',),
         'label_shown': True,
     },
@@ -1407,6 +1429,7 @@ FIELDS = {
         'items': {
             'type': 'string',
             'enum': INTERCHANGEABLE_TRANSPORTS,
+            'python_enum': PYTHON_INTERCHANGEABLE_TRANSPORTS,
         },
     },
     'bridge': {
@@ -1426,7 +1449,7 @@ FIELDS = {
                         'kind': {
                             'type': 'string',
                             'enum': BRIDGE_PORT_KINDS,
-                            'doc': 'Port kind. A serial port vends a transparent TCP pass-through; ir/relay ports route commands through the bridge at send time.',
+                            'doc': 'Port kind. A serial port vends a transparent TCP pass-through; an ir port sends each code through the bridge at send time. A relay port can be declared, but no device connects through one yet.',
                         },
                         'passthrough_port': {
                             'type': 'integer',
@@ -2743,6 +2766,7 @@ DEFS = {
             'operator': {
                 'type': 'string',
                 'enum': VISIBLE_WHEN_OPERATORS,
+                'since_values': dict.fromkeys(_SPELLED_OUT_OPERATORS, '0.43.0'),
                 'doc': 'Comparison operator. Default eq.',
             },
             'value': {

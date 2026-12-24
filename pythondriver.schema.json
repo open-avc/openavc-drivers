@@ -81,7 +81,11 @@
           "serial",
           "udp",
           "http",
-          "osc"
+          "osc",
+          "ssh",
+          "mqtt",
+          "snmp",
+          "gpio"
         ]
       }
     },
@@ -113,7 +117,7 @@
                   "ir",
                   "relay"
                 ],
-                "description": "Port kind. A serial port vends a transparent TCP pass-through; ir/relay ports route commands through the bridge at send time."
+                "description": "Port kind. A serial port vends a transparent TCP pass-through; an ir port sends each code through the bridge at send time. A relay port can be declared, but no device connects through one yet."
               },
               "passthrough_port": {
                 "type": "integer",
@@ -1738,9 +1742,15 @@
             ">",
             "<",
             ">=",
-            "<="
+            "<=",
+            "equal",
+            "not_equal",
+            "greater_than",
+            "less_than",
+            "greater_or_equal",
+            "less_or_equal"
           ],
-          "description": "Comparison operator. Default eq."
+          "description": "Comparison operator. Default eq. Value \"equal\" requires platform 0.43.0. Value \"greater_or_equal\" requires platform 0.43.0. Value \"greater_than\" requires platform 0.43.0. Value \"less_or_equal\" requires platform 0.43.0. Value \"less_than\" requires platform 0.43.0. Value \"not_equal\" requires platform 0.43.0."
         },
         "value": {
           "description": "Value to compare against (not needed for truthy/falsy)."
@@ -2704,6 +2714,22 @@
             "key": {
               "type": "string",
               "description": "The state key the control shows and sets."
+            },
+            "on_value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "description": "What the state key holds when it is on, as the device keeps it (1, \"ON\"); true when left out. Takes effect on platform 0.43.0; an older platform ignores it and still runs the driver, so it does not raise min_platform_version."
+            },
+            "off_value": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "description": "What the state key holds when it is off, as the device keeps it (0, \"OFF\"); false when left out. Takes effect on platform 0.43.0; an older platform ignores it and still runs the driver, so it does not raise min_platform_version."
             },
             "label": {
               "type": "string",

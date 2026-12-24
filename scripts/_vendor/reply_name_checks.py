@@ -33,6 +33,7 @@ from __future__ import annotations
 from typing import Any
 
 from .declared_names import DeclaredSections, did_you_mean
+from .reply_rule import rule_name
 from .spec import PLATFORM_DEVICE_KEYS, PLATFORM_STATE_PROPS
 
 
@@ -56,7 +57,7 @@ def undeclared_name_errors(index: int, rule: Any, declared: DeclaredSections) ->
     if not isinstance(rule, dict) or "state_variables" in declared.misshapen:
         return []
     names = _DeclaredNames(declared.state_variables)
-    where = f"Response {index}"
+    where = rule_name(index)
     return names.target_errors(where, rule) + names.gate_errors(where, rule.get("only_when"))
 
 
@@ -78,7 +79,9 @@ class _DeclaredNames:
         mappings = rule.get("mappings")
         for j, mapping in enumerate(mappings if isinstance(mappings, list) else ()):
             name = mapping.get("state") if isinstance(mapping, dict) else None
-            if self._unwritable(name):
+            # One left blank names nothing to declare: authored_rule_checks
+            # says so.
+            if name and self._unwritable(name):
                 errors.append(
                     f"{where}: mappings[{j}] writes '{name}', a state variable this "
                     f"driver does not declare{did_you_mean(name, self.declared)}; "

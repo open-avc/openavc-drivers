@@ -2,10 +2,104 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 234,
+    "total_drivers": 235,
     "shards": null
   },
   "drivers": [
+    {
+      "id": "2n_ip_intercom",
+      "name": "2N IP Intercom",
+      "manufacturer": "2N",
+      "category": "utility",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "http",
+      "description": "Monitor doors, calls and SIP registration. Control switches, outputs and calls, view the entrance camera and show images on supported displays.",
+      "source_url": "https://wiki.2n.com/download/attachments/123498082/2N_IP_HTTP_API_manual_EN_3.3.pdf",
+      "file": "utility/2n_ip_intercom.py",
+      "format": "python",
+      "files": {
+        "utility/2n_ip_intercom.py": "75c422f78de2151f89bfaad90534b096619b3ffc365e82464b11da43959173e7",
+        "utility/2n_ip_intercom_sim.py": "14e7c55c9d2ef07f9ab94b10b225fe5f1d0da0ff7e89fd664c5f6340a0630ffb"
+      },
+      "ports": [
+        443,
+        80
+      ],
+      "protocols": [
+        "http",
+        "https"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.2",
+      "tags": [
+        "intercom",
+        "door",
+        "sip",
+        "camera",
+        "access-control",
+        "relay"
+      ],
+      "help": {
+        "overview": "Control the door station directly. Call commands operate the intercom. Use a SIP phone or answering unit for conversation. Switch activity and physical door position have separate readings.",
+        "setup": "In the intercom web interface open Integration or Services, then HTTP API. Enable the services you need. Create an API account with monitoring rights and grant control only where needed. Match the authentication method for those services. Run Check Intercom Access. Refresh after changing modules or rights.",
+        "connection": "Use HTTPS on port 443. A door contact and the Door State setting are needed for physical door events. Door readings stay unknown until the first event after connection. For video, use the camera account in Video Streams. The preview address contains no password. A successful switch command confirms the request, not passage through a door."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "2N",
+          "models": [
+            "IP Verso 2.0"
+          ],
+          "confidence": "untested",
+          "notes": "Camera, display and I/O availability depend on the fitted modules."
+        },
+        {
+          "manufacturer": "2N",
+          "models": [
+            "IP Force 2.0"
+          ],
+          "confidence": "untested",
+          "notes": "Camera and I/O availability depend on the variant."
+        },
+        {
+          "manufacturer": "2N",
+          "models": [
+            "IP Style"
+          ],
+          "confidence": "untested",
+          "notes": "Display images and FlexiLayout layers depend on firmware and display configuration."
+        }
+      ],
+      "discovery": {
+        "manufacturer_alias": [
+          "2N",
+          "2N TELEKOMUNIKACE a.s."
+        ],
+        "tcp_probe": {
+          "port": 443,
+          "tls": true,
+          "timeout_ms": 3000,
+          "send_ascii": "GET /api/system/info HTTP/1.1\r\nHost: intercom\r\nConnection: close\r\n\r\n",
+          "expect_regex": "\"variant\"\\s*:\\s*\"2N IP (?:Verso 2\\.0|Force 2\\.0|Style)\"",
+          "extract_manufacturer": "2N",
+          "extract": {
+            "model": {
+              "regex": "\"variant\"\\s*:\\s*\"2N ([^\"]+)\"",
+              "group": 1
+            },
+            "serial_number": {
+              "regex": "\"serialNumber\"\\s*:\\s*\"([^\"]+)\"",
+              "group": 1
+            },
+            "firmware": {
+              "regex": "\"swVersion\"\\s*:\\s*\"([^\"]+)\"",
+              "group": 1
+            }
+          }
+        }
+      }
+    },
     {
       "id": "algo_ip_endpoint",
       "name": "Algo IP Endpoint",

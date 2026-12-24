@@ -2,10 +2,46 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1487,
+    "total_devices": 1490,
     "shards": null
   },
   "devices": [
+    {
+      "manufacturer": "2N",
+      "model": "IP Force 2.0",
+      "category": "utility",
+      "drivers": [
+        {
+          "id": "2n_ip_intercom",
+          "confidence": "untested",
+          "notes": "Camera and I/O availability depend on the variant."
+        }
+      ]
+    },
+    {
+      "manufacturer": "2N",
+      "model": "IP Style",
+      "category": "utility",
+      "drivers": [
+        {
+          "id": "2n_ip_intercom",
+          "confidence": "untested",
+          "notes": "Display images and FlexiLayout layers depend on firmware and display configuration."
+        }
+      ]
+    },
+    {
+      "manufacturer": "2N",
+      "model": "IP Verso 2.0",
+      "category": "utility",
+      "drivers": [
+        {
+          "id": "2n_ip_intercom",
+          "confidence": "untested",
+          "notes": "Camera, display and I/O availability depend on the fitted modules."
+        }
+      ]
+    },
     {
       "manufacturer": "ADJ",
       "model": "Net4",

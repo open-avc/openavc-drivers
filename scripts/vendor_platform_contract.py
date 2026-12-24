@@ -261,8 +261,12 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .substitution_checks import (",
             ),
             (
-                "from openavc.drivers.tagged_errors import",
-                "from .tagged_errors import",
+                "from openavc.drivers.tagged_errors import TaggedErrors",
+                "from .tagged_errors import TaggedErrors",
+            ),
+            (
+                "from openavc.drivers.tagged_errors import unchecked_message",
+                "from .tagged_errors import unchecked_message",
             ),
             ("from openavc.drivers.unknown_keys import", "from .unknown_keys import"),
         ),
@@ -778,6 +782,7 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from openavc.drivers.json_value_spec import",
                 "from .json_value_spec import",
             ),
+            ("from openavc.drivers.reply_rule import", "from .reply_rule import"),
             (
                 "from openavc.drivers.response_rule_checks import",
                 "from .response_rule_checks import",

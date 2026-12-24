@@ -146,6 +146,7 @@ from .substitution_checks import (
     validate_substitutions as validate_substitutions,
 )
 from .tagged_errors import TaggedErrors as _TaggedErrors
+from .tagged_errors import unchecked_message
 from .unknown_keys import unknown_key_errors as unknown_key_errors
 
 
@@ -206,9 +207,10 @@ def check_driver_definition(
     (``spec.without_null_sections``), then judged twice over: by the shape
     walk (``shape_checks``, every value's kind against the contract) and by
     the definition walk (``_DefinitionWalk``, every part's own rules). Where
-    a part's own message is tagged with a place, or with one inside it or
-    holding it, the shape walk's sentence for that place is left out: the
-    part already said it, in words that name the fix. So it is where an
+    a part's own message is tagged with a place or one inside it, or with one
+    holding it and names it (``shape_checks.unsaid``), the shape walk's
+    sentence for that place is left out: the part already said it, in words
+    that name the fix. So it is where an
     author's-door message (``_DefinitionWalk.authored``) names that very place.
 
     Two kinds of refusal come out. The definition walk's refuse at every
@@ -264,10 +266,10 @@ def _shape_gaps(
     about the value, so its message names no place here. An author's-door
     message at the very place the shape walk refuses says it in words of its
     own (a query entry the driver model reads, ``model_problems``)."""
-    places = [tag for message, tag in zip(said, said.tags) if _UNCHECKED not in message]
+    placed = [(tag, message) for message, tag in zip(said, said.tags) if tag and _UNCHECKED not in message]
     own_words = {tag for tag in authored.tags if tag}
     refusals = [refusal for refusal in shape_refusals(driver_def) if refusal[0] not in own_words]
-    errors.at_each(unsaid(refusals, [p for p in places if p]))
+    errors.at_each(unsaid(refusals, placed))
 
 
 def _undeclared(errors: _TaggedErrors, driver_def: dict[str, Any]) -> None:
@@ -292,18 +294,7 @@ def _guarded(
     try:
         part()
     except Exception as exc:  # a value of a kind the part does not read
-        errors.append(_unchecked_message(errors.ctx, exc, checked))
-
-
-def _unchecked_message(where: str, exc: Exception, checked: str) -> str:
-    """What a part that raised says: the place, the exception's own words, and
-    what to do about it."""
-    opening = f"{where}: {checked}" if where else f"This driver {checked}"
-    detail = str(exc) or type(exc).__name__
-    return (
-        f"{opening} ({detail}). One of its values is not the kind it should be, "
-        "such as a number or true/false where a name goes; correct it and check again"
-    )
+        errors.append(unchecked_message(errors.ctx, exc, checked))
 
 
 class _DefinitionWalk:

@@ -156,8 +156,10 @@ simulator:
 | Field | Description |
 |-------|-------------|
 | `receive` | Regex pattern to match incoming data (anchored to full line) |
-| `respond` | Response template. `{1}`, `{2}` are regex capture groups. `{state.key}` inserts current state, as the device's own number when the variable declares `scale` or `offset` (openavc 0.37.1). A child's value is `{state.<type>.<id>.<variable>}`, for example `{state.zone.1.level}`. From OpenAVC 0.42.0, `{state.key}` takes a format spec here as it does in a notification: `{state.level:03d}` zero-pads, and `{state.mute:d}` sends a boolean as `1`/`0`. An earlier release's simulator sends a placeholder with a spec as written. |
+| `respond` | Response template. `{1}`, `{2}` are regex capture groups. `{state.key}` inserts current state, as the device's own number when the variable declares `scale` or `offset` (openavc 0.37.1). A child's value is `{state.<type>.<id>.<variable>}`, for example `{state.zone.1.level}`. From OpenAVC 0.42.0, `{state.key}` takes a format spec here as it does in a notification: `{state.level:03d}` zero-pads, and `{state.mute:d}` sends a boolean as `1`/`0`. An earlier release's simulator sends a placeholder with a spec as written. An escape typed in it is a byte: see **Escapes** below. |
 | `set_state` | Dict of state changes to apply when matched, in the order written, before `respond` is filled. A value made from a capture (`{1}`) or `{state.key}` is read as the device's own number and stored in real units when the variable declares `scale` or `offset` (openavc 0.37.1); a value with neither is stored as written. |
+
+**Escapes.** From OpenAVC 0.43.0, `respond` and `notifications` take the escapes a command's `send` does (`\r`, `\n`, `\t`, `\\`, `\xHH`), so `respond: '\x02PWR 1\x03\r'` and `respond: 'PWR 1\xFE'` go out as the bytes they name. A value filled into the template goes out as it is. An HTTP reply, and a message sent as an event stream or an HTTP callback, goes out as written. A command written with escapes is recognized by the bytes the driver sends. An earlier release's simulator sends an escape typed in single quotes as the characters you typed: write `respond:` in double quotes if the driver has to simulate on one, and note that double quotes send a byte above 7F as two bytes.
 
 **Regex escaping in YAML:** Use single quotes for patterns. Within single quotes, backslashes are literal, so `'\d+'` is the regex `\d+`. If you need a literal backslash in the regex, use `'\\'`. Do NOT double-escape: `'\\d+'` would be the regex `\\d+` (literal backslash followed by d), which is wrong.
 
@@ -194,7 +196,7 @@ The handler code has access to:
 | `match` | The regex match object (use `match.group(1)`, etc.) |
 | `state` | Mutable state dict, in real values (after `scale` / `offset`). Writes trigger UI updates. |
 | `config` | Device config from the project file |
-| `respond(text)` | Send a response to the driver. Include the protocol delimiter. |
+| `respond(text)` | Send a response to the driver. Include the protocol delimiter. For a reply holding a byte above 7F, pass bytes (OpenAVC 0.43.0 and later): `respond(b"PWR 1\xfe")`. |
 | `reply(key)` | The text the device sends to report a state key's current value: the same reply a query of that key gets, in the device's own numbers (converted, padded to the width its rule reads), without the delimiter. `None` when no response rule describes the key, or when none of the rules that do would read its current value back. For a handler answering a "report everything" request, so it never repeats a conversion: `respond("".join(text + ">" for text in map(reply, keys) if text))`. TCP, serial and UDP handlers; needs platform 0.37.0. |
 | `notify(text)` | Send an unsolicited message on the device's push channel: the change notice or subscription update a real device emits *after* acknowledging a write. Delivered where this device's notifications go (its multicast group, SSE stream, dial-back subscribers, webhook callbacks or UDP listener port; with no push block, every connected TCP client, or the last UDP peer). The delimiter is appended for you. |
 | `re`, `int`, `float`, `str`, `bool`, `max`, `min`, `round`, `abs`, `len`, `format`, `range`, `list`, `dict`, `set`, `tuple`, `sorted`, `enumerate`, `isinstance` | Built-in functions |
@@ -1074,6 +1076,8 @@ SIMULATOR_INFO = {
 }
 ```
 
+For a delimiter above 7F, use bytes: `"delimiter": b"\xfe"`.
+
 Without a delimiter, the simulator reads raw byte chunks (binary mode).
 
 ### TLS (HTTPS-Only and Secure-Broker Devices)
@@ -1323,9 +1327,10 @@ python -m openavc.simulator.validate ../openavc-drivers/ --summary
 | **Controls** | As for a YAML driver: unknown types and missing per-type fields. A control holding a value built in code is named, not checked, and keys are not compared with `initial_state` |
 | **State coverage** | A simulator that seeds no `initial_state` at all while the driver declares state variables. Otherwise an INFO stating how many keys the simulator seeds against how many state variables the driver has -- the names are not expected to match (see below) |
 | **driver_id match** | Mismatched IDs between driver and simulator |
-| **Type consistency** | Wrong types in initial_state values |
+| **Type consistency** | Wrong types in initial_state values. A value built in code is named, not checked |
+| **State machines** | As for a YAML driver, from OpenAVC 0.43.0 |
 | **State writes** | A write straight into `self._state` outside `__init__` of a key the driver declares a `min` or `max` for, and a `set_state` override that never calls `super().set_state`: either skips the range `set_state` holds a number to. A write whose key is built in code, or a driver whose `state_variables` are, is named as not checked |
-| **Transport match** | Driver and simulator using different transports |
+| **Transport match** | A simulator on a transport the driver does not offer. From OpenAVC 0.43.0, any transport the driver offers will do, not only its default |
 
 ### Reading the Output
 

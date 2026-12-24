@@ -818,6 +818,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
                 "from .command_checks import",
             ),
             (
+                "from openavc.drivers.conversion_checks import",
+                "from .conversion_checks import",
+            ),
+            (
                 "from openavc.drivers.declared_names import",
                 "from .declared_names import",
             ),

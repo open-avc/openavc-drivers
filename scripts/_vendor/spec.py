@@ -2416,7 +2416,7 @@ DEFS = {
             'map': {
                 'type': 'object',
                 'min_props': 1,
-                'doc': "Wire-value translation applied after validation, before substitution: the validated value is replaced by the wire value of the key it names (the key it spells exactly, else one that differs only in case, else one it equals as a true/false or a number). Values the map does not name pass through unchanged. A boolean param matches the keys \"true\" and \"false\" in any case. Most useful on child_id params whose local ids differ from the protocol's channel numbers, and on a boolean the device spells as a word (ON / OFF) or a digit.",
+                'doc': "YAML drivers only (a Python driver maps a value in its own code). Wire-value translation applied after validation, before substitution: the validated value is replaced by the wire value of the key it names (the key it spells exactly, else one that differs only in case, else one it equals as a true/false or a number). Values the map does not name pass through unchanged. A boolean param matches the keys \"true\" and \"false\" in any case. Most useful on child_id params whose local ids differ from the protocol's channel numbers, and on a boolean the device spells as a word (ON / OFF) or a digit.",
                 'extra': {
                     # any_of, not one_of: an integer wire value is also a
                     # number, and one_of refused every integer map value.
@@ -3503,7 +3503,7 @@ DEFS = {
                         },
                         'respond': {
                             'type': 'string',
-                            'doc': 'Response template with {1}, {state.key} placeholders.',
+                            'doc': "Response template with {1}, {state.key} placeholders. An escape typed in it (\\r, \\xFE) is the byte it names, as in a command's send; an HTTP body is sent as written.",
                         },
                         'set_state': {
                             'type': 'object',
@@ -3519,7 +3519,7 @@ DEFS = {
             },
             'notifications': {
                 'type': 'object',
-                'doc': 'Unsolicited messages emitted on state change, keyed by state variable.',
+                'doc': "Unsolicited messages emitted on state change, keyed by state variable. An escape typed in one (\\x02) is the byte it names, as in a command's send; an event-stream or HTTP callback message is sent as written.",
             },
             'capacity': {
                 'type': 'object',

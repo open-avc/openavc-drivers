@@ -109,6 +109,14 @@ class DatavideoDvipSimulator(TCPSimulator):
         for engine in (_ME, _ME + 5, _FTB):
             result[engine] = 8
             result[engine + 3] = 30
+        result.update(self._input_defaults(large))
+        if large:
+            for start in (0x20100, 0x20200):
+                result.update({start + i: 0 for i in range(148)})
+        return result
+
+    def _input_defaults(self, large):
+        result = {}
         for i in range(self._count):
             channel = 0x30000 + 16 * i
             result.update({channel + j: 0 for j in range(14)})
@@ -116,9 +124,6 @@ class DatavideoDvipSimulator(TCPSimulator):
             result[channel + 1] = _float(1)
             result[channel + 2] = _float(100)
             result[(10 if large else 7) + i] = 0
-        if large:
-            for start in (0x20100, 0x20200):
-                result.update({start + i: 0 for i in range(148)})
         return result
 
     def _snapshot(self):

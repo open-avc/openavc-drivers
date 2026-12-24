@@ -8,7 +8,8 @@ real controller's telnet API (TAV-CHAZY-CLTPRO FW 1.10.11):
     ``CONTROLLER> `` prompt.
   - Strictly request/response: every command is echoed, the response body is
     emitted, then ``CONTROLLER> `` is re-printed (the prompt is the
-    end-of-response marker the driver frames on).
+    end-of-response marker the driver frames on). A command the controller
+    restarts for has no prompt after its reply.
   - Status / detail banners are fixed-width column tables whose Type/Net/Ver/
     Name/Pin/LAN2 fields populate only when an endpoint is *online* (linked).
     A just-added (offline) endpoint shows blank columns.
@@ -24,17 +25,20 @@ Inject the ``endpoints_offline`` error mode to reproduce the just-added
 (Net Off, blank-column) state.
 
 Scope note: encoders and decoders are fully simulated (the captured surface),
-as are the four queryable config-style child types — groups, events, video
-walls, and Dante presets — whose GET ... STATUS banners are rendered
-byte-exact against tests/fixtures/chazy_control_pro_child_banners.py. Media
-sources, schedules, and configuration presets are accepted (ADD/SAVE/DELETE
-acked) but have no GET ... STATUS rendering, mirroring the real controller,
-which returns [ERROR]Unknown parameter for them (create-time tracking only).
+as are the four child types the controller lists (groups, events, video walls,
+Dante presets), whose GET ... STATUS banners follow
+tests/fixtures/chazy_control_pro_child_banners.py. Media sources, schedules
+and configuration presets are kept too, but have no GET ... STATUS, like the
+real controller, which answers [ERROR]Unknown parameter for them. A setting no
+report shows is acknowledged and not kept.
 
 License: MIT.
 """
 
 from __future__ import annotations
+
+import re
+from typing import NamedTuple
 
 from openavc.simulator.tcp_simulator import TCPSimulator
 
@@ -72,52 +76,158 @@ _DP_DEV_HEADER = (
     "Type  Chn  SubDev                          SubChn"
 )
 
-# Fixed system blocks of GET STATUS (controller network/config — constant in the
-# captures; zero-padded on the wire). Kept verbatim for byte-exactness.
+# The fixed top of GET STATUS, and its column headers, verbatim.
 _STATUS_HEAD = [
     _SENTINEL,
     "              TAV-CHAZY-CLTPRO Status Info",
     "              FW Version: 1.10.11",
     "",
     "Power\tIR\tBaud",
-    "On \tOn \t57600 ",
-    "",
 ]
 _STATUS_ENC_HEADER = "ENC     Type                EDID    IP               NET/Sig"
 _STATUS_DEC_HEADER = (
     "DEC     Type                From    IP               NET/HDMI  Res  Mode"
 )
-_STATUS_TAIL = [
-    "",
-    "LAN     DHCP    IP              Gateway         SubnetMask",
-    "01_POE  Off     169.254.008.100 169.254.008.001 255.255.000.000",
-    "02_CTRL On      192.168.004.188 192.168.004.001 255.255.252.000",
-    "        (static:192.168.006.100 192.168.006.001 255.255.255.000)",
-    "",
-    "Telnet  SSH     HTTPS   LAN01 MAC           LAN02 MAC",
-    "0023    Off     Off     18:66:96:11:11:E0   18:66:96:11:11:E1",
-    "",
-    "DNS     Mode    LAN     Preferred           Alternate",
-    "        Auto    02_CTRL 192.168.4.1         160.40.198.190",
-    "",
-    "Domain Name",
-    "controller.local",
-    _SENTINEL,
-]
-
-# Single-line acks captured from hardware.
-_LINE_GET_DATE = "[SUCCESS]2026-05-20 12:17:01 (Australia/Sydney)."
-_LINE_GET_NTP = "[SUCCESS]time.nist.gov."
 _LINE_ERR_CMD = "[ERROR]Command not found."
+_LINE_ERR_PARAM = '[ERROR]Unknown parameter. Type "HELP" for more reference.'
+
+# How a reply the controller restarts after begins: no prompt follows it.
+_RESTART_REPLIES = ("[SUCCESS]System will ", "[SUCCESS]Set domain name to ")
+
+_LINE_APPLY_LATER = (
+    '\n\t Use "SET NETWORK REBOOT" command or repower device to apply new config!!!'
+)
+# The replies to commands that change nothing kept here.
+_FIXED_REPLIES = {
+    "SET REBOOT": "[SUCCESS]System will restart, please wait...",
+    "SEARCH RESET": "[SUCCESS]Reset search info.",
+    "SET DANTE EVENT CLEAR": "[SUCCESS]Clear events done.",
+    "SET ENC PRESET APPLY": "[SUCCESS]Set encoder preset IP done.",
+    "SET DEC PRESET APPLY": "[SUCCESS]Set decoder preset IP done.",
+}
+# What else is acknowledged without being kept.
+_ACKNOWLEDGED = ("SET DANTE", "SET ENC", "SET DEC", "DANTE DEV", "ADD DEV", "SET MEDIA", "EXITGUEST")
+_REPORT_LINE = re.compile(r"GET (GPIO|ENC|DEC) \S+( SS)? STATUS")
+_CHANGE_VERBS = ("SET", "CREATE", "DELETE", "ADD", "APPLY", "SAVE")
+_SETTING_NOUNS = ("GROUP", "EVENT", "SCHEDULE", "MEDIA", "ENC", "DEC", "GPIO", "WALL")
+
+# The commands that are one fixed line, and the method that answers each.
+_WHOLE_LINES = {
+    "GET STATUS": "_render_status",
+    "GET DATE": "_render_date",
+    "GET NTP SERVER": "_render_ntp",
+    "SEARCH": "_search",
+    "GET SEARCH STATUS": "_render_search",
+    "ADD AUTO ALL": "_add_auto_all",
+}
+_LAN_PARTS = {
+    "STATIC IP": ("ip", "IP"),
+    "STATIC GATEWAY": ("gateway", "gateway"),
+    "STATIC MASK": ("subnet_mask", "subnet mask"),
+}
+_BAUD_RATES = ("115200", "57600", "38400", "19200", "9600")
+
+
+class _Kind(NamedTuple):
+    """One kind of numbered item the controller keeps."""
+
+    noun: str          # as its replies write it
+    top: int           # the highest number
+    created: str       # its reply to a new one, and to a deleted one
+    deleted: str
+    default_name: str
+
+
+# By the words that name it in a command.
+_KINDS = {
+    "GROUP": _Kind("Group", 256, "Create group handle {n}.", "Delete group {n}.", "Group {n}"),
+    "EVENT": _Kind("Event", 256, "Create event handle {n}.", "Delete event {n}.", "Event {n}"),
+    "SCHEDULE": _Kind("Schedule", 256, "Create schedule handle {n}.", "Delete schedule {n}.", "Schedule {n}"),
+    "MEDIA": _Kind("Media", 762, "Add media handle {n}.", "Delete media {n}.", "Media {n}"),
+    "DANTE PRESET": _Kind(
+        "Dante preset", 256, "Create dante preset handle {n}.", "Delete dante preset {n}.", "Preset {n}"),
+    "CONFIG PRESET": _Kind(
+        "Configuration preset", 10, "Create configuration preset {n} done.",
+        "Delete configuration preset {n} done.", "Preset {n}"),
+}
+_ITEM_LINE = re.compile(
+    r"(CREATE|ADD|SAVE|DELETE|SET|APPLY) (GROUP|EVENT|SCHEDULE|MEDIA|DANTE PRESET|CONFIG PRESET)"
+    r"( HANDLE)? (\d+)(?: (.*))?$",
+    re.IGNORECASE,
+)
+
+_EVENT_TYPES = ("IR", "RS-232", "CEC", "TCP", "UDP", "HTTP GET", "HTTP POST", "HTTPS GET", "HTTPS POST")
+# The ones sent to a port on the network, whose address needs PORT and DEV.
+_NETWORK_EVENTS = _EVENT_TYPES[3:]
+_EVENT_PORT = re.compile(r"PORT (\d+) DEV (CLAN|VLAN)", re.IGNORECASE)
+_EVENT_LANS = {"CLAN": "Control LAN", "VLAN": "Video LAN"}
+
+# The replies to the settings no report shows, by what follows the item's
+# number. {n} is that number.
+_UNREPORTED = {
+    "SCHEDULE": (
+        (r"COLOR (\d+)", "Set schedule {n} color to {color}."),
+        (r"(TIME|WEEK) TYPE 0*(\d+).*", "Set schedule {n} {0} type to {1}."),
+        (r"(DATE|TIME) S (\S+) E (\S+)", "Set schedule {n} {0} from {1} to {2}."),
+        (r"(?:START|STOP)", "Start schedule {n}."),  # STOP answers Start too
+    ),
+    "MEDIA": (
+        (r"TYPE 0*(\d+)", "Set media {n} type to {media}."),
+        (r"ADDR (\S+) FILE (.*)", "Set media {n} address to {0} and file to {1}."),
+        (r"USER (\S+) PWD (\S+) VER (\S+)",
+         "Set media {n} user to {0} and password to {1} and version to {2}."),
+        (r"TRANSPARENCY (ON|OFF).*", "Set media {n} transparency {0}."),
+    ),
+}
+_COLORS = ("white", "gray", "black", "red", "maroon", "yellow", "olive", "lime",
+           "green", "aqua", "teal", "blue", "navy", "fuchsia", "purple")
+_MEDIA_TYPES = ("", "SAMBA", "NFS", "FTP")
+
+
+# The endpoint settings kept here, by how the rest of the line starts, and the
+# method that takes each. The first that fits wins.
+_ENDPOINT_SETTINGS = {
+    "NAME ": "_name_endpoint",
+    "DELETE": "_delete_endpoint",
+    "ID ": "_renumber_endpoint",
+    "NETWORK REBOOT": "_reboot_endpoint",
+    "MULTICAST ": "_set_multicast",
+}
+_DECODER_SETTINGS = _ENDPOINT_SETTINGS | {
+    "SWITCH ": "_switch_decoder",
+    "OUTPUT MUTE ": "_set_video_mute",
+    "OUTPUT ON": "_set_video_output",
+    "OUTPUT OFF": "_set_video_output",
+    "OUTPUT COLORSPACE ": "_set_color_space",
+}
+_ENDPOINT_LINE = re.compile(r"SET (?:ENC|DEC) \d+ \S")
+_ROUTE = re.compile(r"SWITCH (\d+)(?: (\S+))?")
+# The ones the controller takes with the endpoint off the Video LAN.
+_TAKEN_OFFLINE = ("DELETE", "NETWORK REBOOT", "OUTPUT ON", "OUTPUT OFF")
+_COLOR_SPACES = {"00": "RGB", "01": "YUV444", "02": "YUV422", "03": "YUV420"}
+
+
+def _wide_ip(ip: str) -> str:
+    """An address as the reports write it: 192.168.004.188."""
+    return ".".join(part.zfill(3) for part in ip.split("."))
+
+
+def _plain_ip(ip: str) -> str:
+    return ".".join(str(int(part)) if part.isdigit() else part for part in ip.split("."))
 
 
 def _err_unknow_param(kind: str) -> str:
     """Live wording (FW 1.10.11) for a bad ENC/DEC sub-parameter — the
     firmware's 'unknow' misspelling is preserved."""
     return f'[ERROR]{kind.upper()} unknow param. Type "HELP" for more reference.'
-_LINE_RESET_QUESTION = (
-    'Sure to RESET system to default settings? Type "Yes" after next prompt to confirm...'
-)
+
+
+# What each reset asks about before it is confirmed.
+_RESETS = {
+    "SET RESET": "system",
+    "SET RESET NETWORK": "network config",
+    "SET RESET ALL": "system and network",
+}
 _LINE_RESET_CANCELLED = "[SUCCESS]RESET process ignored."
 
 
@@ -194,7 +304,7 @@ class ChazyControlProSimulator(TCPSimulator):
             "dns_mode": "Auto",
             "dns_preferred": "192.168.4.1",
             "dns_alternate": "160.40.198.190",
-            "date": "2026-05-20 12:17:01 (Australia/Sydney)",
+            "date": "2026-05-20 12:17:01",
             "ntp_server": "time.nist.gov",
             "gpio1_dir": "In", "gpio1_level": 1,
             "gpio2_dir": "In", "gpio2_level": 1,
@@ -224,12 +334,13 @@ class ChazyControlProSimulator(TCPSimulator):
         super().__init__(device_id, config)
         self._encoders: dict[int, dict] = {1: self._make_encoder(1)}
         self._decoders: dict[int, dict] = {1: self._make_decoder(1)}
-        # Config-style children. Empty by default (a fresh controller, the
-        # state the captures were taken against). Populated by CREATE/SET/ADD.
-        self._groups: dict[int, dict] = {}
-        self._events: dict[int, dict] = {}
+        # The numbered items, by the words that name their kind. Empty by
+        # default (a fresh controller, the state the captures were taken
+        # against); CREATE / ADD / SAVE fills them.
+        self._items: dict[str, dict[int, dict]] = {words: {} for words in _KINDS}
+        self._lan2_static = {"ip": "192.168.6.100", "gateway": "192.168.6.1",
+                             "subnet_mask": "255.255.255.0"}
         self._walls: dict[int, dict] = {}
-        self._dante_presets: dict[int, dict] = {}
         # Physical TX/RX present on the Video LAN. assigned == 0 means the unit
         # is unassigned and will show up in SEARCH; otherwise it maps to the
         # enc/dec id it was added as.
@@ -284,19 +395,18 @@ class ChazyControlProSimulator(TCPSimulator):
     # ── Config-child factories ──
 
     @staticmethod
-    def _make_group(gid: int, name: str = "") -> dict:
-        return {"id": gid, "name": name, "decoders": []}
-
-    @staticmethod
-    def _make_event(eid: int, name: str = "") -> dict:
-        # Reproduces the captured TestEvent (Type TCP), the byte-exact fixture.
-        # Note: a pristine event created on current FW shows an empty Type until
-        # SET EVENT n TYPE is issued — the fixture's event had TCP configured.
-        return {
-            "id": eid, "name": name, "etype": "TCP", "address": "",
-            "port": 0, "interface": "Control LAN", "data": "",
-            "request": "", "resend_delay": 0, "resending": 0,
-        }
+    def _make_item(words: str, n: int) -> dict:
+        """A new item, with what its report shows of it before it is set."""
+        item: dict = {"id": n, "name": _KINDS[words].default_name.format(n=n)}
+        if words == "GROUP":
+            item["decoders"] = []
+        elif words == "EVENT":
+            item.update(etype="", address="", port=0, interface="Control LAN",
+                        data="", request="", resend_delay=0, resending=0)
+        elif words == "DANTE PRESET":
+            # (dev, type, chn, subdev, subchn) wire strings.
+            item["routes"] = []
+        return item
 
     @staticmethod
     def _make_wall(wid: int, columns: int = 2, rows: int = 2) -> dict:
@@ -306,11 +416,6 @@ class ChazyControlProSimulator(TCPSimulator):
             "id": wid, "name": "", "columns": columns, "rows": rows, "cfgsel": 1,
             "cells": {}, "presets": {1: "Preset 1"},
         }
-
-    @staticmethod
-    def _make_dante_preset(pid: int, name: str = "") -> dict:
-        # routes: list of (dev, type, chn, subdev, subchn) wire strings.
-        return {"id": pid, "name": name, "routes": []}
 
     def _sync_counts(self) -> None:
         self.set_state("encoder_count", len(self._encoders))
@@ -331,69 +436,91 @@ class ChazyControlProSimulator(TCPSimulator):
     def handle_command(self, data: bytes) -> bytes | None:
         text = data.decode("latin-1", errors="replace").strip()
         body = self._respond(text)
-        return self._frame(data, body)
+        if body is None:
+            return None
+        reply = self._frame(data, body)
+        return reply.removesuffix(PROMPT) if body.startswith(_RESTART_REPLIES) else reply
 
     def _frame(self, echo: bytes, body: str) -> bytes:
         """Echo the command line, emit the response, re-print the prompt."""
         body_crlf = body.replace("\n", "\r\n")
         return echo + b"\r\n" + body_crlf.encode("latin-1") + b"\r\n" + PROMPT
 
-    def _respond(self, text: str) -> str:
+    def _respond(self, text: str) -> str | None:
+        """The reply's body; None where the unit gives none."""
         up = text.upper()
-
-        # Reset confirmation follow-up (driver sends "Yes" to proceed).
         if self._awaiting_reset:
+            # Whatever comes after the question is the answer to it.
             self._awaiting_reset = False
-            if up == "YES":
-                return "[SUCCESS]System reset to default settings."
-            return _LINE_RESET_CANCELLED
-
-        if up == "GET STATUS":
-            return self._render_status()
-        if up == "GET DATE":
-            return _LINE_GET_DATE
-        if up == "GET NTP SERVER":
-            return _LINE_GET_NTP
-        if up == "SEARCH" or up == "GET SEARCH STATUS":
-            return self._render_search()
-        if up == "ADD AUTO ALL":
-            return self._add_auto_all()
-
-        toks = text.split()
-        upt = up.split()
-
-        if upt[:2] == ["GET", "GPIO"] and upt[-1:] == ["STATUS"]:
-            return self._render_gpio()
-        if upt[:2] == ["GET", "ENC"] and len(upt) == 5 and upt[3:5] == ["SS", "STATUS"]:
-            return self._render_enc_ss(toks[2])
-        if upt[:2] == ["GET", "ENC"] and upt[-1:] == ["STATUS"] and len(upt) == 4:
-            return self._render_enc_detail(toks[2])
-        if upt[:2] == ["GET", "DEC"] and upt[-1:] == ["STATUS"] and len(upt) == 4:
-            return self._render_dec_detail(toks[2])
-
-        cfg = self._render_config_get(toks, upt)
-        if cfg is not None:
-            return cfg
-
-        if up in ("SET RESET", "SET RESET NETWORK", "SET RESET ALL"):
+            return "[SUCCESS]System will reset, please wait..." if up == "YES" else _LINE_RESET_CANCELLED
+        if up in _RESETS:
             self._awaiting_reset = True
-            return self._reset_question(up)
+            return (
+                f"Sure to RESET {_RESETS[up]} to default settings? "
+                f'Type "Yes" after next prompt to confirm...'
+            )
+        if up in _FIXED_REPLIES:
+            return _FIXED_REPLIES[up]
+        if up in _WHOLE_LINES:
+            return getattr(self, _WHOLE_LINES[up])()
+        if _ITEM_LINE.match(text):
+            return self._change_item(text)
+        return self._first_answer(text.split(), up.split())
 
-        mutated = self._mutate(toks, upt)
-        if mutated is not None:
-            return mutated
+    def _first_answer(self, toks: list[str], upt: list[str]) -> str:
+        """The first reply given by the parts of the controller that could take
+        the line, else its refusal."""
+        for answer in (
+            self._render_one, self._render_config_get, self._set_endpoint,
+            self._mutate_wall, self._set_controller, self._add_scanned,
+            self._ping_media,
+        ):
+            reply = answer(toks, upt)
+            if reply is not None:
+                return reply
+        return self._unmodelled(upt)
 
-        return _LINE_ERR_CMD
+    def _render_one(self, toks: list[str], upt: list[str]) -> str | None:
+        """GET GPIO / ENC / DEC <n> STATUS."""
+        found = _REPORT_LINE.fullmatch(" ".join(upt))
+        if found is None:
+            return None
+        if found[1] == "GPIO":
+            return self._render_gpio()
+        render = {
+            "ENC": self._render_enc_detail, "DEC": self._render_dec_detail,
+            "ENC SS": self._render_enc_ss,
+        }.get(f"{found[1]}{found[2] or ''}")
+        return render(toks[2]) if render else None
 
-    def _reset_question(self, up: str) -> str:
-        # Only "SET RESET" is captured byte-exact; NETWORK/ALL reuse the same
-        # confirm wording (the driver only checks for the 'Yes' cue).
-        return _LINE_RESET_QUESTION
+    def _render_date(self) -> str:
+        return f"[SUCCESS]{self.get_state('date')} (Australia/Sydney)."
+
+    def _render_ntp(self) -> str:
+        return f"[SUCCESS]{self.get_state('ntp_server')}."
+
+    def _search(self) -> str:
+        return (
+            "[SUCCESS]More device in network will take more time to finish search, "
+            "please wait...done.\n" + self._render_search()
+        )
+
+    @staticmethod
+    def _unmodelled(upt: list[str]) -> str:
+        """A line nothing here keeps: acknowledged when the controller has such
+        a command (the endpoint preset addresses, the Dante devices, the guest
+        session), refused in its words when it does not."""
+        if " ".join(upt[:2]) in _ACKNOWLEDGED:
+            return "[SUCCESS]OK."
+        if upt[0] not in _CHANGE_VERBS:
+            return _LINE_ERR_PARAM if upt[0] == "GET" else _LINE_ERR_CMD
+        noun = upt[1] if len(upt) > 1 else ""
+        return _err_unknow_param(noun) if noun in _SETTING_NOUNS else _LINE_ERR_PARAM
 
     # ── GET STATUS ──
 
     def _render_status(self) -> str:
-        lines = list(_STATUS_HEAD)
+        lines = [*_STATUS_HEAD, f"On \tOn \t{self.get_state('rs232_baud'):<6}", ""]
         lines.append(_STATUS_ENC_HEADER)
         enc_ids = sorted(self._encoders)
         if enc_ids:
@@ -407,8 +534,43 @@ class ChazyControlProSimulator(TCPSimulator):
             lines += [self._status_dec_row(self._decoders[i]) for i in dec_ids]
         else:
             lines.append("NONE")
-        lines += _STATUS_TAIL
+        lines += self._status_tail()
+        # A just-added endpoint links up by the next report.
+        for dev in (*self._encoders.values(), *self._decoders.values()):
+            dev["online"] = True
         return "\n".join(lines)
+
+    def _status_tail(self) -> list[str]:
+        """The controller's own network settings."""
+        get = self.get_state
+        lan2 = self._lan2_static
+        ssh = get("ssh_port", "22").zfill(4) if get("ssh") else "Off"
+        https = "On" if get("https") else "Off"
+        return [
+            "",
+            "LAN     DHCP    IP              Gateway         SubnetMask",
+            self._status_lan_row("01_POE", "lan1"),
+            self._status_lan_row("02_CTRL", "lan2"),
+            f"        (static:{_wide_ip(lan2['ip'])} {_wide_ip(lan2['gateway'])} "
+            f"{_wide_ip(lan2['subnet_mask'])})",
+            "",
+            "Telnet  SSH     HTTPS   LAN01 MAC           LAN02 MAC",
+            f"{get('telnet_port').zfill(4):<8}{ssh:<8}{https:<8}{get('lan1_mac'):<20}{get('lan2_mac')}",
+            "",
+            "DNS     Mode    LAN     Preferred           Alternate",
+            f"        {get('dns_mode'):<8}02_CTRL {get('dns_preferred'):<20}{get('dns_alternate')}",
+            "",
+            "Domain Name",
+            get("hostname"),
+            _SENTINEL,
+        ]
+
+    def _status_lan_row(self, label: str, lan: str) -> str:
+        dhcp = "On" if self.get_state(f"{lan}_dhcp") else "Off"
+        ip, gateway, mask = (
+            _wide_ip(self.get_state(f"{lan}_{part}")) for part in ("ip", "gateway", "subnet_mask")
+        )
+        return f"{label:<8}{dhcp:<8}{ip} {gateway} {mask}"
 
     def _status_enc_row(self, e: dict) -> str:
         online = self._online(e)
@@ -444,9 +606,10 @@ class ChazyControlProSimulator(TCPSimulator):
         for n in range(1, 5):
             direction = self.get_state(f"gpio{n}_dir", "In")
             level = self.get_state(f"gpio{n}_level", 1)
-            set_col = "-" if direction == "In" else str(level)
+            # With nothing wired to it, an output reads 1 whatever it drives.
+            set_col, get_col = ("-", level) if direction == "In" else (level, 1)
             lines.append(_line((0, f"{n:02d}"), (7, direction),
-                               (14, set_col), (20, str(level))))
+                               (14, str(set_col)), (20, str(get_col))))
         lines.append(_SENTINEL)
         return "\n".join(lines)
 
@@ -645,22 +808,33 @@ class ChazyControlProSimulator(TCPSimulator):
     def _add_auto_all(self) -> str:
         lines = []
         for p in self._phys:
-            if p["assigned"] != 0:
-                continue
-            if p["kind"] == "enc":
-                nid = self._next_free(self._encoders)
-                self._encoders[nid] = self._make_encoder(nid, online=False)
-                word = "encoder"
-            else:
-                nid = self._next_free(self._decoders)
-                self._decoders[nid] = self._make_decoder(nid, online=False)
-                word = "decoder"
-            p["assigned"] = nid
-            lines.append(
-                f"[SUCCESS]Add scan index {nid:03d} device to {word} {nid:03d}."
-            )
+            if p["assigned"] == 0:
+                nid = self._next_free(self._encoders if p["kind"] == "enc" else self._decoders)
+                lines.append(self._add_found(p, nid, nid))
+        return "\n".join(lines) if lines else "[SUCCESS]No new device add to system."
+
+    def _add_scanned(self, toks: list[str], upt: list[str]) -> str | None:
+        """ADD DEV i ENC|DEC n: one device the search found, by its place in
+        the list. ID 0 takes the next free one."""
+        if upt[:2] != ["ADD", "DEV"] or len(upt) != 5:
+            return None
+        index, kind, nid = int(toks[2]), upt[3].lower(), int(toks[4])
+        store, word = self._endpoints(kind)
+        found = [p for p in self._phys if p["kind"] == kind and p["assigned"] == 0]
+        if not 1 <= index <= len(found):
+            return f'[ERROR]No new {word} device, please execute "SEARCH" first.'
+        if nid in store:
+            return f"[ERROR]{word.capitalize()} {nid:03d} already exists."
+        return self._add_found(found[index - 1], index, nid or self._next_free(store))
+
+    def _add_found(self, found: dict, index: int, nid: int) -> str:
+        if found["kind"] == "enc":
+            word, self._encoders[nid] = "encoder", self._make_encoder(nid, online=False)
+        else:
+            word, self._decoders[nid] = "decoder", self._make_decoder(nid, online=False)
+        found["assigned"] = nid
         self._sync_counts()
-        return "\n".join(lines) if lines else "[SUCCESS]No new device found."
+        return f"[SUCCESS]Add scan index {index:03d} device to {word} {nid:03d}."
 
     @staticmethod
     def _next_free(store: dict) -> int:
@@ -722,15 +896,15 @@ class ChazyControlProSimulator(TCPSimulator):
 
     def _render_group(self, handle: int | None) -> str:
         body: list[str] = []
-        for g in self._select(self._groups, handle):
+        for g in self._select(self._items["GROUP"], handle):
             body.append(f"ID {g['id']:03d} Name: {g['name']}")
-            body.append(f"       Decoders:  {len(g['decoders'])}")
+            body.append("       Decoders: " + "".join(f" {d}" for d in g["decoders"]))
         # FW header bug: groups are labelled "Dante Preset Info".
         return self._child_banner("Dante Preset Info", body, "No Group")
 
     def _render_event(self, handle: int | None) -> str:
         body: list[str] = []
-        for e in self._select(self._events, handle):
+        for e in self._select(self._items["EVENT"], handle):
             body.append(f"ID {e['id']:03d} Name: {e['name']}")
             body.append(f"       Type: {e['etype']}")
             body.append(f"       Address: {e['address']}")
@@ -774,7 +948,7 @@ class ChazyControlProSimulator(TCPSimulator):
 
     def _render_dante_preset(self, handle: int | None) -> str:
         body: list[str] = []
-        for p in self._select(self._dante_presets, handle):
+        for p in self._select(self._items["DANTE PRESET"], handle):
             body.append("ID    Name")
             body.append(_line((0, f"{p['id']:03d}"), (6, p["name"])))
             body.append(_DP_DEV_HEADER)
@@ -785,31 +959,11 @@ class ChazyControlProSimulator(TCPSimulator):
 
     # ── Mutations (SET / CREATE / DELETE / ADD) ──
 
-    def _mutate(self, toks: list[str], upt: list[str]) -> str | None:
-        if not upt:
+    def _ping_media(self, toks: list[str], upt: list[str]) -> str | None:
+        """SET MEDIA ADDR x PING: every address answers here."""
+        if upt[:3] != ["SET", "MEDIA", "ADDR"] or upt[-1] != "PING":
             return None
-
-        # SET ENC/DEC <n> ... — endpoint-scoped, with existence check.
-        if (upt[0] == "SET" and len(upt) >= 3 and upt[1] in ("ENC", "DEC")
-                and toks[2].isdigit()):
-            return self._mutate_endpoint(toks, upt)
-
-        # CREATE/DELETE/SET/ADD on a queryable config child type — these mutate
-        # tracked state so a later GET ... STATUS reflects the change.
-        cfg = self._mutate_tracked(toks, upt)
-        if cfg is not None:
-            return cfg
-
-        # Lifecycle + everything else valid acks with [SUCCESS]; the driver only
-        # treats a leading [ERROR] as a rejection, so the exact text is
-        # immaterial (per-command success strings are not all captured).
-        if upt[0] in ("SET", "CREATE", "DELETE", "ADD", "APPLY", "SAVE",
-                      "DANTE", "EXITGUEST", "SEARCH"):
-            return "[SUCCESS]OK."
-        return None
-
-    def _mutate_tracked(self, toks: list[str], upt: list[str]) -> str | None:
-        return self._mutate_wall(toks, upt) or self._mutate_config_child(toks, upt)
+        return f"[SUCCESS]{toks[3]} is reachable."
 
     # ── Video walls ──
     #
@@ -876,124 +1030,377 @@ class ChazyControlProSimulator(TCPSimulator):
             return f"[SUCCESS]Rename preset {pid}: {presets[pid]}."
         return "[SUCCESS]Done."  # which screens a class holds is not modelled
 
-    # Queryable config child types: type word(s) -> (store attr, factory).
-    _CONFIG_CHILD_TYPES = (
-        (["GROUP"], "_groups", "_make_group"),
-        (["EVENT"], "_events", "_make_event"),
-        (["DANTE", "PRESET"], "_dante_presets", "_make_dante_preset"),
-    )
+    # ── Numbered items: groups, events, schedules, media, presets ──
+    #
+    # Replies and refusals are the live unit's (FW 1.10.11), its spelling and
+    # its "[SUCCESS}" included.
 
-    def _match_config_type(self, words: list[str]):
-        """Match a leading config-type token sequence; return
-        (type_len, store, factory) or (0, None, None)."""
-        for type_words, store_attr, factory_attr in self._CONFIG_CHILD_TYPES:
-            if words[:len(type_words)] == type_words:
-                return len(type_words), getattr(self, store_attr), \
-                    getattr(self, factory_attr)
-        return 0, None, None
+    def _change_item(self, text: str) -> str | None:
+        verb, words, handle, number, rest = _ITEM_LINE.match(text).groups(default="")
+        verb, words, n = verb.upper(), words.upper(), int(number)
+        kind, items = _KINDS[words], self._items[words]
+        if verb in ("SAVE", "CREATE") or f"{verb}{handle}" == "ADD HANDLE":
+            return self._create_item(words, n, rest)
+        if n not in items:
+            return f"[ERROR]{kind.noun} {n} does not exist."
+        if (verb, rest) == ("DELETE", "") or rest.upper() == "DELETE":
+            del items[n]
+            return "[SUCCESS]" + kind.deleted.format(n=n)
+        if verb == "APPLY":
+            return f"[SUCCESS]Apply {kind.noun.lower()} {n}."
+        return self._set_item(words, items[n], verb, rest)
 
-    def _mutate_config_child(self, toks: list[str], upt: list[str]) -> str | None:
-        """Handle CREATE/DELETE ... HANDLE n, SET <type> n NAME ..., and
-        ADD/DELETE GROUP n DEC d for the queryable config child types.
-        Returns a reply string if handled, else None (caller falls back).
-        """
-        verb = upt[0]
-        if verb not in ("CREATE", "DELETE", "SET", "ADD"):
+    def _create_item(self, words: str, n: int, rest: str) -> str:
+        kind, items = _KINDS[words], self._items[words]
+        if not 1 <= n <= kind.top:
+            of = kind.noun if words == "CONFIG PRESET" else f"{kind.noun} ID"
+            return f"[ERROR]{of} range: 1~{kind.top}."
+        if n in items:
+            return f"[ERROR]{kind.noun} {n} already exists."
+        items[n] = self._make_item(words, n)
+        if rest.upper().startswith("NAME "):
+            items[n]["name"] = rest[5:]
+        return "[SUCCESS]" + kind.created.format(n=n)
+
+    def _set_item(self, words: str, item: dict, verb: str, rest: str) -> str | None:
+        n, up = item["id"], rest.upper()
+        if up.startswith("NAME "):
+            item["name"] = rest[5:]
+            return f"[SUCCESS]Set {words.lower()} {n} name:{item['name']}."
+        if words == "GROUP":
+            return self._set_group(item, verb, up.split())
+        if words == "EVENT":
+            return self._set_event(item, rest)
+        if words == "SCHEDULE" and "ACTION" in up:
+            return self._change_schedule_actions(n, verb, up)
+        if words == "MEDIA" and up.startswith(("ID ", "RELOAD")):
+            return self._renumber_media(n, int(up.split()[1])) if " " in up else ""
+        return self._acknowledge(words, n, rest)
+
+    def _change_schedule_actions(self, n: int, verb: str, up: str) -> str:
+        """What the action is for has to exist; its source is not checked."""
+        if verb == "DELETE":
+            return f"[SUCCESS]Delete schedule {n} actions."
+        found = re.match(r"ACTION (DEC|GROUP|EVENT|DANTE PRESET) (\d+)", up)
+        if found is None:
+            return _err_unknow_param("SCHEDULE")
+        words, target = found[1], int(found[2])
+        if words == "DEC":
+            noun, known, number = "Decoder", self._decoders, f"{target:03d}"
+        else:
+            noun, known, number = _KINDS[words].noun, self._items[words], str(target)
+        if target not in known:
+            return f"[ERROR]{noun} {number} does not exist."
+        return f"[SUCCESS]Add {noun.lower()} {target} to schedule {n} actions."
+
+    def _renumber_media(self, n: int, new: int) -> str:
+        items = self._items["MEDIA"]
+        if new in items:
+            return f"[ERROR]Media {new} already exists."
+        items[new] = items.pop(n) | {"id": new}
+        return f"[SUCCESS]Set media {n} ID to {new}."
+
+    @staticmethod
+    def _acknowledge(words: str, n: int, rest: str) -> str:
+        """The reply to a setting no report shows."""
+        for pattern, reply in _UNREPORTED.get(words, ()):
+            found = re.fullmatch(pattern, rest, re.IGNORECASE)
+            if found is None:
+                continue
+            args = found.groups()
+            code = int(args[0]) if args and args[0].isdigit() else 0
+            said = [a.lower() if a.isupper() else a for a in args]
+            return "[SUCCESS]" + reply.format(
+                *said, n=n, color=_COLORS[code % len(_COLORS)],
+                media=_MEDIA_TYPES[code % len(_MEDIA_TYPES)],
+            )
+        return _err_unknow_param(words)
+
+    def _set_group(self, group: dict, verb: str, words: list[str]) -> str | None:
+        n, members = group["id"], group["decoders"]
+        if words[:1] == ["SWITCH"] and len(words) == 3:
+            return self._switch_group(group, int(words[1]), words[2])
+        if words[:1] != ["DEC"] or len(words) != 2:
+            return _err_unknow_param("GROUP")
+        did = int(words[1])
+        if did not in (self._decoders if verb == "ADD" else members):
+            return f"[ERROR]Decoder {did:03d} does not exist."
+        if verb == "DELETE":
+            members.remove(did)
+            return f"[SUCCESS]Delete decoder {did:03d} from group {n}."
+        if did in members:
+            return f"[SUCCESS]decoder {did:03d} already exists."
+        members.append(did)
+        return f"[SUCCESS]Add decoder {did:03d} to group {n}."
+
+    def _switch_group(self, group: dict, source: int, signal: str) -> str | None:
+        if signal not in ("ALL", "MEDIA"):
+            return _err_unknow_param("GROUP")
+        what, sources = (
+            ("media", self._items["MEDIA"]) if signal == "MEDIA" else ("source", self._encoders)
+        )
+        if source and source not in sources:
+            return None  # the unit's control software restarts, answering nothing
+        if signal == "ALL":
+            for did in group["decoders"]:
+                self._route_decoder(self._decoders[did], source, "ALL")
+        to = f"encoder {source:03d}" if source else "no source"
+        return f"[SUCCESS}}Set the {what} of group {group['id']} to {to}."
+
+    def _set_event(self, event: dict, rest: str) -> str:
+        what, _, value = rest.partition(" ")
+        change = {
+            "TYPE": self._set_event_type, "ADDR": self._set_event_address,
+            "DATA": self._set_event_data, "PARAMS": self._set_event_params,
+            "REQUEST": self._set_event_request, "RESEND": self._set_event_resend,
+        }.get(what.upper())
+        if change is not None:
+            return change(event, value)
+        if what.upper() in ("START", "STOP"):
+            return f"[SUCCESS]{what.capitalize()} event {event['id']}."
+        return _err_unknow_param("EVENT")
+
+    @staticmethod
+    def _set_event_data(event: dict, value: str) -> str:
+        event["data"] = value[4:] if value.upper().startswith("HEX ") else value
+        return f"[SUCCESS]Set event {event['id']} data done."
+
+    @staticmethod
+    def _set_event_params(event: dict, value: str) -> str:
+        event["data"] = value  # the report shows them in the same place
+        return f"[SUCCESS]Set event {event['id']} parameters done."
+
+    @staticmethod
+    def _set_event_request(event: dict, value: str) -> str:
+        event["request"] = value
+        return f"[SUCCESS]Set event {event['id']} request to '{value}'."
+
+    @staticmethod
+    def _set_event_resend(event: dict, value: str) -> str:
+        seconds = int(value.split()[-1])
+        if not 0 <= seconds <= 100:
+            return "[ERROR]Event resend delay range: 0~100."
+        event["resend_delay"] = seconds
+        return f"[SUCCESS]Set event {event['id']} resend delay to {seconds} seconds."
+
+    @staticmethod
+    def _set_event_type(event: dict, code: str) -> str:
+        if not code.isdigit():
+            return _err_unknow_param("EVENT")
+        if not 1 <= int(code) <= len(_EVENT_TYPES):
+            return f"[ERROR]Event type range: 1~{len(_EVENT_TYPES)}."
+        event["etype"] = _EVENT_TYPES[int(code) - 1]
+        return f"[SUCCESS]Set event {event['id']} type to {event['etype']}."
+
+    @staticmethod
+    def _set_event_address(event: dict, value: str) -> str:
+        """A network event's address needs its port and LAN; the other types
+        take the address alone, and drop a port sent with it."""
+        address, _, tail = value.partition(" ")
+        port, lan = 0, "Video LAN"
+        said = ""
+        if event["etype"] in _NETWORK_EVENTS:
+            found = _EVENT_PORT.fullmatch(tail)
+            if found is None:
+                return _err_unknow_param("EVENT")
+            port, lan = int(found[1]), _EVENT_LANS[found[2].upper()]
+            said = f" and port to {port}"
+        event.update(address=address, port=port, interface=lan)
+        return f"[SUCCESS]Set event {event['id']} destination address to {address}{said}."
+
+    # ── The controller's own settings ──
+
+    def _set_controller(self, toks: list[str], upt: list[str]) -> str | None:
+        """SET GPIO / RS232BAUDRATE / NETWORK / DATE / NTP; None for anything
+        else."""
+        if upt[0] != "SET" or len(upt) < 3:
             return None
-        tlen, store, factory = self._match_config_type(upt[1:])
-        if store is None:
+        change = {
+            "GPIO": self._set_gpio, "RS232BAUDRATE": self._set_baud_rate,
+            "NETWORK": self._set_network, "DATE": self._set_date, "NTP": self._set_ntp,
+        }.get(upt[1])
+        return change(toks[2:]) if change else None
+
+    def _set_baud_rate(self, toks: list[str]) -> str:
+        if int(toks[0]) >= len(_BAUD_RATES):
+            return "[ERROR]Index out of range."
+        self.set_state("rs232_baud", _BAUD_RATES[int(toks[0])])
+        return f"[SUCCESS]Set RS232 Baud Rate to {self.get_state('rs232_baud')}bps."
+
+    def _set_date(self, toks: list[str]) -> str:
+        self.set_state("date", " ".join(toks))
+        return f"[SUCCESS]Set date {self.get_state('date')}."
+
+    def _set_ntp(self, toks: list[str]) -> str:
+        self.set_state("ntp_server", toks[-1])  # after the word SERVER
+        return f"[SUCCESS]Set ntp server to {toks[-1]}."
+
+    def _set_gpio(self, toks: list[str]) -> str:
+        port, setting = int(toks[0]), " ".join(toks[1:]).upper()
+        if not 1 <= port <= 4:
+            return "[ERROR]Param range error."
+        if setting in ("DIR IN", "DIR OUT"):
+            way = setting.removeprefix("DIR ")
+            self.set_state(f"gpio{port}_dir", way.capitalize())
+            self.set_state(f"gpio{port}_level", 1)
+            return f"[SUCCESS]Set GPIO {port:02d} as {way.lower()}put port."
+        if setting not in ("LEVEL LOW", "LEVEL HIGH"):
+            return _err_unknow_param("GPIO")
+        level = int(setting == "LEVEL HIGH")
+        if self.get_state(f"gpio{port}_dir") == "Out":
+            self.set_state(f"gpio{port}_level", level)
+        return f"[SUCCESS]Set GPIO {port:02d} output level {level}."
+
+    def _set_network(self, toks: list[str]) -> str:
+        words = [tok.upper() for tok in toks]
+        what = words[0]
+        if what in ("LAN1", "LAN2"):
+            return self._set_lan(what.lower(), words[1:])
+        if what == "REBOOT":
+            return "[SUCCESS]Set network reboot and apply new config."
+        change = {"HOSTNAME": self._set_hostname, "DNS": self._set_dns}.get(what)
+        if change is not None:
+            return change(toks[1:])
+        return self._set_service(what, words[1:])
+
+    def _set_hostname(self, toks: list[str]) -> str:
+        self.set_state("hostname", f"{toks[0]}.local")
+        return (
+            f"[SUCCESS]Set domain name to {toks[0]}.local.\nit will take about 40 seconds,\n"
+            "         and RS-232 will disable during this time, please wait..."
+        )
+
+    def _set_dns(self, toks: list[str]) -> str:
+        """MODE 0|1 PREFER x BACKUP x DEV x: automatic, or these two servers."""
+        manual = toks[1] == "1"
+        self.set_state("dns_mode", "Manual" if manual else "Auto")
+        if manual:
+            self.set_state("dns_preferred", toks[3])
+            self.set_state("dns_alternate", toks[5])
+        return "[SUCCESS]Set dns server done."
+
+    def _set_service(self, what: str, words: list[str]) -> str:
+        """Telnet, SSH and HTTPS: on or off, and the port of the first two."""
+        name = what.lower()
+        if what not in ("TELNET", "SSH", "HTTPS") or not words:
+            return "[ERROR]Need to specify config LAN1 or LAN2 in the command."
+        if words[0] == "PORT" and len(words) == 2:
+            self.set_state(f"{name}_port", words[1])
+            return f"[SUCCESS]Set {name} port to {words[1].zfill(4)}."
+        if what != "TELNET":
+            self.set_state(name, words[0] == "ON")
+        said = "web gui https" if what == "HTTPS" else name
+        return f"[SUCCESS]Set {said} {words[0].lower()}."
+
+    def _set_lan(self, lan: str, words: list[str]) -> str:
+        """One LAN port's DHCP or static address. The report shows a static
+        address at once; the port takes it at the next network reboot."""
+        if words[:1] == ["DHCP"]:
+            self.set_state(f"{lan}_dhcp", words[-1] == "ON")
+            return f"[SUCCESS]Set {lan} DHCP to {words[-1].lower()}.{_LINE_APPLY_LATER}"
+        part = _LAN_PARTS.get(" ".join(words[:2]))
+        if part is None:
+            return _err_unknow_param("NETWORK")
+        if self.get_state(f"{lan}_dhcp"):
+            return f"[ERROR]{lan} DHCP is on, can't config static IP/Gate/Mask, set DHCP off first."
+        key, said = part
+        self.set_state(f"{lan}_{key}", _plain_ip(words[2]))
+        if lan == "lan2":
+            self._lan2_static[key] = _plain_ip(words[2])
+        return f"[SUCCESS]Set {lan} {said} address to {_wide_ip(words[2])}.{_LINE_APPLY_LATER}"
+
+    # ── Encoders and decoders ──
+
+    def _endpoints(self, kind: str) -> tuple[dict[int, dict], str]:
+        """The encoders or the decoders, and what a reply calls one."""
+        return (self._encoders, "encoder") if kind == "enc" else (self._decoders, "decoder")
+
+    def _set_endpoint(self, toks: list[str], upt: list[str]) -> str | None:
+        """SET ENC|DEC <n> ...; None for anything else."""
+        if _ENDPOINT_LINE.match(" ".join(upt)) is None:
             return None
-        rest = upt[1 + tlen:]
-        rest_toks = toks[1 + tlen:]
+        kind, n, rest = upt[1].lower(), int(toks[2]), " ".join(upt[3:])
+        refusal = self._endpoint_refusal(kind, n, rest)
+        if refusal is not None:
+            return refusal
+        settings = _DECODER_SETTINGS if kind == "dec" else _ENDPOINT_SETTINGS
+        change = next((name for words, name in settings.items() if rest.startswith(words)), None)
+        if change is None:
+            return "[SUCCESS]OK."  # kept nowhere: no report shows it
+        return getattr(self, change)(kind, n, toks[3:])
 
-        # CREATE/DELETE <type> HANDLE n
-        if (verb in ("CREATE", "DELETE") and rest[:1] == ["HANDLE"]
-                and len(rest_toks) >= 2 and rest_toks[1].isdigit()):
-            n = int(rest_toks[1])
-            if verb == "CREATE":
-                store.setdefault(n, factory(n))
-                return f"[SUCCESS]Create handle {n:03d}."
-            store.pop(n, None)
-            return f"[SUCCESS]Delete handle {n:03d}."
+    def _endpoint_refusal(self, kind: str, n: int, rest: str) -> str | None:
+        """Why the controller will not take a setting for this endpoint: it, or
+        the source it is sent, is not there, or it is off the Video LAN."""
+        store, word = self._endpoints(kind)
+        if n not in store:
+            return f"[ERROR]{word.capitalize()} {n:03d} does not exist."
+        route = _ROUTE.match(rest)
+        missing = self._missing_source(int(route[1]), route[2]) if route else None
+        if missing is not None:
+            return missing
+        if self._online(store[n]) or rest.startswith(_TAKEN_OFFLINE):
+            return None
+        return f"[ERROR]{word.capitalize()} {n:03d} is offline."
 
-        # Operations on an existing handle: SET <type> n NAME ..., and the
-        # group membership commands ADD/DELETE GROUP n DEC d.
-        if rest_toks and rest_toks[0].isdigit():
-            n = int(rest_toks[0])
-            if n not in store:
-                return f"[ERROR]Handle {n:03d} does not exist."
-            sub = rest[1:]
-            if verb == "SET" and sub[:1] == ["NAME"]:
-                store[n]["name"] = " ".join(toks[3 + tlen:])
-                return f"[SUCCESS]Set handle {n:03d} name."
-            if (tlen == 1 and upt[1] == "GROUP" and sub[:1] == ["DEC"]
-                    and len(rest_toks) >= 3 and rest_toks[2].isdigit()):
-                d = int(rest_toks[2])
-                members = store[n]["decoders"]
-                if verb == "ADD" and d not in members:
-                    members.append(d)
-                elif verb == "DELETE" and d in members:
-                    members.remove(d)
-                return f"[SUCCESS]Group {n:03d} membership updated."
-            if verb == "SET":
-                # Other SET <type> n <field> ... — accepted, not modelled.
-                return "[SUCCESS]OK."
+    def _name_endpoint(self, kind: str, n: int, toks: list[str]) -> str:
+        self._endpoints(kind)[0][n]["name"] = " ".join(toks[1:])
+        return f"[SUCCESS]Set {kind} {n:03d} name."
+
+    def _delete_endpoint(self, kind: str, n: int, _toks: list[str]) -> str:
+        del self._endpoints(kind)[0][n]
+        self._reassign_phys(kind, n, 0)
+        self._sync_counts()
+        return f"[SUCCESS]Delete {kind} {n:03d}."
+
+    def _renumber_endpoint(self, kind: str, n: int, toks: list[str]) -> str:
+        store, new = self._endpoints(kind)[0], int(toks[1])
+        if new not in store:
+            store[new] = store.pop(n) | {"id": new}
+            self._reassign_phys(kind, n, new)
+        return f"[SUCCESS]Set {kind} {n:03d} id {new:03d}."
+
+    def _reboot_endpoint(self, kind: str, n: int, _toks: list[str]) -> str:
+        return f"[SUCCESS]Set {self._endpoints(kind)[1]} {n:03d} reboot and apply all the new config."
+
+    def _set_multicast(self, kind: str, n: int, toks: list[str]) -> str:
+        return self._switch_setting(kind, n, "multicast", toks[-1]) or f"[SUCCESS]Set {kind} {n:03d} multicast."
+
+    def _set_video_mute(self, kind: str, n: int, toks: list[str]) -> str:
+        return self._switch_setting(kind, n, "video_mute", toks[-1]) or f"[SUCCESS]Set dec {n:03d} mute."
+
+    def _set_video_output(self, kind: str, n: int, toks: list[str]) -> str:
+        way = toks[-1].lower()
+        return self._switch_setting(kind, n, "video_output", way) or f"[SUCCESS]Set decoder {n:03d} output {way}."
+
+    def _switch_setting(self, kind: str, n: int, key: str, way: str) -> str | None:
+        """Turn one of an endpoint's settings on or off; the refusal of
+        anything else, or None."""
+        if way.upper() not in ("ON", "OFF"):
+            return _err_unknow_param(kind)
+        self._endpoints(kind)[0][n][key] = way.upper() == "ON"
         return None
 
-    def _mutate_endpoint(self, toks: list[str], upt: list[str]) -> str | None:
-        kind = "enc" if upt[1] == "ENC" else "dec"
-        n = int(toks[2])
-        store = self._encoders if kind == "enc" else self._decoders
-        label = "Encoder" if kind == "enc" else "Decoder"
-        if n not in store:
-            return f"[ERROR]{label} {n:03d} does not exist."
-        dev = store[n]
-        rest = upt[3:]
+    def _switch_decoder(self, _kind: str, n: int, toks: list[str]) -> str:
+        self._route_decoder(self._decoders[n], int(toks[1]), toks[2].upper() if len(toks) > 2 else "ALL")
+        return f"[SUCCESS]Set dec {n:03d} switch."
 
-        if rest[:1] == ["NAME"]:
-            dev["name"] = " ".join(toks[4:])
-            return f"[SUCCESS]Set {kind} {n:03d} name."
-        if rest[:1] == ["DELETE"]:
-            del store[n]
-            self._reassign_phys(kind, n, 0)
-            self._sync_counts()
-            return f"[SUCCESS]Delete {kind} {n:03d}."
-        if rest[:1] == ["ID"] and len(toks) >= 5 and toks[4].isdigit():
-            new = int(toks[4])
-            if new != n and new not in store:
-                dev["id"] = new
-                store[new] = store.pop(n)
-                self._reassign_phys(kind, n, new)
-            return f"[SUCCESS]Set {kind} {n:03d} id {new:03d}."
-        if rest[:1] == ["MULTICAST"] and len(rest) >= 2:
-            if rest[1] not in ("ON", "OFF"):
-                return _err_unknow_param(kind)
-            dev["multicast"] = rest[1] == "ON"
-            return f"[SUCCESS]Set {kind} {n:03d} multicast."
-        if kind == "dec" and rest[:1] == ["SWITCH"] and len(toks) >= 5 \
-                and toks[4].isdigit():
-            self._route_decoder(dev, int(toks[4]), rest[2] if len(rest) > 2 else "ALL")
-            return f"[SUCCESS]Set dec {n:03d} switch."
-        if kind == "dec" and rest[:2] == ["OUTPUT", "MUTE"] and len(rest) >= 3:
-            if rest[2] not in ("ON", "OFF"):
-                return _err_unknow_param(kind)
-            dev["video_mute"] = rest[2] == "ON"
-            return f"[SUCCESS]Set dec {n:03d} mute."
-        if kind == "dec" and rest[:1] == ["OUTPUT"] and len(rest) == 2:
-            if rest[1] not in ("ON", "OFF"):
-                return _err_unknow_param(kind)
-            dev["video_output"] = rest[1] == "ON"
-            return f"[SUCCESS]Set dec {n:03d} output."
-        if kind == "dec" and rest[:2] == ["OUTPUT", "COLORSPACE"] and len(rest) >= 3:
-            names = {"00": "RGB", "01": "YUV444", "02": "YUV422", "03": "YUV420"}
-            cs = rest[2]
-            if cs not in names:
-                return '[ERROR]DEC param out of range. Type "HELP" for more reference.'
-            # YUV420 only legal at a 4K50/4K60 output (res index 07/08), per hardware.
-            if cs == "03" and dev.get("resolution") not in ("07", "08"):
-                return "[ERROR]Only 4K50 and 4K60 support YUV420."
-            return f"[SUCCESS]Set decoder {n:03d} color space to {names[cs]}."
-        return "[SUCCESS]OK."
+    def _set_color_space(self, _kind: str, n: int, toks: list[str]) -> str:
+        code = toks[-1]
+        if code not in _COLOR_SPACES:
+            return '[ERROR]DEC param out of range. Type "HELP" for more reference.'
+        # YUV420 only at a 4K50 or 4K60 output (resolution 07 / 08).
+        if code == "03" and self._decoders[n].get("resolution") not in ("07", "08"):
+            return "[ERROR]Only 4K50 and 4K60 support YUV420."
+        return f"[SUCCESS]Set decoder {n:03d} color space to {_COLOR_SPACES[code]}."
+
+    def _missing_source(self, source: int, signal: str | None) -> str | None:
+        """The refusal of a route from a source that is not there, or None."""
+        if signal == "MEDIA":
+            known, said = self._items["MEDIA"], f"Media {source}"
+        else:
+            known, said = self._encoders, f"Encoder {source:03d}"
+        return None if not source or source in known else f"[ERROR]{said} does not exist."
 
     @staticmethod
     def _route_decoder(dev: dict, src: int, signal: str) -> None:

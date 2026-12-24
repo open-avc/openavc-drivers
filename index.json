@@ -15266,7 +15266,7 @@
       "name": "TurtleAV Chazy Control Pro",
       "manufacturer": "TurtleAV",
       "category": "switcher",
-      "version": "1.6.13",
+      "version": "1.6.14",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls a TurtleAV Chazy Control Pro AV-over-IP matrix controller and every sub-unit it manages: video encoders (TX) and decoders (RX), video walls, decoder groups, events, schedules, NAS/FTP media sources, Dante presets, and configuration presets.",
@@ -15274,8 +15274,8 @@
       "file": "switchers/chazy_control_pro.py",
       "format": "python",
       "files": {
-        "switchers/chazy_control_pro.py": "19956e9cf0cac83ffd8013d1b3fd5c73839705e8917e6f97fd35c65284fed3c0",
-        "switchers/chazy_control_pro_sim.py": "e46ec07b2d936684628fa39a010433203b847b7204da612d99f9005e47c81e96"
+        "switchers/chazy_control_pro.py": "7cce2d91d3107e0ee68f0faf657e9307bbc4038a8102980f0c3996b799abc57a",
+        "switchers/chazy_control_pro_sim.py": "66eeb77ca55de31b105353b4e9622d48a0f62d4607584630e941bbbece0e7cd1"
       },
       "ports": [
         23

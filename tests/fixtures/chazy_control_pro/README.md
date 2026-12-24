@@ -81,3 +81,39 @@ What it answered on the way there:
 | `SET WALL 9 DEC 7 H 1 V 1`, no decoder 7 | `[ERROR]Decoder 007 does not exist.` |
 | `SET DEC 1 MODE VW`, decoder off the network | `[ERROR]Decoder 001 is offline.` |
 | `GET WALL 9 STATUS`, no wall 9 | a wall report reading `No Video Wall` |
+
+## Settings, restarts and refusals, 2026-12-24
+
+The same controller, one encoder and one decoder enrolled and both off the
+Video LAN. Test items were numbered 250 (media sources 700, configuration
+preset 10) and deleted afterwards.
+
+- `set_reboot.response.bin`: everything `SET REBOOT` draws, exactly as it
+  arrives, the echo first. No prompt follows it, then or later: the session goes
+  silent and the controller answers a new connection 21 s after the command.
+- `get_event_status_untyped.response.txt`: the reply to `GET EVENT STATUS` with
+  one event, as `CREATE EVENT HANDLE` leaves it. Its type is blank.
+- `get_group_250_status_no_decoders.response.txt`: the reply to
+  `GET GROUP 250 STATUS` for a group with no decoders.
+
+What each command answered, where `n` is the item's number:
+
+| Sent | Answered |
+|---|---|
+| `SET NETWORK HOSTNAME x` | `[SUCCESS]Set domain name to x.local.`, two lines saying it takes about 40 seconds, and no prompt; answers a new connection after 25 s |
+| `SET NETWORK REBOOT` | `[SUCCESS]Set network reboot and apply new config.` and a prompt 1 s later; the session keeps working |
+| `SET RESET ALL`, then `No` | `Sure to RESET system and network to default settings? Type "Yes" after next prompt to confirm...`, then `[SUCCESS]RESET process ignored.` |
+| `APPLY CONFIG PRESET 10` | `[SUCCESS]Apply configuration preset 10.` after 10 s |
+| `SET MEDIA ADDR 10.0.0.9 PING`, nothing at that address | `[ERROR]10.0.0.9 is unreachable.` after 13 s |
+| `SET GROUP 250 SWITCH 7 ALL`, no encoder 7 (or no such media source, with `MEDIA`) | nothing: every session is dropped and new ones are answered a few seconds later |
+| `SET GROUP 250 SWITCH 1 ALL` | `[SUCCESS}Set the source of group 250 to encoder 001.` (the brace is the controller's) |
+| `SET MEDIA 700 NAME x`, no media source 700 | `[ERROR]Media 700 does not exist.`; schedules and configuration presets the same way |
+| `SET MEDIA 700 ID 701` | `[SUCCESS]Set media 700 ID to 701.`; 700 no longer exists |
+| `GET MEDIA STATUS`, `GET SCHEDULE STATUS`, `GET CONFIG PRESET STATUS` | `[ERROR]Unknown parameter. Type "HELP" for more reference.` |
+| `DELETE SCHEDULE HANDLE 250`, `SET MEDIA 700 DELETE`, `DELETE CONFIG PRESET 10` | `[SUCCESS]Delete schedule 250.`, `[SUCCESS]Delete media 700.`, `[SUCCESS]Delete configuration preset 10 done.` |
+| `DELETE SCHEDULE 250 ACTION` | `[SUCCESS]Delete schedule 250 actions.` |
+| `SET EVENT 250 ADDR 10.0.0.9` | `[SUCCESS]Set event 250 destination address to 10.0.0.9.` on an event with no type, IR, RS-232 or CEC; `[ERROR]EVENT unknow param. ...` on TCP and HTTP GET |
+| `SET EVENT 250 ADDR 10.0.0.9 PORT 5000 DEV CLAN` | `[SUCCESS]Set event 250 destination address to 10.0.0.9 and port to 5000.` on TCP; an event with no type drops the port |
+| `SET GPIO 1 LEVEL LOW`, port 1 an output | `[SUCCESS]Set GPIO 01 output level 0.`; `GET GPIO 0 STATUS` then shows Set 0 and Get still 1, with nothing wired to it |
+| `SET NETWORK LAN2 STATIC IP ...`, DHCP on | `[ERROR]lan2 DHCP is on, can't config static IP/Gate/Mask, set DHCP off first.` |
+| `SET DEC 1 NAME x`, decoder off the network | `[ERROR]Decoder 001 is offline.` |

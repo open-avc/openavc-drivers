@@ -21,7 +21,9 @@ FW 1.10.11, telnet port 23):
   terminated with CRLF. The controller **echoes** the command back, then
   emits the response, then re-prints the ``CONTROLLER> `` prompt. The prompt
   is the definitive end-of-response marker (more reliable than the
-  ``====`` banner sentinels, which only wrap *some* responses).
+  ``====`` banner sentinels, which only wrap *some* responses). The one
+  exception is a command the controller restarts for (a reboot, a new
+  hostname, a confirmed reset): its ``[SUCCESS]`` line is all that comes.
 * Most ``SET ...`` commands reply with a single ``[SUCCESS]<msg>.`` or
   ``[ERROR]<msg>.`` line. ``[ERROR]`` is a deterministic protocol rejection
   (e.g. ``[ERROR]Encoder 001 does not exist.``) — surfaced to the caller, not
@@ -61,12 +63,12 @@ Child enumeration on connect:
   creates.
 * Media sources, schedules, and configuration presets are the exception: the
   controller returns ``[ERROR]Unknown parameter`` for their ``GET ... STATUS``
-  queries (confirmed against FW 1.10.11), so they genuinely cannot be
-  re-enumerated. They are tracked only from the moment this driver creates
-  them; after a server restart they are not re-discovered until re-created or
-  re-added, and one deleted out-of-band (web GUI or a second telnet session)
-  lingers as a stale child until this driver restarts. This is a device-API
-  limitation, not a driver gap.
+  queries (confirmed against FW 1.10.11), so they cannot be listed. They are
+  tracked from the moment this driver creates them, and are not found again
+  after a server restart. One deleted elsewhere (the web page or a second
+  telnet session) is dropped when its deletion is seen in the traffic the
+  controller copies here, or when the controller answers that it does not
+  exist.
 
 License: MIT.
 """
@@ -74,6 +76,7 @@ License: MIT.
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from typing import Any
 
@@ -94,6 +97,16 @@ BANNER_TIMEOUT_S = 8.0
 
 # How long to wait for the reply to one command.
 REQUEST_TIMEOUT_S = 6.0
+
+# The commands the controller works on before it answers (FW 1.10.11): applying
+# a configuration preset takes 10 s, and pinging an address nothing answers at
+# takes 13 s.
+SLOW_TIMEOUT_S = 30.0
+_SLOW_COMMANDS = frozenset({"config_preset_apply", "media_addr_ping", "media_addr_list"})
+
+# The commands the whole controller restarts for. It confirms each with a
+# [SUCCESS] line and no prompt after it, so that line ends the reply.
+_RESTART_COMMANDS = frozenset({"reboot_controller", "net_hostname"})
 
 # The secondary-stream (preview URL) read is optional, and the Control Pro
 # answers it in about 0.12 s (FW 1.10.11). It gets a short deadline, and a
@@ -119,6 +132,21 @@ REFRESH_SETTLE_S = 0.3
 # A change that is not one endpoint's own setting: the roster, walls and the
 # rest are read again.
 ROSTER = "roster"
+
+# The children the controller cannot list, by the word its replies name one
+# with. One it says is deleted, or does not exist, is dropped. Only these: the
+# rest are listed on every poll, and a decoder that is only missing from a
+# group is answered "Decoder 001 does not exist" too.
+_UNLISTED_TYPES = {
+    "media": "media",
+    "schedule": "schedule",
+    "configuration preset": "config_preset",
+}
+_GONE = re.compile(
+    r"^\[(?:ERROR\]|SUCCESS\]Delete )(media|schedule|configuration preset) (\d+)"
+    r"(?: does not exist| done)?\.\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 # Commands that change nothing.
 _READ_VERBS = frozenset({"GET", "HELP", "?", "SEARCH", "NO"})
@@ -278,7 +306,7 @@ class ChazyControlProDriver(BaseDriver):
         "name": "TurtleAV Chazy Control Pro",
         "manufacturer": "TurtleAV",
         "category": "switcher",
-        "version": "1.6.13",
+        "version": "1.6.14",
         "author": "OpenAVC",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # Gated on the newest platform surface this driver CALLS:
@@ -627,6 +655,8 @@ class ChazyControlProDriver(BaseDriver):
         # The one request waiting for its reply: (the command as sent, or None
         # for the connect banner; the future its reply resolves).
         self._pending: tuple[str | None, asyncio.Future[str]] | None = None
+        # The command waiting that restarts the controller, else None.
+        self._restart_wire: str | None = None
         self._abandoned: list[str] = []
         self._echo_seen = False
         self._others_seen = False
@@ -782,6 +812,21 @@ class ChazyControlProDriver(BaseDriver):
             unit = self._rx_buffer[:idx]
             self._rx_buffer = self._rx_buffer[idx + len(_FRAME_DELIM):]
             self._route_unit(unit.decode("latin-1", errors="replace"))
+        self._take_restart_reply()
+
+    def _take_restart_reply(self) -> None:
+        """End the reply to a command the controller restarts for at its
+        [SUCCESS] line: no prompt follows it (FW 1.10.11), so waiting for one
+        reported a restart that worked as a controller that did not answer. A
+        refusal has its prompt, and is read like any other reply."""
+        if self._restart_wire is None or self._pending is None:
+            return
+        confirmed = self._rx_buffer.partition(b"[SUCCESS]")[2]
+        if self._pending[0] != self._restart_wire or b"\r\n" not in confirmed:
+            return
+        lines = _unit_lines(self._rx_buffer.decode("latin-1", errors="replace"))
+        if self._answer_pending(lines, by_echo=True):
+            self._rx_buffer = b""
 
     # ── Matching a reply to its command ──
 
@@ -874,12 +919,23 @@ class ChazyControlProDriver(BaseDriver):
         else:
             log.debug(f"[{self.device_id}] Set aside: {first!r}")
         text = "\n".join(lines)
+        self._forget_deleted(text)
         if "[SUCCESS]" in text:
             self._schedule_refresh(_change_target(first))
         elif "[ERROR]" not in text and "====" not in text:
             # Neither a reply nor a report: a notification, so re-read the
             # roster (link, signal and display state live there).
             self._schedule_refresh(ROSTER)
+
+    def _forget_deleted(self, text: str) -> None:
+        """Drop each media source, schedule or configuration preset a reply
+        says is gone. No poll lists them, so one deleted in the controller's
+        web page would otherwise stay until OpenAVC restarts."""
+        for word, cid in _GONE.findall(text):
+            ctype = _UNLISTED_TYPES[word.lower()]
+            if self.is_child_registered(ctype, int(cid)):
+                self.deregister_child(ctype, int(cid))
+                log.info(f"[{self.device_id}] {word.capitalize()} {cid} is no longer on the controller")
 
     # ── Re-reading what just changed ──
 
@@ -940,35 +996,69 @@ class ChazyControlProDriver(BaseDriver):
         """Send one command line and return the reply to THAT command (echo
         stripped, prompt removed). Serialised: one request waits at a time.
         """
+        async with self._cmd_lock:
+            return await self._exchange(wire, timeout)
+
+    async def _exchange(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
+        """One command and its reply. The caller holds ``_cmd_lock``."""
         payload = _command_line(wire)
         if not self.transport or not self.transport.connected:
             raise ConnectionError(f"[{self.device_id}] Not connected")
-        async with self._cmd_lock:
-            echo = payload.decode("ascii")
-            fut = self._new_future()
-            self._pending = (echo, fut)
-            try:
-                await self.transport.send(payload + b"\r\n")
-                return await asyncio.wait_for(fut, timeout=timeout)
-            except asyncio.TimeoutError as e:
-                self._abandon(echo)
-                raise TimeoutError(
-                    f"[{self.device_id}] No response to {wire!r}"
-                ) from e
-            finally:
-                if self._pending is not None and self._pending[1] is fut:
-                    self._pending = None
+        echo = payload.decode("ascii")
+        fut = self._new_future()
+        self._pending = (echo, fut)
+        try:
+            await self.transport.send(payload + b"\r\n")
+            return await asyncio.wait_for(fut, timeout=timeout)
+        except asyncio.TimeoutError as e:
+            self._abandon(echo)
+            raise TimeoutError(
+                f"[{self.device_id}] No response to {wire!r}"
+            ) from e
+        finally:
+            if self._pending is not None and self._pending[1] is fut:
+                self._pending = None
 
     async def _send_set(self, wire: str, timeout: float = REQUEST_TIMEOUT_S) -> str:
         """Send a command expected to ack with [SUCCESS]/[ERROR]. Raises on
         [ERROR] (a deterministic protocol rejection — not retried).
         """
-        resp = await self._send_request(wire, timeout=timeout)
+        return self._accepted(await self._send_request(wire, timeout=timeout))
+
+    def _accepted(self, resp: str) -> str:
+        """The reply back, or its [ERROR] line raised as a refusal."""
         for line in resp.splitlines():
             ls = line.strip()
             if ls.startswith("[ERROR]"):
+                self._forget_deleted(ls)
                 raise CommandRefusedError(ls[len("[ERROR]"):].strip().rstrip("."))
         return resp
+
+    async def _exchange_restart(self, wire: str) -> str:
+        """``_exchange`` for a command the controller restarts for; its
+        confirmation is the whole reply (``_take_restart_reply``)."""
+        self._restart_wire = _command_line(wire).decode("ascii")
+        try:
+            return self._accepted(await self._exchange(wire))
+        finally:
+            self._restart_wire = None
+
+    async def _check_group_source(self, source: int, signal: str) -> None:
+        """Refuse to send a group to an encoder or media source that is not
+        there. The controller does not check: its control software restarts and
+        drops every connection (FW 1.10.11). 0 is no source."""
+        if not source:
+            return
+        if signal == "MEDIA":
+            # A bare SET MEDIA changes nothing: it is refused either way, and
+            # names the media source when that is what is missing.
+            resp = await self._send_request(f"SET MEDIA {source}")
+        elif self.is_child_registered("encoder", source):
+            return
+        else:
+            resp = await self._send_request(f"GET ENC {source} STATUS")
+        if "does not exist" in resp:
+            raise CommandRefusedError(_first_line(_unit_lines(resp)).removeprefix("[ERROR]").rstrip("."))
 
     # ── Polling ──
 
@@ -1021,12 +1111,23 @@ class ChazyControlProDriver(BaseDriver):
             await self._refresh({ROSTER})
             return resp
 
+        return await self._send_template(command, params)
+
+    async def _send_template(self, command: str, params: dict[str, Any]) -> str:
+        """A command that is one line, and what follows from it."""
         template = _COMMAND_TEMPLATES.get(command)
         if template is None:
             log.warning(f"[{self.device_id}] Unknown command: {command}")
             raise ValueError(f"Unknown command: {command}")
         wire = template.format(**params)
-        resp = await self._send_set(wire)
+        if command in _RESTART_COMMANDS:
+            async with self._cmd_lock:
+                return await self._exchange_restart(wire)
+        if command == "group_switch":
+            await self._check_group_source(params["encoder_id"], params["signal"])
+        resp = await self._send_set(
+            wire, SLOW_TIMEOUT_S if command in _SLOW_COMMANDS else REQUEST_TIMEOUT_S
+        )
         # Reflect device settings the controller has no GET read-back for into
         # child state, so the UI shows the commanded value instead of a blank.
         self._apply_post_set_state(command, params)
@@ -1129,17 +1230,18 @@ class ChazyControlProDriver(BaseDriver):
         """Two-step confirmable command (factory resets). The controller
         replies to ``base`` with a 'Sure to RESET ...? Type "Yes" ...' question
         (terminated by the normal prompt), then we send ``Yes`` to proceed.
+        Both go out under one hold of the lock: the controller takes whatever
+        comes next as the answer, so a poll in between called the reset off.
         """
-        question = await self._send_request(base)
-        if "confirm" not in question.lower() and '"Yes"' not in question:
-            return question  # no confirmation requested; nothing more to send
-        try:
-            return await self._send_set("Yes")
-        except (TimeoutError, ConnectionError):
-            # A confirmed reset answers "[SUCCESS]System will reset ..." with
-            # no prompt after it and closes every session as the controller
-            # restarts (Control Pro FW 1.10.11), so that reply never completes.
-            return "The controller is resetting and will restart."
+        async with self._cmd_lock:
+            question = await self._exchange(base)
+            if "confirm" not in question.lower() and '"Yes"' not in question:
+                return question  # no confirmation requested; nothing more to send
+            try:
+                return await self._exchange_restart("Yes")
+            except (TimeoutError, ConnectionError):
+                # The controller restarts, so it can close the session first.
+                return "The controller is resetting and will restart."
 
     # ── refresh_children (IDE "Refresh from Device") ──
 
@@ -1601,7 +1703,11 @@ def _parse_status(text: str) -> dict[str, Any]:
 
 
 def _parse_gpio(text: str) -> dict[str, Any]:
-    """Parse GET GPIO 0 STATUS into gpio{1..4}_dir / gpio{1..4}_level."""
+    """Parse GET GPIO 0 STATUS into gpio{1..4}_dir / gpio{1..4}_level.
+
+    An output's level is its Set column: Get still read 1 on a port driven low
+    (FW 1.10.11). An input has no Set (``-``), so its level is Get.
+    """
     out: dict[str, Any] = {}
     for ln in text.split("\n"):
         parts = ln.split()
@@ -1609,8 +1715,9 @@ def _parse_gpio(text: str) -> dict[str, Any]:
             n = int(parts[0])
             if 1 <= n <= 4:
                 out[f"gpio{n}_dir"] = parts[1]
-                get = parts[-1]
-                out[f"gpio{n}_level"] = int(get) if get.lstrip("-").isdigit() else 0
+                driven, read = parts[2], parts[-1]
+                level = driven if driven.isdigit() else read
+                out[f"gpio{n}_level"] = int(level) if level.isdigit() else 0
     return out
 
 
@@ -1635,7 +1742,8 @@ def _parse_gpio(text: str) -> dict[str, Any]:
 
 def _parse_group_status(text: str) -> dict[int, dict[str, Any]]:
     """Parse GET GROUP STATUS. Each group is ``ID nnn Name: <name>`` followed
-    by an indented ``Decoders:  <count>`` line.
+    by an indented ``Decoders:`` line listing the IDs of its decoders, with
+    nothing after the colon while it has none.
     """
     out: dict[int, dict[str, Any]] = {}
     cur: int | None = None
@@ -1650,8 +1758,7 @@ def _parse_group_status(text: str) -> dict[int, dict[str, Any]]:
             else:
                 cur = None
         elif cur is not None and s.startswith("Decoders:"):
-            val = s.split(":", 1)[1].strip()
-            out[cur]["member_count"] = int(val) if val.isdigit() else 0
+            out[cur]["member_count"] = len(re.findall(r"\d+", s))
     return out
 
 
@@ -2207,7 +2314,6 @@ _COMMAND_TEMPLATES: dict[str, str] = {
     # Media (non-lifecycle)
     "media_addr_list": "SET MEDIA ADDR {address} LIST",
     "media_addr_ping": "SET MEDIA ADDR {address} PING",
-    "media_set_id": "SET MEDIA {media_id} ID {new_id}",
     "media_set_name": "SET MEDIA {media_id} NAME {name}",
     "media_set_type": "SET MEDIA {media_id} TYPE {media_type}",
     "media_set_addr_file": "SET MEDIA {media_id} ADDR {address} FILE {file}",
@@ -2357,6 +2463,10 @@ _LIFECYCLE_COMMANDS: dict[str, dict[str, Any]] = {
         "template": "ADD MEDIA HANDLE {media_id}", "child_type": "media",
         "action": "register", "id_param": "media_id",
     },
+    "media_set_id": {
+        "template": "SET MEDIA {media_id} ID {new_id}", "child_type": "media",
+        "action": "renumber", "id_param": "media_id", "new_id_param": "new_id",
+    },
     "media_delete": {
         "template": "SET MEDIA {media_id} DELETE", "child_type": "media",
         "action": "deregister", "id_param": "media_id",
@@ -2424,7 +2534,10 @@ def _build_commands() -> dict[str, dict[str, Any]]:
 
     cmds: dict[str, dict[str, Any]] = {
         # ── System ──
+        # Answered its next connection 21 s after SET REBOOT and 25 s after
+        # the hostname change (FW 1.10.11), and says to allow about 40.
         "reboot_controller": {"label": "Reboot Controller", "params": {},
+                              "restarts_device_for": 60,
                               "help": "Reboot the controller."},
         "set_rs232_baud": {
             "label": "Set RS-232 Baud", "params": {
@@ -2641,7 +2754,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "signal": {"type": "enum", "values": SIGNAL_TYPES, "required": True}},
             "help": "Routes the chosen encoder to the decoder, for every signal (ALL) or one "
                     "signal only. Encoder 0 clears the route; for video, audio, IR, RS-232, "
-                    "USB, or CEC alone, that signal goes back to following the main route."},
+                    "USB, or CEC alone, that signal goes back to following the main route. "
+                    "For MEDIA, enter a media source's ID instead of an encoder's."},
         "dec_led": {"label": "Decoder: Power LED Flash", "params": {
             "decoder_id": dec_id(), "state": onoff},
             "help": "Starts (On) or stops (Off) flashing the decoder's "
@@ -3009,7 +3123,8 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "group_id": _group_id(), "encoder_id": enc_id("Encoder (0 = clear)"),
             "signal": {"type": "enum", "values": ["ALL", "MEDIA"], "required": True}},
             "help": "Routes the chosen encoder to every decoder in the group, for all signals "
-                    "(ALL) or media only (MEDIA). Encoder 0 sets the group to no source."},
+                    "(ALL) or media only (MEDIA). Encoder 0 sets the group to no source. "
+                    "For MEDIA, enter a media source's ID instead of an encoder's."},
 
         # ── Event ──
         "event_create": {"label": "Event: Create", "params": {
@@ -3338,7 +3453,9 @@ def _build_commands() -> dict[str, dict[str, Any]]:
             "help": "Turns HTTPS on or off for the controller's web interface."},
         "net_hostname": {"label": "Network: Hostname", "params": {
             "hostname": {"type": "string", "required": True}},
-            "help": "Sets the controller's network name; it then answers as <name>.local."},
+            "restarts_device_for": 60,
+            "help": "Sets the controller's network name; it then answers as <name>.local. "
+                    "The controller restarts to apply it, and control is lost until it is back."},
         "net_dns": {"label": "Network: DNS Servers", "params": {
             "mode": {"type": "enum", "values": ["0", "1"], "required": True,
                      "label": "DNS Mode", "help": "0:Auto 1:Manual"},

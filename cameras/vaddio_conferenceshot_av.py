@@ -323,7 +323,7 @@ class VaddioConferenceShotAVDriver(BaseDriver):
         "name": "Vaddio ConferenceSHOT AV",
         "manufacturer": "Vaddio",
         "category": "camera",
-        "version": "1.1.3",
+        "version": "1.1.4",
         "author": "OpenAVC",
         # local_address(), which binds the connections this driver opens
         # itself, needs 0.37.0.

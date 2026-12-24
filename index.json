@@ -1986,7 +1986,7 @@
       "name": "Audio-Technica ATDM-0604a",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.4.4",
+      "version": "2.4.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-0604a Digital SmartMixer via TCP with real-time multicast push updates. Inputs and outputs are child entities with fader, mute, preamp gain, source select, phantom power, and live meters, labelled by the mixer's own channel names. Preset recall, SmartMix and AEC configuration, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -1994,7 +1994,7 @@
       "file": "audio/at_atdm_0604a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_0604a.avcdriver": "7250ae593c4a6979c64c36ffdb309179da2d13dfc3b99c5e56418dfdbeef1a23"
+        "audio/at_atdm_0604a.avcdriver": "b6ad59772a19579a48dce1c4c1afc115b44e919ee042883ad7e0f0ecd11601d4"
       },
       "ports": [
         17300
@@ -2049,7 +2049,7 @@
       "name": "Audio-Technica ATDM-1012",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.2.4",
+      "version": "2.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-1012 and ATDM-1012DAN Digital SmartMixers via TCP with real-time multicast push updates. Inputs, sub-inputs, outputs, and SmartMix groups are child entities with fader, mute, gain, source select, bus routing, and live meters, labelled by the mixer's own channel names. Preset recall, operator faders, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -2057,7 +2057,7 @@
       "file": "audio/at_atdm_1012.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_1012.avcdriver": "2417296ea718e4c50b315717b68111a6fcec9bcf9cb1fdf4a8f06690df36274a"
+        "audio/at_atdm_1012.avcdriver": "1a7f8f17dcaa70d6a5ec60d5f6dd47a86e85a621ff11386f4bd729479de57a47"
       },
       "ports": [
         17300
@@ -2121,7 +2121,7 @@
       "name": "Audio-Technica ATND1061",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATND1061DAN and ATND1061LK beamforming array microphones via TCP with real-time multicast push updates. The six beam channels and the analog input are child entities carrying fader, mute, gain, gain-share weight and live meters, labelled by the names set on the microphone. Device mute, presets, AEC, AGC, beam sensitivity, auto attenuation, Voice Lift, room type, the ring indicator colours and the camera interlock are all controllable, and the microphone's talker-position reporting can be surfaced as state for camera automation or read on demand. Live meters and talker position can each be switched on and off at runtime from a macro or panel button. Several microphones in one room can be linked so a mute, preset recall or power-save follows across all of them.\n",
@@ -2129,7 +2129,7 @@
       "file": "audio/at_atnd1061.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atnd1061.avcdriver": "fde6a19d1e0eae6c0789cd3f085d02eacd82389a38d26db18e58b075c561faf2"
+        "audio/at_atnd1061.avcdriver": "028b8608bb2babd257b694ac81dac15c73e555850af8342ae3fe0aa5a9378a43"
       },
       "ports": [
         17300
@@ -2387,7 +2387,7 @@
       "name": "AVPro Edge AC-MX Matrix",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls AVPro Edge AC-MX series HDMI/HDBaseT matrix switchers (4x2 up to 16x16, AUHD/UHD generations) via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed video and extracted-audio source, sync and HPD status, scaling mode, stream enable and the full balanced-audio chain; every input a child tracking signal presence, assigned EDID, port power and detected video format. Also covers the extracted-audio matrix mode, front-panel lock, LCD timeout, fan speed, IR code setup and the unit's network configuration.\n",
@@ -2395,7 +2395,7 @@
       "file": "switchers/avproedge_acmx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/avproedge_acmx.avcdriver": "5708643d2866326771048122a0ab135c3889eb34be39b90bc416c3c07562a536"
+        "switchers/avproedge_acmx.avcdriver": "bbc17cb82e5ad8129671a9cb8b4c7ffab5db8f9ec7a45525bec951a9e35e5124"
       },
       "ports": [
         23
@@ -3106,7 +3106,7 @@
       "name": "Behringer WING",
       "manufacturer": "Behringer",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "osc",
       "description": "Controls Behringer WING, WING Compact and WING Rack digital mixing consoles over OSC: every channel, aux, bus, main, matrix, DCA and mute group as a child entity with name, mute, fader, pan and solo, scene recall, the USB player and recorder, and the console's status. Changes made anywhere are pushed to OpenAVC as they happen.",
@@ -3114,8 +3114,8 @@
       "file": "audio/behringer_wing.py",
       "format": "python",
       "files": {
-        "audio/behringer_wing.py": "5e8ffd989f2364c1e4ced72eb3378f01bb617f929febb164fef9a4d457322899",
-        "audio/behringer_wing_sim.py": "9bf235fda1eaa7a9607a91c51178ac8233fe6d77760a8f81f10d4965a62b4807"
+        "audio/behringer_wing.py": "41f2b705cb6ba2839294cb9a496d0cfd7f27b58959cd1d672d03500d28f6a24c",
+        "audio/behringer_wing_sim.py": "80f0682c815570c26caccf77d46041a6168481b2a79e51dc1cbd67c8c52b8425"
       },
       "ports": [
         2223
@@ -6500,7 +6500,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -6508,8 +6508,8 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "9713477f044afcee485e415b52034d084f146c1c5a252a1a5146f485b9c78948",
-        "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
+        "switchers/extron_nav.py": "6cd70ce05b39237984900dcb5301eb3cf0d265abf200bc5dae6e86a8d8b996fd",
+        "switchers/extron_nav_sim.py": "eb7050aa265c4caed616b139f1165923ba8ca312cf13a010059ee44b0e44746d"
       },
       "ports": [
         22023
@@ -6828,7 +6828,7 @@
       "name": "Gefen EXT-UHD600A Matrix",
       "manufacturer": "Gefen",
       "category": "switcher",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Gefen EXT-UHD600A-44 and EXT-UHD600A-88 4K HDMI matrix switchers via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed input, analog audio volume/mute, masking, sink status, and HDCP; every input is a child tracking signal presence, HDCP, and EDID mode. Covers routing presets, input/output naming, HDCP modes, per-output video scaling (44), panel brightness, IR channel, and the RS-232 feedback setting.\n",
@@ -6836,7 +6836,7 @@
       "file": "switchers/gefen_uhd600a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/gefen_uhd600a.avcdriver": "c7beb3db67ab3a00d9e5e8e41ca0f7d54a1d60276eea14caac40bf5c5223f773"
+        "switchers/gefen_uhd600a.avcdriver": "b52c44f40742533834334df16cd7d6ed7a07d8546675f2fd49afddff34e36cfe"
       },
       "ports": [
         23
@@ -8724,7 +8724,7 @@
       "name": "Kramer SWT3-21-H / SWT3-41-H",
       "manufacturer": "Kramer",
       "category": "switcher",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Auto-detected two- or four-input HDMI switcher with analog audio output and a bidirectional RS-232 gateway for a display or projector. Checks the gateway port, reply setting and serial format.",
@@ -8732,8 +8732,8 @@
       "file": "switchers/kramer_swt3_41_h.py",
       "format": "python",
       "files": {
-        "switchers/kramer_swt3_41_h.py": "da0404c74ead299be1e126b7721191d9ca959b41c57ceb7d40b980243cba68ec",
-        "switchers/kramer_swt3_41_h_sim.py": "12d7c30a5ce25f6dcd1de82b3c9dd2c3b22b442b79140b28a4d2898ec028a973"
+        "switchers/kramer_swt3_41_h.py": "03177340489c4aff12c7087847cf1f66abb87063a7322d265fd2ebfcc1ce11df",
+        "switchers/kramer_swt3_41_h_sim.py": "f4fe5770a1b50684488271f75dcf41cfe475615ff01bc1bbbf5b42bff7dec95b"
       },
       "ports": [
         5000
@@ -15664,7 +15664,7 @@
       "name": "Vaddio ConferenceSHOT AV",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Vaddio (Legrand AV) ConferenceSHOT AV conferencing system over its Telnet Serial Command API. Pan/tilt/zoom with absolute positioning and readable position, 16 presets, the full CCU colour and lighting surface, the seven-channel audio mixer as child entities, video mute, indicator LED, IR cut filter, software triggers, IP/USB streaming control with a previewable RTSP stream, and device health.",
@@ -15672,8 +15672,8 @@
       "file": "cameras/vaddio_conferenceshot_av.py",
       "format": "python",
       "files": {
-        "cameras/vaddio_conferenceshot_av.py": "427e4d4b6f1c1eabeece0e2f398a8681684fb82a6e755f67186331e34fa5bf9d",
-        "cameras/vaddio_conferenceshot_av_sim.py": "5d9995aca7d833f2e0e31ddbb94a23e6c25ccc41213fbf2f4107fbf0cea49b52"
+        "cameras/vaddio_conferenceshot_av.py": "776f90ac9eb144c22bc801301b22e8b87a828b1ca9a4892df8024d1023c62c3d",
+        "cameras/vaddio_conferenceshot_av_sim.py": "f596691faa368979f4adcf7e093a0fbb461307be3eef0b08ded150131c97b376"
       },
       "ports": [
         23
@@ -15742,7 +15742,7 @@
       "name": "Vaddio RoboSHOT / ConferenceShot",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet Serial Command API on port 23. Covers pan/tilt/zoom, focus, 16 presets with Tri-Synchronous Motion, CCU (color / iris / gain / detail / white-balance) controls, factory & custom CCU scenes, and standby. One driver covers the RoboSHOT family \u2014 HDBT, HD-SDI, NDI, IW, USB. The ConferenceShot AV has its own driver.\n",
@@ -15750,7 +15750,7 @@
       "file": "cameras/vaddio_roboshot.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/vaddio_roboshot.avcdriver": "56e925bb8a9d8dc9e652be0cc483dcb859b8bf2f2b4b6cec7676e08ad3216ffb"
+        "cameras/vaddio_roboshot.avcdriver": "11794b419e978d7054eb1849d88635e95bea155fdf07496c28e7ad989b8351bd"
       },
       "ports": [
         23
@@ -16239,7 +16239,7 @@
       "name": "WolfVision Cynap",
       "manufacturer": "WolfVision",
       "category": "streaming",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls WolfVision Cynap presentation and collaboration systems (Cynap Pro, Cynap Core Pro, Cynap Pure Mini on firmware 1.7x) over WolfProt: standby and Wake-on-LAN, volume and mutes, freeze, the four presentation windows, opening an HDMI input or the whiteboard, recording and streaming, ending a presentation, and status pushed as it changes.",
@@ -16247,8 +16247,8 @@
       "file": "streaming/wolfvision_cynap.py",
       "format": "python",
       "files": {
-        "streaming/wolfvision_cynap.py": "d2150d201fcf0dae5687441e4f5e1a7ae1f74873bd987f049f4e30b7ca495b6f",
-        "streaming/wolfvision_cynap_sim.py": "d119c97b5074c06e4d241ddc464ce25189991b256b2a64c462561330f5ca3409"
+        "streaming/wolfvision_cynap.py": "3e1c595cdf0692413a55e1cdf1ac95d9a9f7607733a4f735b6cd12180394873b",
+        "streaming/wolfvision_cynap_sim.py": "a96e2362152a383429504223454d187f33983f5a57e8683e856e1041e8d69490"
       },
       "ports": [
         50915

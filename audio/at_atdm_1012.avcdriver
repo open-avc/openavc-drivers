@@ -108,7 +108,7 @@ id: at_atdm_1012
 name: Audio-Technica ATDM-1012
 manufacturer: Audio-Technica
 category: audio
-version: 2.2.4
+version: 2.2.5
 author: OpenAVC
 min_platform_version: "0.27.0"
 description: >
@@ -2954,6 +2954,8 @@ simulator:
       label: Output 1 Mute
     - type: toggle
       key: osc_on
+      on_value: 1
+      off_value: 0
       label: Oscillator On
 
   command_handlers:

@@ -54,7 +54,7 @@ id: vaddio_roboshot
 name: Vaddio RoboSHOT / ConferenceShot
 manufacturer: Vaddio
 category: camera
-version: 1.4.3
+version: 1.4.4
 author: OpenAVC
 min_platform_version: "0.15.0"   # the discovery probe's tls is read from 0.15.0
 description: >
@@ -899,21 +899,33 @@ simulator:
       label: Firmware
     - type: toggle
       key: standby
+      on_value: "on"
+      off_value: "off"
       label: Standby
     - type: toggle
       key: focus_auto
+      on_value: "on"
+      off_value: "off"
       label: Auto Focus
     - type: toggle
       key: auto_iris
+      on_value: "on"
+      off_value: "off"
       label: Auto Iris
     - type: toggle
       key: auto_white_balance
+      on_value: "on"
+      off_value: "off"
       label: Auto WB
     - type: toggle
       key: backlight_compensation
+      on_value: "on"
+      off_value: "off"
       label: Backlight Comp
     - type: toggle
       key: wide_dynamic_range
+      on_value: "on"
+      off_value: "off"
       label: WDR
     - type: indicator
       key: iris

@@ -154,7 +154,7 @@ class ExtronNavSimulator(TCPSimulator):
             {"type": "select", "key": "licensed_endpoints",
              "options": [16, 48, 96, 240], "label": "Licensed Endpoints"},
             {"type": "toggle", "key": "dhcp", "label": "DHCP"},
-            {"type": "toggle", "key": "echo", "label": "Echo"},
+            {"type": "toggle", "key": "echo", "on_value": 1, "off_value": 0, "label": "Echo"},
             {"type": "slider", "key": "verbose", "min": 0, "max": 3,
              "label": "Verbose Mode"},
         ],

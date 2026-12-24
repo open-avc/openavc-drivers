@@ -57,8 +57,8 @@ class KramerSwt3Simulator(TCPSimulator):
                 "label": "Front Panel HDMI Input",
                 "options": ["1", "2", "3", "4"],
             },
-            {"type": "toggle", "key": "signal_1", "label": "HDMI 1 Signal"},
-            {"type": "toggle", "key": "sink", "label": "Display Connected"},
+            {"type": "toggle", "key": "signal_1", "on_value": 1, "off_value": 0, "label": "HDMI 1 Signal"},
+            {"type": "toggle", "key": "sink", "on_value": 1, "off_value": 0, "label": "Display Connected"},
             {
                 "type": "toggle",
                 "key": "gateway_active",

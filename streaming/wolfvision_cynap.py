@@ -297,7 +297,7 @@ class WolfVisionCynapDriver(BaseDriver):
         "name": "WolfVision Cynap",
         "manufacturer": "WolfVision",
         "category": "streaming",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "author": "OpenAVC",
         "description": (
             "Controls WolfVision Cynap presentation and collaboration systems "

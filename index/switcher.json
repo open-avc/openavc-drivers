@@ -737,7 +737,7 @@
       "name": "AVPro Edge AC-MX Matrix",
       "manufacturer": "AVPro Edge",
       "category": "switcher",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls AVPro Edge AC-MX series HDMI/HDBaseT matrix switchers (4x2 up to 16x16, AUHD/UHD generations) via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed video and extracted-audio source, sync and HPD status, scaling mode, stream enable and the full balanced-audio chain; every input a child tracking signal presence, assigned EDID, port power and detected video format. Also covers the extracted-audio matrix mode, front-panel lock, LCD timeout, fan speed, IR code setup and the unit's network configuration.\n",
@@ -745,7 +745,7 @@
       "file": "switchers/avproedge_acmx.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/avproedge_acmx.avcdriver": "5708643d2866326771048122a0ab135c3889eb34be39b90bc416c3c07562a536"
+        "switchers/avproedge_acmx.avcdriver": "bbc17cb82e5ad8129671a9cb8b4c7ffab5db8f9ec7a45525bec951a9e35e5124"
       },
       "ports": [
         23
@@ -1730,7 +1730,7 @@
       "name": "Extron NAV Pro AV-over-IP (NAVigator)",
       "manufacturer": "Extron",
       "category": "switcher",
-      "version": "1.1.8",
+      "version": "1.1.9",
       "author": "OpenAVC",
       "transport": "ssh",
       "description": "Route and monitor an Extron NAV Pro AV-over-IP system through its NAVigator System Manager: video, audio and USB ties, WindoWall video-wall presets and windows, KVM workstation presets, system alarms, and every managed encoder and decoder as a child entity. Requires the free LinkLicense for Third-Party Control on the NAVigator.",
@@ -1738,8 +1738,8 @@
       "file": "switchers/extron_nav.py",
       "format": "python",
       "files": {
-        "switchers/extron_nav.py": "9713477f044afcee485e415b52034d084f146c1c5a252a1a5146f485b9c78948",
-        "switchers/extron_nav_sim.py": "b81e3157f26886922ed78c8a396297f982f64a1d337e70b63b7d17e37bdf6f01"
+        "switchers/extron_nav.py": "6cd70ce05b39237984900dcb5301eb3cf0d265abf200bc5dae6e86a8d8b996fd",
+        "switchers/extron_nav_sim.py": "eb7050aa265c4caed616b139f1165923ba8ca312cf13a010059ee44b0e44746d"
       },
       "ports": [
         22023
@@ -1876,7 +1876,7 @@
       "name": "Gefen EXT-UHD600A Matrix",
       "manufacturer": "Gefen",
       "category": "switcher",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Gefen EXT-UHD600A-44 and EXT-UHD600A-88 4K HDMI matrix switchers via Telnet on port 23 or RS-232. Every output is a child entity tracking its routed input, analog audio volume/mute, masking, sink status, and HDCP; every input is a child tracking signal presence, HDCP, and EDID mode. Covers routing presets, input/output naming, HDCP modes, per-output video scaling (44), panel brightness, IR channel, and the RS-232 feedback setting.\n",
@@ -1884,7 +1884,7 @@
       "file": "switchers/gefen_uhd600a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "switchers/gefen_uhd600a.avcdriver": "c7beb3db67ab3a00d9e5e8e41ca0f7d54a1d60276eea14caac40bf5c5223f773"
+        "switchers/gefen_uhd600a.avcdriver": "b52c44f40742533834334df16cd7d6ed7a07d8546675f2fd49afddff34e36cfe"
       },
       "ports": [
         23
@@ -2225,7 +2225,7 @@
       "name": "Kramer SWT3-21-H / SWT3-41-H",
       "manufacturer": "Kramer",
       "category": "switcher",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Auto-detected two- or four-input HDMI switcher with analog audio output and a bidirectional RS-232 gateway for a display or projector. Checks the gateway port, reply setting and serial format.",
@@ -2233,8 +2233,8 @@
       "file": "switchers/kramer_swt3_41_h.py",
       "format": "python",
       "files": {
-        "switchers/kramer_swt3_41_h.py": "da0404c74ead299be1e126b7721191d9ca959b41c57ceb7d40b980243cba68ec",
-        "switchers/kramer_swt3_41_h_sim.py": "12d7c30a5ce25f6dcd1de82b3c9dd2c3b22b442b79140b28a4d2898ec028a973"
+        "switchers/kramer_swt3_41_h.py": "03177340489c4aff12c7087847cf1f66abb87063a7322d265fd2ebfcc1ce11df",
+        "switchers/kramer_swt3_41_h_sim.py": "f4fe5770a1b50684488271f75dcf41cfe475615ff01bc1bbbf5b42bff7dec95b"
       },
       "ports": [
         5000

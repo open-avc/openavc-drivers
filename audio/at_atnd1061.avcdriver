@@ -180,7 +180,7 @@ id: at_atnd1061
 name: Audio-Technica ATND1061
 manufacturer: Audio-Technica
 category: audio
-version: 1.4.9
+version: 1.4.10
 author: OpenAVC
 # The simulator's change notices fill their other fields with {state.<key>},
 # which simulators read from 0.37.0; the contract check cannot see that.
@@ -2595,6 +2595,8 @@ simulator:
   controls:
     - type: toggle
       key: device_mute
+      on_value: 1
+      off_value: 0
       label: Device Mute
     - type: select
       key: beam_sensitivity
@@ -2607,6 +2609,8 @@ simulator:
       max: 511
     - type: toggle
       key: in0_mute
+      on_value: 1
+      off_value: 0
       label: Beam 1 Mute
     - type: slider
       key: out0_level
@@ -2615,6 +2619,8 @@ simulator:
       max: 511
     - type: toggle
       key: out0_mute
+      on_value: 1
+      off_value: 0
       label: Analog Out Mute
 
   # The microphone's change notices (IP Control Setting Notification, armed

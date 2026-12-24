@@ -1370,7 +1370,7 @@
       "name": "WolfVision Cynap",
       "manufacturer": "WolfVision",
       "category": "streaming",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls WolfVision Cynap presentation and collaboration systems (Cynap Pro, Cynap Core Pro, Cynap Pure Mini on firmware 1.7x) over WolfProt: standby and Wake-on-LAN, volume and mutes, freeze, the four presentation windows, opening an HDMI input or the whiteboard, recording and streaming, ending a presentation, and status pushed as it changes.",
@@ -1378,8 +1378,8 @@
       "file": "streaming/wolfvision_cynap.py",
       "format": "python",
       "files": {
-        "streaming/wolfvision_cynap.py": "d2150d201fcf0dae5687441e4f5e1a7ae1f74873bd987f049f4e30b7ca495b6f",
-        "streaming/wolfvision_cynap_sim.py": "d119c97b5074c06e4d241ddc464ce25189991b256b2a64c462561330f5ca3409"
+        "streaming/wolfvision_cynap.py": "3e1c595cdf0692413a55e1cdf1ac95d9a9f7607733a4f735b6cd12180394873b",
+        "streaming/wolfvision_cynap_sim.py": "a96e2362152a383429504223454d187f33983f5a57e8683e856e1041e8d69490"
       },
       "ports": [
         50915

@@ -393,7 +393,7 @@ When a `controls` array is present, the UI renders those controls instead of the
 | `power` | Power button with LED indicator | `key` |
 | `select` | Button group | `key`, `options` (each a value the state key holds: text, a number or true/false); optional `labels` (button text keyed by the option) |
 | `slider` | Range slider with value display | `key`, `min`, `max`; optional `step`, `unit` |
-| `toggle` | On/off toggle button | `key`; give it a `label`, which it shows with ON or OFF |
+| `toggle` | On/off toggle button | `key`; give it a `label`, which it shows with ON or OFF. `on_value` and `off_value` are what the state key holds when it is on and off, as your simulator keeps it (`1` and `0`, `"on"` and `"off"`); true and false when left out |
 | `matrix` | Input x output routing grid | `inputs`, `outputs`, `state_pattern`; optional `input_labels`, `output_labels` |
 | `meters` | Vertical level meter bars | `channels`, `key_pattern`; optional `mute_pattern` |
 | `presets` | Numbered/named preset buttons | `key`; `count` or `names` |

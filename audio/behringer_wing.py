@@ -225,7 +225,7 @@ class BehringerWingDriver(BaseDriver):
         "name": "Behringer WING",
         "manufacturer": "Behringer",
         "category": "audio",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "description": (
             "Controls Behringer WING, WING Compact and WING Rack digital mixing "

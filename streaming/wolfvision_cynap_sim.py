@@ -108,12 +108,12 @@ class WolfVisionCynapSimulator(TCPSimulator):
         "controls": [
             {"type": "power", "key": "power", "label": "Power"},
             {"type": "slider", "key": "volume", "label": "Volume", "min": 0, "max": 100},
-            {"type": "toggle", "key": "mute", "label": "Mute"},
-            {"type": "toggle", "key": "mic_mute", "label": "Microphone Mute"},
-            {"type": "toggle", "key": "freeze", "label": "Freeze"},
-            {"type": "toggle", "key": "presentation", "label": "Presentation Active"},
-            {"type": "toggle", "key": "hdmi_1_present", "label": "HDMI In 1 Signal"},
-            {"type": "toggle", "key": "hdmi_2_present", "label": "HDMI In 2 Signal"},
+            {"type": "toggle", "key": "mute", "on_value": 1, "off_value": 0, "label": "Mute"},
+            {"type": "toggle", "key": "mic_mute", "on_value": 1, "off_value": 0, "label": "Microphone Mute"},
+            {"type": "toggle", "key": "freeze", "on_value": 1, "off_value": 0, "label": "Freeze"},
+            {"type": "toggle", "key": "presentation", "on_value": 1, "off_value": 0, "label": "Presentation Active"},
+            {"type": "toggle", "key": "hdmi_1_present", "on_value": 1, "off_value": 0, "label": "HDMI In 1 Signal"},
+            {"type": "toggle", "key": "hdmi_2_present", "on_value": 1, "off_value": 0, "label": "HDMI In 2 Signal"},
             {"type": "indicator", "key": "last_command", "label": "Last command"},
         ],
     }

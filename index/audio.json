@@ -888,7 +888,7 @@
       "name": "Audio-Technica ATDM-0604a",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.4.4",
+      "version": "2.4.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-0604a Digital SmartMixer via TCP with real-time multicast push updates. Inputs and outputs are child entities with fader, mute, preamp gain, source select, phantom power, and live meters, labelled by the mixer's own channel names. Preset recall, SmartMix and AEC configuration, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -896,7 +896,7 @@
       "file": "audio/at_atdm_0604a.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_0604a.avcdriver": "7250ae593c4a6979c64c36ffdb309179da2d13dfc3b99c5e56418dfdbeef1a23"
+        "audio/at_atdm_0604a.avcdriver": "b6ad59772a19579a48dce1c4c1afc115b44e919ee042883ad7e0f0ecd11601d4"
       },
       "ports": [
         17300
@@ -951,7 +951,7 @@
       "name": "Audio-Technica ATDM-1012",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "2.2.4",
+      "version": "2.2.5",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATDM-1012 and ATDM-1012DAN Digital SmartMixers via TCP with real-time multicast push updates. Inputs, sub-inputs, outputs, and SmartMix groups are child entities with fader, mute, gain, source select, bus routing, and live meters, labelled by the mixer's own channel names. Preset recall, operator faders, USB output routing, test oscillator, and front-panel lockout. When mixers are chained over Audio-Technica LINK, the unit's role and what is connected on the chain are both reported.\n",
@@ -959,7 +959,7 @@
       "file": "audio/at_atdm_1012.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atdm_1012.avcdriver": "2417296ea718e4c50b315717b68111a6fcec9bcf9cb1fdf4a8f06690df36274a"
+        "audio/at_atdm_1012.avcdriver": "1a7f8f17dcaa70d6a5ec60d5f6dd47a86e85a621ff11386f4bd729479de57a47"
       },
       "ports": [
         17300
@@ -1023,7 +1023,7 @@
       "name": "Audio-Technica ATND1061",
       "manufacturer": "Audio-Technica",
       "category": "audio",
-      "version": "1.4.9",
+      "version": "1.4.10",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Audio-Technica ATND1061DAN and ATND1061LK beamforming array microphones via TCP with real-time multicast push updates. The six beam channels and the analog input are child entities carrying fader, mute, gain, gain-share weight and live meters, labelled by the names set on the microphone. Device mute, presets, AEC, AGC, beam sensitivity, auto attenuation, Voice Lift, room type, the ring indicator colours and the camera interlock are all controllable, and the microphone's talker-position reporting can be surfaced as state for camera automation or read on demand. Live meters and talker position can each be switched on and off at runtime from a macro or panel button. Several microphones in one room can be linked so a mute, preset recall or power-save follows across all of them.\n",
@@ -1031,7 +1031,7 @@
       "file": "audio/at_atnd1061.avcdriver",
       "format": "avcdriver",
       "files": {
-        "audio/at_atnd1061.avcdriver": "fde6a19d1e0eae6c0789cd3f085d02eacd82389a38d26db18e58b075c561faf2"
+        "audio/at_atnd1061.avcdriver": "028b8608bb2babd257b694ac81dac15c73e555850af8342ae3fe0aa5a9378a43"
       },
       "ports": [
         17300
@@ -1106,7 +1106,7 @@
       "name": "Behringer WING",
       "manufacturer": "Behringer",
       "category": "audio",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "osc",
       "description": "Controls Behringer WING, WING Compact and WING Rack digital mixing consoles over OSC: every channel, aux, bus, main, matrix, DCA and mute group as a child entity with name, mute, fader, pan and solo, scene recall, the USB player and recorder, and the console's status. Changes made anywhere are pushed to OpenAVC as they happen.",
@@ -1114,8 +1114,8 @@
       "file": "audio/behringer_wing.py",
       "format": "python",
       "files": {
-        "audio/behringer_wing.py": "5e8ffd989f2364c1e4ced72eb3378f01bb617f929febb164fef9a4d457322899",
-        "audio/behringer_wing_sim.py": "9bf235fda1eaa7a9607a91c51178ac8233fe6d77760a8f81f10d4965a62b4807"
+        "audio/behringer_wing.py": "41f2b705cb6ba2839294cb9a496d0cfd7f27b58959cd1d672d03500d28f6a24c",
+        "audio/behringer_wing_sim.py": "80f0682c815570c26caccf77d46041a6168481b2a79e51dc1cbd67c8c52b8425"
       },
       "ports": [
         2223

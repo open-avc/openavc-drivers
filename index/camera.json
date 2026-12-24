@@ -1472,7 +1472,7 @@
       "name": "Vaddio ConferenceSHOT AV",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls the Vaddio (Legrand AV) ConferenceSHOT AV conferencing system over its Telnet Serial Command API. Pan/tilt/zoom with absolute positioning and readable position, 16 presets, the full CCU colour and lighting surface, the seven-channel audio mixer as child entities, video mute, indicator LED, IR cut filter, software triggers, IP/USB streaming control with a previewable RTSP stream, and device health.",
@@ -1480,8 +1480,8 @@
       "file": "cameras/vaddio_conferenceshot_av.py",
       "format": "python",
       "files": {
-        "cameras/vaddio_conferenceshot_av.py": "427e4d4b6f1c1eabeece0e2f398a8681684fb82a6e755f67186331e34fa5bf9d",
-        "cameras/vaddio_conferenceshot_av_sim.py": "5d9995aca7d833f2e0e31ddbb94a23e6c25ccc41213fbf2f4107fbf0cea49b52"
+        "cameras/vaddio_conferenceshot_av.py": "776f90ac9eb144c22bc801301b22e8b87a828b1ca9a4892df8024d1023c62c3d",
+        "cameras/vaddio_conferenceshot_av_sim.py": "f596691faa368979f4adcf7e093a0fbb461307be3eef0b08ded150131c97b376"
       },
       "ports": [
         23
@@ -1550,7 +1550,7 @@
       "name": "Vaddio RoboSHOT / ConferenceShot",
       "manufacturer": "Vaddio",
       "category": "camera",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Controls Vaddio (Legrand AV) RoboSHOT PTZ cameras via the Telnet Serial Command API on port 23. Covers pan/tilt/zoom, focus, 16 presets with Tri-Synchronous Motion, CCU (color / iris / gain / detail / white-balance) controls, factory & custom CCU scenes, and standby. One driver covers the RoboSHOT family \u2014 HDBT, HD-SDI, NDI, IW, USB. The ConferenceShot AV has its own driver.\n",
@@ -1558,7 +1558,7 @@
       "file": "cameras/vaddio_roboshot.avcdriver",
       "format": "avcdriver",
       "files": {
-        "cameras/vaddio_roboshot.avcdriver": "56e925bb8a9d8dc9e652be0cc483dcb859b8bf2f2b4b6cec7676e08ad3216ffb"
+        "cameras/vaddio_roboshot.avcdriver": "11794b419e978d7054eb1849d88635e95bea155fdf07496c28e7ad989b8351bd"
       },
       "ports": [
         23

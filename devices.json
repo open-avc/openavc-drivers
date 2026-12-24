@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 1499,
+    "total_devices": 1503,
     "shards": null
   },
   "devices": [
@@ -6526,6 +6526,54 @@
           "id": "datapath_fx4",
           "confidence": "untested",
           "notes": "Based on Datapath\u2019s published Fx4 REST API. Model-specific feedback fields appear when the controller reports them."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "HS-3200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "12 inputs, four upstream keys, two downstream keys, picture in picture, Flex Source and four auxiliary outputs. Connect to the switcher processor."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-1200MU",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "Six Program and Preview inputs, two upstream and two downstream keys. Key and embedded audio sources use inputs 1\u20134."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-3200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "12 inputs, four upstream keys, two downstream keys, picture in picture, Flex Source and four auxiliary outputs. Connect to the switcher processor."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-650",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "Four inputs, black and matte. Use Program, Preview, Cut, Auto, transition type, preview, background, reverse, alternating direction and T-bar. Advanced controls require the SE-1200MU or a 3200 model."
         }
       ]
     },

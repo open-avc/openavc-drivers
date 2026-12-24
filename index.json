@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 237,
+    "total_drivers": 238,
     "shards": null
   },
   "drivers": [
@@ -5717,6 +5717,94 @@
           "send_ascii": "GET /SystemInfo.cgx HTTP/1.0\r\n\r\n",
           "expect_regex": "(?s)(?=.*\"FirmwareVersion\"\\s*:\\s*\\d+)(?=.*\"ConfigVersion\"\\s*:\\s*\\d+)(?=.*\"HardwareVersion\"\\s*:\\s*\\d+)(?=.*\"FPGAVersion\"\\s*:\\s*\\d+).+",
           "timeout_ms": 2000
+        }
+      }
+    },
+    {
+      "id": "datavideo_dvip",
+      "name": "Datavideo DVIP Switchers",
+      "manufacturer": "Datavideo",
+      "category": "switcher",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Switch live video on Datavideo SE-650, SE-1200MU, SE-3200 and HS-3200 mixers. Select Program and Preview, cut, run transitions and follow panel changes. The SE-1200MU and both 3200 models also offer keys, audio, output routing, memories and stills.",
+      "source_url": "https://datavideo.com/global/protocol/46/datavideo-se-3200-ethernet-control-protocol",
+      "file": "switchers/datavideo_dvip.py",
+      "format": "python",
+      "files": {
+        "switchers/datavideo_dvip.py": "31ede549fe32a198c4f780683e048928bb6ac90cf432fc385e22b00b0fab30e9",
+        "switchers/datavideo_dvip_sim.py": "16859629e5aeaf20af36e2d78b40144638a1ddf7b09676467f32a952118b6a74"
+      },
+      "ports": [
+        5009
+      ],
+      "protocols": [
+        "DVIP"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.1",
+      "tags": [
+        "production-switcher",
+        "dvip",
+        "sdi",
+        "hdmi",
+        "program",
+        "preview",
+        "tally",
+        "broadcast"
+      ],
+      "help": {
+        "overview": "Choose Preview to line up a source off air. Cut switches immediately. Auto runs a timed transition. The switcher sends changes from its panel to OpenAVC. Program goes live immediately. Check the transition layers before taking a shot.",
+        "setup": "1. Connect the switcher processor and OpenAVC to the same control network. Use the processor\u2019s address and select the exact model.\n2. Leave TCP port 5009 selected. Allow TCP 5001\u20135009. OpenAVC asks for a free pair so a hardware panel can stay connected. Only use a fixed command port (5002, 5004, 5006 or 5008) for a dedicated pair.\n3. Check Preview and panel changes off air before switching Program. The SE-650 supports the basic switching controls only.",
+        "connection": "If Discovery misses a renamed switcher, enter its IP address. If all controller pairs are in use, close an unused control session. A model mismatch can put the wrong source on air. Check the selected model and reconnect. After a lost reply, check the actual switcher before repeating a command."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "SE-3200",
+            "HS-3200"
+          ],
+          "confidence": "untested",
+          "notes": "12 inputs, four upstream keys, two downstream keys, picture in picture, Flex Source and four auxiliary outputs. Connect to the switcher processor."
+        },
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "SE-1200MU"
+          ],
+          "confidence": "untested",
+          "notes": "Six Program and Preview inputs, two upstream and two downstream keys. Key and embedded audio sources use inputs 1\u20134."
+        },
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "SE-650"
+          ],
+          "confidence": "untested",
+          "notes": "Four inputs, black and matte. Use Program, Preview, Cut, Auto, transition type, preview, background, reverse, alternating direction and T-bar. Advanced controls require the SE-1200MU or a 3200 model."
+        }
+      ],
+      "discovery": {
+        "manufacturer_alias": [
+          "Datavideo",
+          "Datavideo Technologies"
+        ],
+        "hostname": [
+          "(?i)^(?:SE[-_]?(?:650|1200MU|3200)|HS[-_]?3200)(?:\\.|$)"
+        ],
+        "udp_probe": {
+          "port": 5002,
+          "send_hex": "000b80004554485f524551",
+          "expect_regex": "(?i)^\\x00\\x30\\x80\\x00[\\x00\\x01]((?:SE[-_ ]?(?:650|1200MU|3200)|HS[-_ ]?3200))\\x00",
+          "extract_manufacturer": "Datavideo",
+          "extract": {
+            "model": {
+              "regex": "(?i)^\\x00\\x30\\x80\\x00[\\x00\\x01]((?:SE[-_ ]?(?:650|1200MU|3200)|HS[-_ ]?3200))\\x00",
+              "group": 1
+            }
+          }
         }
       }
     },

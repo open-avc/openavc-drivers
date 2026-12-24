@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 182,
+    "total_devices": 186,
     "shards": null,
     "category": "switcher"
   },
@@ -1070,6 +1070,54 @@
           "id": "crestron_nvx",
           "confidence": "full",
           "notes": "E20 and E30 transmit only. D200 and D30 receive only. Controls follow the endpoint\u2019s operating mode. Hardware tests covered E20 and D200 on firmware 7.1.5259 and role detection on E30 and D30. Live updates were verified on D30 firmware 7.0.5057.00023. Use Set Up NVX to create an administrator account on a new unit."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "HS-3200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "12 inputs, four upstream keys, two downstream keys, picture in picture, Flex Source and four auxiliary outputs. Connect to the switcher processor."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-1200MU",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "Six Program and Preview inputs, two upstream and two downstream keys. Key and embedded audio sources use inputs 1\u20134."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-3200",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "12 inputs, four upstream keys, two downstream keys, picture in picture, Flex Source and four auxiliary outputs. Connect to the switcher processor."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "SE-650",
+      "category": "switcher",
+      "drivers": [
+        {
+          "id": "datavideo_dvip",
+          "confidence": "untested",
+          "notes": "Four inputs, black and matte. Use Program, Preview, Cut, Auto, transition type, preview, background, reverse, alternating direction and T-bar. Advanced controls require the SE-1200MU or a 3200 model."
         }
       ]
     },

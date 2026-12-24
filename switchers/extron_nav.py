@@ -194,7 +194,7 @@ class ExtronNavDriver(BaseDriver):
         "name": "Extron NAV Pro AV-over-IP (NAVigator)",
         "manufacturer": "Extron",
         "category": "switcher",
-        "version": "1.1.6",
+        "version": "1.1.7",
         "author": "OpenAVC",
         # Computed by `python -m openavc.drivers.check` from restarts_device_for
         # (0.34.0). BaseDriver.child_fault() -- which this driver calls on every
@@ -1387,12 +1387,11 @@ class ExtronNavDriver(BaseDriver):
             self._roster[ctype] = present
 
             for number, digit in present.items():
-                if not self.is_child_registered(ctype, number):
-                    self.register_child(
-                        ctype, number,
-                        initial_state={"number": number,
-                                       "name": f"{ctype.title()} {number}"},
-                    )
+                self.register_child(
+                    ctype, number,
+                    initial_state={"number": number,
+                                   "name": f"{ctype.title()} {number}"},
+                )
                 self._apply_presence(ctype, number, digit)
 
             for stale in set(self.list_children(ctype)) - set(present):

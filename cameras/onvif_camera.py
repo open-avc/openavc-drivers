@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.14",
+        "version": "2.0.15",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -2030,8 +2030,8 @@ class OnvifCameraDriver(BaseDriver):
         child_id = self._inputs.get(token)
         if child_id is None:
             child_id = _child_id_for(token)
-            self.register_child("input", child_id, initial_state={"token": token})
             self._inputs[token] = child_id
+        self.register_child("input", child_id, initial_state={"token": token})
         return child_id
 
     async def refresh_children(self) -> Any:

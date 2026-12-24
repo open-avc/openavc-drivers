@@ -142,7 +142,7 @@ class TvoneCoriomatrixDriver(BaseDriver):
         "name": "tvONE CORIOmatrix",
         "manufacturer": "tvONE",
         "category": "switcher",
-        "version": "1.0.5",
+        "version": "1.0.6",
         # Set by hand (the contract check cannot see a method call): the
         # Test Login socket binds to BaseDriver.local_address(), which landed
         # in 0.37.0 (supersedes the lifecycle-hook 0.24.0 requirement).
@@ -669,7 +669,7 @@ class TvoneCoriomatrixDriver(BaseDriver):
         for ctype in ("input", "output"):
             want = found[ctype]
             have = set(self.list_children(ctype))
-            for alias in sorted(want - have):
+            for alias in sorted(want):
                 self.register_child(ctype, alias, initial_state={"name": alias})
             for alias in have - want:
                 self.deregister_child(ctype, alias)

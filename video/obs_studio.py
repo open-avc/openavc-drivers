@@ -327,7 +327,7 @@ class ObsStudioDriver(BaseDriver):
         "name": "OBS Studio",
         "manufacturer": "OBS Project",
         "category": "video",
-        "version": "1.0.3",
+        "version": "1.0.4",
         # The connection lifecycle hooks this driver overrides landed in
         # 0.24.0; the sibling drivers that own their session declare 0.25.0.
         # Binding the WebSocket to Reach devices through needs 0.37.0.
@@ -1589,10 +1589,9 @@ class ObsStudioDriver(BaseDriver):
                 "width": _int(output.get("outputWidth")),
                 "height": _int(output.get("outputHeight")),
             }
-            if not self.is_child_registered("output", local):
-                self.register_child("output", local, initial_state={**props, "reconnecting": False})
-            else:
+            if self.is_child_registered("output", local):
                 batch.append(("output", local, props))
+            self.register_child("output", local, initial_state={**props, "reconnecting": False})
         if batch:
             self.set_children_state_batch(batch)
 

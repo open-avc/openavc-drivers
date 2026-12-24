@@ -683,7 +683,7 @@ class BosePowerMatchDriver(BaseDriver):
         "name": "Bose Professional PowerMatch (PM8500N / PM8250N / PM4500N / PM4250N)",
         "manufacturer": "Bose Professional",
         "category": "audio",
-        "version": "1.0.2",
+        "version": "1.0.3",
         # BaseDriver.local_address(), which the Test Connection socket binds
         # to, needs 0.37.0 (set by hand: the contract check cannot see it).
         "min_platform_version": "0.37.0",
@@ -2355,16 +2355,13 @@ class BosePowerMatchDriver(BaseDriver):
                 if local not in wanted:
                     self.deregister_child(ctype, local)
         for n in wanted:
-            if not self.is_child_registered(INPUT_CHILD_TYPE, n):
-                self.register_child(INPUT_CHILD_TYPE, n,
-                                    initial_state={"name": f"Input {input_letter(n)}", "clipping": False})
-            if not self.is_child_registered(OUTPUT_CHILD_TYPE, n):
-                self.register_child(OUTPUT_CHILD_TYPE, n,
-                                    initial_state={"name": f"Output {n}", "limiting": False})
+            self.register_child(INPUT_CHILD_TYPE, n,
+                                initial_state={"name": f"Input {input_letter(n)}", "clipping": False})
+            self.register_child(OUTPUT_CHILD_TYPE, n,
+                                initial_state={"name": f"Output {n}", "limiting": False})
         for number, name in self._groups.items():
-            if not self.is_child_registered(GROUP_CHILD_TYPE, number):
-                self.register_child(GROUP_CHILD_TYPE, number,
-                                    initial_state={"name": name, "responding": False})
+            self.register_child(GROUP_CHILD_TYPE, number,
+                                initial_state={"name": name, "responding": False})
 
     async def refresh_children(self) -> dict[str, Any]:
         await self._read_configuration()

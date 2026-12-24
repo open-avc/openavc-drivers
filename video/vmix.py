@@ -301,6 +301,10 @@ INPUT_STATE_VARIABLES: dict[str, dict[str, Any]] = {
 # Named here so a title input can stand them down — see _input_schema.
 _AUDIO_CONTROL_VARS = ("muted", "volume", "balance")
 
+# What an input starts with. vMix reports balance only for an input that
+# carries audio, so one that carries none keeps this: centre.
+_SILENT_INPUT = {"balance": 0.0}
+
 TEXT_FIELD_VAR = {
     "type": "string", "label": "Text", "control": True,
     "help": (
@@ -399,7 +403,7 @@ class VMixDriver(BaseDriver):
         "name": "vMix",
         "manufacturer": "StudioCoast",
         "category": "video",
-        "version": "2.3.9",
+        "version": "2.3.10",
         # The connection lifecycle hooks this driver overrides landed in 0.24.0.
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
@@ -1722,18 +1726,15 @@ class VMixDriver(BaseDriver):
         wanted = tuple(text_fields or ())
         if self.is_child_registered("input", local_id):
             if text_fields is None or self._input_text_fields.get(local_id, ()) == wanted:
+                self.register_child("input", local_id, initial_state=_SILENT_INPUT)
                 return True
             # The title changed shape. Nothing else can move a child's schema.
             self.deregister_child("input", local_id)
 
         try:
-            # Balance would otherwise start at its declared minimum, which is
-            # hard left. Centre is the honest starting point, and an input
-            # that carries no audio at all keeps it — vMix reports balance
-            # only for inputs that have some.
             self.register_child(
                 "input", local_id,
-                initial_state={"balance": 0.0},
+                initial_state=_SILENT_INPUT,
                 schema=self._input_schema(wanted),
             )
         except ValueError as exc:

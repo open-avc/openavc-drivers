@@ -198,7 +198,7 @@ class HikvisionISAPIDriver(BaseDriver):
         "name": "Hikvision Camera / NVR (ISAPI)",
         "manufacturer": "Hikvision",
         "category": "camera",
-        "version": "0.1.2",
+        "version": "0.1.3",
         "min_platform_version": "0.37.0",
         "author": "Gorse Labs",
         "description": (
@@ -698,13 +698,12 @@ class HikvisionISAPIDriver(BaseDriver):
             self.deregister_child("channel", cid)
         for cid, name in sorted(channels.items()):
             urls = self._urls(cid)
-            if cid not in self._channels:
-                self.register_child("channel", cid, initial_state={
-                    "name": name, "connected": True, **urls,
-                    "motion_active": False, "line_crossing_active": False,
-                    "intrusion_active": False, "tamper_active": False, "video_loss": False,
-                })
-            else:
+            self.register_child("channel", cid, initial_state={
+                "name": name, "connected": True, **urls,
+                "motion_active": False, "line_crossing_active": False,
+                "intrusion_active": False, "tamper_active": False, "video_loss": False,
+            })
+            if cid in self._channels:
                 self.set_child_state("channel", cid, "name", name)
                 for key, value in urls.items():
                     self.set_child_state("channel", cid, key, value)

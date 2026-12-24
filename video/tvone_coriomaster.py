@@ -239,7 +239,7 @@ class TvoneCoriomasterDriver(BaseDriver):
         "name": "tvONE CORIOmaster",
         "manufacturer": "tvONE",
         "category": "video",
-        "version": "1.0.6",
+        "version": "1.0.7",
         # 0.37.0, declared by hand (the contract check cannot see it): the
         # platform's silence check is what takes a hung controller offline,
         # since a poll now stops at the first request nothing answers; and
@@ -1529,7 +1529,7 @@ class TvoneCoriomasterDriver(BaseDriver):
         for ctype in ("input", "output"):
             want = found[ctype]
             have = set(self.list_children(ctype))
-            for alias in sorted(want - have):
+            for alias in sorted(want):
                 if ctype == "input" and alias in media:
                     self.register_child(
                         ctype, alias,
@@ -1599,7 +1599,7 @@ class TvoneCoriomasterDriver(BaseDriver):
                     active.add(num)
 
             have = set(self.list_children(ctype))
-            for num in sorted(active - have):
+            for num in sorted(active):
                 label = f"{'Window' if ctype == 'window' else 'Canvas'} {num}"
                 self.register_child(ctype, num, initial_state={"name": label})
             for num in have - active:

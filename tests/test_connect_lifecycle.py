@@ -12,7 +12,9 @@ equipment.
 For each driver it asserts the whole arc:
     connect  -> ``device.connected.<id>`` event + ``connected`` state True
     a drop -> ``device.disconnected.<id>`` event + ``connected`` state False
-    connect again -> ``device.connected.<id>`` event
+    connect again -> ``device.connected.<id>`` event, and every sub-unit the
+        driver named the first time has its name back, though the platform
+        cleared it meanwhile as it does after a simulation
     one command (the first parameter-free one, if any) runs without raising
     disconnect -> ``device.disconnected.<id>`` event + ``connected`` state False
 
@@ -97,6 +99,7 @@ try:
 
     from openavc.core.event_bus import EventBus
     from openavc.core.state_store import StateStore
+    from openavc.drivers.spec import CHILD_RESERVED_PROPS
 except ModuleNotFoundError:
     # Name the number. A sweep covering zero drivers reads exactly like one
     # covering forty otherwise -- which is how a genuinely broken driver sat
@@ -127,6 +130,40 @@ except ModuleNotFoundError:
         f"{REQUIRE_PLATFORM_ENV}=1 to make its absence a failure.",
         allow_module_level=True,
     )
+
+
+def _record_what_is_said_of_children(driver) -> dict[tuple, set[str]]:
+    """Fills, as the driver registers its children, with the readings it
+    gives each one at registration."""
+    said: dict[tuple, set[str]] = {}
+    register = driver.register_child
+
+    def recording(child_type, local_id, initial_state=None, schema=None):
+        register(child_type, local_id, initial_state=initial_state, schema=schema)
+        given = {prop for prop, value in (initial_state or {}).items() if value is not None}
+        said.setdefault((child_type, local_id), set()).update(given - set(CHILD_RESERVED_PROPS))
+
+    driver.register_child = recording
+    return said
+
+
+async def _still_unsaid(driver, said: dict[tuple, set[str]]) -> list[str]:
+    """What the driver said of its children the first time and has not said
+    again. A driver may list its children in the background, so it has a few
+    seconds to."""
+    missing: list[str] = []
+    for _ in range(100):
+        missing = [
+            f"{child_type}.{local_id}.{prop}"
+            for (child_type, local_id), props in said.items()
+            if driver.is_child_registered(child_type, local_id)
+            for prop in sorted(props)
+            if driver.get_child_state(child_type, local_id).get(prop) is None
+        ]
+        if not missing:
+            break
+        await asyncio.sleep(0.1)
+    return missing
 
 
 async def _run_smoke(driver_id: str, driver_rel: str) -> None:
@@ -162,6 +199,7 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
     # What the platform does under simulation: a datagram the driver sends
     # beside its transport (a wake) goes to the simulator, not the network.
     driver.udp_redirect = ("127.0.0.1", bound)
+    said_of_children = _record_what_is_said_of_children(driver)
 
     try:
         await asyncio.wait_for(driver.connect(), timeout=_CONNECT_TIMEOUT)
@@ -187,6 +225,11 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
         )
         assert state.get("device.smoke.connected") is False, f"{driver_id}: connected state not False after a drop"
 
+        # What Stop Simulation does before the equipment connects: every
+        # reading of every child goes, the names the driver gave them too.
+        said = {child: set(props) for child, props in said_of_children.items()}
+        driver.forget_child_readings()
+
         # Back up, as the reconnect would bring it. The drop comes before the
         # command because a first command can restart the device (a display's
         # power on, a player's reboot), which a reconnect straight after it
@@ -194,6 +237,12 @@ async def _run_smoke(driver_id: str, driver_rel: str) -> None:
         seen.clear()
         await asyncio.wait_for(driver.connect(), timeout=_CONNECT_TIMEOUT)
         assert "device.connected.smoke" in seen, f"{driver_id}: no device.connected event after a drop"
+        missing = await _still_unsaid(driver, said)
+        assert not missing, (
+            f"{driver_id}: {len(missing)} reading(s) given when a child was first registered "
+            f"are blank after a reconnect: {missing[:5]}. Call register_child for every child "
+            f"on each connect; for one already registered it only fills what was cleared"
+        )
 
         commands = driver_cls.DRIVER_INFO.get("commands", {}) or {}
         param_free = [

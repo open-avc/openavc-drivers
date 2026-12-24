@@ -53,6 +53,19 @@ async def _ports(on_field, on_command):
     raise OSError("The simulator could not reserve two adjacent ports.")
 
 
+class _ModelResponder(asyncio.DatagramProtocol):
+    def __init__(self, simulator):
+        self._sim = simulator
+
+    def connection_made(self, transport):
+        self._transport = transport
+
+    def datagram_received(self, data, addr):
+        reply = self._sim.model_reply(data)
+        if reply:
+            self._transport.sendto(reply, addr)
+
+
 class DatavideoDvipSimulator(TCPSimulator):
     SIMULATOR_INFO: ClassVar[dict] = {
         "driver_id": "datavideo_dvip",
@@ -68,6 +81,7 @@ class DatavideoDvipSimulator(TCPSimulator):
             "busy": False,
             "refuse": False,
             "model": "SE-3200",
+            "report_model": True,
         },
         "controls": [
             {"key": "model", "type": "indicator", "label": "Switcher"},
@@ -75,6 +89,7 @@ class DatavideoDvipSimulator(TCPSimulator):
             {"key": "preview", "type": "slider", "label": "Preview input", "min": 0, "max": 12, "step": 1},
             {"key": "background", "type": "toggle", "label": "Include background"},
             {"key": "transition_type", "type": "indicator", "label": "Transition type"},
+            {"key": "report_model", "type": "toggle", "label": "Answer model requests"},
             {"key": "busy", "type": "toggle", "label": "All controller pairs occupied"},
             {"key": "refuse", "type": "toggle", "label": "Reject changes"},
         ],
@@ -92,7 +107,8 @@ class DatavideoDvipSimulator(TCPSimulator):
         self._stills = {1: 1}
         self._buffers = {}
         model = self.config.get("model", "SE-3200")
-        self.set_state("model", model)
+        self._udp = None
+        self.set_state("model", "SE-3200" if model == "Automatic" else model)
         self._count = {"SE-650": 4, "SE-1200MU": 6}.get(model, 12)
         self._pgm = _BUS + (148 if self._count == 12 else 86)
         self._bg = _BUS + (139 if self._count == 12 else 79)
@@ -246,15 +262,32 @@ class DatavideoDvipSimulator(TCPSimulator):
         except (EOFError, OSError):
             return None
 
+    def model_reply(self, data):
+        if self._silenced or not self.get_state("report_model"):
+            return None
+        if data != bytes.fromhex("00 12 81 41 47 45 54 5F 4D 4F 44 45 4C 5F 4E 41 4D 45"):
+            return None
+        self.log_protocol("in", data)
+        name = self.get_state("model").encode("ascii")
+        reply = struct.pack(">HBB16s", 20, 129, 65, name)
+        self.log_protocol("out", reply)
+        return reply
+
     async def start(self, port):
         self._pair_port, self._servers = await _ports(self._fields, self._commands)
         try:
             await super().start(port)
+            self._udp, _ = await asyncio.get_running_loop().create_datagram_endpoint(
+                lambda: _ModelResponder(self), local_addr=("127.0.0.1", self.port)
+            )
         except BaseException:
             await self.stop()
             raise
 
     async def stop(self):
+        if self._udp:
+            self._udp.close()
+            self._udp = None
         for server in self._servers:
             server.close()
         for writer in list(self._channels):

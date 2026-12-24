@@ -7,6 +7,8 @@ from __future__ import annotations
 import asyncio
 import json
 import math
+import re
+import socket
 import struct
 from contextlib import suppress
 from typing import ClassVar
@@ -20,6 +22,7 @@ from openavc.drivers.base import (
 )
 
 _INPUTS = {"SE-3200": 12, "HS-3200": 12, "SE-1200MU": 6, "SE-650": 4}
+_MODEL_REQUEST = b"\x00\x12\x81\x41GET_MODEL_NAME"
 _EMPTY = struct.pack("<II", 8, 0)
 _OK = struct.pack("<II", 8, 1)
 _TIMEOUT = 3
@@ -47,6 +50,17 @@ def _check(ok, detail):
 def _valid(ok):
     if not ok:
         raise ConnectionError(_INVALID)
+
+
+def _reported_model(packet):
+    if len(packet) != 20 or packet[:4] != b"\x00\x14\x81\x41":
+        return None
+    name = packet[4:].rstrip(b"\x00")
+    if not re.fullmatch(rb"[ -~]+", name) or not name.strip():
+        return None
+    model = re.sub(r"^(SE|HS)[ _-]?", r"\1-", name.decode("ascii").upper())
+    # The SE-3200 processor is also designated SE-3200MU.
+    return "SE-3200" if model == "SE-3200MU" else model
 
 
 def _sources(count):
@@ -302,7 +316,7 @@ class DatavideoDvipDriver(BaseDriver):
         "manufacturer": "Datavideo",
         "category": "switcher",
         "author": "OpenAVC",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "min_platform_version": "0.37.1",
         "transport": "tcp",
         "ports": [5009],
@@ -362,13 +376,14 @@ class DatavideoDvipDriver(BaseDriver):
             "timed transition. The switcher sends changes from its panel to OpenAVC. Program "
             "goes live immediately. Check the transition layers before taking a shot.",
             "setup": "1. Connect the switcher processor and OpenAVC to the same control network. Use the "
-            "processor’s address and select the exact model.\n"
+            "processor’s address and leave Switcher model on Automatic. Allow UDP 5002 for model detection.\n"
             "2. Leave TCP port 5009 selected. Allow TCP 5001–5009. OpenAVC asks for a free pair so "
             "a hardware panel can stay connected. Only use a fixed command port (5002, 5004, 5006 "
             "or 5008) for a dedicated pair.\n"
             "3. Check Preview and panel changes off air before switching Program. The SE-650 "
             "supports the basic switching controls only.",
-            "connection": "If Discovery misses a renamed switcher, enter its IP address. If all controller "
+            "connection": "If Discovery misses a renamed switcher, enter its IP address. "
+            "If you replace the switcher, choose Automatic again. If all controller "
             "pairs are in use, close an unused control session. A model mismatch can put the "
             "wrong source on air. Check the selected model and reconnect. After a lost reply, "
             "check the actual switcher before repeating a command.",
@@ -390,9 +405,10 @@ class DatavideoDvipDriver(BaseDriver):
                 "label": "Switcher model",
                 "default": "Automatic",
                 "values": ["Automatic", "SE-3200", "HS-3200", "SE-1200MU", "SE-650"],
-                "help": "Automatic recognizes the 3200 control map. On a compact switcher it "
-                "offers the four shared inputs. Select SE-1200MU to use inputs 5 and "
-                "6 and the advanced controls.",
+                "learned_from": "detected_model",
+                "help": "Automatic asks the processor for its model and saves a confirmed match. "
+                "Without a reply, OpenAVC uses the 3200 controls or the four shared compact inputs. "
+                "Select SE-1200MU manually in that case to use inputs 5 and 6 and advanced controls.",
             },
             "poll_interval": {
                 "type": "integer",
@@ -1959,6 +1975,7 @@ class DatavideoDvipDriver(BaseDriver):
             },
         },
         "state_variables": {
+            "detected_model": {"type": "string", "label": "Reported switcher model"},
             "profile": {"type": "string", "label": "Active switcher profile"},
             "program_options": {"type": "string", "label": "Program and Preview choices"},
             "key_options": {"type": "string", "label": "Key source choices"},
@@ -2257,8 +2274,7 @@ class DatavideoDvipDriver(BaseDriver):
         self._model = self.config["model"]
 
     def _configure(self, initial):
-        # Both compact models share the four-input controls. Only an
-        # explicit model selection unlocks the six-input extensions.
+        # Without an exact model, expose only the shared compact controls.
         large = 0x200C3 in initial or 0x200AB in initial
         self._count = _INPUTS.get(self._model, 12 if large else 4)
         self._bus = 0x20094 if self._count == 12 else 0x20056
@@ -2275,11 +2291,15 @@ class DatavideoDvipDriver(BaseDriver):
 
     def _register(self):
         children = {(g, i) for g, i, p in self._fields.values() if g}
+        for group in self.DRIVER_INFO["child_entity_types"]:
+            for index in self.list_children(group):
+                if (group, index) not in children:
+                    self.deregister_child(group, index)
         for group, index in sorted(children):
             self.register_child(group, index)
         options = {
-            key + "_options": json.dumps([{"value": v, "label": v} for v in menu.values()])
-            for key, menu in self._menus.items()
+            key + "_options": json.dumps([{"value": v, "label": v} for v in self._menus.get(key, {}).values()])
+            for key in ("program", "style", "key", "output", "tile", "audio")
         }
         family = "3200 series" if self._count == 12 else "Compact (shared controls)"
         profile = family if self._model == "Automatic" else self._model
@@ -2300,9 +2320,11 @@ class DatavideoDvipDriver(BaseDriver):
         self._changed.set()
 
     async def _open(self, port):
-        host = self.config["host"]
-        source = self.local_address(host)
-        return await asyncio.open_connection(host, port, local_addr=(source, 0) if source else None)
+        source = self.local_address(self._host)
+        link = await asyncio.open_connection(self._host, port, local_addr=(source, 0) if source else None)
+        # Keep allocation, model lookup and both control sockets on the same processor.
+        self._host = link[1].get_extra_info("peername")[0]
+        return link
 
     async def _exchange(self, connection, frame):
         reader, writer = connection
@@ -2313,9 +2335,12 @@ class DatavideoDvipDriver(BaseDriver):
         self.record_traffic("rx", packet)
         return packet
 
+    def _local_controller(self):
+        return self.config["host"] == "127.0.0.1" and int(self.config["port"]) != 5009
+
     async def _allocate(self):
         port = int(self.config["port"])
-        local = self.config["host"] == "127.0.0.1" and port != 5009
+        local = self._local_controller()
         if not local and port in (5002, 5004, 5006, 5008):
             return port - 1
         if port != 5009 and not local:
@@ -2334,12 +2359,60 @@ class DatavideoDvipDriver(BaseDriver):
         if self._model != "Automatic" and self._model not in _INPUTS:
             raise ConnectionFaultError("Select a supported Datavideo switcher model.", code="invalid_config")
 
+    async def _ask_model(self, sock):
+        loop = asyncio.get_running_loop()
+        await loop.sock_sendall(sock, _MODEL_REQUEST)
+        self.record_traffic("tx", _MODEL_REQUEST)
+        for _ in range(8):
+            packet = await loop.sock_recv(sock, 21)
+            self.record_traffic("rx", packet)
+            model = _reported_model(packet)
+            if model:
+                return model
+        return None
+
+    async def _query_model(self):
+        # Follow the command socket's peer and local interface, even with a hostname.
+        writer = self._cmd[1]
+        peer = writer.get_extra_info("peername")
+        if len(peer) != 2:
+            return None
+        port = int(self.config["port"]) if self._local_controller() else 5002
+        target = self.udp_redirect or (peer[0], port)
+        with suppress(OSError), socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.setblocking(False)
+            sock.bind((writer.get_extra_info("sockname")[0], 0))
+            await asyncio.get_running_loop().sock_connect(sock, target)
+            for _ in range(2):
+                with suppress(TimeoutError):
+                    async with asyncio.timeout(0.35):
+                        return await self._ask_model(sock)
+        return None
+
+    def _select_model(self, reported):
+        selected = self.config["model"]
+        if reported and reported not in _INPUTS:
+            raise ConnectionFaultError(
+                f"The processor reports {reported}. Check the switcher address and supported models.",
+                code="invalid_config",
+            )
+        if reported and selected not in ("Automatic", reported):
+            raise ConnectionFaultError(
+                f"The processor reports {reported}. Check the address or select Automatic and reconnect.",
+                code="invalid_config",
+            )
+        self._model = reported or selected
+
     async def _post_connect(self):
         async with self._lock, asyncio.timeout(8):
+            self.set_state("detected_model", None)
             self._raw.clear()
             self._changed.clear()
+            self._host = self.config["host"]
             self._port = await self._allocate()
             self._cmd = await self._open(self._port + 1)
+            reported = await self._query_model()
+            self._select_model(reported)
             self._rt = await self._open(self._port)
             initial = await self._field()
             self._configure(initial)
@@ -2348,7 +2421,7 @@ class DatavideoDvipDriver(BaseDriver):
             self._reader_task = asyncio.create_task(self._listen())
             if self._count != 4:
                 await self._get(self._bus)
-            self.set_state("live_feedback", True)
+            self.set_states({"live_feedback": True, "detected_model": reported})
 
     def _check_profile(self, values, large):
         required = {self._bus, self._bus + 1, self._bus + 2, 0x20001}
@@ -2410,8 +2483,11 @@ class DatavideoDvipDriver(BaseDriver):
                 changes = await asyncio.wait_for(self._field(), _TIMEOUT)
                 if changes:
                     self._apply(changes)
+        except (OSError, EOFError) as exc:
+            self._lost(exc)
         except Exception as exc:
             self._lost(exc)
+            raise
 
     def _lost(self, exc):
         self.set_states({"live_feedback": False, "last_error": str(exc) or "Lost the switcher connection."})

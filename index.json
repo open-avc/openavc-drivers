@@ -5725,7 +5725,7 @@
       "name": "Datavideo DVIP Switchers",
       "manufacturer": "Datavideo",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Switch live video on Datavideo SE-650, SE-1200MU, SE-3200 and HS-3200 mixers. Select Program and Preview, cut, run transitions and follow panel changes. The SE-1200MU and both 3200 models also offer keys, audio, output routing, memories and stills.",
@@ -5733,8 +5733,8 @@
       "file": "switchers/datavideo_dvip.py",
       "format": "python",
       "files": {
-        "switchers/datavideo_dvip.py": "31ede549fe32a198c4f780683e048928bb6ac90cf432fc385e22b00b0fab30e9",
-        "switchers/datavideo_dvip_sim.py": "89c4858e030ed63e6be80e97fe174aff85b401071460b46bb2265e04d8615f0e"
+        "switchers/datavideo_dvip.py": "4f1478fa995467890ebfbcd61f1050c28fefecb79e3f5848783218dc82a5b955",
+        "switchers/datavideo_dvip_sim.py": "a1ab4a47b3a0e0e145f2481d63e8eb57b4fc133bb95c2e6dc40f6cc7d7b296ae"
       },
       "ports": [
         5009
@@ -5756,8 +5756,8 @@
       ],
       "help": {
         "overview": "Choose Preview to line up a source off air. Cut switches immediately. Auto runs a timed transition. The switcher sends changes from its panel to OpenAVC. Program goes live immediately. Check the transition layers before taking a shot.",
-        "setup": "1. Connect the switcher processor and OpenAVC to the same control network. Use the processor\u2019s address and select the exact model.\n2. Leave TCP port 5009 selected. Allow TCP 5001\u20135009. OpenAVC asks for a free pair so a hardware panel can stay connected. Only use a fixed command port (5002, 5004, 5006 or 5008) for a dedicated pair.\n3. Check Preview and panel changes off air before switching Program. The SE-650 supports the basic switching controls only.",
-        "connection": "If Discovery misses a renamed switcher, enter its IP address. If all controller pairs are in use, close an unused control session. A model mismatch can put the wrong source on air. Check the selected model and reconnect. After a lost reply, check the actual switcher before repeating a command."
+        "setup": "1. Connect the switcher processor and OpenAVC to the same control network. Use the processor\u2019s address and leave Switcher model on Automatic. Allow UDP 5002 for model detection.\n2. Leave TCP port 5009 selected. Allow TCP 5001\u20135009. OpenAVC asks for a free pair so a hardware panel can stay connected. Only use a fixed command port (5002, 5004, 5006 or 5008) for a dedicated pair.\n3. Check Preview and panel changes off air before switching Program. The SE-650 supports the basic switching controls only.",
+        "connection": "If Discovery misses a renamed switcher, enter its IP address. If you replace the switcher, choose Automatic again. If all controller pairs are in use, close an unused control session. A model mismatch can put the wrong source on air. Check the selected model and reconnect. After a lost reply, check the actual switcher before repeating a command."
       },
       "compatible_models": [
         {

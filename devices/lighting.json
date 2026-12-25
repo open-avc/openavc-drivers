@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 76,
+    "total_devices": 75,
     "shards": null,
     "category": "lighting"
   },
@@ -335,25 +335,13 @@
     },
     {
       "manufacturer": "ETC",
-      "model": "ColorSource AV",
-      "category": "lighting",
-      "drivers": [
-        {
-          "id": "etc_eos",
-          "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
-        }
-      ]
-    },
-    {
-      "manufacturer": "ETC",
       "model": "Element",
       "category": "lighting",
       "drivers": [
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -365,7 +353,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -377,7 +365,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -389,7 +377,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -401,7 +389,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -413,7 +401,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -425,7 +413,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -437,7 +425,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -449,7 +437,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -461,7 +449,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -473,7 +461,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -485,7 +473,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -497,7 +485,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -509,7 +497,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -521,7 +509,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -533,7 +521,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },
@@ -596,7 +584,7 @@
         {
           "id": "etc_eos",
           "confidence": "untested",
-          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource AV exposes a subset of the same /eos OSC namespace."
+          "notes": "All Eos-family consoles share the same OSC dictionary documented in the Eos Family Online Help. ColorSource consoles use other OSC commands, so this driver does not control them."
         }
       ]
     },

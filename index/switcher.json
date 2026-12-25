@@ -1990,7 +1990,7 @@
       "name": "Just Add Power Decoder (justOS)",
       "manufacturer": "Just Add Power",
       "category": "switcher",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls a Just Add Power Omega, Ultra or MaxColor decoder over justAPI: source switching by channel in Unified or Flexible Mode, video mute and freeze, the display through CEC or PlugPlayPresent, the on-screen display, video wall layout, rotation, bezel and zoom, stereo volume and delay, RS-232 and IR pass-through, and JPSW switching. Reads back the channel, status, resolution, HDCP, audio format and firmware.",
@@ -1998,7 +1998,7 @@
       "file": "switchers/justaddpower_decoder.py",
       "format": "python",
       "files": {
-        "switchers/justaddpower_decoder.py": "34133dc68a08809c118f9cfa95aff557ae9bda8a5c8e39f2b0bf46a9e15cfaa2",
+        "switchers/justaddpower_decoder.py": "74db48117035168781343539f54017b327880875dcc960c5811158b7fbef1a31",
         "switchers/justaddpower_decoder_sim.py": "a1c5c9334fe6dbf705260cc307a374c61ae3a2cb7f540e7b6aa6bf1f65f07b21"
       },
       "ports": [

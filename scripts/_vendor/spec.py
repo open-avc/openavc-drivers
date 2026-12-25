@@ -458,7 +458,7 @@ FILE_PARAM_MAX_BYTES = 1024 * 1024 * 1024
 FILE_PARAM_EXCLUDED_KEYS: tuple[str, ...] = (
     "default", "values", "child_type", "options_state", "options_from",
     "type_from", "min", "max", "decimals", "unit", "pattern", "trim", "secret",
-    "scale", "offset", "map",
+    "scale", "offset", "map", "color_form",
 )
 
 
@@ -493,6 +493,24 @@ CONFIG_FIELD_TYPES: tuple[str, ...] = (
 
 # The cloud state relay's forwarding tiers (state_variables.*.cloud_priority).
 CLOUD_PRIORITIES: tuple[str, ...] = ("low", "high")
+
+# The forms a device takes or reports a color in (``color_form``), by what
+# holds them: text for the whole color (each with orange written that way), one
+# level between the value's min and max, or one coordinate on the CIE 1931
+# chart. drivers/color_forms.py converts a color to each.
+COLOR_TEXT_FORMS: dict[str, str] = {
+    "code": "#FF8000", "hex": "FF8000", "rgb": "255,128,0",
+}
+COLOR_LEVEL_FORMS: tuple[str, ...] = (
+    "red", "green", "blue", "hue", "saturation", "brightness",
+)
+COLOR_CHART_FORMS: tuple[str, ...] = ("cie_x", "cie_y")
+COLOR_FORMS: tuple[str, ...] = (*COLOR_TEXT_FORMS, *COLOR_LEVEL_FORMS, *COLOR_CHART_FORMS)
+#: How bright a light is. A command that takes this and no other part of a
+#: color is the light's dimmer, and a state variable may hold it as well.
+COLOR_BRIGHTNESS = "brightness"
+#: What a state variable may hold: a whole color, or the light's brightness.
+COLOR_READING_FORMS: tuple[str, ...] = (*COLOR_TEXT_FORMS, COLOR_BRIGHTNESS)
 
 # Blocks whose keys become config fields a template/reference may name.
 CONFIG_FIELD_SOURCES: tuple[str, ...] = ("config_schema", "default_config", "config_derived")
@@ -591,10 +609,26 @@ def named_like_a_credential(name: object) -> bool:
     """Whether ``name`` ends in one of :data:`CREDENTIAL_NAME_ENDINGS`, read
     without case or separators, so ``streamKey`` and ``stream-key`` end in
     ``stream_key``."""
+    return _ends_in_one_of(name, CREDENTIAL_NAME_ENDINGS)
+
+
+#: THE words a color's name ends in, for the checker's warning on a parameter
+#: that takes text and declares no ``color_form``. A warning only: nothing
+#: reads a name to decide what a parameter is.
+COLOR_NAME_ENDINGS: tuple[str, ...] = ("color", "colour", "rgb")
+
+
+def named_like_a_color(name: object) -> bool:
+    """Whether ``name`` ends in one of :data:`COLOR_NAME_ENDINGS`, read as
+    :func:`named_like_a_credential` reads one."""
+    return _ends_in_one_of(name, COLOR_NAME_ENDINGS)
+
+
+def _ends_in_one_of(name: object, words: tuple[str, ...]) -> bool:
     if not isinstance(name, str):
         return False
     folded = _folded_name(name)
-    return any(folded.endswith(_folded_name(word)) for word in CREDENTIAL_NAME_ENDINGS)
+    return any(folded.endswith(_folded_name(word)) for word in words)
 
 
 def _folded_name(name: str) -> str:
@@ -1156,6 +1190,19 @@ ANY: dict = {"any": True}
 # Shared by device and child state variables and by command
 # params; the runtime applies it in compiled_protocol (reading_from_wire /
 # value_to_wire). YAML drivers only: a Python driver converts in code.
+#: ``color_form`` on a command parameter and on a state variable.
+PARAM_COLOR_FORM: dict = {
+    'type': 'string',
+    'enum': COLOR_FORMS,
+    'doc': "Says this parameter is a color, or one part of one, and how the device takes it. Whoever sends the command gives the color as a #RRGGBB code and the platform converts it: code is \"#FF8000\", hex is \"FF8000\" and rgb is \"255,128,0\", each on a string parameter; red, green, blue, hue, saturation and brightness are one level each, placed between the parameter's min and max (declare both), on an integer or number parameter; cie_x and cie_y are the color's place on the CIE 1931 chart, on a number parameter. A command that takes a color in parts declares one form on each part. A command that takes brightness and no other part is the light's dimmer. A value that is not a #RRGGBB code is sent as given. The UI Builder reads this to connect a Color Picker to the light and to fill the command in.",
+    'enhancement_since': '0.43.0',
+}
+VARIABLE_COLOR_FORM: dict = {
+    'type': 'string',
+    'enum': COLOR_READING_FORMS,
+    'doc': 'Says this variable holds a light\'s color, and how it is written: code is "#FF8000", hex is "FF8000" and rgb is "255,128,0", on a string variable; or that it holds the light\'s brightness (brightness), on an integer or number variable with min and max. The UI Builder reads this to connect a Color Picker to the light.',
+    'enhancement_since': '0.43.0',
+}
 VALUE_SCALE: dict = {
     'type': 'number',
     'doc': "YAML drivers, numeric types only. What one step of the device's own number is worth in real units: the real value is raw × scale + offset (e.g. 0.01 for a fader the device reports in hundredths of a dB). Default 1. On a command parameter it converts the other way before sending: raw = (value - offset) / scale, rounded to a whole number.",
@@ -1863,6 +1910,7 @@ DEFS = {
                 'type': 'string',
                 'enum': CLOUD_PRIORITIES,
             },
+            'color_form': VARIABLE_COLOR_FORM,
             'scale': VALUE_SCALE,
             'offset': VALUE_OFFSET,
             'unknown': VALUE_UNKNOWN,
@@ -1915,6 +1963,7 @@ DEFS = {
                 'type': 'string',
                 'enum': CLOUD_PRIORITIES,
             },
+            'color_form': VARIABLE_COLOR_FORM,
             'scale': VALUE_SCALE,
             'offset': VALUE_OFFSET,
             'unknown': VALUE_UNKNOWN,
@@ -2434,6 +2483,7 @@ DEFS = {
                 'doc': "For a string param that carries a password, PIN or key: the input is masked when the command is run, the value is masked in the log and in a refusal, and a value saved in a macro step or a control's action is kept on this system rather than in the project (the step holds a placeholder, and the driver receives the real value when the step runs). It never changes the value the device receives. Only a string param takes it, since a PIN or code is text: on any other type it is refused. A param named password is a secret without it. The same key on a config_schema field marks a secret setting.",
             },
             'default': ANY,
+            'color_form': PARAM_COLOR_FORM,
             'scale': VALUE_SCALE,
             'offset': VALUE_OFFSET,
             'map': {

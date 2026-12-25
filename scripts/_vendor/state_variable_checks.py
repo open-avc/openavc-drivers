@@ -9,7 +9,7 @@
 
 Two blocks declare state variables: the driver's ``state_variables`` and each
 child type's (``child_entity_types.<type>.state_variables``). A field both may
-carry (``type``, ``unit``, ``control``, ``cloud_priority``) is one function
+carry (``type``, ``unit``, ``control``, ``cloud_priority``, ``color_form``) is one function
 here, so the two blocks say the same thing about it. Each block asks its own
 list, which says which fields it checks and in what order: only the driver's
 own variables need a ``label`` (a child's properties are named by the child),
@@ -36,10 +36,14 @@ from typing import Any, Callable
 
 from .spec import (
     CLOUD_PRIORITIES,
+    COLOR_BRIGHTNESS,
+    COLOR_READING_FORMS,
+    NUMERIC_TYPES,
     PLATFORM_DEVICE_KEYS,
     PLATFORM_STATE_PROPS,
     VALUE_TYPES,
 )
+from .usable_number import number_value
 
 # A set, so a type YAML reads as a list (``type: [number]``) raises at the
 # lookup, as it always has.
@@ -94,6 +98,30 @@ def _cloud_priority_error(var_def: dict[str, Any]) -> str | None:
     return None
 
 
+def _color_form_error(var_def: dict[str, Any]) -> str | None:
+    form = var_def.get("color_form")
+    if form is None:
+        return None
+    if form not in COLOR_READING_FORMS:
+        return f"color_form must be one of {list(COLOR_READING_FORMS)} (got {form!r})"
+    var_type = var_def.get("type", "string")
+    if form == COLOR_BRIGHTNESS:
+        return _brightness_error(var_type, var_def)
+    if var_type != "string":
+        return f"color_form '{form}' needs type: string, not {var_type}"
+    return None
+
+
+def _brightness_error(var_type: Any, var_def: dict[str, Any]) -> str | None:
+    """A brightness is a number, and means nothing without the two it is between."""
+    if var_type not in NUMERIC_TYPES:
+        return f"color_form '{COLOR_BRIGHTNESS}' needs type: integer or number, not {var_type}"
+    bounds = [number_value(var_def.get(bound)) for bound in ("min", "max")]
+    if None in bounds or bounds[0] >= bounds[1]:
+        return f"color_form '{COLOR_BRIGHTNESS}' needs min and max, the light's lowest and highest brightness"
+    return None
+
+
 VariableCheck = Callable[[dict[str, Any]], str | None]
 
 #: The driver's own state variables, in the order they are reported.
@@ -103,6 +131,7 @@ DEVICE_VARIABLE: tuple[VariableCheck, ...] = (
     _unit_error,
     _control_error,
     _cloud_priority_error,
+    _color_form_error,
 )
 
 #: A child type's state variables, in the order they are reported.
@@ -111,6 +140,7 @@ CHILD_VARIABLE: tuple[VariableCheck, ...] = (
     _cloud_priority_error,
     _unit_error,
     _control_error,
+    _color_form_error,
 )
 
 

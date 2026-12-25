@@ -12,7 +12,7 @@
       "name": "Algo IP Endpoint",
       "manufacturer": "Algo",
       "category": "audio",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls Algo IP speakers, paging adapters, visual alerters, display speakers, intercoms, the 8063 door controller and the 8450 console over their RESTful API. Plays tones and test tones, starts and stops emergency alerts, calls and pages extensions, runs strobe patterns, shows images, slides, clocks and text on the 8410 and 8420, locks and unlocks doors, skips a day's scheduled bells on the 8301, and sets page, ring and speaker volume. Reports call, multicast, SIP and relay input status, ambient noise and the console's active events. Each device is offered only the commands its model has.",
@@ -20,7 +20,7 @@
       "file": "audio/algo_ip_endpoint.py",
       "format": "python",
       "files": {
-        "audio/algo_ip_endpoint.py": "23492d1ba8440dffc225f10abf5f597dece40adae8f38d8ccf0c30579eb4a5ff",
+        "audio/algo_ip_endpoint.py": "213bd36f2a4df8f15128d1ca7259fa4386b4620a1dfdfa95061e82f2b14fafc5",
         "audio/algo_ip_endpoint_sim.py": "74a511a63f69f33f5a0432c3bf72067aa55f9f1c34f57b410a7b1d46cd87f0b7"
       },
       "ports": [
@@ -4381,7 +4381,7 @@
       "name": "Yealink SkySound",
       "manufacturer": "Yealink",
       "category": "audio",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control SkySound room audio. Combine or separate rooms on an AP08, adjust channels, recall presets and follow live feedback from compatible processors, bridges, microphones and speakers.",
@@ -4389,7 +4389,7 @@
       "file": "audio/yealink_skysound.py",
       "format": "python",
       "files": {
-        "audio/yealink_skysound.py": "5be6808275c7f21a1dbd8221249a2d49871b5b1c670b6a380dcfde6c8dacb8ba",
+        "audio/yealink_skysound.py": "0694a54a0c31f0326022cef04907b88b6dc1d479a570a030c1e0f3aed5734f93",
         "audio/yealink_skysound_sim.py": "312fda7be7784eb25c720c0fa6fd4b722fad4a0287ca253a34c2d5dfd0d6c53e"
       },
       "ports": [

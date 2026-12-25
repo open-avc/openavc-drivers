@@ -99,7 +99,8 @@ FILES: dict[str, Any] = {
 # The members each request takes, in the order it takes them.
 MEMBERS: dict[str, tuple[str, ...]] = {
     "statusRead": ("path",), "constantRead": ("path",), "configRead": ("path",), "statisticRead": ("path",),
-    "statisticReset": ("path",), "configChange": ("action", "config"), "export": (),
+    "statisticReset": ("path",), "statisticSub": ("sub", "period", "path"),
+    "configChange": ("action", "config"), "export": (),
     "import": ("action", "exportDat"), "identify": ("duration",), "restart": (),
     "modeLive": ("fadeMs",), "modeTestData": ("op", "color", "colorRes", "pixPortNum", "pixNum"),
     "modePlayback": ("op", "file", "cnt", "color", "colorRes", "durMs", "fadeMs"),
@@ -109,8 +110,8 @@ MEMBERS: dict[str, tuple[str, ...]] = {
     "fileUpldStart": ("file", "size"),
 }
 OPERATOR_MAY = {
-    "statusRead", "constantRead", "configRead", "statisticRead", "modeLive", "modePlayback", "modeCtrl",
-    "playbackCtrl", "progInt", "fileList", "scnFileInfo",
+    "statusRead", "constantRead", "configRead", "statisticRead", "statisticSub", "modeLive", "modePlayback",
+    "modeCtrl", "playbackCtrl", "progInt", "fileList", "scnFileInfo",
 }
 NEEDS_CARD = {"modeRecord", "format", "fileAttr", "fileRen", "fileDel", "fileList", "scnFileInfo", "fileUpldStart"}
 
@@ -276,6 +277,8 @@ class AdvatekPixliteMk3Simulator(WebSocketSimulator):
         self._upload: tuple[str, int, int] | None = None
         # Client -> (when it was last heard from, the user it signed in as).
         self._sessions: dict[web.WebSocketResponse, tuple[float, str]] = {}
+        # Client -> what it is sent on its own, over and over.
+        self._subscriptions: dict[web.WebSocketResponse, asyncio.Task] = {}
         self._tasks: set[asyncio.Task] = set()
         self._ending: asyncio.Task | None = None
         self.add_change_listener(self._on_change)
@@ -308,6 +311,7 @@ class AdvatekPixliteMk3Simulator(WebSocketSimulator):
         finally:
             self._clients.discard(client)
             self._sessions.pop(client, None)
+            self._unsubscribe(client)
         return client
 
     def _signed_in(self, request: web.Request) -> bool:
@@ -722,6 +726,24 @@ class AdvatekPixliteMk3Simulator(WebSocketSimulator):
             "diag": {"errCnt": 0, "err": ""},
         }}
 
+    def _subscribe(self, params: dict, client: Any) -> None:
+        self._unsubscribe(client)
+        if params["sub"]:
+            self._subscriptions[client] = self._start(self._send_statistics(client, params["period"], params["path"]))
+
+    def _unsubscribe(self, client: Any) -> None:
+        sending = self._subscriptions.pop(client, None)
+        if sending is not None:
+            sending.cancel()
+
+    async def _send_statistics(self, client: Any, period: int, paths: list[str]) -> None:
+        while True:
+            await asyncio.sleep(period)
+            statistics = self._read_statistics({}, client)["statistic"]
+            due = {name: statistics[name] for name in paths} if any(paths) else statistics
+            await self.send(client, json.dumps(
+                {"notify": "statisticSub", "params": {"statistic": due}}, separators=(",", ":")))
+
     def _power(self) -> dict[str, Any]:
         cut = {1: self.has_error_behavior("overcurrent"), 2: self.has_error_behavior("fuse_blown")}
         words = {1: "OvrCur", 2: "FuseBlwn"}
@@ -739,7 +761,8 @@ class AdvatekPixliteMk3Simulator(WebSocketSimulator):
 
     _ANSWERS = {
         "statusRead": _read_status, "constantRead": _read_constants, "configRead": _read_config,
-        "statisticRead": _read_statistics, "statisticReset": _reset_statistics, "configChange": _change_config,
+        "statisticRead": _read_statistics, "statisticReset": _reset_statistics,
+        "statisticSub": _subscribe, "configChange": _change_config,
         "export": _export, "import": _import, "identify": _identify, "restart": _restart,
         "modeLive": _live, "modeTestData": _test, "modePlayback": _play, "modeRecord": _record,
         "modeCtrl": _control_mode, "playbackCtrl": _control_playback, "progInt": _set_intensity,

@@ -12,7 +12,7 @@
       "name": "Advatek PixLite Mk3",
       "manufacturer": "Advatek Lighting",
       "category": "lighting",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control Advatek PixLite Mk3 pixel controllers. Play the scenes and playlists on the microSD card, show a color, dim or blank the pixels, record incoming data to a scene, and watch the voltage, current and power of each output, the temperature and the incoming data.",
@@ -20,8 +20,8 @@
       "file": "lighting/advatek_pixlite_mk3.py",
       "format": "python",
       "files": {
-        "lighting/advatek_pixlite_mk3.py": "32fce663e1a283d079d5fa3944e5599938638987fb2d8a91a9a43f8f441a6ea2",
-        "lighting/advatek_pixlite_mk3_sim.py": "7538868faf5f300af855729341d9dba7b98e21a330777d018644a87a9452f1ec"
+        "lighting/advatek_pixlite_mk3.py": "fb33504403734ab4596152989c3ee17e8068113695e252667d0b0e62c5cc6afd",
+        "lighting/advatek_pixlite_mk3_sim.py": "2d1415541030d1a85a01da5d0b234afd4a80ab83739ebeaba875336d587f8b9e"
       },
       "ports": [
         80,

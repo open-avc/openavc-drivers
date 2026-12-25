@@ -22,9 +22,9 @@ declarative format has no WebSocket link, so the driver owns the session.
 Push vs poll
 ------------
 Both. The controller pushes every change of mode, playback, intensity,
-configuration and card contents, whoever made it. Power, temperature and data
-rates are read every ``poll_interval`` (5 s), with the status beside them.
-The poll does a second job: the controller holds three WebSocket clients, and
+configuration and card contents, whoever made it, and its power, fuses and
+temperature once a second. Data rates are read every ``poll_interval`` (5 s),
+with the status beside them. The poll does a second job: the controller holds three WebSocket clients, and
 a fourth drops the one it heard from least recently (an A4-S on 3.15.0), so
 a client that only listens is the one that loses its place.
 
@@ -91,6 +91,8 @@ REQUEST_SINCE = {
 MODES = {"live": "live", "playback": "playback", "record": "record", "testData": "test"}
 PRIORITIES = {"Lo": "low", "Hi": "high"}
 POWER_WORDS = {"Good": "good", "Inactv": "no_power", "OvrCur": "overcurrent", "FuseBlwn": "fuse_blown"}
+# The parts of the controller's readings it is asked to send every second.
+EVERY_SECOND = ["pixPwrOuts", "dev"]
 AUX_MODES = {"Off": "off", "DMX512Out": "output", "DMX512In": "input"}
 CARD_WORDS = {"FAT32": "ready", "Formatting": "formatting", "Unknown": "unsupported"}
 TEST_PATTERNS = {"cycle": "rgbwCycle", "fade": "colorFade", "color": "setColor"}
@@ -388,7 +390,7 @@ class PixliteMk3Driver(BaseDriver):
         "name": "Advatek PixLite Mk3",
         "manufacturer": "Advatek Lighting",
         "category": "lighting",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "min_platform_version": "0.41.0",
         "author": "OpenAVC",
         "description": (
@@ -521,7 +523,7 @@ class PixliteMk3Driver(BaseDriver):
             "poll_interval": {
                 "type": "integer", "label": "Poll Interval (seconds)", "default": 5, "min": 1,
                 "max": 60, "advanced": True,
-                "help": "How often power, temperature and data rates are read. Changes to what is "
+                "help": "How often data rates are read. Power, temperature and changes to what is "
                         "playing arrive on their own.",
             },
         },
@@ -592,7 +594,7 @@ class PixliteMk3Driver(BaseDriver):
             },
             "color": {
                 "type": "string", "label": "Color", "control": True,
-                "help": "The last color shown, as #RRGGBB.",
+                "help": "The color showing now, as #RRGGBB. Empty while anything else is.",
             },
             "red": {"type": "integer", "label": "Red", "min": 0, "max": 255, "control": True, "cloud_priority": "low"},
             "green": {
@@ -1951,11 +1953,18 @@ class PixliteMk3Driver(BaseDriver):
         text = DISCONNECT_REASONS.get(_int(reason.get("code"), -1)) or str(reason.get("msg") or "")
         self._stash_fault("transport_disconnected", text or "The PixLite closed the connection.")
 
+    def _on_statistics(self, message: dict[str, Any]) -> None:
+        self._statistics.update(message["params"]["statistic"])
+        self._apply_power()
+        self._apply_device()
+        self._apply_faults()
+
     _NOTICES = {
         "statusChange": _on_status,
         "configChange": _on_config,
         "fileChange": _on_files,
         "disconnect": _on_disconnect,
+        "statisticSub": _on_statistics,
     }
 
     # ── Reading everything ──
@@ -1965,6 +1974,7 @@ class PixliteMk3Driver(BaseDriver):
         config = await self._request("configRead", {"path": [""]})
         self._apply_config(config["config"], config.get("saved"))
         await self.poll()
+        await self._follow_power()
         if self._api_minor >= REQUEST_SINCE["fileList"]:
             await self._list_files()
             self._files_task = self.spawn_task(self._behind(self._read_scene_details()))
@@ -1974,6 +1984,17 @@ class PixliteMk3Driver(BaseDriver):
         self._statistics = readings["statistic"]
         self._apply_statistics()
         await self._read_status()
+        self._apply_faults()
+
+    async def _follow_power(self) -> None:
+        """Ask for the power, fuses and temperature every second. A controller
+        that refuses still has them read by the poll."""
+        try:
+            await self._request("statisticSub", {"sub": True, "period": 1, "path": EVERY_SECOND})
+        except PixliteError as exc:
+            log.debug(f"[{self.device_id}] No readings every second: {exc.for_people}")
+
+    def _apply_faults(self) -> None:
         self.set_state("last_error", " ".join(self._standing_faults()))
 
     async def refresh_children(self) -> None:
@@ -2121,7 +2142,11 @@ class PixliteMk3Driver(BaseDriver):
             return
         self._apply_power()
         self._apply_data_rates()
-        device, network = self._statistics.get("dev") or {}, self._statistics.get("net") or {}
+        self._apply_device()
+        self.set_state("ip_address", (self._statistics.get("net") or {}).get("ipAddr"))
+
+    def _apply_device(self) -> None:
+        device = self._statistics.get("dev") or {}
         temperature = device.get("temp") or {}
         current = temperature.get("current")
         self.set_states({
@@ -2130,7 +2155,6 @@ class PixliteMk3Driver(BaseDriver):
             "temperature_min_c": temperature.get("min"),
             "temperature_max_c": temperature.get("max"),
             "cpu_percent": device.get("cpu"),
-            "ip_address": network.get("ipAddr"),
         })
 
     def _apply_power(self) -> None:
@@ -2255,9 +2279,10 @@ class PixliteMk3Driver(BaseDriver):
         return _hex_color(params.get("color") or [], params.get("colorRes") == "16Bit")
 
     def _apply_color(self) -> None:
-        """A color keeps its levels once something else plays, so a color
-        fader has them to go on from."""
+        """The color is empty once something else shows. Its levels stay, so
+        a color fader has them to go on from."""
         if self._content() != "color":
+            self.set_state("color", None)
             return
         text, levels = self._status_color()
         self.set_states({"color": text, **dict(zip(COLOR_STATES, levels))})

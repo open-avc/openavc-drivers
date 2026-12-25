@@ -168,6 +168,7 @@ _GROUP_SCHEMA: dict[str, dict[str, Any]] = {
         "min": 0,
         "max": 100,
         "control": True,
+        "color_form": "brightness",
         "cloud_priority": "low",
     },
     "lights": {"type": "string", "label": "Member Lights", "cloud_priority": "low"},
@@ -503,6 +504,7 @@ class PhilipsHueDriver(BaseDriver):
                         "max": 100,
                         "required": True,
                         "label": "Brightness (%)",
+                        "color_form": "brightness",
                         "help": (
                             "1-100. The bridge treats 0 as \"lowest "
                             "possible\"; use Light Off to switch off."
@@ -578,6 +580,7 @@ class PhilipsHueDriver(BaseDriver):
                         "max": 100,
                         "required": True,
                         "label": "Brightness (%)",
+                        "color_form": "brightness",
                     },
                     "transition_ms": dict(_TRANSITION_PARAM),
                 },
@@ -843,6 +846,7 @@ class PhilipsHueDriver(BaseDriver):
                 "min": 1,
                 "max": 100,
                 "control": True,
+                "color_form": "brightness",
                 "cloud_priority": "low",
             }
             values["brightness"] = round(float(dimming.get("brightness", 0.0)), 2)

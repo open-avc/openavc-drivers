@@ -577,7 +577,7 @@ class PixliteMk3Driver(BaseDriver):
             },
             "intensity": {
                 "type": "integer", "label": "Intensity", "unit": "%", "min": 0, "max": 100,
-                "control": True, "cloud_priority": "high",
+                "control": True, "cloud_priority": "high", "color_form": "brightness",
                 "help": "The dimmer over every pixel output.",
             },
             "live_intensity": {
@@ -1157,6 +1157,7 @@ class PixliteMk3Driver(BaseDriver):
                 "params": {
                     "level": {
                         "type": "integer", "label": "Intensity", "required": True, "min": 0, "max": 100, "unit": "%",
+                        "color_form": "brightness",
                     },
                     "fade_s": {
                         "type": "number", "label": "Fade", "unit": "s", "min": 0, "max": 3600, "default": 0,

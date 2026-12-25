@@ -189,7 +189,8 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                                     'max': 100,
                                                                     'step': 1,
                                                                     'unit': '%',
-                                                                    'control': True},
+                                                                    'control': True,
+                                                                    'color_form': 'brightness'},
                                                           'color_temperature': {'type': 'number',
                                                                                 'label': 'Color Temperature',
                                                                                 'min': 100,
@@ -303,7 +304,8 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                            'min': 0,
                                                            'max': 100,
                                                            'required': True,
-                                                           'unit': '%'}},
+                                                           'unit': '%',
+                                                           'color_form': 'brightness'}},
                                       'sets': {'level': '{level}'}},
                   'recall_light_scene': {'label': 'Recall Light Scene',
                                          'help': 'Recalls the scene stored in the selected light. Scene '
@@ -341,7 +343,8 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                           'min': 0,
                                                           'max': 100,
                                                           'required': True,
-                                                          'unit': '%'}}},
+                                                          'unit': '%',
+                                                          'color_form': 'brightness'}}},
                   'recall_zone_scene': {'label': 'Recall Zone Scene',
                                         'help': 'Recalls the scene stored in the selected zone. Scene names '
                                                 'are configured in OpenAVC; scene values must already be '
@@ -375,6 +378,22 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                                   'required': True,
                                                                   'unit': 'K'}},
                                             'sets': {'color_temperature': '{kelvin}'}},
+                  'set_light_color': {'label': 'Set Light Color',
+                                      'help': 'Sets the selected light’s color, through its RGB feature or, '
+                                              'on a light without one, its XY feature. Brightness is its '
+                                              'own command.',
+                                      'params': {'light': {'type': 'child_id',
+                                                           'child_type': 'light',
+                                                           'label': 'Light',
+                                                           'required': True},
+                                                 'color': {'type': 'string',
+                                                           'label': 'Color',
+                                                           'color_form': 'code',
+                                                           'pattern': '^#?[0-9A-Fa-f]{6}$',
+                                                           'required': True,
+                                                           'help': 'Red, green and blue as six hex digits, '
+                                                                   'such as #FF8000 for orange.'}},
+                                      'sets': {'color': '{color}'}},
                   'set_light_rgb': {'label': 'Set Light RGB Color',
                                     'help': 'Sets the selected light’s RGB color components. Available only '
                                             'when the gateway reports that color feature.',
@@ -852,6 +871,8 @@ class LunatoneDaliIotDriver(BaseDriver):
         row = self._rows[kind].get(ident)
         if row is None:
             raise CommandRefusedError(f'That {kind} is no longer in the gateway.')
+        if command == 'set_light_color':
+            command, params = _color_command(row, params)
         body = _control_body(command, params)
         if kind == 'light':
             features = row.get('features', {})
@@ -945,6 +966,36 @@ def _chart_code(x, y):
 def _gamma(light):
     """An amount of light, 0 to 1, as an sRGB level, 0 to 1."""
     return 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
+
+
+# Linear sRGB to CIE XYZ, and where that white sits on the chart.
+RGB_TO_XYZ = ((0.4124, 0.3576, 0.1805), (0.2126, 0.7152, 0.0722), (0.0193, 0.1192, 0.9505))
+WHITE = (0.3127, 0.3290)
+
+
+def _amount(level):
+    """An sRGB level, 0 to 1, as an amount of light, 0 to 1."""
+    return level / 12.92 if level <= 0.04045 else ((level + 0.055) / 1.055) ** 2.4
+
+
+def _chart_place(levels):
+    """The place on the CIE chart of red, green and blue levels, 0 to 1. Black
+    has none of its own, so it reads as white."""
+    light = [_amount(level) for level in levels]
+    xyz = [sum(m * v for m, v in zip(row, light)) for row in RGB_TO_XYZ]
+    total = sum(xyz)
+    return (round(xyz[0] / total, 4), round(xyz[1] / total, 4)) if total else WHITE
+
+
+def _color_command(row, params):
+    """The command that sets a color code on this light: by RGB, else by XY."""
+    levels = [part / 255 for part in bytes.fromhex(str(params['color']).lstrip('#'))]
+    features = row.get('features') or {}
+    if isinstance(features.get('colorRGB'), dict):
+        return 'set_light_rgb', {**params, **dict(zip(('red', 'green', 'blue'), levels))}
+    if isinstance(features.get('colorXY'), dict):
+        return 'set_light_xy', {**params, **dict(zip(('x', 'y'), _chart_place(levels)))}
+    raise CommandRefusedError('The selected light does not report an RGB or XY color.')
 
 
 def _valid_reading(value, schema):

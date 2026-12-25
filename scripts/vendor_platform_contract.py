@@ -383,7 +383,10 @@ FILES: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     (
         "openavc/drivers/state_variable_checks.py",
         "scripts/_vendor/state_variable_checks.py",
-        (("from openavc.drivers.spec import", "from .spec import"),),
+        (
+            ("from openavc.drivers.spec import", "from .spec import"),
+            ("from openavc.drivers.usable_number import", "from .usable_number import"),
+        ),
     ),
     (
         "openavc/drivers/param_aid_checks.py",

@@ -237,7 +237,7 @@ class SacnE131Driver(BaseDriver):
         "name": "sACN / E1.31 DMX (Generic)",
         "manufacturer": "Generic",
         "category": "lighting",
-        "version": "1.0.5",
+        "version": "1.1.0",
         # local_address(), which binds the socket this driver opens itself,
         # needs 0.37.0.
         "min_platform_version": "0.37.0",
@@ -576,6 +576,35 @@ class SacnE131Driver(BaseDriver):
                     "Sets one DMX channel and sends the updated buffer."
                 ),
             },
+            "set_color": {
+                "label": "Set Color",
+                "params": {
+                    "red_channel": {
+                        "type": "integer",
+                        "required": True,
+                        "min": 1,
+                        "max": 510,
+                        "label": "Red Channel",
+                        "help": (
+                            "The fixture's red channel. Green and blue go to "
+                            "the two channels after it."
+                        ),
+                    },
+                    "color": {
+                        "type": "string",
+                        "required": True,
+                        "pattern": "^#?[0-9A-Fa-f]{6}$",
+                        "color_form": "code",
+                        "label": "Color",
+                        "help": "Such as #FF8000 for orange.",
+                    },
+                },
+                "help": (
+                    "Sets an RGB fixture's red, green and blue channels to one "
+                    "color. For a fixture that puts them in another order, use "
+                    "Set Channel for each."
+                ),
+            },
             "set_channels": {
                 "label": "Set Multiple Channels (CSV)",
                 "params": {
@@ -780,6 +809,19 @@ class SacnE131Driver(BaseDriver):
 
     # ── Sending ──
 
+    async def _send_row(self, start: int, values: list[int]) -> None:
+        """Sets channels one after another from ``start`` and sends the
+        universe. Values past the last channel are left out."""
+        if not MIN_CHANNEL <= start <= MAX_CHANNEL:
+            log.warning(f"[{self.device_id}] Start channel {start} out of range")
+            return
+        kept = values[:MAX_CHANNEL - start + 1]
+        self._buffer[start - 1:start - 1 + len(kept)] = kept
+        self.set_state("last_channel", start - 1 + len(kept))
+        self.set_state("last_value", values[-1] if values else 0)
+        self.set_state("blackout", False)
+        await self._send_buffer()
+
     async def send_command(
         self, command: str, params: dict[str, Any] | None = None
     ) -> Any:
@@ -800,14 +842,14 @@ class SacnE131Driver(BaseDriver):
             await self._send_buffer()
             return
 
+        if command == "set_color":
+            levels = bytes.fromhex(str(params["color"]).strip().lstrip("#"))
+            await self._send_row(int(params["red_channel"]), list(levels))
+            return
+
         if command == "set_channels":
             start = int(params.get("start_channel", 1))
             raw = str(params.get("values", "")).strip()
-            if not MIN_CHANNEL <= start <= MAX_CHANNEL:
-                log.warning(
-                    f"[{self.device_id}] Start channel {start} out of range"
-                )
-                return
             try:
                 values = [
                     max(MIN_VALUE, min(MAX_VALUE, int(p.strip())))
@@ -819,16 +861,7 @@ class SacnE131Driver(BaseDriver):
                     f"[{self.device_id}] Bad value list: {raw!r}"
                 )
                 return
-            end = min(MAX_CHANNEL, start - 1 + len(values))
-            for i, v in enumerate(values):
-                idx = start - 1 + i
-                if idx >= DMX_UNIVERSE_SIZE:
-                    break
-                self._buffer[idx] = v
-            self.set_state("last_channel", end)
-            self.set_state("last_value", values[-1] if values else 0)
-            self.set_state("blackout", False)
-            await self._send_buffer()
+            await self._send_row(start, values)
             return
 
         if command == "blackout":

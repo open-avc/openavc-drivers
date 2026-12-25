@@ -108,6 +108,37 @@ _BUSY_BACKOFF = 0.25
 # reconnect every 90 s.
 _STREAM_IDLE_REOPEN_S = 90.0
 
+# CIE XYZ to linear sRGB, for the D65 white sRGB is defined with.
+_XYZ_TO_RGB = (
+    (3.2406, -1.5372, -0.4986),
+    (-0.9689, 1.8758, 0.0415),
+    (0.0557, -0.2040, 1.0570),
+)
+
+
+def _gamma(light: float) -> float:
+    """An amount of light, 0 to 1, as an sRGB level, 0 to 1."""
+    return 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
+
+
+def _xy_code(xy: dict[str, Any]) -> str:
+    """A place on the CIE chart as #RRGGBB, at full brightness: xy says a
+    color's hue and strength and nothing of how bright it is. A color a screen
+    cannot show comes out as the nearest edge. "" for no usable place."""
+    try:
+        x, y = float(xy["x"]), float(xy["y"])
+    except (KeyError, TypeError, ValueError):
+        return ""
+    if not 0 < y <= 1:
+        return ""
+    xyz = (x / y, 1.0, (1 - x - y) / y)
+    light = [max(0.0, sum(m * v for m, v in zip(row, xyz))) for row in _XYZ_TO_RGB]
+    top = max(light)
+    if not 0 < top < float("inf"):
+        return ""
+    return "#" + "".join(f"{round(_gamma(part / top) * 255):02X}" for part in light)
+
+
 # Shared per-light child props; capability props are added per light from
 # the features its v2 resource actually carries.
 _LIGHT_SHARED_SCHEMA: dict[str, dict[str, Any]] = {
@@ -177,7 +208,7 @@ class PhilipsHueDriver(BaseDriver):
         "name": "Philips Hue Bridge",
         "manufacturer": "Signify",
         "category": "lighting",
-        "version": "3.0.6",
+        "version": "3.1.0",
         # The connection lifecycle hooks this driver overrides landed in
         # 0.24.0 (which also covers the 0.23.0 needs: the HTTPS simulation
         # redirect and the SSE push generation).
@@ -510,11 +541,11 @@ class PhilipsHueDriver(BaseDriver):
                     "light": _light_param(),
                     "x": {
                         "type": "number", "min": 0, "max": 1,
-                        "required": True, "label": "CIE x",
+                        "required": True, "label": "CIE x", "color_form": "cie_x",
                     },
                     "y": {
                         "type": "number", "min": 0, "max": 1,
-                        "required": True, "label": "CIE y",
+                        "required": True, "label": "CIE y", "color_form": "cie_y",
                     },
                     "transition_ms": dict(_TRANSITION_PARAM),
                 },
@@ -573,11 +604,11 @@ class PhilipsHueDriver(BaseDriver):
                     "group": _group_param(),
                     "x": {
                         "type": "number", "min": 0, "max": 1,
-                        "required": True, "label": "CIE x",
+                        "required": True, "label": "CIE x", "color_form": "cie_x",
                     },
                     "y": {
                         "type": "number", "min": 0, "max": 1,
-                        "required": True, "label": "CIE y",
+                        "required": True, "label": "CIE y", "color_form": "cie_y",
                     },
                     "transition_ms": dict(_TRANSITION_PARAM),
                 },
@@ -835,8 +866,25 @@ class PhilipsHueDriver(BaseDriver):
                 "label": "XY (CIE)",
                 "cloud_priority": "low",
             }
-            values["xy"] = self._xy_string(color)
+            schema["color"] = {
+                "type": "string",
+                "label": "Color",
+                "control": True,
+                "color_form": "code",
+                "help": (
+                    "The light's color as #RRGGBB, at full brightness. "
+                    "Brightness is its own reading."
+                ),
+                "cloud_priority": "low",
+            }
+            values.update(self._color_values(color))
         return schema, values
+
+    @classmethod
+    def _color_values(cls, color: dict[str, Any]) -> dict[str, str]:
+        """A light's color as the bridge's xy and as a code for a panel."""
+        xy = color.get("xy")
+        return {"xy": cls._xy_string(color), "color": _xy_code(xy) if isinstance(xy, dict) else ""}
 
     @staticmethod
     def _xy_string(color: dict[str, Any]) -> str:
@@ -1132,7 +1180,7 @@ class PhilipsHueDriver(BaseDriver):
                 values["mirek"] = int(ct["mirek"])
             color = res.get("color")
             if isinstance(color, dict) and "xy" in color:
-                values["xy"] = self._xy_string(color)
+                values.update(self._color_values(color))
             meta = res.get("metadata")
             if isinstance(meta, dict) and meta.get("name"):
                 values["name"] = str(meta["name"])

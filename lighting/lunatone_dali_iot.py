@@ -34,7 +34,7 @@ class LunatoneDaliIotDriver(BaseDriver):
      'name': 'Lunatone DALI-2 IoT',
      'manufacturer': 'Lunatone',
      'category': 'lighting',
-     'version': '1.0.1',
+     'version': '1.1.0',
      'author': 'OpenAVC',
      'transport': 'http',
      'description': 'Control named DALI lights, zones and stored sequences through a Lunatone DALI-2 IoT or '
@@ -197,6 +197,13 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                                                 'step': 1,
                                                                                 'unit': 'K',
                                                                                 'control': True},
+                                                          'color': {'type': 'string',
+                                                                    'label': 'Color',
+                                                                    'control': True,
+                                                                    'color_form': 'code',
+                                                                    'help': 'The light’s color as #RRGGBB, '
+                                                                            'from the color readings the '
+                                                                            'gateway reports.'},
                                                           'red': {'type': 'number',
                                                                   'label': 'Red',
                                                                   'min': 0,
@@ -377,16 +384,19 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                          'required': True},
                                                'red': {'type': 'number',
                                                        'label': 'Red',
+                                                       'color_form': 'red',
                                                        'min': 0,
                                                        'max': 1,
                                                        'required': True},
                                                'green': {'type': 'number',
                                                          'label': 'Green',
+                                                         'color_form': 'green',
                                                          'min': 0,
                                                          'max': 1,
                                                          'required': True},
                                                'blue': {'type': 'number',
                                                         'label': 'Blue',
+                                                        'color_form': 'blue',
                                                         'min': 0,
                                                         'max': 1,
                                                         'required': True}}},
@@ -421,11 +431,13 @@ class LunatoneDaliIotDriver(BaseDriver):
                                                         'required': True},
                                               'x': {'type': 'number',
                                                     'label': 'X',
+                                                    'color_form': 'cie_x',
                                                     'min': 0,
                                                     'max': 1,
                                                     'required': True},
                                               'y': {'type': 'number',
                                                     'label': 'Y',
+                                                    'color_form': 'cie_y',
                                                     'min': 0,
                                                     'max': 1,
                                                     'required': True}}},
@@ -666,6 +678,8 @@ class LunatoneDaliIotDriver(BaseDriver):
                   'line': row.get('line'), 'address': row.get('address'),
                   'feedback': 'Reported by gateway'}
         values.update(_feature_values(features, schema))
+        if 'color' in schema:
+            values['color'] = _color_code(values)
         self.set_child_state_batch('light', ident, values)
 
     def _light_schema(self, features):
@@ -674,6 +688,8 @@ class LunatoneDaliIotDriver(BaseDriver):
         for feature, keys in FEATURE_PROPERTIES.items():
             if isinstance(features.get(feature), dict):
                 props.extend(keys)
+        if 'red' in props or 'color_x' in props:
+            props.append('color')
         return {key: declared[key] for key in props}
 
     def _replace_light_schema(self, ident, schema):
@@ -895,6 +911,40 @@ def _one_feature(feature, props, entry, schema):
     else:
         values = [status]
     return {prop: _valid_reading(value, schema[prop]) for prop, value in zip(props, values) if prop in schema}
+
+
+def _color_code(values):
+    """The light's color as #RRGGBB: its red, green and blue, else its place on
+    the CIE chart. None while it reports neither."""
+    levels = [values.get(key) for key in ('red', 'green', 'blue')]
+    if None not in levels:
+        return _code(levels)
+    return _chart_code(values.get('color_x'), values.get('color_y'))
+
+
+def _code(levels):
+    return '#' + ''.join(f'{round(level * 255):02X}' for level in levels)
+
+
+# CIE XYZ to linear sRGB, for the D65 white sRGB is defined with.
+XYZ_TO_RGB = ((3.2406, -1.5372, -0.4986), (-0.9689, 1.8758, 0.0415), (0.0557, -0.2040, 1.0570))
+
+
+def _chart_code(x, y):
+    """A place on the CIE chart as #RRGGBB, at full brightness: the place says a
+    color's hue and strength and nothing of how bright it is. A color a screen
+    cannot show comes out as the nearest edge."""
+    if x is None or not y:
+        return None
+    xyz = (x / y, 1, (1 - x - y) / y)
+    light = [max(0, sum(m * v for m, v in zip(row, xyz))) for row in XYZ_TO_RGB]
+    top = max(light)
+    return _code([_gamma(part / top) for part in light]) if 0 < top < math.inf else None
+
+
+def _gamma(light):
+    """An amount of light, 0 to 1, as an sRGB level, 0 to 1."""
+    return 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
 
 
 def _valid_reading(value, schema):

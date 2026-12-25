@@ -593,7 +593,7 @@ class PixliteMk3Driver(BaseDriver):
                         "channel. High: Intensity.",
             },
             "color": {
-                "type": "string", "label": "Color", "control": True,
+                "type": "string", "label": "Color", "control": True, "color_form": "code",
                 "help": "The color showing now, as #RRGGBB. Empty while anything else is.",
             },
             "red": {"type": "integer", "label": "Red", "min": 0, "max": 255, "control": True, "cloud_priority": "low"},
@@ -1038,7 +1038,7 @@ class PixliteMk3Driver(BaseDriver):
                 "params": {
                     "color": {
                         "type": "string", "label": "Color", "required": True,
-                        "pattern": "^#?[0-9A-Fa-f]{6}$",
+                        "pattern": "^#?[0-9A-Fa-f]{6}$", "color_form": "code",
                         "help": "Red, green and blue as six hex digits, such as #FF8000 for orange.",
                     },
                     "white": {
@@ -1365,7 +1365,7 @@ class PixliteMk3Driver(BaseDriver):
                     },
                     "color": {
                         "type": "string", "label": "Color", "default": "#FFFFFF",
-                        "pattern": "^#?[0-9A-Fa-f]{6}$", "help": "For One Color.",
+                        "pattern": "^#?[0-9A-Fa-f]{6}$", "color_form": "code", "help": "For One Color.",
                     },
                 },
                 "sets": {"mode": "test"},

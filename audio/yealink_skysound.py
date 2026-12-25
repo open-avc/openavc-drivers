@@ -309,7 +309,7 @@ class YealinkSkySoundDriver(BaseDriver):
         "name": "Yealink SkySound",
         "manufacturer": "Yealink",
         "category": "audio",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "verified": False,
         "author": "OpenAVC",
         "transport": "tcp",
@@ -1146,7 +1146,7 @@ class YealinkSkySoundDriver(BaseDriver):
                 "label": "Set muted LED color",
                 "help": "Use red, green, orange or a hexadecimal color beginning with #.",
                 "sets": {"mute_color": "{color}"},
-                "params": {"color": {"type": "string", "label": "Color", "required": True}},
+                "params": {"color": {"type": "string", "label": "Color", "required": True, "color_form": "code"}},
             },
             "get_unmute_color": {
                 "label": "Read unmuted LED color",
@@ -1157,7 +1157,7 @@ class YealinkSkySoundDriver(BaseDriver):
                 "label": "Set unmuted LED color",
                 "help": "Use red, green, orange or a hexadecimal color beginning with #.",
                 "sets": {"unmute_color": "{color}"},
-                "params": {"color": {"type": "string", "label": "Color", "required": True}},
+                "params": {"color": {"type": "string", "label": "Color", "required": True, "color_form": "code"}},
             },
             "get_pickup_fence": {
                 "label": "Read pickup fence",

@@ -355,7 +355,7 @@ class AlgoIpEndpointDriver(BaseDriver):
         "name": "Algo IP Endpoint",
         "manufacturer": "Algo",
         "category": "audio",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "author": "OpenAVC",
         "description": (
             "Controls Algo IP speakers, paging adapters, visual alerters, "
@@ -887,7 +887,7 @@ class AlgoIpEndpointDriver(BaseDriver):
                     "image": {"type": "string", "required": True, "label": "Image File"},
                     "text": {"type": "string", "required": True, "label": "Text"},
                     "text_color": {
-                        "type": "string", "label": "Text Colour",
+                        "type": "string", "label": "Text Colour", "color_form": "code",
                         "help": "A colour name (forestgreen) or a hex code (#000000). Black when empty.",
                     },
                     "text_position": {
@@ -908,7 +908,7 @@ class AlgoIpEndpointDriver(BaseDriver):
                         "help": "1 (slowest) to 5.",
                     },
                     "text_background": {"type": "boolean", "default": False, "label": "Text Background"},
-                    "text_background_color": {"type": "string", "label": "Text Background Colour"},
+                    "text_background_color": {"type": "string", "label": "Text Background Colour", "color_form": "code"},
                     "duration": {
                         "type": "integer", "min": 1, "max": 86400, "label": "Show For", "unit": "s",
                         "help": "Firmware 5.7 or newer.",
@@ -1032,7 +1032,7 @@ class AlgoIpEndpointDriver(BaseDriver):
                 "params": {
                     "text": {"type": "string", "required": True, "label": "Text"},
                     "color": {
-                        "type": "string", "label": "Text Colour",
+                        "type": "string", "label": "Text Colour", "color_form": "code",
                         "help": "A colour name or a hex code (#FFFFFF). Black when empty.",
                     },
                     "position": {
@@ -1051,7 +1051,7 @@ class AlgoIpEndpointDriver(BaseDriver):
                         "help": "1 (slowest) to 5.",
                     },
                     "background": {"type": "boolean", "default": False, "label": "Background"},
-                    "background_color": {"type": "string", "label": "Background Colour"},
+                    "background_color": {"type": "string", "label": "Background Colour", "color_form": "code"},
                     "persistent": {
                         "type": "boolean", "default": False, "label": "Keep When Screen Changes",
                         "help": "Keep the text up when a slide or image changes underneath it.",

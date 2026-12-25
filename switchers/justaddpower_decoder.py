@@ -362,7 +362,7 @@ class JustAddPowerDecoderDriver(BaseDriver):
         "name": "Just Add Power Decoder (justOS)",
         "manufacturer": "Just Add Power",
         "category": "switcher",
-        "version": "1.1.3",
+        "version": "1.1.4",
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
         "description": (
@@ -646,7 +646,10 @@ class JustAddPowerDecoderDriver(BaseDriver):
                     "text": {"type": "string", "required": True, "label": "Text"},
                     "timeout": {"type": "integer", "min": 0, "label": "Timeout", "help": "How long the text stays up."},
                     "size": {"type": "integer", "min": 1, "label": "Size"},
-                    "color": {"type": "string", "pattern": "^[0-9A-Fa-f]{6}$", "label": "Color", "help": "RGB hex, e.g. FFFFFF."},
+                    "color": {
+                        "type": "string", "pattern": "^[0-9A-Fa-f]{6}$", "color_form": "hex",
+                        "label": "Color", "help": "RGB hex, e.g. FFFFFF.",
+                    },
                     "opacity": {"type": "integer", "min": 0, "max": 100, "label": "Opacity", "unit": "%"},
                     "align": {"type": "enum", "values": ["left", "right"], "label": "Align"},
                 },

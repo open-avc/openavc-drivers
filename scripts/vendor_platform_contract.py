@@ -35,6 +35,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from functools import lru_cache
@@ -1037,6 +1038,36 @@ def _read_local(openavc: Path, source_path: str) -> bytes:
     return path.read_bytes()
 
 
+# Waits before asking GitHub again. One busy answer among the files a check
+# reads used to fail the whole run.
+RETRY_WAITS_S = (1, 4, 10)
+
+
+def _read_once(url: str | urllib.request.Request) -> bytes:
+    with urllib.request.urlopen(url, timeout=30) as resp:
+        return resp.read()
+
+
+def _may_pass(failure: OSError) -> bool:
+    """Whether asking again could help: a busy server, a dropped connection or
+    a timeout. The server's refusal (404, 403) is its answer."""
+    if isinstance(failure, urllib.error.HTTPError):
+        return failure.code == 429 or failure.code >= 500
+    return True
+
+
+def _read_url(url: str | urllib.request.Request) -> bytes:
+    """What the address serves, asked for again while the failure may pass."""
+    for wait in RETRY_WAITS_S:
+        try:
+            return _read_once(url)
+        except OSError as failure:
+            if not _may_pass(failure):
+                raise
+        time.sleep(wait)
+    return _read_once(url)
+
+
 @lru_cache(maxsize=1)
 def _upstream_ref() -> str:
     """Resolve the platform's default branch to a commit SHA, once.
@@ -1060,19 +1091,16 @@ def _upstream_ref() -> str:
     if token:
         request.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(request, timeout=30) as resp:
-            sha = json.load(resp)["object"]["sha"]
-    except (urllib.error.URLError, KeyError, ValueError, TimeoutError):
+        return json.loads(_read_url(request))["object"]["sha"]
+    except (OSError, KeyError, ValueError):
         return UPSTREAM_BRANCH
-    return sha
 
 
 def _fetch_upstream(source_path: str) -> bytes:
     url = f"{RAW_BASE}{_upstream_ref()}/{source_path}"
     try:
-        with urllib.request.urlopen(url, timeout=30) as resp:
-            return resp.read()
-    except urllib.error.URLError as exc:
+        return _read_url(url)
+    except OSError as exc:
         raise SystemExit(f"ERROR: could not fetch {url}: {exc}")
 
 

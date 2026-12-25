@@ -10,8 +10,9 @@ did not exist. Paired changes land minutes apart by nature, so that window
 is the normal case.
 
 The fix is to resolve the branch to a commit SHA once and fetch every file
-at that SHA, since a SHA's URL cannot go stale. These tests pin the three
-things that has to keep doing, without touching the network.
+at that SHA, since a SHA's URL cannot go stale. A busy server is asked again,
+so one 503 among the files does not fail the run. These tests pin what that
+has to keep doing, without touching the network.
 """
 
 from __future__ import annotations
@@ -54,6 +55,7 @@ def test_an_unreachable_api_falls_back_to_the_branch(monkeypatch):
         raise urllib.error.URLError("no network")
 
     monkeypatch.setattr(vendor.urllib.request, "urlopen", _boom)
+    monkeypatch.setattr(vendor.time, "sleep", lambda seconds: None)
     vendor._upstream_ref.cache_clear()
     try:
         assert vendor._upstream_ref() == vendor.UPSTREAM_BRANCH
@@ -102,3 +104,46 @@ def test_a_platform_import_with_no_rewrite_stops_the_vendoring():
     assert "openavc/drivers/command_form.py" in message
     assert "from openavc.drivers.acme_widget import (" in message
     assert "openavc.drivers.spec" not in message
+
+
+def _answers(monkeypatch, *answers):
+    """The server gives these answers in turn; returns the waits between them."""
+    left = list(answers)
+    waits: list[float] = []
+
+    def _answer(*args, **kwargs):
+        answer = left.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return io.BytesIO(answer)
+
+    monkeypatch.setattr(vendor, "_upstream_ref", lambda: "0123abcd")
+    monkeypatch.setattr(vendor.urllib.request, "urlopen", _answer)
+    monkeypatch.setattr(vendor.time, "sleep", waits.append)
+    return waits
+
+
+def _http_error(code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError("https://example.invalid", code, "said so", {}, None)
+
+
+def test_a_busy_server_is_asked_again(monkeypatch):
+    waits = _answers(
+        monkeypatch, _http_error(503), urllib.error.URLError("reset"), TimeoutError(), b"contents"
+    )
+    assert vendor._fetch_upstream("a/file.py") == b"contents"
+    assert waits == list(vendor.RETRY_WAITS_S)
+
+
+def test_a_server_that_stays_busy_fails_the_check(monkeypatch):
+    waits = _answers(monkeypatch, *[_http_error(503)] * (len(vendor.RETRY_WAITS_S) + 1))
+    with pytest.raises(SystemExit, match="could not fetch .*a/file.py.*503"):
+        vendor._fetch_upstream("a/file.py")
+    assert waits == list(vendor.RETRY_WAITS_S)
+
+
+def test_a_file_that_is_not_there_is_not_asked_for_again(monkeypatch):
+    waits = _answers(monkeypatch, _http_error(404))
+    with pytest.raises(SystemExit, match="could not fetch .*404"):
+        vendor._fetch_upstream("a/file.py")
+    assert waits == []

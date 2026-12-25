@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_drivers": 239,
+    "total_drivers": 240,
     "shards": null
   },
   "drivers": [
@@ -5813,6 +5813,104 @@
           "send_ascii": "GET /SystemInfo.cgx HTTP/1.0\r\n\r\n",
           "expect_regex": "(?s)(?=.*\"FirmwareVersion\"\\s*:\\s*\\d+)(?=.*\"ConfigVersion\"\\s*:\\s*\\d+)(?=.*\"HardwareVersion\"\\s*:\\s*\\d+)(?=.*\"FPGAVersion\"\\s*:\\s*\\d+).+",
           "timeout_ms": 2000
+        }
+      }
+    },
+    {
+      "id": "datavideo_ptz",
+      "name": "Datavideo DVIP PTZ Cameras",
+      "manufacturer": "Datavideo",
+      "category": "camera",
+      "version": "1.0.0",
+      "author": "OpenAVC",
+      "transport": "tcp",
+      "description": "Frame shots on six Datavideo PTC cameras over Ethernet. Move the camera, recall presets, adjust focus, exposure and white balance, and control tally lights. Monitor lens position and camera settings in OpenAVC.",
+      "source_url": "https://datavideo.com/sg/protocol/153/ptc-145-visca-control-protocol",
+      "file": "cameras/datavideo_ptz.py",
+      "format": "python",
+      "files": {
+        "cameras/datavideo_ptz.py": "ab2c195ebd7c8f70a99bf8b45ae6ce8214f46311b89e4c0da76e6e15d37138bb",
+        "cameras/datavideo_ptz_sim.py": "17741ab4e644161b452a73a37fa828c08b3fe2cdd9d068f0ff1ed71fa09386df"
+      },
+      "ports": [
+        5002
+      ],
+      "protocols": [
+        "DVIP",
+        "VISCA"
+      ],
+      "simulated": true,
+      "min_platform_version": "0.37.1",
+      "tags": [
+        "ptz",
+        "dvip",
+        "visca",
+        "camera",
+        "tally",
+        "presets",
+        "broadcast",
+        "rtsp"
+      ],
+      "help": {
+        "overview": "Use the camera\u2019s Ethernet port for DVIP. For momentary buttons, start the move on press and stop it on release. Link the switcher\u2019s Program and Preview readings to Set tally in your project. Give Program priority when both buses show the same camera.",
+        "setup": "1. Connect the camera and OpenAVC to the same network. Allow TCP and UDP 5002. Close the on-screen menu.\n2. Use Discovery or enter the camera address. Leave Camera model on Automatic. If the camera does not report its model, select it. Match the VISCA address to the camera, usually 1.\n3. Test a move and its stop off air. Check the tally setting on the camera before using it on a live production.",
+        "connection": "A renamed camera may need its IP address entered manually. After replacing a camera, choose Automatic again. If control fails, check the VISCA address, standby, the on-screen menu and any active tracking. Check the picture before repeating an unconfirmed move."
+      },
+      "compatible_models": [
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "PTC-140"
+          ],
+          "confidence": "untested",
+          "notes": "HD 20x. Uses its own position format and adds relative moves, combined zoom and focus, noise reduction, gamma and image controls."
+        },
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "PTC-145"
+          ],
+          "confidence": "untested",
+          "notes": "HD 20x. Use the camera controls for automatic tracking. OpenAVC controls manual shots, presets, tally and lens settings."
+        },
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "PTC-280",
+            "PTC-300"
+          ],
+          "confidence": "untested",
+          "notes": "4K. The PTC-280 has 12x zoom and the PTC-300 has 20x. Both support pan and tilt positioning, presets and lens control."
+        },
+        {
+          "manufacturer": "Datavideo",
+          "models": [
+            "PTC-285",
+            "PTC-305"
+          ],
+          "confidence": "untested",
+          "notes": "4K. The PTC-285 has 12x zoom and the PTC-305 has 20x. Set up tracking on the camera. Use OpenAVC for manual framing, presets and tally."
+        }
+      ],
+      "discovery": {
+        "manufacturer_alias": [
+          "Datavideo",
+          "Datavideo Technologies"
+        ],
+        "hostname": [
+          "(?i)^PTC[-_ ]?(?:140|145|280|285|300|305)(?:\\.|$)"
+        ],
+        "udp_probe": {
+          "port": 5002,
+          "send_hex": "000b80004554485f524551",
+          "expect_regex": "(?i)^\\x00\\x30\\x80\\x00[\\x00\\x01](PTC[-_ ]?(?:140|145|280|285|300|305))\\x00",
+          "extract_manufacturer": "Datavideo",
+          "extract": {
+            "model": {
+              "regex": "(?i)^\\x00\\x30\\x80\\x00[\\x00\\x01](PTC[-_ ]?(?:140|145|280|285|300|305))\\x00",
+              "group": 1
+            }
+          }
         }
       }
     },

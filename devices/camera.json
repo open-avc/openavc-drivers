@@ -2,7 +2,7 @@
   "_meta": {
     "generator_version": "1.1.0",
     "schema_version": "1",
-    "total_devices": 175,
+    "total_devices": 181,
     "shards": null,
     "category": "camera"
   },
@@ -630,6 +630,78 @@
         {
           "id": "dahua_http",
           "confidence": "untested"
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-140",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "HD 20x. Uses its own position format and adds relative moves, combined zoom and focus, noise reduction, gamma and image controls."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-145",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "HD 20x. Use the camera controls for automatic tracking. OpenAVC controls manual shots, presets, tally and lens settings."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-280",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "4K. The PTC-280 has 12x zoom and the PTC-300 has 20x. Both support pan and tilt positioning, presets and lens control."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-285",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "4K. The PTC-285 has 12x zoom and the PTC-305 has 20x. Set up tracking on the camera. Use OpenAVC for manual framing, presets and tally."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-300",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "4K. The PTC-280 has 12x zoom and the PTC-300 has 20x. Both support pan and tilt positioning, presets and lens control."
+        }
+      ]
+    },
+    {
+      "manufacturer": "Datavideo",
+      "model": "PTC-305",
+      "category": "camera",
+      "drivers": [
+        {
+          "id": "datavideo_ptz",
+          "confidence": "untested",
+          "notes": "4K. The PTC-285 has 12x zoom and the PTC-305 has 20x. Set up tracking on the camera. Use OpenAVC for manual framing, presets and tally."
         }
       ]
     },

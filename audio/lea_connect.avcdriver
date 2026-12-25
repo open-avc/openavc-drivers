@@ -2,7 +2,7 @@
 #
 # Controls LEA Connect Series smart amplifiers over the LEA Open API on TCP
 # 4321. One driver covers the whole family: the Network Connect Series (analog
-# inputs) and the Dante Connect Series ("D" models) speak the same API — LEA's
+# inputs) and the Dante Connect Series ("D" models) use the same API. LEA's
 # protocol doc is explicit that it "outlines the TCP Protocol including commands
 # that are available for all Dante Connect Series and Network Connect Series
 # models". The differences are which values an element accepts, not which
@@ -14,8 +14,8 @@
 #     those names silently and takes "Digital N" on both primary and secondary.
 #   - Network Connect models expose only analog sources, and only as many as the
 #     amp has channels (a 354 has no Analog 5-8).
-# Selecting a source the amp doesn't have is benign, but what the amp says about
-# it depends on its firmware. A Connect 352D on 3.1.7.0 drops a bad enum value
+# Selecting a source the amp doesn't have is benign, but how the amp answers
+# depends on its firmware. A Connect 352D on 3.1.7.0 drops a bad enum value
 # silently: no error, no change. A Connect 702N on 3.0.2.15 answers it the way the
 # 2020 doc shows ("error:  unsupported value: Dante 1 (/amp/.../primary)"), which
 # lands in last_error. The source picker lists every source the family has (Digital
@@ -55,14 +55,14 @@
 #   are CLAMPED, not rejected (set fader -1000 is accepted silently; a subscriber
 #   then sees -80.0).
 #
-# Push, not polling (Principle 2): every element the amp exposes is
-# subscribable, and notifications arrive on the established control connection —
+# Push, not polling: every element the amp exposes is
+# subscribable, and notifications arrive on the established control connection,
 # so there is no `push:` block (that's for channels the platform must open).
 # on_connect subscribes to the full surface; the subscribe reply doubles as the
 # initial state sync, so the device is fully populated before the first poll.
 #
 # Level meters are opt-in (Enable Level Meters, default off). The amp pushes
-# meter elements on change, not as a fixed-rate stream — measured at ~1.3 Hz per
+# meter elements on change, not as a fixed-rate stream: measured at ~1.3 Hz per
 # meter under signal, and effectively silent at idle, on a Connect 352D (firmware
 # 3.1.7.0). An 8-channel unit with every meter subscribed is still ~40 streams,
 # so meters stay opt-in for racks of amps, but the per-meter rate is modest. The
@@ -78,14 +78,14 @@
 # LEA's manual writes "Connect Series 702", so a listing below carries the N in
 # parentheses once a unit has shown it, which lets a Device Audit pick the model
 # from the probe's reply. Set
-# Channels to that last digit (2, 4, or 8) — the amp reports its own count in
+# Channels to that last digit (2, 4, or 8). The amp reports its own count in
 # num_outputs, so a mismatch is visible on the device card.
 
 id: lea_connect
 name: LEA Connect Series Amplifier
 manufacturer: LEA Professional
 category: audio
-version: "1.1.7"
+version: "1.1.8"
 author: OpenAVC
 transport: tcp
 delimiter: "\n"
@@ -140,7 +140,7 @@ compatible_models:
       - Connect Series 352D
     confidence: full
     notes: >
-      Verified end-to-end on real hardware — a Connect 352D on firmware 3.1.7.0
+      Verified end-to-end on real hardware: a Connect 352D on firmware 3.1.7.0
       (protocol, discovery, and control all confirmed). Same API as the rest of
       the Dante Connect Series below.
   - manufacturer: LEA Professional
@@ -160,7 +160,7 @@ compatible_models:
       Dante Connect Series. Same API as the verified 352D; adds the eight Dante
       input sources, Digital 1-8 (all eight are available on every Dante model
       regardless of channel count), and the Dante On Ramp control. Requires firmware 1.1.0.x or
-      later — earlier firmware supports only the WebSocket API, not this TCP one.
+      later. Earlier firmware supports only the WebSocket API, not this TCP one.
 
 help:
   overview: >
@@ -176,8 +176,8 @@ help:
     panel. Faults (channel fault, thermal, power supply, load short/open) arrive
     the moment they occur rather than on the next poll.
   setup: >
-    1. Give the amplifier a static IP (or a DHCP reservation) — the amp's web UI or the LEA Cloud
-    app both do this.
+    1. Give the amplifier a static IP (or a DHCP reservation). The amp's web UI and the LEA Cloud
+    app can both do this.
 
     2. Enter the IP here. The control port is 4321 and needs no username or password; the amp
     accepts control commands on it directly.
@@ -189,9 +189,9 @@ help:
 
     4. Leave Enable Level Meters off unless you want live audio metering on a panel. Those
     per-channel level meters push while enabled; with meters off they refresh on the poll instead.
-    (Power readings — AC voltage, current, watts — always push live regardless of this setting.)
+    Power readings (AC voltage, current, watts) always push live regardless of this setting.
 
-    5. Firmware must be 1.1.0.x or newer. Older firmware only speaks the WebSocket API, which this
+    5. Firmware must be 1.1.0.x or newer. Older firmware has only the WebSocket API, which this
     driver does not use.
 
 default_config:
@@ -284,7 +284,7 @@ child_entity_types:
       pad_width: 2
     instances:
       # The amp reports its own channel count as num_outputs, so the roster
-      # tracks the hardware — a 352 comes up as 2 channels, a 704 as 4, with no
+      # tracks the hardware: a 352 comes up as 2 channels, a 704 as 4, with no
       # manual step. channel_count is only the offline fallback (before the amp
       # has reported), so a project built without the amp still shows a roster.
       count_from_state: num_outputs
@@ -331,7 +331,7 @@ child_entity_types:
       fault:
         type: boolean
         label: "Fault"
-        help: "Channel shut down by protection — check for a shorted output"
+        help: "Channel shut down by protection. Check for a shorted output"
         cloud_priority: high
       thermal:
         type: boolean
@@ -469,7 +469,7 @@ child_entity_types:
       dante_on_ramp:
         type: string
         label: "Dante On Ramp"
-        help: "Dante models only — what this channel puts onto the Dante network"
+        help: "Dante models only. What this channel puts onto the Dante network"
 
       # ── Crossover ──
       xover_gain:
@@ -704,7 +704,7 @@ state_variables:
   num_outputs:
     type: integer
     label: "Num Outputs"
-    help: "Channel count as the amplifier reports it — if this disagrees with the Channels setting, fix the setting"
+    help: "Channel count as the amplifier reports it. If this disagrees with the Channels setting, fix the setting"
 
   # ── Power supply ──
   ac_line_voltage:
@@ -783,7 +783,7 @@ state_variables:
 
 device_settings:
   # Amp-wide values the amplifier itself persists. Per-channel values (mute,
-  # gain, crossover, limiters) are child state + child_id commands instead — a
+  # gain, crossover, limiters) are child state + child_id commands instead: a
   # device setting's state_key is flat and can't address a channel.
   #
   # The booleans here are declared `enum` on purpose: LEA takes a JSON boolean
@@ -1036,7 +1036,7 @@ commands:
       Route an input to a channel. The list holds every source in the series:
       the Digital sources (the amp's Dante inputs) exist only on D models, and
       analog sources only up to the amp's channel count. Picking one the amp doesn't have changes nothing.
-      Depending on its firmware, the amp says so in Last Error or ignores it.
+      Depending on its firmware, the amp reports it in Last Error or ignores it.
     params:
       channel:
         type: child_id
@@ -1231,7 +1231,7 @@ commands:
     label: "Set Dante On Ramp"
     send: 'set /amp/channels/{channel}/inputSelector/danteOnRamp "{tap}"\n'
     sets: { dante_on_ramp: "{tap}" }
-    help: "Dante models only — where this channel's Dante transmit signal is tapped from"
+    help: "Dante models only. Where this channel's Dante transmit signal is tapped from"
     params:
       channel:
         type: child_id
@@ -1900,7 +1900,7 @@ responses:
     child_set:
       - { type: channel, id: $1, state: { ready: $2 } }
 
-  # ── Channel: meters (pushed on change — throttled to bound state writes) ──
+  # ── Channel: meters (pushed on change, throttled to bound state writes) ──
   # throttle is scoped per routed child, so `throttle: 0.5` caps each channel at
   # 2 writes/sec independently (not divided across channels). 0.5 sits just above
   # the ~1.3 Hz the amp was measured to push per meter under signal, so a live
@@ -2159,7 +2159,7 @@ responses:
 
 on_connect:
   # Subscribe to the whole surface. The subscribe reply carries the element's
-  # current value, so this doubles as the initial state sync — no separate
+  # current value, so this doubles as the initial state sync, with no separate
   # "get everything" pass. The amp then reports every change on this same
   # connection, including changes made from its own web UI.
 
@@ -2189,7 +2189,7 @@ on_connect:
   - "subscribe /amp/powerSupply/lineWarning\n"
   # AC power readings are amp-health telemetry, not an audio meter, so they push
   # live always (not gated behind Enable Level Meters). Low-rate and always
-  # welcome — a static power number reads as a dead device.
+  # welcome: a static power number reads as a dead device.
   - "subscribe /amp/powerSupply/acLineVoltage\n"
   - "subscribe /amp/powerSupply/acLineCurrent\n"
   - "subscribe /amp/powerSupply/acLineWatts\n"
@@ -2271,14 +2271,14 @@ on_connect:
   - { each_child: channel, send: "subscribe /amp/channels/{child_id}/rmsLimiter/totalGainReduction\n", when: enable_meters }
   - { each_child: channel, send: "subscribe /amp/channels/{child_id}/peakLimiter/gainReduction\n", when: enable_meters }
   - { each_child: channel, send: "subscribe /amp/channels/{child_id}/peakLimiter/totalGainReduction\n", when: enable_meters }
-  # (AC line V/A/W are subscribed unconditionally above — not meter-gated.)
+  # (AC line V/A/W are subscribed unconditionally above, not meter-gated.)
 
 polling:
   # Everything else arrives by subscription, so this loop exists only to refresh
-  # the per-channel output level/volts/watts while Enable Level Meters is OFF —
+  # the per-channel output level/volts/watts while Enable Level Meters is OFF:
   # a slow read that keeps output telemetry roughly current without a live meter.
   # With meters ON these reads are redundant but harmless (the subscription is
-  # already fresher). AC power is not here — it is subscribed unconditionally, so
+  # already fresher). AC power is not here: it is subscribed unconditionally, so
   # it pushes live in both states.
   queries:
     - { each_child: channel, send: "get /amp/channels/{child_id}/levels/level_db\n" }
@@ -2611,7 +2611,7 @@ simulator:
 
             def render(url, kind, value):
                 """Format an element's value the way the amp reports it. Every
-                numeric comes back as a float on real firmware — even conceptual
+                numeric comes back as a float on real firmware, even conceptual
                 integers (numOutputs "2.0", a frequency "1000.0")."""
                 if kind == "b":
                     return url + " " + ("true" if value else "false")
@@ -2624,7 +2624,7 @@ simulator:
             parts = line.split(None, 2)
             verb = parts[0].lower()
             # An unrecognized verb (or a bare word) is a parse error. Note the two
-            # spaces after 'error:' — that is what firmware 3.1.7.0 emits.
+            # spaces after 'error:'. That is what firmware 3.1.7.0 emits.
             if verb not in ("get", "set", "subscribe", "unsubscribe") or len(parts) < 2:
                 reply("error:  cannot parse - '" + line + "'")
                 return
@@ -2657,7 +2657,7 @@ simulator:
                 reply("OK")
                 return
 
-            # set — a missing value is a parse error.
+            # set: a missing value is a parse error.
             if len(parts) < 3:
                 reply("error:  cannot parse - '" + line + "'")
                 return
@@ -2691,7 +2691,7 @@ simulator:
                     num = min(max(num, float(lim[0])), float(lim[1]))
                 value = int(num) if kind in ("i", "f") else num
 
-            # A successful set is SILENT on current firmware — no OK. The only
+            # A successful set is SILENT on current firmware, with no OK. The only
             # reply is the change notice, and only to a subscriber, and only when
             # the value actually changed (setting a value to itself is silent).
             old = current(key, default)

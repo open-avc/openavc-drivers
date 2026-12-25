@@ -676,7 +676,7 @@ class AdderAimDriver(BaseDriver):
         "name": "ADDERLink INFINITY Manager",
         "manufacturer": "Adder",
         "category": "switcher",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "author": "OpenAVC",
         "min_platform_version": "0.37.1",
         "source_url": "https://support.adder.com/tiki/tiki-index.php?page=ALIF%3A+AIM+API",
@@ -910,7 +910,7 @@ class AdderAimDriver(BaseDriver):
                     "view": {"type": "string", "label": "Video only"},
                     "shared": {"type": "string", "label": "Shared access"},
                     "exclusive": {"type": "string", "label": "Exclusive control"},
-                    "private": {"type": "string", "label": "Private access"},
+                    "private": {"type": "string", "label": "Private access", "secret": False},
                 },
             },
             "preset": {
@@ -930,7 +930,7 @@ class AdderAimDriver(BaseDriver):
                     "view": {"type": "string", "label": "Video only"},
                     "shared": {"type": "string", "label": "Shared access"},
                     "exclusive": {"type": "string", "label": "Exclusive control"},
-                    "private": {"type": "string", "label": "Private access"},
+                    "private": {"type": "string", "label": "Private access", "secret": False},
                 },
             },
             "usb_rx": {

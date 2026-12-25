@@ -12,7 +12,7 @@
       "name": "ADDERLink INFINITY Manager",
       "manufacturer": "Adder",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Route KVM channels to receivers, recall multi-station presets, pair C-USB extenders and monitor endpoints and servers through AIM.",
@@ -20,7 +20,7 @@
       "file": "switchers/adder_aim.py",
       "format": "python",
       "files": {
-        "switchers/adder_aim.py": "2490c3cfc2a37fdfa52407c3b80812e9032524cbbdfff6ee155532377341d1c1",
+        "switchers/adder_aim.py": "34793e066af64186edc08a92b59e8d2f5cfbd6008aaf0037318daf6b37c0aba0",
         "switchers/adder_aim_sim.py": "df9324d455ec58e117b81562e6c6990c4f04b44ef39fa69673aec9d5e273f3a4"
       },
       "ports": [

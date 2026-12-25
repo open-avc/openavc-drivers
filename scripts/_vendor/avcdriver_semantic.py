@@ -142,6 +142,7 @@ from .spec import (
 from .state_variable_checks import (
     DEVICE_VARIABLE,
     platform_key_errors,
+    secret_mark_issues,
     state_variable_errors,
 )
 from .substitution_checks import (
@@ -350,7 +351,13 @@ class _DefinitionWalk:
             (self.secret_types, "commands"),
             (self.seed_keys, "simulator"),
             (self.platform_names, "state_variables"),
+            (self.secret_marks, "state_variables"),
         ]
+
+    def secret_marks(self) -> None:
+        """Each state variable whose ``secret`` is anything but ``false``
+        (``state_variable_checks.secret_mark_issues``)."""
+        self.authored.at_each(secret_mark_issues(self.driver_def))
 
     def platform_names(self) -> None:
         """Each device state variable named as a key the platform writes on

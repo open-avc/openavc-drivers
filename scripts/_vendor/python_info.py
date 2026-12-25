@@ -78,6 +78,7 @@ from .spec import CONFIG_FIELD_SOURCES
 from .state_variable_checks import (
     DEVICE_VARIABLE,
     platform_key_errors,
+    secret_mark_issues,
     state_variable_errors,
 )
 
@@ -628,6 +629,7 @@ def _whole_block(name: str, check: Callable[[dict[str, Any]], list[str]], reads=
 _SHARED_SECTIONS: tuple[tuple[str, Callable[[dict[str, Any], _Coverage], list[str]]], ...] = (
     ("state_variables", _state_variable_section),
     ("child_entity_types", _child_type_section),
+    ("state_variables", lambda info, coverage: [m for _, m in secret_mark_issues(info, coverage.judged)]),
     ("commands", _command_section),
     ("commands", lambda info, _coverage: python_param_map_errors(info)),
     ("commands", lambda info, coverage: secret_type_errors(info, coverage.judged)),

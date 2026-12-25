@@ -105,7 +105,7 @@
       "name": "ADDERLink INFINITY Manager",
       "manufacturer": "Adder",
       "category": "switcher",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Route KVM channels to receivers, recall multi-station presets, pair C-USB extenders and monitor endpoints and servers through AIM.",
@@ -113,7 +113,7 @@
       "file": "switchers/adder_aim.py",
       "format": "python",
       "files": {
-        "switchers/adder_aim.py": "2490c3cfc2a37fdfa52407c3b80812e9032524cbbdfff6ee155532377341d1c1",
+        "switchers/adder_aim.py": "34793e066af64186edc08a92b59e8d2f5cfbd6008aaf0037318daf6b37c0aba0",
         "switchers/adder_aim_sim.py": "df9324d455ec58e117b81562e6c6990c4f04b44ef39fa69673aec9d5e273f3a4"
       },
       "ports": [
@@ -11154,7 +11154,7 @@
       "name": "ONVIF Camera",
       "manufacturer": "ONVIF",
       "category": "camera",
-      "version": "2.0.16",
+      "version": "2.0.17",
       "author": "OpenAVC",
       "transport": "http",
       "description": "Controls any ONVIF Profile S or Profile T camera or video encoder: pan, tilt, zoom and focus, presets and home, image settings, relay outputs and digital inputs, plus the camera's RTSP stream and snapshot addresses for the Video Panel. Motion, tamper, signal-loss and input changes arrive as events. Use a brand's own driver when the catalog has one; this one covers everything else.",
@@ -11162,7 +11162,7 @@
       "file": "cameras/onvif_camera.py",
       "format": "python",
       "files": {
-        "cameras/onvif_camera.py": "2a1d6aadf80f6e05397404c0bb0fbbce3e6cf5c0e87db1c5a85c92e8a5e937a6",
+        "cameras/onvif_camera.py": "c4ced9226acf53244a7021524834613b2a836ef6d0ea791fdbe81528d8b18416",
         "cameras/onvif_camera_sim.py": "39b2055e43a5d825942a0c40e3f6bd659060cd216cc9e004b2e35373610fc2b3"
       },
       "ports": [

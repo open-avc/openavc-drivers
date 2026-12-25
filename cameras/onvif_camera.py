@@ -489,7 +489,7 @@ class OnvifCameraDriver(BaseDriver):
         "name": "ONVIF Camera",
         "manufacturer": "ONVIF",
         "category": "camera",
-        "version": "2.0.16",
+        "version": "2.0.17",
         # confirm on the commands that erase, delete or reset needs 0.36.0.
         "min_platform_version": "0.36.0",
         "author": "OpenAVC",
@@ -681,7 +681,7 @@ class OnvifCameraDriver(BaseDriver):
             "firmware_version": {"type": "string", "label": "Firmware Version"},
             "serial_number": {"type": "string", "label": "Serial Number"},
             "hardware_id": {"type": "string", "label": "Hardware ID"},
-            "profile_token": {"type": "string", "label": "Control Profile Token",
+            "profile_token": {"type": "string", "label": "Control Profile Token", "secret": False,
                               "help": "The media profile PTZ, focus and imaging act on."},
             "profile_name": {"type": "string", "label": "Control Profile Name"},
             "preview_url": {"type": "string", "label": "Stream URL",
@@ -761,7 +761,7 @@ class OnvifCameraDriver(BaseDriver):
                 "summary_fields": ["name", "encoding", "resolution", "has_ptz"],
                 "state_variables": {
                     "name": {"type": "string", "label": "Name"},
-                    "token": {"type": "string", "label": "Token"},
+                    "token": {"type": "string", "label": "Token", "secret": False},
                     "encoding": {"type": "string", "label": "Encoding"},
                     "resolution": {"type": "string", "label": "Resolution"},
                     "framerate": {"type": "number", "label": "Frame Rate", "unit": "fps"},
@@ -778,7 +778,7 @@ class OnvifCameraDriver(BaseDriver):
                 "id_format": {"type": "string"},
                 "summary_fields": ["active", "mode", "idle_state"],
                 "state_variables": {
-                    "token": {"type": "string", "label": "Token"},
+                    "token": {"type": "string", "label": "Token", "secret": False},
                     "active": {"type": "boolean", "label": "Active", "control": True,
                                "help": "Reported by the camera's relay event. Unknown until the camera has sent one."},
                     "mode": {"type": "enum", "label": "Mode", "values": ["bistable", "monostable"]},
@@ -792,7 +792,7 @@ class OnvifCameraDriver(BaseDriver):
                 "id_format": {"type": "string"},
                 "summary_fields": ["active"],
                 "state_variables": {
-                    "token": {"type": "string", "label": "Token"},
+                    "token": {"type": "string", "label": "Token", "secret": False},
                     "active": {"type": "boolean", "label": "Active",
                                "help": "Reported by the camera's digital-input event."},
                 },

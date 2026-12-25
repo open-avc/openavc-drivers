@@ -55,6 +55,8 @@ CONFIG: dict[str, dict] = {
     # The WING's document has no /info, which the generic OSC probe sends, so
     # the driver turns it off and asks /? (the console's identity) instead.
     "behringer_wing": {"verify_timeout": 0},
+    # The CueCore3's manual lists no /info either; the driver says Hello instead.
+    "visual_productions_cuecore3": {"verify_timeout": 0},
     # The Pearl driver refuses a login with no account before touching the
     # device; the platform merges default_config (admin) in but this smoke
     # does not. The sim accepts any password while its auth check is off.

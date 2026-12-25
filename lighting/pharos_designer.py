@@ -53,12 +53,12 @@ class PharosDesignerDriver(BaseDriver):
      'name': 'Pharos Designer LPC',
      'manufacturer': 'Pharos',
      'category': 'lighting',
-     'version': '1.0.1',
+     'version': '1.1.0',
      'author': 'OpenAVC',
      'transport': 'http',
      'description': 'Control Pharos Designer 2 lighting projects on LPC and LPC X controllers. Start '
-                    'named scenes and timelines, dim fixture groups, run project triggers, and follow '
-                    'live playback and controller status.',
+                    'named scenes and timelines, dim fixture groups, hold a group or a fixture at a '
+                    'color, run project triggers, and follow live playback and controller status.',
      'source_url': 'https://pharos-controller-api.readthedocs.io/en/latest/',
      'min_platform_version': '0.37.0',
      'ports': [80, 443],
@@ -75,7 +75,9 @@ class PharosDesignerDriver(BaseDriver):
                           'Designer. Commands propagate across the Pharos project. Playback state and '
                           'Affecting Output are separate: a running timeline may be hidden by '
                           'higher-priority playback. Group master intensity multiplies programmed '
-                          'output; it does not replace the lighting look.',
+                          'output; it does not replace the lighting look. An override does: it holds '
+                          'a group or a fixture at the color and intensity you choose until you '
+                          'release it.',
               'setup': '1. Upload a Designer 2 project to the LPC or LPC X. Select API version 8 or '
                        'later in its project properties (version 12 recommended).\n'
                        '2. Enter the controller management address and web port. For HTTPS, enable Use '
@@ -428,6 +430,123 @@ class PharosDesignerDriver(BaseDriver):
                                                           'help': 'Leave blank for the controller '
                                                                   'default.'}},
                                       'sets': {'level': '{level}'}},
+                  'override_group_color': {'label': 'Override Group Color',
+                                           'help': 'Holds a fixture group at a color over whatever is '
+                                                   'playing, until you release the override. Its '
+                                                   'intensity stays as it is.',
+                                           'params': {'group': {'type': 'child_id',
+                                                                'child_type': 'group',
+                                                                'required': True,
+                                                                'label': 'Fixture Group'},
+                                                      'color': {'type': 'string',
+                                                                'required': True,
+                                                                'pattern': '^#?[0-9A-Fa-f]{6}$',
+                                                                'color_form': 'code',
+                                                                'label': 'Color',
+                                                                'help': 'Such as #FF8000 for orange.'},
+                                                      'fade': {'type': 'number',
+                                                               'label': 'Fade (seconds)',
+                                                               'min': 0,
+                                                               'help': 'Leave blank for the '
+                                                                       'controller default.'}}},
+                  'override_group_intensity': {'label': 'Override Group Intensity',
+                                               'help': 'Holds a fixture group at an intensity over '
+                                                       'whatever is playing, until you release the '
+                                                       'override.',
+                                               'params': {'group': {'type': 'child_id',
+                                                                    'child_type': 'group',
+                                                                    'required': True,
+                                                                    'label': 'Fixture Group'},
+                                                          'level': {'type': 'integer',
+                                                                    'required': True,
+                                                                    'label': 'Intensity (%)',
+                                                                    'min': 0,
+                                                                    'max': 100,
+                                                                    'color_form': 'brightness'},
+                                                          'fade': {'type': 'number',
+                                                                   'label': 'Fade (seconds)',
+                                                                   'min': 0,
+                                                                   'help': 'Leave blank for the '
+                                                                           'controller default.'}}},
+                  'release_group_override': {'label': 'Release Group Override',
+                                             'help': 'Gives a fixture group back to the scenes and '
+                                                     'timelines that are playing.',
+                                             'params': {'group': {'type': 'child_id',
+                                                                  'child_type': 'group',
+                                                                  'required': True,
+                                                                  'label': 'Fixture Group'},
+                                                        'fade': {'type': 'number',
+                                                                 'label': 'Fade (seconds)',
+                                                                 'min': 0,
+                                                                 'help': 'Leave blank for the '
+                                                                         'controller default.'}}},
+                  'override_fixture_color': {'label': 'Override Fixture Color',
+                                             'help': 'Holds one fixture at a color over whatever is '
+                                                     'playing, until you release the override. Its '
+                                                     'intensity stays as it is.',
+                                             'params': {'fixture': {'type': 'integer',
+                                                                    'required': True,
+                                                                    'label': 'Fixture Number',
+                                                                    'min': 1,
+                                                                    'help': 'The number the fixture '
+                                                                            'has in Designer.'},
+                                                        'color': {'type': 'string',
+                                                                  'required': True,
+                                                                  'pattern': '^#?[0-9A-Fa-f]{6}$',
+                                                                  'color_form': 'code',
+                                                                  'label': 'Color',
+                                                                  'help': 'Such as #FF8000 for orange.'},
+                                                        'fade': {'type': 'number',
+                                                                 'label': 'Fade (seconds)',
+                                                                 'min': 0,
+                                                                 'help': 'Leave blank for the '
+                                                                         'controller default.'}}},
+                  'override_fixture_intensity': {'label': 'Override Fixture Intensity',
+                                                 'help': 'Holds one fixture at an intensity over '
+                                                         'whatever is playing, until you release the '
+                                                         'override.',
+                                                 'params': {'fixture': {'type': 'integer',
+                                                                        'required': True,
+                                                                        'label': 'Fixture Number',
+                                                                        'min': 1,
+                                                                        'help': 'The number the fixture '
+                                                                                'has in Designer.'},
+                                                            'level': {'type': 'integer',
+                                                                      'required': True,
+                                                                      'label': 'Intensity (%)',
+                                                                      'min': 0,
+                                                                      'max': 100,
+                                                                      'color_form': 'brightness'},
+                                                            'fade': {'type': 'number',
+                                                                     'label': 'Fade (seconds)',
+                                                                     'min': 0,
+                                                                     'help': 'Leave blank for the '
+                                                                             'controller default.'}}},
+                  'release_fixture_override': {'label': 'Release Fixture Override',
+                                               'help': 'Gives one fixture back to the scenes and '
+                                                       'timelines that are playing.',
+                                               'params': {'fixture': {'type': 'integer',
+                                                                      'required': True,
+                                                                      'label': 'Fixture Number',
+                                                                      'min': 1,
+                                                                      'help': 'The number the fixture '
+                                                                              'has in Designer.'},
+                                                          'fade': {'type': 'number',
+                                                                   'label': 'Fade (seconds)',
+                                                                   'min': 0,
+                                                                   'help': 'Leave blank for the '
+                                                                           'controller default.'}}},
+                  'release_all_overrides': {'label': 'Release All Overrides',
+                                            'help': 'Gives every fixture in the Pharos project back '
+                                                    'to the scenes and timelines that are playing, '
+                                                    'overrides set outside OpenAVC included.',
+                                            'params': {'fade': {'type': 'number',
+                                                                'label': 'Fade (seconds)',
+                                                                'min': 0,
+                                                                'help': 'Leave blank for the '
+                                                                        'controller default.'}},
+                                            'confirm': 'Release every color and intensity override '
+                                                       'across the Pharos project?'},
                   'set_timeline_rate': {'label': 'Set Timeline Rate',
                                         'help': 'Change the timeline playback speed. A rate of 1 uses '
                                                 'its default speed.',
@@ -482,8 +601,8 @@ class PharosDesignerDriver(BaseDriver):
                                    'params': {}},
                   'release_all': {'label': 'Release All Playback',
                                   'help': 'Release every timeline and scene across this Pharos '
-                                          'project. Fixture overrides and parked channels are '
-                                          'unaffected.',
+                                          'project. Overrides and parked channels are unaffected; '
+                                          'Release All Overrides ends the overrides.',
                                   'params': {'fade': {'type': 'number',
                                                       'label': 'Fade (seconds)',
                                                       'min': 0,
@@ -924,6 +1043,13 @@ class PharosDesignerDriver(BaseDriver):
     async def _execute(self, command, params):
         handlers = {
             'set_group_level': self._set_group_level,
+            'override_group_color': self._override_color,
+            'override_group_intensity': self._override_intensity,
+            'release_group_override': self._release_override,
+            'override_fixture_color': self._override_color,
+            'override_fixture_intensity': self._override_intensity,
+            'release_fixture_override': self._release_override,
+            'release_all_overrides': self._release_override,
             'set_timeline_rate': self._set_timeline_value,
             'set_timeline_position': self._set_timeline_value,
             'seek_timeline_flag': self._set_timeline_value,
@@ -949,6 +1075,30 @@ class PharosDesignerDriver(BaseDriver):
             body['fade'] = float(params['fade'])
         await self._call('POST', 'group', body)
         await self._read_roster('group')
+
+    def _override_body(self, command, params, **values):
+        # The API has no way to read an override back, so none is reported.
+        body = dict(values)
+        kind = command.split('_')[1]
+        if kind in ('group', 'fixture'):
+            number = self._selected_number('group', params) if kind == 'group' else int(params['fixture'])
+            body |= {'target': kind, 'num': number}
+        if params.get('fade') is not None:
+            body['fade'] = float(params['fade'])
+        return body
+
+    async def _override_color(self, command, params):
+        red, green, blue = bytes.fromhex(str(params['color']).strip().lstrip('#'))
+        colour = {'red': red, 'green': green, 'blue': blue}
+        await self._call('PUT', 'override', self._override_body(command, params, colour=colour))
+
+    async def _override_intensity(self, command, params):
+        # 0-255 on the wire: the table gives the integer, only an example the percentage.
+        intensity = round(int(params['level']) * 255 / 100)
+        await self._call('PUT', 'override', self._override_body(command, params, intensity=intensity))
+
+    async def _release_override(self, command, params):
+        await self._call('DELETE', 'override', self._override_body(command, params))
 
     async def _set_timeline_value(self, command, params):
         action, key, value = {

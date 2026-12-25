@@ -39,6 +39,7 @@ A_BREAK_IS_ORDINARY: dict[str, str] = {
     "bss_soundweb_london": "binary: text carries its length, inside a checksummed frame",
     "qlab": "OSC: a string runs to its null byte",
     "racklink_rlnk": "binary: a frame carries its length and a checksum",
+    "visual_productions_cuecore3": "OSC: a string runs to its null byte",
     "wolfvision_cynap": "binary: a frame carries its length",
 }
 

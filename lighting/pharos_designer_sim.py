@@ -3,7 +3,8 @@
 Fictional project, sparse IDs, two playback groups, three fixture groups and
 two controllers. This exercises OpenAVC, not Pharos hardware. Fades complete
 at their end; timeline time does not advance automatically. Trigger 7 starts
-scene 4 when its simulated condition is true. No fixture output is generated.
+scene 4 when its simulated condition is true. No fixture output is generated;
+an override is kept as what was asked for, and fixtures 1 to 24 take one.
 Authentication uses opaque synthetic tokens with five-minute expiry; real
 controllers use JWTs. Zero binary expiry messages follow the WebSocket guide.
 """
@@ -69,6 +70,8 @@ class PharosDesignerSimulator(HTTPSimulator):
             'timeline.14.state': 'none', 'timeline.14.onstage': False,
             'timeline.14.position': 0, 'timeline.14.rate_adjusted': False,
             'controller.1.online': True, 'controller.3.online': True,
+            'override.group.3.color': '', 'override.group.3.intensity': 0,
+            'override.group.8.color': '', 'override.group.8.intensity': 0,
         },
         'controls': [
             {'type': 'slider', 'key': 'group.3.level', 'label': 'Audience Master Intensity', 'min': 0, 'max': 100},
@@ -76,6 +79,8 @@ class PharosDesignerSimulator(HTTPSimulator):
             {'type': 'select', 'key': 'timeline.2.state', 'label': 'Evening Playback',
              'options': ['none', 'running', 'paused', 'holding_at_end', 'released']},
             {'type': 'toggle', 'key': 'timeline.2.onstage', 'label': 'Evening Affects Output'},
+            {'type': 'indicator', 'key': 'override.group.3.color', 'label': 'Audience Color Override'},
+            {'type': 'indicator', 'key': 'override.group.3.intensity', 'label': 'Audience Intensity Override (0-255)'},
             {'type': 'toggle', 'key': 'controller.3.online', 'label': 'Service Controller Online'},
             {'type': 'toggle', 'key': 'trigger_condition', 'label': 'Presentation Permitted'},
             {'type': 'toggle', 'key': 'project_loaded', 'label': 'Project Loaded'},
@@ -206,6 +211,8 @@ class PharosDesignerSimulator(HTTPSimulator):
             return self._get_resource(resource, parse_qs(parsed.query))
         try:
             payload = json.loads(body or '{}')
+            if resource == 'override' and self.get_state('project_loaded'):
+                return self._override(method, payload)
             return self._write_resource(resource, payload)
         except (ValueError, KeyError, TypeError):
             return 400, {}
@@ -326,6 +333,32 @@ class PharosDesignerSimulator(HTTPSimulator):
         if not 0 <= level <= 100:
             return 400, {}
         self._after(float(body.get('fade', 0)), f'group.{num}.', {'level': level})
+        return 200, {}
+
+    def _override(self, method, body):
+        if method == 'DELETE':
+            return self._release_override(body)
+        if not self._overridable(body):
+            return 400, {}
+        prefix = f"override.{body['target']}.{body['num']}."
+        if 'colour' in body:
+            parts = (int(body['colour'][part]) for part in ('red', 'green', 'blue'))
+            self.set_state(prefix + 'color', '#' + bytes(parts).hex().upper())
+        if 'intensity' in body:
+            self.set_state(prefix + 'intensity', int(body['intensity']))
+        return 200, {}
+
+    def _overridable(self, body):
+        known = {'group': {row['num'] for row in ROSTERS['group']}, 'fixture': range(1, 25)}
+        return int(body['num']) in known.get(body['target'], ())
+
+    def _release_override(self, body):
+        """Release one target, or every one when the message names none."""
+        if 'num' in body and not self._overridable(body):
+            return 400, {}
+        prefix = f"override.{body['target']}.{body['num']}." if 'num' in body else 'override.'
+        for key in [key for key in self.state if key.startswith(prefix)]:
+            self.set_state(key, '' if key.endswith('.color') else 0)
         return 200, {}
 
     def _trigger(self, kind, body):

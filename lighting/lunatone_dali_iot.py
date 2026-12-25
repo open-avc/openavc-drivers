@@ -875,9 +875,7 @@ class LunatoneDaliIotDriver(BaseDriver):
             command, params = _color_command(row, params)
         body = _control_body(command, params)
         if kind == 'light':
-            features = row.get('features', {})
-            if not all(isinstance(features.get(key), dict) or features.get(key) is True for key in body):
-                raise CommandRefusedError('The selected light does not report that control feature.')
+            _refuse_features_it_lacks(row, body)
         resource = 'device' if kind == 'light' else 'zone'
         await self._call('POST', f'/{resource}/{ident}/control', body)
         await self._read_roster('light')
@@ -892,6 +890,12 @@ EVENT_ROSTERS = {
     'zones': ('zone', 'zones', False), 'zonesDeleted': ('zone', 'deleted', True),
     'sequences': ('sequence', 'sequences', False), 'sequencesDeleted': ('sequence', 'deleted', True),
 }
+
+
+def _refuse_features_it_lacks(light, body):
+    features = light.get('features', {})
+    if not all(isinstance(features.get(key), dict) or features.get(key) is True for key in body):
+        raise CommandRefusedError('The selected light does not report that control feature.')
 
 
 def _identified(row):

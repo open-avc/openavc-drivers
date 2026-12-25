@@ -152,6 +152,32 @@ _LIGHT_SHARED_SCHEMA: dict[str, dict[str, Any]] = {
     },
 }
 
+_LIGHT_COLOR_SCHEMA: dict[str, dict[str, Any]] = {
+    "xy": {"type": "string", "label": "XY (CIE)", "cloud_priority": "low"},
+    "color": {
+        "type": "string",
+        "label": "Color",
+        "control": True,
+        "color_form": "code",
+        "help": (
+            "The light's color as #RRGGBB, at full brightness. "
+            "Brightness is its own reading."
+        ),
+        "cloud_priority": "low",
+    },
+}
+
+# A group reads 0 with every light off. A light goes from 1.
+_BRIGHTNESS: dict[str, Any] = {
+    "type": "number",
+    "label": "Brightness (%)",
+    "min": 0,
+    "max": 100,
+    "control": True,
+    "color_form": "brightness",
+    "cloud_priority": "low",
+}
+
 _GROUP_SCHEMA: dict[str, dict[str, Any]] = {
     "name": {"type": "string", "label": "Name", "cloud_priority": "low"},
     "type": {"type": "string", "label": "Group Type", "cloud_priority": "low"},
@@ -162,17 +188,25 @@ _GROUP_SCHEMA: dict[str, dict[str, Any]] = {
         "control": True,
         "cloud_priority": "high",
     },
-    "brightness": {
-        "type": "number",
-        "label": "Brightness (%)",
-        "min": 0,
-        "max": 100,
-        "control": True,
-        "color_form": "brightness",
-        "cloud_priority": "low",
-    },
+    "brightness": _BRIGHTNESS,
     "lights": {"type": "string", "label": "Member Lights", "cloud_priority": "low"},
 }
+
+
+def _mirek_reading(ct: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    """A light's color temperature, in the range the light itself has."""
+    bounds = ct.get("mirek_schema") or {}
+    schema = {
+        "type": "integer",
+        "label": "Color Temperature (mirek)",
+        "min": int(bounds.get("mirek_minimum", 153)),
+        "max": int(bounds.get("mirek_maximum", 500)),
+        "control": True,
+        "cloud_priority": "low",
+    }
+    mirek = ct.get("mirek")
+    return schema, int(mirek) if mirek is not None else 0
+
 
 _TRANSITION_PARAM = {
     "type": "integer",
@@ -840,47 +874,14 @@ class PhilipsHueDriver(BaseDriver):
         }
         dimming = res.get("dimming")
         if isinstance(dimming, dict):
-            schema["brightness"] = {
-                "type": "number",
-                "label": "Brightness (%)",
-                "min": 1,
-                "max": 100,
-                "control": True,
-                "color_form": "brightness",
-                "cloud_priority": "low",
-            }
+            schema["brightness"] = {**_BRIGHTNESS, "min": 1}
             values["brightness"] = round(float(dimming.get("brightness", 0.0)), 2)
         ct = res.get("color_temperature")
         if isinstance(ct, dict):
-            mschema = ct.get("mirek_schema") or {}
-            schema["mirek"] = {
-                "type": "integer",
-                "label": "Color Temperature (mirek)",
-                "min": int(mschema.get("mirek_minimum", 153)),
-                "max": int(mschema.get("mirek_maximum", 500)),
-                "control": True,
-                "cloud_priority": "low",
-            }
-            mirek = ct.get("mirek")
-            values["mirek"] = int(mirek) if mirek is not None else 0
+            schema["mirek"], values["mirek"] = _mirek_reading(ct)
         color = res.get("color")
         if isinstance(color, dict):
-            schema["xy"] = {
-                "type": "string",
-                "label": "XY (CIE)",
-                "cloud_priority": "low",
-            }
-            schema["color"] = {
-                "type": "string",
-                "label": "Color",
-                "control": True,
-                "color_form": "code",
-                "help": (
-                    "The light's color as #RRGGBB, at full brightness. "
-                    "Brightness is its own reading."
-                ),
-                "cloud_priority": "low",
-            }
+            schema.update({k: dict(v) for k, v in _LIGHT_COLOR_SCHEMA.items()})
             values.update(self._color_values(color))
         return schema, values
 

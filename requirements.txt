@@ -1,9 +1,9 @@
 annotated-types==0.8.0
 defusedxml==0.7.1
 httpx==0.29.0
-jsonschema-rs==0.65.0
+jsonschema-rs==0.66.1
 pydantic==2.14.4
 pydantic-core==2.50.5
-pyyaml==6.0.4
+pyyaml==6.0.5
 typing-extensions==4.16.0
 typing-inspection==0.4.5

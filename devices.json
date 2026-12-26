@@ -98,7 +98,7 @@
         {
           "id": "advatek_pixlite_mk3",
           "confidence": "partial",
-          "notes": "Tested on firmware 3.15.0, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
+          "notes": "Tested on firmware 3.15.0 and 3.15.1, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
         }
       ]
     },

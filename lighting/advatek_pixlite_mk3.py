@@ -342,26 +342,32 @@ class SceneFiles:
         rows = {str(row.get("file") or ""): row for row in listing if isinstance(row, dict)}
         self.files = {name: rows[name] for name in sorted(rows, key=str.casefold) if name}
         stems = [PurePosixPath(name).stem.casefold() for name in self.files]
-        self.names, self.ids = {}, {}
+        self.names = {
+            name: stem if stems.count(stem.casefold()) == 1 else name
+            for name, stem in ((name, PurePosixPath(name).stem) for name in self.files)
+        }
+        self.ids = {}
         for name in self.files:
-            stem = PurePosixPath(name).stem
-            self.names[name] = stem if stems.count(stem.casefold()) == 1 else name
             self.ids[name] = self._free_id(self.names[name])
 
     def _free_id(self, name: str) -> str:
+        """An id no other scene has as its id or its name, so either one names
+        one scene in a command."""
         plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
         base = re.sub(r"[^A-Za-z0-9_-]+", "_", plain).strip("_") or "scene"
+        taken = {used.casefold() for used in (*self.ids.values(), *self.names.values()) if used != name}
         candidate, number = base, 2
-        while candidate in self.ids.values():
+        while candidate.casefold() in taken:
             candidate, number = f"{base}_{number}", number + 1
         return candidate
 
     def match(self, text: str) -> str | None:
-        """The file on the card a typed or picked name means, letter case
-        apart (the controller ignores it too)."""
+        """The file on the card a name or an id means, letter case apart (the
+        controller ignores it too). A list filled with the scene names sends
+        the id of the row tapped."""
         wanted = text.casefold()
         for name in self.files:
-            if wanted in (name.casefold(), self.names[name].casefold()):
+            if wanted in (name.casefold(), self.names[name].casefold(), self.ids[name].casefold()):
                 return name
         return None
 
@@ -377,6 +383,11 @@ class SceneFiles:
         found = self.match(file)
         return self.names[found] if found is not None else PurePosixPath(file).stem
 
+    def id_of(self, file: str) -> str:
+        """A file's id, blank for one that is not in the listing yet."""
+        found = self.match(file)
+        return self.ids[found] if found is not None else ""
+
     @staticmethod
     def is_playlist(file: str) -> bool:
         return file.casefold().endswith(PLAYLIST_EXT)
@@ -390,7 +401,7 @@ class PixliteMk3Driver(BaseDriver):
         "name": "Advatek PixLite Mk3",
         "manufacturer": "Advatek Lighting",
         "category": "lighting",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "min_platform_version": "0.41.0",
         "author": "OpenAVC",
         "description": (
@@ -417,7 +428,7 @@ class PixliteMk3Driver(BaseDriver):
                 "models": ["PixLite A4-S Mk3"],
                 "confidence": "partial",
                 "notes": (
-                    "Tested on firmware 3.15.0, including output current and power with a 12 V load. "
+                    "Tested on firmware 3.15.0 and 3.15.1, including output current and power with a 12 V load. "
                     "Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
                 ),
             },
@@ -557,6 +568,11 @@ class PixliteMk3Driver(BaseDriver):
             "current_scene": {
                 "type": "string", "label": "Current Scene", "control": True, "cloud_priority": "high",
                 "help": "The scene or playlist playing. Blank when neither is.",
+            },
+            "current_scene_id": {
+                "type": "string", "label": "Current Scene ID", "cloud_priority": "low",
+                "help": "The ID of the scene or playlist playing. In a list that fills itself "
+                        "with the scene names, use this as the selected row.",
             },
             "current_item": {
                 "type": "integer", "label": "Playlist Position", "min": 0, "cloud_priority": "low",
@@ -992,7 +1008,8 @@ class PixliteMk3Driver(BaseDriver):
                     "scene": {
                         "type": "string", "label": "Scene or Playlist", "required": True,
                         "options_state": "scene_options",
-                        "help": "A name on the card. It can be typed before the scene is there.",
+                        "help": "A name on the card, or a row's value from a list of the scene names. "
+                                "A name can be typed before the scene is there.",
                     },
                     "times": {
                         "type": "integer", "label": "Times to Play", "min": 0, "max": 65535, "default": 0,
@@ -2249,6 +2266,7 @@ class PixliteMk3Driver(BaseDriver):
             "playing": mode == "playback",
             "playback_paused": mode == "playback" and bool(state.get("paus")),
             "current_scene": self._scenes.name_of(file) if file is not None else "",
+            "current_scene_id": self._scenes.id_of(file) if file is not None else "",
             "current_item": _int(state.get("item")),
             "current_item_name": self._item_name(state),
             "elapsed_s": _int(state.get("timS")),
@@ -2372,9 +2390,11 @@ class PixliteMk3Driver(BaseDriver):
     def _publish_scenes(self) -> None:
         rows = {self._scenes.ids[file]: self._scene_row(file) for file in self._scenes.files}
         playlists = sum(1 for file in self._scenes.files if self._scenes.is_playlist(file))
+        playing = self._playing_file()
         self._sync_children("scene", rows)
         self.set_states({
             "scene_options": json.dumps(list(self._scenes.names.values()), ensure_ascii=False),
+            "current_scene_id": self._scenes.id_of(playing) if playing is not None else "",
             "scene_count": len(rows) - playlists,
             "playlist_count": playlists,
         })

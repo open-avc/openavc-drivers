@@ -12,7 +12,7 @@
       "name": "Advatek PixLite Mk3",
       "manufacturer": "Advatek Lighting",
       "category": "lighting",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": "OpenAVC",
       "transport": "tcp",
       "description": "Control Advatek PixLite Mk3 pixel controllers. Play the scenes and playlists on the microSD card, show a color, dim or blank the pixels, record incoming data to a scene, and watch the voltage, current and power of each output, the temperature and the incoming data.",
@@ -20,7 +20,7 @@
       "file": "lighting/advatek_pixlite_mk3.py",
       "format": "python",
       "files": {
-        "lighting/advatek_pixlite_mk3.py": "fad210b8423be72843baf29f4a994bc212537420c9dd0e6debbde19d4a38cede",
+        "lighting/advatek_pixlite_mk3.py": "c64a19b19f27375c8c94d8a0731d182970abd8f571a8e64f0ff73ac1ae80b4e8",
         "lighting/advatek_pixlite_mk3_sim.py": "2d1415541030d1a85a01da5d0b234afd4a80ab83739ebeaba875336d587f8b9e"
       },
       "ports": [
@@ -55,7 +55,7 @@
             "PixLite A4-S Mk3"
           ],
           "confidence": "partial",
-          "notes": "Tested on firmware 3.15.0, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
+          "notes": "Tested on firmware 3.15.0 and 3.15.1, including output current and power with a 12 V load. Not tested: pixels, the overcurrent and fuse warnings, and DMX512 from the aux port."
         },
         {
           "manufacturer": "Advatek Lighting",
